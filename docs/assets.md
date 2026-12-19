@@ -36,6 +36,7 @@ export NODE_PATH="$TOOLS/node_modules"
 node tools/import-village.cjs "$WEB"
 node tools/import-railroad.cjs "$WEB"
 node tools/import-elfmaker.cjs "$WEB"
+node tools/import-selfie.cjs "$WEB"
 python3 tools/verify-sources.py --web "$WEB"
 git diff --stat
 ```
@@ -47,6 +48,7 @@ git diff --stat
 | [Village](../tools/import-village.cjs) | Rasterizes SVG and SCSS layers, extracts motion tracks, copies audio and social preview PNGs, and composes the TV banner. The two font files are local inputs. |
 | [Bimmelbahnfahrt](../tools/import-railroad.cjs) | Converts the workshop, camera tracks, target visibility and gift geometry to a binary scene. Copies sprite and sound files and rasterizes overlay artwork. |
 | [Wichtelkiste](../tools/import-elfmaker.cjs) | Builds the sprite catalog, lossless layer archive, background files and sounds. It verifies the hashes of two local JavaScript templates before evaluating them. |
+| [Weihnachtsmann-Selfie](../tools/import-selfie.cjs) | Rasterizes tools and face components and copies animation strips, masks, decorations and sound effects. |
 
 ### Poster provenance
 

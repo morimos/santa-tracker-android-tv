@@ -21,6 +21,7 @@ flowchart TD
     Entry --> Tools["Diagnostics"]
     Entry --> Railroad["RailroadActivity"]
     Station --> Maker["MakerActivity"]
+    Station --> Selfie["SelfieActivity"]
 ```
 
 ## How input reaches a scene
@@ -58,6 +59,12 @@ Keep the three posters and three station entries in matching column order. The g
 [MakerActivity](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/MakerActivity.kt) translates remote events to `MakerKey`. `MakerModel` separates categories, palettes, items and photo confirmation. `MakerArt` reads a layer archive through a catalog of byte offsets and original SVG placement data. `MakerView` draws the selected pieces on Canvas. The encoded draft stays in local preferences.
 
 The camera control renders the character into a bitmap. It never requests the device camera. Saving requires an explicit choice and writes a PNG through MediaStore under `Pictures/Weihnachtsdorf`. A saved picture is shared device media and can outlive the app. No upload is performed.
+
+### Weihnachtsmann-Selfie
+
+[SelfieActivity](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/SelfieActivity.kt) routes button presses and releases to the tool state in `SelfieGame`. A direction tap moves the tip, holding a direction continues movement. OK latches a tool on or off. Decorations apply once. Back first drops the tool. A focus change must not leave the clippers running.
+
+`SelfieBeard` handles the strand simulation. `SelfieView` draws the face, hair and controls. The draft stays local. The preview and explicit MediaStore export follow the same boundaries as the elf portrait.
 ### Diagnostics
 
 `Techniktests` includes a greenhouse scene and an isolated 3D test. The greenhouse lazily loads its Lottie compositions and lets the remote step the camera. The 3D test reports input-to-render-start latency. It cannot measure wireless remote latency or the display panel's response time.

@@ -18,6 +18,7 @@ The [upstream web license](santa-tracker/src/main/assets/legal/Google-Santa-Trac
 | Village and cinema | © 2020 Google LLC. Rasterized, grouped and cropped layers for Canvas. Adapted motion, sound and cards to the remote. Combined village layers with a new title for the TV banner. | [Village](santa-tracker/src/main/assets/legal/village-sources.json) |
 | Bimmelbahnfahrt | © Google LLC. `present-system.js` © 2023 Google LLC and `scoreboard.js` © 2015 Google Inc. Converted the workshop and gift, sampled animation, adapted aiming and throwing, and rasterized the pause and game-over art from `static/img/overlay`. | [Railroad](santa-tracker/src/main/assets/legal/railroad-sources.json) |
 | Wichtelkiste | © 2020 Google LLC. Rasterized variants, menus and body parts. Implemented native color selection, movement and portrait export. | [Elf Maker](santa-tracker/src/main/assets/legal/elfmaker-sources.json) |
+| Weihnachtsmann-Selfie | © 2015 Google Inc., © 2026 Google Inc. and © 2020 Google LLC. Adapted tools, beard physics, colors and motion to Canvas and the D-pad. | [Santa Selfie](santa-tracker/src/main/assets/legal/selfie-sources.json) |
 
 ### Posters and calendar
 

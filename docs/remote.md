@@ -21,7 +21,7 @@ Start on *Spielen*. The focus outline tells you what OK will open. On a fresh la
 | Back | Dismiss a dialog or move up one section. Back from *Spielen* exits the village. |
 | Home | Return to Android. The village pauses audio and animation in the background. |
 
-The middle station card opens the elf editor. The outer cards are previews.
+The left card opens the salon and the middle card opens the elf editor. The book is a preview.
 
 ## Bimmelbahnfahrt (Railroad)
 
@@ -48,3 +48,21 @@ Go down twice from *Spielen*, select the middle station card and press OK. A dar
 | Back | Leave a selection, then return from categories to the station. |
 
 Drafts stay in app storage. Sound changes last for this session. Saving writes a 640 × 1,000 PNG to `Pictures/Weihnachtsdorf`. Gallery availability depends on the TV. The editor uses neither a physical camera nor a sharing service.
+
+## Weihnachtsmann-Selfie (Santa Selfie)
+
+Go down twice from *Spielen*, select the left station card and press OK.
+
+| Button | Action |
+| --- | --- |
+| D-pad, then OK in the tray | Pick up a tool. Up from the first row reaches *Frisur* and *Deko*. Left at the left edge switches tabs. |
+| D-pad on the face | Tap to move 20 units or hold for a continuous stroke. You can also reach the forelock and sideburns. |
+| OK with a tool | Toggle the tool. Yellow means active. The clipper cuts hair, the green treatment regrows it and the blue spray removes color, patterns and decorations. |
+| OK with a decoration | Place one item at the ring. A red ring means the position is outside the hair. |
+| Rainbow spray | Use the D-pad to select a color. Press OK to confirm, then OK to spray. The editor holds up to twelve custom colors. |
+| Back | Switch off the tool and put it down. Back from the tray returns to the station. |
+| Menu or Right beyond the tray | Reach *Selfie*, beard pulling, sound and reset. From the first row, move past the right edge to reach *Selfie* without Menu. |
+| OK on *Selfie* | Preview the portrait. Right and OK save a 1,080 × 1,080 PNG in `Pictures/Weihnachtsdorf`. Back discards the preview. |
+| OK on *Zurücksetzen* | Right and OK confirm the reset. |
+
+Losing focus pauses the editor and turns the tool off. Sound starts with the village setting and can be changed independently. Drafts are local. Export renders the portrait without controls, camera access or an upload. Web sharing links are unsupported.

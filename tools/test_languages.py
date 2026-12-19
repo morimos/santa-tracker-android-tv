@@ -46,6 +46,20 @@ class LanguagePacksTest(unittest.TestCase):
                 for key in ("codelab-result-too-many-blocks-success", "codelab-result-missing-block-success"):
                     self.assertIn("{{ideal}}", pack["google"][key])
 
+    def test_journey_labels_and_offline_origin(self):
+        for tag, pack in self.packs.items():
+            with self.subTest(tag=tag):
+                tv, google = pack["tv"], pack["google"]
+                for key in ("tracker_arrival", "tracker_arriving_in", "tracker_departing_in",
+                            "tracker_gifts_delivered", "tracker_track", "tracker_current_stop",
+                            "tracker_next_stop", "tracker_distance_travelled", "tracker_travelogue"):
+                    self.assertTrue(google[key].strip())
+                self.assertIn("2017", tv["journey_label"])
+                self.assertIn(tv["journey_hint"], tv["guide"])
+                self.assertIn("OK", tv["journey_hint"])
+                self.assertIn(tv["journey_label"], tv["guide"])
+        self.assertEqual("Reise simulieren", self.packs["de"]["tv"]["journey_simulate"])
+
     def test_finale_controls_and_messages(self):
         for tag, pack in self.packs.items():
             with self.subTest(tag=tag):

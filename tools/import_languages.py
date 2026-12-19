@@ -29,6 +29,8 @@ gameover pause playagain score time level gotovillage railroad_throw
 scene_codeboogie scene_jamband scene_wrap error-try-again
 scene_mercator scene_glider scene_runner
 scene_snowdodgeball scene_presentdrop
+tracker_arrival tracker_arriving_in tracker_current_stop tracker_departing_in tracker_distance_travelled
+tracker_gifts_delivered tracker_next_stop tracker_see_route tracker_stats tracker_track tracker_travelogue
 """.split()
 REFERENCE = re.compile(r"(?<!\{)\{([a-z][a-zA-Z0-9_-]*)\}(?!\})")
 

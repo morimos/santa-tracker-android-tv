@@ -14,10 +14,10 @@ python3 tools/verify-sources.py
 
 The check compares SHA-256 digests for generated assets, raw audio, fonts and the TV banner. It checks the source manifest's permission declarations and verifies that the three posters match the credited images. The tree icon is project-authored vector art. Its attribution is in [the XML](../santa-tracker/src/main/res/drawable/app_icon.xml) and [NOTICE](../NOTICE).
 
-To verify the original files too, obtain the [pinned Web revision](https://github.com/google/santa-tracker-web/tree/2b5ecb5a7d11615a5bfcb6decbcccc38d9e98bc5) as a separate clean checkout or extracted source archive. Set `WEB` to that directory.
+To verify the original files too, obtain the [pinned Web revision](https://github.com/google/santa-tracker-web/tree/2b5ecb5a7d11615a5bfcb6decbcccc38d9e98bc5) as a separate clean checkout or extracted source archive. Set `WEB` to that directory. This example assumes that the two repositories are in the same parent directory.
 
 ```sh
-WEB=/path/to/santa-tracker-web
+WEB=../santa-tracker-web
 python3 tools/verify-sources.py --web "$WEB"
 ```
 

@@ -31,7 +31,7 @@ Our goal is a maintainable native TV app that can adapt to future seasons. Contr
 
 Use JDK 17 and set `ANDROID_HOME` to your Android SDK directory. The project includes the Gradle 8.7 wrapper and all runtime assets. It uses Android Gradle Plugin 8.5.2 and Kotlin 1.9.24.
 
-Once `develop` is public, use these commands for a fresh checkout with the Android SDK command-line tools installed.
+With the Android SDK command-line tools installed, clone `develop` and install the required SDK packages.
 
 ```sh
 git clone --single-branch --branch develop https://github.com/morimos/santa-tracker-android-tv.git

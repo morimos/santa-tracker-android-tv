@@ -132,6 +132,36 @@ def verify(web):
         clips = [s for s in sources if s.startswith(f"static/audio/{prefix}_") and s.endswith(".mp3")]
         require(len(clips) == 1, f"Expected one Gift Wrapping clip for {label}")
         unchanged[f"res/raw/wrapping_{label}.mp3"] = clips[0]
+    gym = "static/scenes/modvil/img/modules/gym"
+    for layer in ("1", "2"):
+        unchanged[f"assets/dorf/gym_{layer}.json"] = f"{gym}/{layer}.json"
+    for layer, ext in (("0", "png"), ("divider", "svg")):
+        require(f"{gym}/{layer}.{ext}" in sources and f"assets/dorf/gym_{layer}.webp" in outputs,
+                f"Missing Reindeer Gym layer {layer}")
+    for key in ("mercator", "glider", "runner"):
+        unchanged[f"assets/dorf/{key}.json"] = f"static/img/card/{key}.json"
+        unchanged[f"assets/dorf/{key}_preview.png"] = (
+            "prod/images/og/glider.png" if key == "glider" else f"static/img/scenes/{key}_2x.png")
+        for script in ("constants", "game"):
+            require(f"static/scenes/{key}/js/{script}.js" in sources, f"Missing {key} {script}")
+    for name in ("bg-tile-layer1", "bg-tile-layer2", "bg-windows-repeating", "ceiling-repeating"):
+        unchanged[f"assets/runner/{name}.png"] = f"static/scenes/runner/img/{name}.png"
+    require("static/scenes/mercator/js/levels.js" in sources and
+            "assets/mercator/levels.bin" in outputs and "assets/traditions/land.bin" in outputs,
+            "Missing Map Quiz level data or offline map")
+    require("assets/glider/buildings.tsv" in outputs and
+            all(f"assets/glider/hit-house-{i:02d}.webp" in outputs for i in range(1, 25)),
+            "Missing Elf Glider buildings")
+    for group, clips in (
+            ("gym", {"ambience": 14899, "grunt4": 14900, "grunt3": 14901, "grunt2": 14902, "grunt1": 14903}),
+            ("mercator", {"success": 5745, "place": 5746, "pickup": 5747, "nextlevel": 5748}),
+            ("glider", {"wind": 5968, "drop": 5969}),
+            ("runner", {"present": 6064, "jump2": 6065, "jump1": 6066})):
+        ext = "mp3" if group == "gym" else "ogg"
+        for label, number in clips.items():
+            files = [s for s in sources if s.startswith(f"static/audio/{number}_") and s.endswith("." + ext)]
+            require(len(files) == 1, f"Expected one recording for {group} {label}")
+            unchanged[f"res/raw/{group}_{label}.{ext}"] = files[0]
     disco = "static/scenes/modvil/img/modules/disco"
     for layer in ("1", "2"):
         unchanged[f"assets/dorf/disco_{layer}.json"] = f"{disco}/{layer}.json"

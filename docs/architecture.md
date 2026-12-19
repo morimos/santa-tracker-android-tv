@@ -47,6 +47,10 @@ flowchart TD
     Disco --> Boogie["BoogieActivity · dance editor"]
     Disco --> Jam["JamActivity · six-piece band"]
     Disco --> Battle["BattleActivity · rhythm game"]
+    Entry --> Gym["Reindeer Gym cards"]
+    Gym --> MapQuiz["MercatorActivity · offline puzzle"]
+    Gym --> Glider["GliderActivity · gift drops"]
+    Gym --> Runner["RunnerActivity · obstacle course"]
     Entry --> Lab["Science Lab cards"]
     Lab --> Code["CodeLabActivity"]
     Lab --> Gumball["GumballActivity"]
@@ -147,6 +151,16 @@ The eighth room starts loading as the camera reaches the Greenhouse. Two raster 
 **Season of Giving.** [GivingBoard](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/GivingBoard.kt) composes the strokes and outlines for each ornament. The gallery and editor share a [GivingSession](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/GivingActivity.kt) view model for the duration of a visit. Only the explicit save action writes a PNG to the TV's local image collection. The information panel reads the bundled translations.
 
 **Reindeer Racer.** [RacerGame](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/RacerGame.kt) updates the reindeer, reins and sleigh at 60 ticks per second. [RacerTrack](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/RacerTrack.kt) generates the course. The Canvas view draws the cabinet in the center and puts the clock, score and controls on the sides. A tap on Up keeps the throttle engaged so a remote can steer without holding two buttons.
+
+### Reindeer Gym and its three activities
+
+The Disco triggers background loading of the Gym. Both room layers loop at 30 fps while visible. The 16-frame exercise and 72-frame pool animations use the same elapsed clock. The sound cue crosses frame 1 of every third exercise loop. The navigation tests follow all three columns into the Gym, back to the Disco and through the return button.
+
+**Map Quiz.** The importer decodes the Web level data. The game places the outlines over the same Natural Earth data used by Holiday Traditions. Hit testing uses the level geometry so a small difference in the background border cannot block a match. The last level recalculates the outline on the globe as the player moves it. D-pad selection orders pieces along the chosen axis to keep overlapping outlines reachable.
+
+**Elf Glider.** The simulation reads the chimney locations and scores from the building table. Steering and dropping are independent. Gift release follows the animation by 200 ms. The half-second cooldown is measured in game time so holding OK works without relying on Android key repeats.
+
+**Reindeer Runner.** The track and player simulation handle the four speed stages, collisions, platforms and time bonuses. Distinct key presses trigger jumps. Releasing Down ends a slide. A time bonus moves the finish line as well as extending the clock.
 
 ### Christmas Disco and its three activities
 

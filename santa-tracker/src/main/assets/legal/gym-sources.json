@@ -1,0 +1,42 @@
+{
+  "web": "569b9e8837739e4e230c7afdd753fae9d7f60674",
+  "sha256": {
+    "static/scenes/modvil/index.html": "011b7f2f7730fc3d191cf2eb933a3c5af446b963ff355e9a7ddd4f6aa2147164",
+    "static/src/strings/scenes.js": "091215d2f4715fef8e56bdc859ba82e5ae9a3ca395f001aba74c5a39f279f64b",
+    "static/src/elements/santa-card.js": "bc10ed9d6150de0eebd54cfd787eb0033de5cdf444d9511b51c02c345d90377c",
+    "static/scenes/modvil/img/modules/gym/0.png": "6de053451470036d39c76eb99e2ad86f5f69d5be9721be47d324a1c80e4859c8",
+    "static/scenes/modvil/img/modules/gym/1.json": "692ce8a439bb4ee15bc01e40cabd9a804b6b24c8c5f6d0e91935634e5338326c",
+    "static/scenes/modvil/img/modules/gym/2.json": "02556eaa05a488dbbaa73756cf6149f7875047a0d84cbcace3c6b6497f7be54e",
+    "static/scenes/modvil/img/modules/gym/divider.svg": "ab743c024c3eabfc68dfee7b76a0ab0db857a9c05639e868b22a812c2e5659fd",
+    "static/img/card/mercator.json": "7aa7b7a24d74f066778480ac0987bc6f32aae1088f861babf6e12cf40f26c66e",
+    "static/img/scenes/mercator_2x.png": "72cefad5b9e45a32e5534d7c4aea8784bb54dd62de41a74b237d119fb6b68da9",
+    "static/img/card/glider.json": "503973299df61d8a193c7668b48668d6d901dceb71ff75ad63ed2944e1681f43",
+    "prod/images/og/glider.png": "4ae905e3e4c0ce00920f618339bccc947b7d7ff11bed8fdbd8a8049f79c7d86d",
+    "static/img/card/runner.json": "84aa8669990e5d71ff75dd638dff8993632beaccdd168a3c75f417259d309d40",
+    "static/img/scenes/runner_2x.png": "931db0edfe3fd050d2676f89f969bb05ef7c97ebec0d318655268e9ed3d2160b",
+    "static/third_party/lib/klang/config.js": "c96e9754094e25c489cdeda77f8d0a6fe9e0b3c17937bf0f4734253862b49fce",
+    "static/scenes/modvil/animationSoundTriggers.js": "27ce1acaa999fb2aa644d6b3b2ed52948bf967e806af5bfefed6016aed9741ad",
+    "static/audio/14899_212e83a7e4486de51d5d238bf774442e_village_amb_reindeertraining.mp3": "e411a94ace5bf88a5491dbbe15a642ad6af1f727495afe1102f7d0b2381b8da3",
+    "static/audio/14900_1ea365b29a0f85f9c68b82ffb9852247_village_reindeertraining_grunt4.mp3": "7218baf9291887557465eb6b2751338d3949e3ec44385b0cec5f49ff80cd2707",
+    "static/audio/14901_728c2fb6faf9208dcbbe7cca1ef8c7d8_village_reindeertraining_grunt3.mp3": "a256c6fa21b11469c1b51dc8bbe9b7c04ec0dd4a34f3117067a3fdd6459db2d0",
+    "static/audio/14902_8fed1272fecc3e8d19b5501ccfbac053_village_reindeertraining_grunt2.mp3": "8f4e957b17a8c4be2fb8a76075b3bcadcb78866ecb4a2a563e43d3eb26471c7f",
+    "static/audio/14903_a3b04b2617b472025241d3ce728e53d7_village_reindeertraining_grunt1.mp3": "c8c431255002cfe16ad06f5cc1d45689180025ee9fa5bc2baa70ee11a409677c"
+  },
+  "generated": {
+    "assets/dorf/gym_0.webp": "6552db3f118b84aad880c3943e53cd913726d01b7ff2dff89a88e424e981a7ad",
+    "assets/dorf/gym_1.json": "692ce8a439bb4ee15bc01e40cabd9a804b6b24c8c5f6d0e91935634e5338326c",
+    "assets/dorf/gym_2.json": "02556eaa05a488dbbaa73756cf6149f7875047a0d84cbcace3c6b6497f7be54e",
+    "assets/dorf/gym_divider.webp": "9e82dcef8a837d9969d2c303b6502a3f119b54ba4441192d6b91b7d73b895d10",
+    "assets/dorf/mercator.json": "7aa7b7a24d74f066778480ac0987bc6f32aae1088f861babf6e12cf40f26c66e",
+    "assets/dorf/mercator_preview.png": "72cefad5b9e45a32e5534d7c4aea8784bb54dd62de41a74b237d119fb6b68da9",
+    "assets/dorf/glider.json": "503973299df61d8a193c7668b48668d6d901dceb71ff75ad63ed2944e1681f43",
+    "assets/dorf/glider_preview.png": "4ae905e3e4c0ce00920f618339bccc947b7d7ff11bed8fdbd8a8049f79c7d86d",
+    "assets/dorf/runner.json": "84aa8669990e5d71ff75dd638dff8993632beaccdd168a3c75f417259d309d40",
+    "assets/dorf/runner_preview.png": "931db0edfe3fd050d2676f89f969bb05ef7c97ebec0d318655268e9ed3d2160b",
+    "res/raw/gym_ambience.mp3": "e411a94ace5bf88a5491dbbe15a642ad6af1f727495afe1102f7d0b2381b8da3",
+    "res/raw/gym_grunt4.mp3": "7218baf9291887557465eb6b2751338d3949e3ec44385b0cec5f49ff80cd2707",
+    "res/raw/gym_grunt3.mp3": "a256c6fa21b11469c1b51dc8bbe9b7c04ec0dd4a34f3117067a3fdd6459db2d0",
+    "res/raw/gym_grunt2.mp3": "8f4e957b17a8c4be2fb8a76075b3bcadcb78866ecb4a2a563e43d3eb26471c7f",
+    "res/raw/gym_grunt1.mp3": "c8c431255002cfe16ad06f5cc1d45689180025ee9fa5bc2baa70ee11a409677c"
+  }
+}

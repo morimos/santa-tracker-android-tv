@@ -1,4 +1,4 @@
-Weihnachtsdorf TV · Test 0.21.0
+Weihnachtsdorf TV · Test 0.22.0
 Unabhängiges Open-Source-Projekt ohne kommerzielles Ziel.
 Kein offizielles Angebot von Google. Android is a trademark of Google LLC.
 Google, Google Home, Google Sans und Android TV sind Marken von Google LLC.
@@ -62,6 +62,27 @@ Küchenanimation, drei Kartenanimationen, drei Vorschaubilder und die Töne
 und Vorschau für die TV-Fernbedienung angepasst. Quellen und Prüfsummen
 in village-sources.json und languages-sources.json. Es gelten die oben
 genannten Lizenzen des Weihnachtsdorfs.
+
+Rentier-Turnhalle · Google Santa Tracker Web, © 2020 Google LLC.
+static/scenes/modvil/img/modules/gym, static/img/card, static/img/scenes,
+prod/images/og/glider.png, static/src, _messages und static/audio.
+Hintergrund skaliert, Trenner gerastert und beide Animationsschleifen,
+drei Spielkarten sowie fünf Aufnahmen für TV eingebunden. gym-sources.json.
+
+Kartenquiz, Schwebender Wichtel und Rasendes Rentier · Google Santa Tracker Web
+Copyright 2015 Google Inc. All rights reserved. © 2020 Google LLC.
+static/scenes/mercator, glider, runner, _shared, static/third_party/lib/klang,
+_messages und static/audio. Spielregeln und Bedienung für Android TV angepasst.
+Kartenquiz verwendet zehn Level mit Länderumrissen, drei Grafiken und vier
+Tonaufnahmen. Die lokale Hintergrundkarte stammt aus Natural Earth (Public
+Domain). Beim Schwebenden Wichtel wurden 48 Grafiken und die Gebäude für TV
+aufbereitet und zwei Aufnahmen übernommen. Für Rasendes Rentier wurden 63
+Vektorbilder gerastert, Effekte zugeschnitten oder skaliert, vier PNGs und
+drei Aufnahmen übernommen. Prüfsummen in mercator-sources.json,
+glider-sources.json und runner-sources.json.
+
+Für diese vier Bereiche gelten CC BY 4.0 für Bilder und Ton sowie Apache 2.0
+für die übrigen Google-Dateien.
 
 Weihnachts-Disco · Google Santa Tracker Web, © 2020 Google LLC.
 static/scenes/modvil/img/modules/disco, static/img/card, static/img/scenes,

@@ -28,11 +28,12 @@ Start on *Spielen*. The focus outline tells you what OK will open. On a fresh la
 | Gewächshaus | Wichtel-Jetpack | Such den Weihnachtsmann | Pinguin gib Acht |
 | Geschenkepackerei | Wichtel auf der Piste | Zeit des Gebens | Rentierrennen |
 | Weihnachts-Disco | Code-Boogie | Wichtel-Wunschkonzert | Verpackungskünstler |
+| Rentier-Turnhalle | Kartenquiz | Schwebender Wichtel | Rasendes Rentier |
 
 | Button | Action |
 | --- | --- |
 | OK on *Spielen* | Start Bimmelbahnfahrt. |
-| Down | Move through the cinema, station, science lab, toy workshop, Christmas kitchen, Reindeer Daycare, Greenhouse, Gift Wrapping and Christmas Disco. The return button is below the Disco. |
+| Down | Move through the cinema, station, science lab, toy workshop, Christmas kitchen, Reindeer Daycare, Greenhouse, Gift Wrapping, Christmas Disco and Reindeer Gym. The return button is below the Gym. |
 | Up | Move to the previous section in the selected column. From *Spielen*, go up to *Menü*. Right selects sound and then the countdown. |
 | Left or Right | Move between adjacent cards. The focus stops at the outer edges. At the entrance, Left reaches *Leitfaden für Familien* and Right reaches the featured card. |
 | OK on the speaker | Toggle village sound. Sound starts muted and the app remembers the choice locally. |
@@ -189,7 +190,7 @@ The countdown starts when the sleigh crosses the starting line. Collect gifts an
 
 ## Weihnachts-Disco (Christmas Disco)
 
-From *Spielen*, press Down nine times. Elf Jamband is in the middle, Code Boogie on the left and Wrap Battle on the right. Choose a card with Left or Right and press OK. The village menu also lists the room and all three activities. Up or Back returns to Gift Wrapping in the same column. Down selects *Zum Dorfanfang*. OK there returns to *Spielen*. Up or Back restores the last Disco card.
+From *Spielen*, press Down nine times. Elf Jamband is in the middle, Code Boogie on the left and Wrap Battle on the right. Choose a card with Left or Right and press OK. The village menu also lists the room and all three activities. Up or Back returns to Gift Wrapping in the same column. Down moves to the same column in the Reindeer Gym.
 
 ## Code Boogie
 
@@ -213,6 +214,24 @@ Select a musician with OK to move it. OK on an occupied spot swaps the musicians
 Start with OK. As the notes reach the target line, press the matching D-pad arrow. Hold it for a long note and release at the end of the tail. For **two arrows at once**, press **OK once**. This applies to all 15 pairs in the last two stages. The four music tracks run at 80, 87, 110 and 140 beats per minute. Accurate hits fill the power meter for Mega mode.
 
 Back pauses play. Choose with Up and Down and confirm with OK. Restart returns to the first stage. Back from the title or results returns to the Disco.
+
+## Rentier-Turnhalle (Reindeer Gym)
+
+Move down ten times from *Spielen* to reach *Schwebender Wichtel*. Use Left or Right to switch cards and OK to open one. Up or Back returns to the Disco in the same column. Down selects *Zum Dorfanfang*. From there OK goes to *Spielen* and Up or Back restores the last Gym card.
+
+In all three games, press OK on the title screen to start. Back opens the pause menu during play, except when carrying a country. Choose resume, restart, sound or return to the Gym with the arrows and OK. Back at the title or results returns to the same card.
+
+## Map Quiz
+
+Select an outline with the arrows. OK picks it up. Tap a direction for a small step or hold it to move faster. Press OK to drop the piece. It locks into place when the outline fits the target. Back while carrying cancels the move. A second Back pauses. In the last round, a country's apparent size and shape change as it moves north or south.
+
+## Elf Glider
+
+Hold an arrow to steer. Release it and tap OK to drop a gift into a chimney. The glider keeps moving briefly, so you can switch between steering and dropping on remotes that send only one key at a time. Hold OK for another drop every half second. Aim slightly ahead to allow for the release delay and fall. Collect clocks to extend the flight and avoid obstacles as the town speeds up.
+
+## Reindeer Runner
+
+The reindeer runs automatically. Press Up or OK to jump. Release and press again while airborne for a second jump. Hold Down on the ground to slide under an obstacle or press Down in the air to descend faster. Collect gifts and treats for points. Clocks extend the race and magnets draw in collectibles.
 
 ## Holiday Traditions
 

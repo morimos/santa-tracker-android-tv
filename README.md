@@ -6,7 +6,7 @@ Christmas Village TV is an independent, unofficial, non-commercial community for
 
 ## Choose a language
 
-Version `0.21.0` on `develop` opens the **Christmas Disco**. Program a dance, put together an elf band or wrap presents to the beat. The village now has nine sections and 24 playable activities. The app includes **46 language variants**. On first launch it follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
+Version `0.22.0` on `develop` opens the **Reindeer Gym**. Fit countries onto a map, drop presents down chimneys or jump over obstacles on a timed run. The village now has ten sections and 27 playable activities. The app includes **46 language variants**. On first launch it follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
 
 From **Play**, press **Up** and **OK** to open the village menu. Choose the first item, **Language**. Use **Up / Down** to move one row or **Left / Right** to skip five. **OK** saves the choice on this TV. **Back** cancels. The first row, **Use TV language**, restores automatic selection. See [Contributing translations](docs/translations.md) to improve a label or remote hint.
 
@@ -49,6 +49,10 @@ From **Play**, press **Up** and **OK** to open the village menu. Choose the firs
 | [Code Boogie](docs/remote.md#code-boogie) | Down nine times, Left, OK | Watch the teacher and arrange dance blocks or make a freestyle routine. |
 | [Elf Jamband](docs/remote.md#elf-jamband) | Down nine times, OK | Pick up an instrument with OK and place it on one of six spots. |
 | [Wrap Battle](docs/remote.md#wrap-battle) | Down nine times, Right, OK | Tap or hold the matching arrow. Press OK once for a pair. |
+| [Reindeer Gym](docs/remote.md#rentier-turnhalle-reindeer-gym) | Down ten times or choose it from the menu | Left and Right select one of the three games. |
+| [Map Quiz](docs/remote.md#map-quiz) | Down ten times, Left, OK | Pick up a country with OK, move it with the arrows and press OK to place it. |
+| [Elf Glider](docs/remote.md#elf-glider) | Down ten times, OK | Steer with the arrows. Tap OK to drop a gift or hold it for repeated drops. |
+| [Reindeer Runner](docs/remote.md#reindeer-runner) | Down ten times, Right, OK | Press Up or OK once or twice to jump. Hold Down to slide. |
 
 In *Code Lab*, use OK to pick up and place puzzle pieces. In the first maze, add a block with OK, then press Right twice and OK to run the program. The [Code Lab controls](docs/remote.md#code-labor-code-lab) explain how to edit a loop or correct a jump. Leaving the game ends the session.
 
@@ -73,6 +77,8 @@ Santa Search uses local, tiled illustrations and draws only the six selected hid
 Elf Ski uses OpenGL ES 2.0 and remote instructions in place of the tutorial video. Season of Giving shows organization names and background information offline. It saves a 1920 × 1080 wallpaper on request. The Web links and print workflow are omitted. Reindeer Racer keeps the throttle engaged so a single D-pad can steer at speed.
 
 The Disco works offline. Code Boogie and Elf Jamband omit online sharing. Wrap Battle places the four lanes in the middle of the TV screen. A single OK press replaces each two-direction chord. Timing can vary with the TV, audio output and remote.
+
+Map Quiz draws the existing Natural Earth map offline. Borders can differ slightly from Google Maps. Both the pieces and their targets use the same Web level outlines. No map tiles, API keys or online services are required.
 
 The countdown uses the TV clock. On 24 December at 10:00 UTC, the English greeting changes to *Have a good trip!* for 25 hours, then to *Happy Holidays!* until the new year in UTC. There is no live map or route service yet.
 

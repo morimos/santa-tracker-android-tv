@@ -29,9 +29,11 @@ internal const val WRAPPING = GREENHOUSE_END
 internal const val WRAPPING_END = WRAPPING + MODULE_HEIGHT + DIVIDER_HEIGHT
 internal const val DISCO = WRAPPING_END
 internal const val DISCO_END = DISCO + MODULE_HEIGHT + DIVIDER_HEIGHT
+internal const val GYM = DISCO_END
+internal const val GYM_END = GYM + MODULE_HEIGHT + DIVIDER_HEIGHT
 // Leave enough room to scroll the last card row completely above the return view.
 internal const val FOOTER_HEIGHT = 288
-internal const val RETURN_Y = DISCO_END + FOOTER_HEIGHT / 2
+internal const val RETURN_Y = GYM_END + FOOTER_HEIGHT / 2
 
 internal enum class Way { LEFT, RIGHT, UP, DOWN }
 internal enum class Stop(val labelKey:String, val asset:String = "") {
@@ -64,6 +66,9 @@ internal enum class Stop(val labelKey:String, val asset:String = "") {
     BOOGIE("scene_codeboogie","codeboogie"),
     JAM("scene_jamband","jamband"),
     BATTLE("scene_wrap","wrapbattle"),
+    MERCATOR("scene_mercator","mercator"),
+    GLIDER("scene_glider","glider"),
+    RUNNER("scene_runner","runner"),
     TOP("top")
 }
 internal val films = listOf(Stop.LIGHT, Stop.LOG, Stop.PENGUIN)
@@ -75,7 +80,8 @@ internal val nurseryCards = listOf(Stop.SKETCH, Stop.CANVAS, Stop.SNOWBOX)
 internal val greenhouseCards = listOf(Stop.JETPACK, Stop.SEARCH, Stop.DASH)
 internal val wrappingCards = listOf(Stop.SKI, Stop.GIVING, Stop.RACER)
 internal val discoCards = listOf(Stop.BOOGIE, Stop.JAM, Stop.BATTLE)
-internal val animatedCards = listOf(Stop.SELFIE, Stop.ELF) + scienceCards + workshopCards + kitchenCards + nurseryCards + greenhouseCards + wrappingCards + discoCards
+internal val gymCards = listOf(Stop.MERCATOR, Stop.GLIDER, Stop.RUNNER)
+internal val animatedCards = listOf(Stop.SELFIE, Stop.ELF) + scienceCards + workshopCards + kitchenCards + nurseryCards + greenhouseCards + wrappingCards + discoCards + gymCards
 
 internal const val CARD_WIDTH = 416
 internal const val CARD_HEIGHT = 312
@@ -106,7 +112,9 @@ internal val villageSections = listOf(
     VillageSection("greenhouse", greenhouseCards, GREENHOUSE + 110, 340, -38),
     VillageSection("wrapping", wrappingCards, WRAPPING + 302, 308, -24),
     // Leave the DJ and the dancers visible below the centre card.
-    VillageSection("disco", discoCards, DISCO - DIVIDER_HEIGHT, 314, -42)
+    VillageSection("disco", discoCards, DISCO - DIVIDER_HEIGHT, 314, -42),
+    // Keep the pool and the exercising reindeer above the card row.
+    VillageSection("gym", gymCards, GYM - DIVIDER_HEIGHT, 653, -10)
 )
 
 private val rows = buildMap {
@@ -171,7 +179,7 @@ internal class VillageModel(
 
     fun camera(): Float = when (page) {
         0 -> 0f
-        Stop.TOP.row -> (DISCO_END + FOOTER_HEIGHT - VH).toFloat()
+        Stop.TOP.row -> (GYM_END + FOOTER_HEIGHT - VH).toFloat()
         else -> villageSections[page - 1].cameraY.toFloat()
     }
 }
@@ -257,6 +265,19 @@ internal class GreenhouseSwing {
         return true
     }
 }
+
+internal fun gymProgress(camera: Float) =
+    scrollProgress(camera, GYM.toFloat(), (GYM_END - GYM).toFloat())
+
+// Both gym layers loop at 30 fps. Avoid rounding a frame to an integer millisecond.
+internal fun gymLoopProgress(ms: Long, frames: Int): Float {
+    val span = frames * 1000L
+    return (ms * 30L % span).toFloat() / span
+}
+
+// The Web sound group plays on frame 1 of every third 16-frame push-up.
+internal fun gymPushUp(before: Long, now: Long): Boolean =
+    (before * 30L + 47000L) / 48000L != (now * 30L + 47000L) / 48000L
 
 internal fun discoProgress(camera: Float) =
     scrollProgress(camera, DISCO.toFloat(), (DISCO_END - DISCO).toFloat())

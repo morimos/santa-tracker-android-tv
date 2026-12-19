@@ -6,21 +6,6 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class DiscoTest {
-    @Test fun footerRemembersEveryColumnAndDoesNotOverlapTheLastRow() {
-        val row = villageSections.last()
-        assertEquals(discoCards, row.cards)
-        for ((col, card) in discoCards.withIndex()) {
-            val m = VillageModel().apply { select(card) }
-            m.select(m.move(Way.DOWN))
-            assertEquals(Stop.TOP, m.focus)
-            assertEquals(card, m.move(Way.UP))
-            assertEquals(card, m.back())
-            for (way in listOf(Way.LEFT, Way.RIGHT, Way.DOWN)) assertEquals(Stop.TOP, m.move(way))
-            assertEquals((DISCO_END + FOOTER_HEIGHT).toFloat(), m.camera() + VH, 0f)
-            assertTrue(row.centerY(col) + (CARD_HEIGHT / 2 + 12) * CARD_FOCUS_SCALE < m.camera())
-        }
-    }
-
     @Test fun ninePressesReachJamAndEveryCardRestoresItsColumn() {
         val m = VillageModel()
         repeat(9) { m.select(m.move(Way.DOWN)) }

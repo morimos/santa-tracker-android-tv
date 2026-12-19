@@ -13,6 +13,9 @@
         <activity android:name=".village.BoogieActivity" android:exported="false"/>
         <activity android:name=".village.JamActivity" android:exported="false"/>
         <activity android:name=".village.BattleActivity" android:exported="false"/>
+        <activity android:name=".village.MercatorActivity" android:exported="false"/>
+        <activity android:name=".village.GliderActivity" android:exported="false"/>
+        <activity android:name=".village.RunnerActivity" android:exported="false"/>
         <activity android:name=".village.SkiActivity" android:exported="false"/>
         <activity android:name=".village.GivingActivity" android:exported="false"/>
         <activity android:name=".village.RacerActivity" android:exported="false"/>

@@ -70,6 +70,10 @@ node tools/import-disco.cjs "$WEB"
 node tools/import-codeboogie.cjs "$WEB"
 node tools/import-jamband.cjs "$WEB"
 node tools/import-wrapbattle.cjs "$WEB"
+node tools/import-gym.cjs "$WEB"
+node tools/import-mercator.cjs "$WEB"
+node tools/import-glider.cjs "$WEB"
+node tools/import-runner.cjs "$WEB"
 node tools/import-speedsketch.cjs "$WEB"
 node tools/import-santascanvas.cjs "$WEB"
 node tools/import-snowbox.cjs "$WEB"
@@ -116,6 +120,10 @@ Only a map regeneration needs the Natural Earth download above. An existing copy
 | [Code Boogie](../tools/import-codeboogie.cjs) | Extracts nine dances, packs 101 images into a WebP atlas and copies 22 Ogg files. |
 | [Elf Jamband](../tools/import-jamband.cjs) | Samples the stage and instrument animations at 30 fps from the local styles with Playwright and Sass. Packs 77 images, 20 musical parts, ten previews and the crowd recording. |
 | [Wrap Battle](../tools/import-wrapbattle.cjs) | Converts the charts to 341 notes across four songs, samples 18 character sheets, rasterizes 14 SVGs and packages the scene graphics and 41 Ogg files. |
+| [Reindeer Gym](../tools/import-gym.cjs) | Scales the desktop room, tiles the divider and checks the two loops, three animated cards and five recordings. Elf Glider uses the Web social preview from `prod/images/og/glider.png` because its 2x scene preview is absent. |
+| [Map Quiz](../tools/import-mercator.cjs) | Packs the ten original level definitions, 118 distinct countries, three graphics and four effects. Uses the existing Natural Earth `land.bin` without fetching tiles. Regenerate the language packs if the country list changes. |
+| [Elf Glider](../tools/import-glider.cjs) | Exports 48 graphics, the 26 building and tree entries and the wind and gift recordings. |
+| [Reindeer Runner](../tools/import-runner.cjs) | Keeps four PNG files, converts 63 vector images to WebP and copies three Ogg recordings. |
 | [Quick Draw](../tools/import-speedsketch.cjs) | Verifies four rounds, 30 seconds and 31 distinct prompts. Rasterizes reference SVGs and scene sprites and extracts the marker sound. The language importer reads the same prompts. No recognition endpoint or service credentials are bundled. |
 | [Santa’s Canvas](../tools/import-santascanvas.cjs) | Packs 755 WebP frames, a byte-offset index, 20 colors, 258 tool entries and the spray settings. Copies 32 Ogg recordings. Regenerate the binary and both TSV files together. |
 | [Snowbox](../tools/import-snowbox.cjs) | Converts 13 OBJ models to triangle buffers for OpenGL ES and copies 17 images and 11 recordings. The importer runs without a browser. |

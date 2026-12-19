@@ -2,7 +2,7 @@
 
 [Overview](../README.md) · [Remote controls](remote.md) · [Architecture](architecture.md) · [Source and license notes](../LICENSES.md)
 
-The village and its 24 activities, including the storybook and Christmas Disco games, work offline along with the countdown. The TV's first language is used by default. From *Play*, press **Up**, **OK**, then **OK** on the first menu entry to pick a language. The first row restores automatic selection. See [Change the language](remote.md#change-the-language) for the controls.
+The village and its 27 activities, including the storybook and Reindeer Gym games, work offline along with the countdown. The TV's first language is used by default. From *Play*, press **Up**, **OK**, then **OK** on the first menu entry to pick a language. The first row restores automatic selection. See [Change the language](remote.md#change-the-language) for the controls.
 
 ## Choose the right source
 
@@ -15,6 +15,8 @@ Snowball Storm keeps five original `snowball_` messages from each language catal
 Elf Express keeps all 27 original `elfexpress_` messages in each pack. The TV uses `express_nav`, `express_sort` and `express_ten` for controller instructions and the recycling limit. The shared templates combine localized button names with arrows and icons. To change the wording for a language, override those keys in its TV dictionary. Keep the two named fields in the original sleigh counter intact.
 
 The German launcher name, TV banner and the original language of the legal notices stay fixed. Artwork and sound are shared across languages.
+
+Reindeer Gym uses `scene_mercator`, `scene_glider` and `scene_runner`. Edit the room name `gym` and verbs `gym_fly` and `gym_slide` in the TV dictionaries. Check `mercator_controls`, `mercator_move`, `glider_controls` and `runner_controls` in the family guide and games. Map Quiz imports the 117 country labels from the Web page. Mongolia and South Africa use `trivia_hard_009_answer2` and `trivia_beginner_095_answer1` from the same message catalogs because the page omits their labels.
 
 The Christmas Disco uses `scene_codeboogie`, `scene_jamband` and `scene_wrap`. The last key names the Web scene `wrapbattle`. Keep the TV room name `disco` separate from the Android game title `scene_android_dancer`. Check the short instructions `boogie_controls`, `jam_controls`, `battle_controls` and the return label `back_disco`. Explain that a pair of arrows uses one OK press. The dance feedback retains the Google placeholders `{{ideal}}`, `{{best}}` and `{{idealius}}` where present. Five languages express the hint without a count. The TV version omits online sharing prompts.
 

@@ -56,6 +56,11 @@ internal class DorfArt(private val ctx: Context) {
         for (file in listOf("toymaking_0.webp", "toymaking_4.webp", "toy_divider.webp")) load(file)
     }
 
+    fun prepareNursery() {
+        load("nursery_0.webp")
+        load("nursery_divider.webp")
+    }
+
     fun prepareKitchen() {
         for (layer in listOf("0", "2", "4", "divider")) load("kitchen_$layer.webp")
     }

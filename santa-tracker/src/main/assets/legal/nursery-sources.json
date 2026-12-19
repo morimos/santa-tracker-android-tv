@@ -1,0 +1,35 @@
+{
+  "web": "569b9e8837739e4e230c7afdd753fae9d7f60674",
+  "sha256": {
+    "static/scenes/modvil/index.html": "011b7f2f7730fc3d191cf2eb933a3c5af446b963ff355e9a7ddd4f6aa2147164",
+    "static/scenes/modvil/animationSoundTriggers.js": "27ce1acaa999fb2aa644d6b3b2ed52948bf967e806af5bfefed6016aed9741ad",
+    "static/src/strings/scenes.js": "091215d2f4715fef8e56bdc859ba82e5ae9a3ca395f001aba74c5a39f279f64b",
+    "static/src/elements/santa-card.js": "bc10ed9d6150de0eebd54cfd787eb0033de5cdf444d9511b51c02c345d90377c",
+    "static/scenes/modvil/img/modules/nursery/0.png": "8c3c208f7b0eea5c30418fb5d9ddabb71482565322de0febcf52cf1cd370cf5e",
+    "static/scenes/modvil/img/modules/nursery/divider.svg": "2bc9acd75b956782fedd4b0f8cdbdab3fb53acf380f4683d86f415f92ddd7728",
+    "static/scenes/modvil/img/modules/nursery/1.json": "27bbbf6efc8bf9ec0bf93269aac2a9e943d7eae2ac84a3e93f11b8ca0b61d684",
+    "static/scenes/modvil/img/modules/nursery/3.json": "72e79d4b4150c95409ac8a88e5de8910f662f645ced8acd1b24706c8ff364293",
+    "static/img/card/speedsketch.json": "c1c10563388b98ac3b068b3e8395ba14944245b9c666b0bc631aed7e72c5a197",
+    "static/img/scenes/speedsketch_2x.png": "8023ef7d5dec5a52d51cd43a681d1c160f642831b5486cc0859f7d6ad707a971",
+    "static/img/card/santascanvas.json": "2230daea1bcc2e26b4b9873f760704e0beb1695fad6d99dbc06df0767f4a6545",
+    "static/img/scenes/santascanvas_2x.png": "b5ae201d4d511c082923d5a5eede2346f0be686b912d451965e5cf0540611a53",
+    "static/img/card/snowbox.json": "a3ec916970d4d1ad192442b9f70aac4c7bd2e7616fd6788161dda2fe4173f707",
+    "static/img/scenes/snowbox_2x.png": "c3577c3501b48b319d95361e8f94c741fd2e3102215538546e22ef7daad7460e",
+    "static/audio/14812_66540c8d3cad35552db89307285a2e61_village_reindeerdaycare_amb_r1.mp3": "f656836d1eaf394c9795e4a66a5ef831b04cd5a7b319b27fe57b468593ce1be3",
+    "static/audio/14813_9919be90da8b1b46faa07536e127b23e_village_reindeerdaycare_clap.mp3": "3f03563c6538e56a1f5d9973eb7ccd42c3fe5f19247e70d9baf9dfb55134b38d"
+  },
+  "generated": {
+    "assets/dorf/nursery_0.webp": "d55084d74af2acd1d76fb08c176ff56a3cb4ce40de1ed040bed732b2f31a98f4",
+    "assets/dorf/nursery_divider.webp": "b787443df13c14bc95da7aa7cf55bc831d1bcef59b05924b48ba58060c313fd6",
+    "assets/dorf/nursery_1.json": "27bbbf6efc8bf9ec0bf93269aac2a9e943d7eae2ac84a3e93f11b8ca0b61d684",
+    "assets/dorf/nursery_3.json": "72e79d4b4150c95409ac8a88e5de8910f662f645ced8acd1b24706c8ff364293",
+    "assets/dorf/speedsketch.json": "c1c10563388b98ac3b068b3e8395ba14944245b9c666b0bc631aed7e72c5a197",
+    "assets/dorf/speedsketch_preview.png": "8023ef7d5dec5a52d51cd43a681d1c160f642831b5486cc0859f7d6ad707a971",
+    "assets/dorf/santascanvas.json": "2230daea1bcc2e26b4b9873f760704e0beb1695fad6d99dbc06df0767f4a6545",
+    "assets/dorf/santascanvas_preview.png": "b5ae201d4d511c082923d5a5eede2346f0be686b912d451965e5cf0540611a53",
+    "assets/dorf/snowbox.json": "a3ec916970d4d1ad192442b9f70aac4c7bd2e7616fd6788161dda2fe4173f707",
+    "assets/dorf/snowbox_preview.png": "c3577c3501b48b319d95361e8f94c741fd2e3102215538546e22ef7daad7460e",
+    "res/raw/nursery_ambience.mp3": "f656836d1eaf394c9795e4a66a5ef831b04cd5a7b319b27fe57b468593ce1be3",
+    "res/raw/nursery_clap.mp3": "3f03563c6538e56a1f5d9973eb7ccd42c3fe5f19247e70d9baf9dfb55134b38d"
+  }
+}

@@ -24,11 +24,12 @@ Start on *Spielen*. The focus outline tells you what OK will open. On a fresh la
 | Forschungslabor | Code-Labor | Lolli-Flipper | Bimmelbahnfahrt |
 | Spielzeugwerkstatt | Geschenkeautomat | Wichtel-Express | Schneeballsturm |
 | Weihnachtsküche | Weihnachtstraditionen aus aller Welt | Übersetzungen | In der Weihnachtswerkstatt |
+| Rentierkindergarten | Flugs gezeichnet | Die Leinwand des Weihnachtsmanns | Schneebox |
 
 | Button | Action |
 | --- | --- |
 | OK on *Spielen* | Start Bimmelbahnfahrt. |
-| Down | Move through the cinema, station, science lab, toy workshop and Christmas kitchen. The return button is below the kitchen. |
+| Down | Move through the cinema, station, science lab, toy workshop, Christmas kitchen and Reindeer Daycare. The return button is below the daycare. |
 | Up | Move to the previous section in the selected column. From *Spielen*, go up to *Menü*. Right selects sound and then the countdown. |
 | Left or Right | Move between adjacent cards. The focus stops at the outer edges. At the entrance, Left reaches *Leitfaden für Familien* and Right reaches the featured card. |
 | OK on the speaker | Toggle village sound. Sound starts muted and the app remembers the choice locally. |
@@ -72,7 +73,47 @@ From *Spielen* on a fresh start, press Down five times to select *Übersetzungen
 | OK on the middle card | Open Translations with Play selected. |
 | OK on the right card | Choose one or two players in Build & Bolt. |
 | Up or Back on a card | Return to the workshop in the selected column. |
-| Down on a card | Select *Zum Dorfanfang*. OK returns to *Spielen*. Up or Back restores the kitchen card. Left and Right leave the button selected. |
+| Down on a card | Move to Reindeer Daycare in the same column. |
+
+## Rentierkindergarten (Reindeer Daycare)
+
+From *Spielen*, press Down six times. The centre card opens Santa’s Canvas. Left selects Quick Draw and Right from the centre selects Snowbox. Press OK to enter. The menu provides shortcuts to the room and each card. Up or Back returns to the kitchen in the same column. Down moves to *Zum Dorfanfang*. OK there returns to *Spielen*. Up or Back restores your daycare selection.
+
+## Quick Draw
+
+Press OK to begin, then OK on the prompt to start the 30-second clock. The game draws four different prompts from a set of 31. The robot's guesses appear in the speech bubble. Turning on sound also enables speech if an appropriate offline voice is installed.
+
+| Where | Button | Action |
+| --- | --- | --- |
+| Drawing | Arrows | Move the cursor. Hold to move faster. |
+| Drawing | OK | Toggle the pen. Lift it to start a separate stroke. |
+| Drawing | Back | Pause the clock. Select Resume, Clear, Restart, Sound or return to Reindeer Daycare. |
+| Results | Up, Left / Right, OK | Select a drawing and compare it with the original illustration. Use Left / Right to browse and OK or Back to close the comparison. |
+| Results | Down, OK / Back | Choose Play Again or return to the village with Back. |
+
+## Santa's Canvas
+
+| Where | Button | Action |
+| --- | --- | --- |
+| Categories | Up / Down, OK | Choose pens, stamps, sprays, rollers, shapes, stickers, backgrounds or the eraser. |
+| Tools | Arrows, OK | Select a tool or apply a background. Back returns to categories. |
+| Drawing | Arrows, OK | Move the cursor. Toggle continuous tools with OK or press once to stamp an item. Back finishes the stroke and returns to the tools. |
+| Categories | Left | Open the action column. A Menu key also opens it from the drawing. |
+| Actions | Up / Down, OK | Change color, size or rotation, undo, redo, toggle snow, save, clear, toggle sound or exit. Back cancels a picker. |
+| Categories | Back | Return to Reindeer Daycare. Confirm before discarding unsaved edits. |
+
+Save writes a JPEG to `Pictures/Weihnachtsdorf` on the TV. This is a flattened picture. To keep editing, stay on the canvas.
+
+## Snowbox
+
+| Where | Button | Action |
+| --- | --- | --- |
+| Palette | Left / Right, OK | Pick a cube, tree, gift, snowman, arch, sphere, pyramid or prism. |
+| Placement | Arrows, OK | Move the preview, then drop the object. Back cancels. |
+| Palette | Up | Select an existing piece with Left / Right and press OK. |
+| Edit | Arrows, OK | Move, turn, recolor, resize or delete a piece. Confirm changes with OK. Back leaves the current step. |
+| Palette | Down | Choose Camera, Zoom or GIF. Use the arrows and OK to adjust the view. GIF saves a rotating view in `Pictures/Weihnachtsdorf`. |
+| Palette | Back | Pause, resume, start over, change sound or return to the same village card. |
 
 ## Holiday Traditions
 

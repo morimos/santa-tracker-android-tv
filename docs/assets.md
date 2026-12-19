@@ -57,6 +57,10 @@ npm install --prefix "$TOOLS" --no-audit --no-fund --ignore-scripts \
 export NODE_PATH="$TOOLS/node_modules"
 "$TOOLS/node_modules/.bin/playwright" install chromium
 node tools/import-village.cjs "$WEB"
+node tools/import-nursery.cjs "$WEB"
+node tools/import-speedsketch.cjs "$WEB"
+node tools/import-santascanvas.cjs "$WEB"
+node tools/import-snowbox.cjs "$WEB"
 curl -fL 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/geojson/ne_50m_admin_0_countries.geojson' \
   -o "$TOOLS/ne_50m_admin_0_countries.geojson"
 node tools/import-traditions.cjs "$WEB" "$TOOLS/ne_50m_admin_0_countries.geojson"
@@ -87,6 +91,10 @@ Only a map regeneration needs the Natural Earth download above. An existing copy
 | [Science Lab](../tools/import-village.cjs) | The same village import rasterizes the lab and divider SVGs. It copies two Lottie layers, three card animations, two preview images and the drop and ambience clips unchanged. The verifier compares those nine files with their source digests. |
 | [Toy Workshop](../tools/import-village.cjs) | Combines layers 0 and 1, keeps scroll layer 2 and draws layer 4 above the cards. The importer checks that the cropped foreground rows are transparent. The verifier checks the unmodified scroll animation, three card animations, three preview images and five MP3 clips against their originals. |
 | [Christmas kitchen](../tools/import-village.cjs) | Scales desktop layers 0, 2 and 4 and verifies that the rows omitted from layers 2 and 4 are transparent. Checks the desktop layer order, card order and title mapping. The verifier compares the room loop, three card animations, three preview images and two MP3 clips against the pinned source. |
+| [Reindeer Daycare](../tools/import-nursery.cjs) | Checks card order, frame counts and dimensions. Converts the desktop background and tiled divider to WebP. Preserves the two Lottie layers, card animations, previews and original recordings 14812 and 14813. |
+| [Quick Draw](../tools/import-speedsketch.cjs) | Verifies four rounds, 30 seconds and 31 distinct prompts. Rasterizes reference SVGs and scene sprites and extracts the marker sound. The language importer reads the same prompts. No recognition endpoint or service credentials are bundled. |
+| [Santa’s Canvas](../tools/import-santascanvas.cjs) | Packs 755 WebP frames, a byte-offset index, 20 colors, 258 tool entries and the spray settings. Copies 32 Ogg recordings. Regenerate the binary and both TSV files together. |
+| [Snowbox](../tools/import-snowbox.cjs) | Converts 13 OBJ models to triangle buffers for OpenGL ES and copies 17 images and 11 recordings. The importer runs without a browser. |
 | [Holiday Traditions](../tools/import-traditions.cjs) | Extracts Google's 20 markers, viewports, sprite indices and reading order. Copies the 20 illustrations and two pin strips, rasterizes four SVGs and checks both shared audio files. Encodes Natural Earth polygons as projected rings in `land.bin`. Regenerate country names, stories and controls with the language importer. |
 | [Translations](../tools/import-translations.cjs) | Reads the two HTML language lists and four phrase objects as data. Renders the room, elves, eyes, desk, speaker, lights, waves, controls and Elvish symbols from SVG. Copies the four referenced Ogg recordings and checks the shared music. Regenerate the interface labels separately with the language importer. See the [manifest](../santa-tracker/src/main/assets/legal/translations-sources.json). |
 | [Build & Bolt](../tools/import-buildandbolt.cjs) | Parses the ten level definitions as data and records the boards, timers, movement tracks and fence edges in [levels.txt](../santa-tracker/src/main/assets/bolt/levels.txt). Rasterizes 97 SVGs. Keeps nine Lottie files, five platform PNGs and 29 Ogg recordings intact. The [manifest](../santa-tracker/src/main/assets/legal/buildandbolt-sources.json) also records the original scene logic and Klang configuration. |

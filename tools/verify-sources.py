@@ -91,6 +91,19 @@ def verify(web):
         clips = [s for s in sources if s.startswith(f"static/audio/{prefix}_") and s.endswith(".mp3")]
         require(len(clips) == 1, f"Expected one kitchen clip for {suffix}")
         unchanged[f"res/raw/kitchen_{suffix}.mp3"] = clips[0]
+    nursery = "static/scenes/modvil/img/modules/nursery"
+    for layer in ("1", "3"):
+        unchanged[f"assets/dorf/nursery_{layer}.json"] = f"{nursery}/{layer}.json"
+    for layer, ext in (("0", "png"), ("divider", "svg")):
+        require(f"{nursery}/{layer}.{ext}" in sources and f"assets/dorf/nursery_{layer}.webp" in outputs,
+                f"Missing nursery layer {layer}")
+    for key in ("speedsketch", "santascanvas", "snowbox"):
+        unchanged[f"assets/dorf/{key}.json"] = f"static/img/card/{key}.json"
+        unchanged[f"assets/dorf/{key}_preview.png"] = f"static/img/scenes/{key}_2x.png"
+    for label, prefix in (("ambience", 14812), ("clap", 14813)):
+        clips = [s for s in sources if s.startswith(f"static/audio/{prefix}_") and s.endswith(".mp3")]
+        require(len(clips) == 1, f"Expected one nursery clip for {label}")
+        unchanged[f"res/raw/nursery_{label}.mp3"] = clips[0]
     translations = "static/scenes/translations/"
     queries = {item.get(android + "name") for item in manifest.findall("./queries/intent/action")}
     require("android.intent.action.TTS_SERVICE" in queries, "Missing offline voice service query")

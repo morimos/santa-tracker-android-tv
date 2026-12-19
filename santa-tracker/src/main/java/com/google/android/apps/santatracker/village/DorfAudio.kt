@@ -24,6 +24,8 @@ internal class DorfAudio(context:Context) : AutoCloseable {
     private val scienceLoop = RoomLoop(R.raw.science_ambience)
     private val toyLoop = RoomLoop(R.raw.toy_ambience)
     private val kitchenLoop = RoomLoop(R.raw.kitchen_ambience)
+    private val nurseryLoop = RoomLoop(R.raw.nursery_ambience)
+    private val clap = pool.load(app, R.raw.nursery_clap, 1)
     private val fire = pool.load(app, R.raw.kitchen_fire, 1)
     private val snowman = pool.load(app, R.raw.toy_snowman, 1)
     private val jumps = intArrayOf(R.raw.toy_jump1, R.raw.toy_jump2, R.raw.toy_jump3)
@@ -68,6 +70,7 @@ internal class DorfAudio(context:Context) : AutoCloseable {
             science(0f, false)
             workshop(0f, 0)
             kitchen(0f, false)
+            nursery(0f, false)
             pool.autoPause()
         }
     }
@@ -93,6 +96,11 @@ internal class DorfAudio(context:Context) : AutoCloseable {
     fun kitchen(gain: Float, flame: Boolean) {
         if (flame) play(fire, .45f * gain)
         kitchenLoop.volume(gain)
+    }
+
+    fun nursery(gain: Float, clapping: Boolean) {
+        if (clapping) play(clap, .45f * gain)
+        nurseryLoop.volume(gain)
     }
 
     // Adjacent rooms can both be audible while scrolling through the divider.
@@ -149,6 +157,7 @@ internal class DorfAudio(context:Context) : AutoCloseable {
         scienceLoop.release()
         toyLoop.release()
         kitchenLoop.release()
+        nurseryLoop.release()
         pool.release()
     }
 }

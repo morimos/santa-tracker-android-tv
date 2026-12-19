@@ -31,6 +31,10 @@ flowchart TD
     Translations --> Voice["Bundled clips or installed offline voices"]
     Kitchen --> Bolt["BuildBoltActivity"]
     Bolt --> Round["BoltGame · local input and simulation"]
+    Entry --> Nursery["Reindeer Daycare cards"]
+    Nursery --> QuickDraw["SketchActivity · offline shape matching"]
+    Nursery --> Canvas["CanvasActivity · drawing and JPEG export"]
+    Nursery --> Snowbox["SnowboxActivity · OpenGL ES and GIF export"]
     Entry --> Lab["Science Lab cards"]
     Lab --> Code["CodeLabActivity"]
     Lab --> Gumball["GumballActivity"]
@@ -98,7 +102,19 @@ The scroll position determines the frame of the 178-frame scene. The snowman and
 
 Selecting the workshop or jumping farther down the village starts loading the kitchen. Its desktop composition draws layer 0, the 168-frame loop, layer 2, the three cards and the static foreground in that order. The kitchen clock runs at 24 fps while the room is visible. Crossing frame 20 triggers the fire cue. The Web module uses `4.png` for the foreground, so the unused animation `4.json` and its pancake cue stay outside the APK.
 
-The kitchen uses the shared focus grid. Long titles can wrap to two lines. From left to right, the cards open Holiday Traditions, Translations and Build & Bolt. Each activity returns to the same card. The return row sits below the kitchen divider and remembers the column. [KitchenTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/KitchenTest.kt) covers this path, layer clearance, animation timing and sound transitions.
+The kitchen uses the shared focus grid. Long titles can wrap to two lines. From left to right, the cards open Holiday Traditions, Translations and Build & Bolt. Each activity returns to the same card. Down crosses the divider into Reindeer Daycare in the same column. [KitchenTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/KitchenTest.kt) covers this path, layer clearance, animation timing and sound transitions.
+
+### Reindeer Daycare and the three creative activities
+
+The kitchen triggers preloading of the daycare. A direct menu jump uses the same path. `DorfView` extends the yellow wall behind the TV row to keep the teacher visible. It draws the background, the 121-frame loop, the cards and the 73-frame scroll layer in Web order. The 24 fps clock advances only while the scene is visible. Frame crossings at 45, 65 and 80 trigger claps. The room ambience fades as the camera scrolls. [NurseryTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/NurseryTest.kt) covers timing, menu restoration and the final button below the divider.
+
+**Quick Draw.** [SketchGame](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/SketchGame.kt) picks four different prompts, updates the cursor while keys are held and pauses the round timer during menu use. [SketchMatcher](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/SketchMatcher.kt) normalizes strokes onto a grid and compares distances in both directions against hand-authored examples. It ranks the three closest shapes. Google's illustrations are kept for the result view. No drawing leaves the device. `SketchSound` uses installed offline voices only. Without a matching voice, guesses remain visible.
+
+**Santa’s Canvas.** [CanvasGame](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/CanvasGame.kt) handles categories, tools, actions and pickers. [CanvasBoard](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/CanvasBoard.kt) uses the catalog offsets to decode individual pictures on demand. Undo records only touched tiles, with a limit of 32 steps and 264 tiles. The activity retains the board across configuration changes. Saving snapshots the composition at 1600 × 900 and encodes a JPEG off the UI thread.
+
+**Snowbox.** [SnowboxGame](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/SnowboxGame.kt) handles previews, camera-relative movement, gravity and stacking with rotated footprints. The TV version limits the scene to 48 pieces and simplifies rolling and tipping. [SnowboxRenderer](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/SnowboxRenderer.kt) renders a snapshot with OpenGL ES 2.0. The GIF encoder combines 16 views at 480 × 270 with a 200 ms delay. No browser, JavaScript physics library or external encoding service is involved.
+
+Both editors write to the TV's `Pictures/Weihnachtsdorf` collection only on explicit request. They use pending MediaStore entries while writing and remove incomplete output on error. Saved pictures do not contain editable project state.
 
 ### Holiday Traditions
 

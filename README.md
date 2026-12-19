@@ -6,7 +6,7 @@ Christmas Village TV is an independent, unofficial, non-commercial community for
 
 ## Choose a language
 
-Version `0.17.0` on `develop` adds **Build & Bolt** for one or two local players. The app includes **46 language variants**. On first launch it follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
+Version `0.18.0` on `develop` adds **Reindeer Daycare** with three creative activities. Draw against the clock, paint a picture or build a 3D snow scene using the TV remote. The app includes **46 language variants**. On first launch it follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
 
 From **Play**, press **Up** and **OK** to open the village menu. Choose the first item, **Language**. Use **Up / Down** to move one row or **Left / Right** to skip five. **OK** saves the choice on this TV. **Back** cancels. The first row, **Use TV language**, restores automatic selection. See [Contributing translations](docs/translations.md) to improve a label or remote hint.
 
@@ -33,6 +33,10 @@ From **Play**, press **Up** and **OK** to open the village menu. Choose the firs
 | [Holiday Traditions](docs/remote.md#holiday-traditions) | Down five times, Left, OK | Pick a pin on the offline world map and press OK to read one of 20 illustrated traditions. Left and Right change countries. Up and Down scroll longer stories. |
 | [Translations](docs/remote.md#translations) | Down five times, OK | Compare four holiday expressions in 24 languages and Elvish. Press Left or Right to change the phrase, Up to choose languages or shuffle, and OK on Play to hear the right side. |
 | [Build & Bolt](docs/remote.md#build--bolt) | Down five times, Right, OK | Race the clock or a second player across ten levels. Collect parts at worktables, assemble four kinds of toys and deliver them to boxes in your color. |
+| [Reindeer Daycare](docs/remote.md#rentierkindergarten-reindeer-daycare) | Down six times or use the menu | Move between three animated cards with Left and Right. |
+| [Quick Draw](docs/remote.md#quick-draw) | Down six times, Left, OK | Draw four prompts in 30 seconds each. Press OK to lower or lift the pen. Tensor guesses locally. |
+| [Santa’s Canvas](docs/remote.md#santas-canvas) | Down six times, OK | Pick a tool, change color or size, add stickers and snow, undo a stroke or save a JPEG on the TV. |
+| [Snowbox](docs/remote.md#snowbox) | Down six times, Right, OK | Place and edit eight kinds of objects, orbit the camera and export an animated GIF. |
 
 In *Code Lab*, use OK to pick up and place puzzle pieces. In the first maze, add a block with OK, then press Right twice and OK to run the program. The [Code Lab controls](docs/remote.md#code-labor-code-lab) explain how to edit a loop or correct a jump. Leaving the game ends the session.
 
@@ -49,6 +53,8 @@ Village sound is muted on first launch. Press Up, Right and OK from *Play* to to
 The village runs offline. It has no network permissions. Holiday Traditions uses [Natural Earth](LICENSES.md) outlines and Google's original pins, text and illustrations. Borders and zoom levels can differ from the Web map. Film streaming stays disabled until playback and hosting rights are clear. Some web activities and the full family guide remain unavailable.
 
 All four expressions and the Elvish audio are bundled. Pronunciation in the other languages depends on installed Android offline voices. If the TV lacks a matching voice, the activity keeps the translation on screen and shows a notice. The app makes no web speech requests and downloads no voice data.
+
+Quick Draw compares strokes with local examples for 31 prompts. Its guesses can differ from Google's online recognition. Speech requires an installed offline voice. Santa’s Canvas adapts brush spacing and effects to the D-pad. Snowbox supports 48 objects and simplifies rolling, tipping and collisions. The drawing and scene editors keep the current work in memory. Use Save before leaving to keep a picture or animation in `Pictures/Weihnachtsdorf`. Nothing is uploaded.
 
 The countdown uses the TV clock. On 24 December at 10:00 UTC, the English greeting changes to *Have a good trip!* for 25 hours, then to *Happy Holidays!* until the new year in UTC. There is no live map or route service yet.
 

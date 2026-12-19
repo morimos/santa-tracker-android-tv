@@ -54,7 +54,7 @@ class WorkshopTest {
             assertEquals(kitchenCards[column], m.focus)
             assertEquals(card, m.move(Way.UP))
             assertEquals(card, m.back())
-            assertEquals(Stop.TOP, m.move(Way.DOWN))
+            assertEquals(nurseryCards[column], m.move(Way.DOWN))
         }
     }
 

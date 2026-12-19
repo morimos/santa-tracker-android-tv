@@ -13,7 +13,8 @@ class KitchenTest {
         assertEquals(Stop.TRADITIONS, m.move(Way.LEFT))
         assertEquals(Stop.BUILD, m.move(Way.RIGHT))
         assertEquals((KITCHEN - DIVIDER_HEIGHT).toFloat(), m.camera(), 0f)
-        val middle = villageSections.last().centerY(1)
+        val row = villageSections.single { it.cards == kitchenCards }
+        val middle = row.centerY(1)
         assertTrue(middle + CARD_HEIGHT * CARD_FOCUS_SCALE / 2 + 12 < KITCHEN + 380)
         for ((col, card) in kitchenCards.withIndex()) {
             m.select(card)
@@ -22,21 +23,6 @@ class KitchenTest {
             assertEquals(card, restored.back())
             assertEquals(card, restored.move(Way.DOWN))
             assertEquals(workshopCards[col], restored.inPage(Stop.EXPRESS.row))
-        }
-    }
-
-    @Test fun footerRemembersEveryColumnAndDoesNotOverlapTheLastRow() {
-        val row = villageSections.last()
-        assertEquals(kitchenCards, row.cards)
-        for ((col, card) in kitchenCards.withIndex()) {
-            val m = VillageModel().apply { select(card) }
-            m.select(m.move(Way.DOWN))
-            assertEquals(Stop.TOP, m.focus)
-            assertEquals(card, m.move(Way.UP))
-            assertEquals(card, m.back())
-            for (way in listOf(Way.LEFT, Way.RIGHT, Way.DOWN)) assertEquals(Stop.TOP, m.move(way))
-            assertEquals((KITCHEN_END + FOOTER_HEIGHT).toFloat(), m.camera() + VH, 0f)
-            assertTrue(row.centerY(col) + CARD_HEIGHT / 2 + 7 < m.camera())
             // Layer 4 is above the cards. Even the scaled focus ring stays above its first row.
             assertTrue(row.centerY(col) + CARD_HEIGHT * CARD_FOCUS_SCALE / 2 + 12 < KITCHEN + 680)
         }

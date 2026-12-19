@@ -52,8 +52,12 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
     private var nurseryRequested = false
     private var nurseryReady = false
     private var nurseryTime = 0L
+    private var greenhouseRequested = false
+    private var greenhouseReady = false
+    private var greenhouseTime = 0L
+    private val greenhouseSwing = GreenhouseSwing()
     private val longTitles by lazy {
-        (kitchenCards + nurseryCards).associateWith { cardTitle(ui[it.labelKey]) }
+        (kitchenCards + nurseryCards + greenhouseCards).associateWith { cardTitle(ui[it.labelKey]) }
     }
     private var camera = model.camera()
     private var animator:ValueAnimator? = null
@@ -124,7 +128,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             post {
                 sectionsReady=true
                 listOf("movies_2","transithub_2","transithub_3","sciencelab_1","sciencelab_2").forEach(::loadAnimation)
-                animatedCards.filterNot { it in workshopCards || it in kitchenCards || it in nurseryCards }.forEach { loadAnimation(it.asset) }
+                animatedCards.filter { it.row < Stop.PRESENT.row }.forEach { loadAnimation(it.asset) }
                 invalidate()
             }
         }
@@ -161,6 +165,18 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         kotlin.concurrent.thread(name = "nursery-art") {
             art.prepareNursery()
             post { nurseryReady = true; invalidate() }
+        }
+    }
+
+    private fun requestGreenhouse() {
+        if (greenhouseRequested) return
+        greenhouseRequested = true
+        loadAnimation("greenhouse_1")
+        loadAnimation("greenhouse_2")
+        greenhouseCards.forEach { loadAnimation(it.asset) }
+        kotlin.concurrent.thread(name = "greenhouse-art") {
+            art.prepareGreenhouse()
+            post { greenhouseReady = true; invalidate() }
         }
     }
 
@@ -238,6 +254,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         if (model.page >= Stop.CODE.row) requestWorkshop()
         if (model.page >= Stop.PRESENT.row) requestKitchen()
         if (model.page >= Stop.TRADITIONS.row) requestNursery()
+        if (model.page >= Stop.SKETCH.row) requestGreenhouse()
         animator?.cancel()
         // Focus the new control before hiding the current row. This avoids Android
         // selecting an arbitrary visible button when the old view disappears.
@@ -264,7 +281,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         animator?.end()
         lab=true
         labScroll=0f
-        listOf("greenhouse_1","greenhouse_2").filterNot { it in animations }.forEach(::loadAnimation)
+        requestGreenhouse()
         position()
         invalidate()
     }
@@ -310,6 +327,12 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
                 if ("nursery_1" in animations) nurseryTime += delta
                 audio.nursery(scienceGain(nurseryProgress(camera)), nurseryClap(previous, nurseryTime))
             } else audio.nursery(0f, false)
+            val greenhousePosition = greenhouseProgress(camera)
+            val swing = greenhouseSwing.advance(greenhousePosition, time)
+            if (!lab && greenhouseReady && camera + VH > GREENHOUSE && camera < GREENHOUSE_END) {
+                if ("greenhouse_1" in animations) greenhouseTime += delta
+                audio.greenhouse(scienceGain(greenhousePosition), swing)
+            } else audio.greenhouse(0f, false)
             invalidate()
             postOnAnimationDelayed(this,18)
         }
@@ -494,10 +517,10 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         a.setBounds(0,0,w.roundToInt(),h.roundToInt())
         val buffer=when(key) {
             "transithub_2" -> buffers.getOrPut(key){Texture(Rect(402,844,687,1250))}
-            "transithub_3","sciencelab_2","toymaking_2" -> if(animator?.isRunning==true) null
+            "transithub_3","sciencelab_2","toymaking_2","greenhouse_2" -> if(lab || animator?.isRunning==true) null
                 else buffers.getOrPut("scroll"){Texture(Rect(0,0,VW,MODULE_HEIGHT))}
             "elfmaker","santaselfie","codelab","gumball","railroad","presentbounce","elfexpress","snowball",
-            "traditions","translations","buildandbolt" ->
+            "traditions","translations","buildandbolt","jetpack","santasearch","penguindash" ->
                 buffers.getOrPut(key){Texture(Rect(0,0,w.roundToInt(),h.roundToInt()))}
             else -> null
         }
@@ -545,7 +568,8 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         }
         if(camera+VH>KITCHEN && camera<KITCHEN_END) kitchen(c)
         if(camera+VH>NURSERY && camera<NURSERY_END) nursery(c)
-        if(camera+VH>NURSERY_END) returnButton(c)
+        if(camera+VH>GREENHOUSE && camera<GREENHOUSE_END) greenhouse(c)
+        if(camera+VH>GREENHOUSE_END) returnButton(c)
     }
 
     private fun scienceLab(c: Canvas) {
@@ -615,6 +639,21 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         }
     }
 
+    private fun greenhouse(c: Canvas) {
+        c.save()
+        c.translate(0f, GREENHOUSE.toFloat())
+        c.clipRect(0, 0, VW, MODULE_HEIGHT)
+        c.drawColor(0xff94dae4.toInt())
+        if (greenhouseReady) {
+            greenhouseLayers(c, greenhouseProgress(camera), greenhouseLoopProgress(greenhouseTime))
+            greenhouseCards.forEach { card(c, it, GREENHOUSE) }
+        } else label(c, ui["greenhouse"], 800f, camera - GREENHOUSE + 450f, 52f)
+        c.restore()
+        if (greenhouseReady && camera + VH > GREENHOUSE_END - DIVIDER_HEIGHT) {
+            art.image(c,"greenhouse_divider.webp",0f,(GREENHOUSE_END-DIVIDER_HEIGHT).toFloat(),1600f,72f)
+        }
+    }
+
     private fun returnButton(c: Canvas) {
         c.save()
         c.translate(0f,RETURN_Y.toFloat())
@@ -663,13 +702,16 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
                     Stop.BUILD -> 0xfff8c328
                     Stop.SKETCH -> 0xff32a658
                     Stop.CANVAS, Stop.SNOWBOX -> 0xff1b69c1
+                    Stop.JETPACK -> 0xff9d87f5
+                    Stop.SEARCH -> 0xffe7ad03
+                    Stop.DASH -> 0xff93dae4
                     Stop.SELFIE -> 0xff6bb4fd
                     else -> 0xff3399ff
                 }
                 c.drawColor(background.toInt())
                 // Fit the web player's 1024 × 800 art into its 85% × 60% slot.
-                val width = if (k in scienceCards || k in workshopCards || k in kitchenCards || k in nurseryCards) h*1.2f*1024/800 else w*1.7f
-                val top = if (k in kitchenCards || k in nurseryCards) -h*.8f else -h*.7f
+                val width = if (k.row >= Stop.CODE.row) h*1.2f*1024/800 else w*1.7f
+                val top = if (k in longTitles) -h*.8f else -h*.7f
                 animation(c,k.asset,-width/2,top,width,h*1.2f,pose(animatedCards.indexOf(k)))
             }
             else -> {
@@ -694,7 +736,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             }
         }
         c.restore()
-        if (k in kitchenCards || k in nurseryCards) {
+        if (k in longTitles) {
             val title = longTitles.getValue(k)
             c.save()
             c.translate(-title.width / 2f, h - 49f - title.height / 2f)
@@ -722,13 +764,18 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             font.textSize -= 1f
         }
     }
+    // The animation demo and village share the same four layers and bitmap cache.
+    private fun greenhouseLayers(c: Canvas, scroll: Float, loop: Float?) {
+        art.image(c,"greenhouse_0.png",0f,0f,1600f,1440f)
+        animation(c,"greenhouse_1",0f,0f,1600f,1440f,loop)
+        animation(c,"greenhouse_2",0f,0f,1600f,1440f,scroll)
+        art.image(c,"greenhouse_3.png",0f,0f,1600f,1440f)
+    }
+
     private fun drawLab(c:Canvas) {
         c.save()
         c.translate(0f,-labScroll*540f)
-        art.image(c,"greenhouse_0.png",0f,0f,1600f,1440f)
-        animation(c,"greenhouse_1",0f,0f,1600f,1440f)
-        animation(c,"greenhouse_2",0f,0f,1600f,1440f,labScroll)
-        art.image(c,"greenhouse_3.png",0f,0f,1600f,1440f)
+        if (greenhouseReady) greenhouseLayers(c, labScroll, null)
         c.restore()
         shape(c,RectF(376f,796f,1224f,862f),34f,0xdf052e4c)
         label(c,ui["greenhouse_demo"],800f,837f,23f,sans)

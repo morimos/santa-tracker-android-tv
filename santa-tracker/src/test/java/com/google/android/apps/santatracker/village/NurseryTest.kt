@@ -6,21 +6,6 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class NurseryTest {
-    @Test fun footerRemembersEveryColumnAndDoesNotOverlapTheLastRow() {
-        val row = villageSections.last()
-        assertEquals(nurseryCards, row.cards)
-        for ((col, card) in nurseryCards.withIndex()) {
-            val m = VillageModel().apply { select(card) }
-            m.select(m.move(Way.DOWN))
-            assertEquals(Stop.TOP, m.focus)
-            assertEquals(card, m.move(Way.UP))
-            assertEquals(card, m.back())
-            for (way in listOf(Way.LEFT, Way.RIGHT, Way.DOWN)) assertEquals(Stop.TOP, m.move(way))
-            assertEquals((NURSERY_END + FOOTER_HEIGHT).toFloat(), m.camera() + VH, 0f)
-            assertTrue(row.centerY(col) + CARD_HEIGHT / 2 + 7 < m.camera())
-        }
-    }
-
     @Test fun nurseryRestoresTheSameColumnAfterReopeningTheMenu() {
         val m = VillageModel()
         repeat(6) { m.select(m.move(Way.DOWN)) }
@@ -28,6 +13,7 @@ class NurseryTest {
         assertEquals(listOf("speedsketch", "santascanvas", "snowbox"), nurseryCards.map { it.asset })
         for ((column, card) in nurseryCards.withIndex()) {
             m.select(card)
+            assertEquals(greenhouseCards[column], m.move(Way.DOWN))
             m.select(Stop.MENU)
             val restored = VillageModel(m.focus, m.page, m.column)
             assertEquals(card, restored.move(Way.DOWN))

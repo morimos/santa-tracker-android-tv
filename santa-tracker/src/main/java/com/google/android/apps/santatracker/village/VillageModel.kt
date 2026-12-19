@@ -23,9 +23,11 @@ internal const val NURSERY = KITCHEN_END
 // Extend the yellow wall behind the TV row without stretching the nursery artwork.
 internal const val NURSERY_WALL = 208
 internal const val NURSERY_END = NURSERY + NURSERY_WALL + MODULE_HEIGHT + DIVIDER_HEIGHT
+internal const val GREENHOUSE = NURSERY_END
+internal const val GREENHOUSE_END = GREENHOUSE + MODULE_HEIGHT + DIVIDER_HEIGHT
 // Leave enough room to scroll the last card row completely above the return view.
 internal const val FOOTER_HEIGHT = 288
-internal const val RETURN_Y = NURSERY_END + FOOTER_HEIGHT / 2
+internal const val RETURN_Y = GREENHOUSE_END + FOOTER_HEIGHT / 2
 
 internal enum class Way { LEFT, RIGHT, UP, DOWN }
 internal enum class Stop(val labelKey:String, val asset:String = "") {
@@ -49,6 +51,9 @@ internal enum class Stop(val labelKey:String, val asset:String = "") {
     SKETCH("scene_quickdraw","speedsketch"),
     CANVAS("scene_canvas","santascanvas"),
     SNOWBOX("scene_snowbox","snowbox"),
+    JETPACK("scene_jetpack","jetpack"),
+    SEARCH("scene_santasearch","santasearch"),
+    DASH("scene_dash","penguindash"),
     TOP("top")
 }
 internal val films = listOf(Stop.LIGHT, Stop.LOG, Stop.PENGUIN)
@@ -57,7 +62,8 @@ internal val scienceCards = listOf(Stop.CODE, Stop.GUMBALL, Stop.RAILROAD)
 internal val workshopCards = listOf(Stop.PRESENT, Stop.EXPRESS, Stop.SNOWBALL)
 internal val kitchenCards = listOf(Stop.TRADITIONS, Stop.TRANSLATIONS, Stop.BUILD)
 internal val nurseryCards = listOf(Stop.SKETCH, Stop.CANVAS, Stop.SNOWBOX)
-internal val animatedCards = listOf(Stop.SELFIE, Stop.ELF) + scienceCards + workshopCards + kitchenCards + nurseryCards
+internal val greenhouseCards = listOf(Stop.JETPACK, Stop.SEARCH, Stop.DASH)
+internal val animatedCards = listOf(Stop.SELFIE, Stop.ELF) + scienceCards + workshopCards + kitchenCards + nurseryCards + greenhouseCards
 
 internal const val CARD_WIDTH = 416
 internal const val CARD_HEIGHT = 312
@@ -84,7 +90,8 @@ internal val villageSections = listOf(
     // Keep the stove and the moving cook below the focused middle card.
     VillageSection("kitchen", kitchenCards, KITCHEN - DIVIDER_HEIGHT, 308, -34),
     // Keep the teacher and the young reindeer in view under the middle card.
-    VillageSection("nursery", nurseryCards, NURSERY - DIVIDER_HEIGHT, 304, -30)
+    VillageSection("nursery", nurseryCards, NURSERY - DIVIDER_HEIGHT, 304, -30),
+    VillageSection("greenhouse", greenhouseCards, GREENHOUSE + 110, 340, -38)
 )
 
 private val rows = buildMap {
@@ -149,7 +156,7 @@ internal class VillageModel(
 
     fun camera(): Float = when (page) {
         0 -> 0f
-        Stop.TOP.row -> (NURSERY_END + FOOTER_HEIGHT - VH).toFloat()
+        Stop.TOP.row -> (GREENHOUSE_END + FOOTER_HEIGHT - VH).toFloat()
         else -> villageSections[page - 1].cameraY.toFloat()
     }
 }
@@ -212,6 +219,28 @@ internal fun nurseryClap(before: Long, now: Long): Boolean {
         return (now * 24 + offset) / 121000 > (before * 24 + offset) / 121000
     }
     return crossed(45) || crossed(65) || crossed(80)
+}
+
+internal fun greenhouseProgress(camera: Float) =
+    scrollProgress(camera, GREENHOUSE.toFloat(), (GREENHOUSE_END - GREENHOUSE).toFloat())
+
+internal fun greenhouseLoopProgress(ms: Long) = (ms % 5000L) / 5000f
+
+// The swing follows the 73-frame scroll layer, not the 120-frame room loop.
+// Detect crossings in either direction and debounce a rapid reversal.
+internal class GreenhouseSwing {
+    private var previous = Float.NaN
+    private var lastSound = -1001L
+
+    fun advance(progress: Float, time: Long): Boolean {
+        val frame = progress * 73f
+        val before = previous
+        previous = frame
+        if (before.isNaN() || time - lastSound <= 1000L) return false
+        if ((before < 25f) == (frame < 25f)) return false
+        lastSound = time
+        return true
+    }
 }
 
 // The Web scene checks frames 38 and 74 of its scroll layer. Catch crossings in

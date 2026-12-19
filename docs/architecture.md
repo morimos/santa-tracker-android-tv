@@ -35,6 +35,10 @@ flowchart TD
     Nursery --> QuickDraw["SketchActivity · offline shape matching"]
     Nursery --> Canvas["CanvasActivity · drawing and JPEG export"]
     Nursery --> Snowbox["SnowboxActivity · OpenGL ES and GIF export"]
+    Entry --> Greenhouse["Greenhouse cards"]
+    Greenhouse --> Jetpack["JetpackActivity · timed flight"]
+    Greenhouse --> Search["SearchActivity · tiled hidden pictures"]
+    Greenhouse --> Penguin["PenguinActivity · ice courses"]
     Entry --> Lab["Science Lab cards"]
     Lab --> Code["CodeLabActivity"]
     Lab --> Gumball["GumballActivity"]
@@ -106,7 +110,7 @@ The kitchen uses the shared focus grid. Long titles can wrap to two lines. From 
 
 ### Reindeer Daycare and the three creative activities
 
-The kitchen triggers preloading of the daycare. A direct menu jump uses the same path. `DorfView` extends the yellow wall behind the TV row to keep the teacher visible. It draws the background, the 121-frame loop, the cards and the 73-frame scroll layer in Web order. The 24 fps clock advances only while the scene is visible. Frame crossings at 45, 65 and 80 trigger claps. The room ambience fades as the camera scrolls. [NurseryTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/NurseryTest.kt) covers timing, menu restoration and the final button below the divider.
+The kitchen triggers preloading of the daycare. A direct menu jump uses the same path. `DorfView` extends the yellow wall behind the TV row to keep the teacher visible. It draws the background, the 121-frame loop, the cards and the 73-frame scroll layer in Web order. The 24 fps clock advances only while the scene is visible. Frame crossings at 45, 65 and 80 trigger claps. The room ambience fades as the camera scrolls. [NurseryTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/NurseryTest.kt) covers timing, menu restoration and moving down into the Greenhouse.
 
 **Quick Draw.** [SketchGame](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/SketchGame.kt) picks four different prompts, updates the cursor while keys are held and pauses the round timer during menu use. [SketchMatcher](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/SketchMatcher.kt) normalizes strokes onto a grid and compares distances in both directions against hand-authored examples. It ranks the three closest shapes. Google's illustrations are kept for the result view. No drawing leaves the device. `SketchSound` uses installed offline voices only. Without a matching voice, guesses remain visible.
 
@@ -115,6 +119,16 @@ The kitchen triggers preloading of the daycare. A direct menu jump uses the same
 **Snowbox.** [SnowboxGame](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/SnowboxGame.kt) handles previews, camera-relative movement, gravity and stacking with rotated footprints. The TV version limits the scene to 48 pieces and simplifies rolling and tipping. [SnowboxRenderer](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/SnowboxRenderer.kt) renders a snapshot with OpenGL ES 2.0. The GIF encoder combines 16 views at 480 × 270 with a 200 ms delay. No browser, JavaScript physics library or external encoding service is involved.
 
 Both editors write to the TV's `Pictures/Weihnachtsdorf` collection only on explicit request. They use pending MediaStore entries while writing and remove incomplete output on error. Saved pictures do not contain editable project state.
+
+### Greenhouse and its three games
+
+The seventh room shares its four artwork layers with the existing scene preview. The room has its own camera position, a 120-frame loop and a 73-frame scroll track. Crossing frame 25 triggers the swing sound with a one-second cooldown. The ambience follows the camera. [GreenhouseTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/GreenhouseTest.kt) covers the menu, moving between rooms in the same column and returning from the button below the divider.
+
+**Elf Jetpack.** [JetpackGame](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/JetpackGame.kt) simulates acceleration, collisions, time bonuses and hazards in a fixed 1200 × 675 play area. A minimum press duration makes short D-pad inputs useful. The flight starts with 60 seconds and runs for up to ten stages of 21 seconds. The game saves its random state, active items and clock across recreation.
+
+**Santa Search.** [SearchGame](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/SearchGame.kt) selects one hiding place per character and keeps cursor and camera coordinates in the 5120 × 2880 map space. [SearchArt](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/SearchArt.kt) shows an overview while a single worker decodes visible tiles. A bounded cache and overlapping tile edges keep zooming practical on a TV. The same tools are available through Back on remotes without a menu key or long presses.
+
+**Penguin Dash.** [PenguinGame](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/PenguinGame.kt) advances at 60 ticks per second. Course data describes land, ice, obstacles, gifts and moving platforms. The renderer draws the water and animates the original wave strips. [PenguinReplayTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/PenguinReplayTest.kt) completes all ten courses using only single-direction inputs and coasting with three gift distributions.
 
 ### Holiday Traditions
 

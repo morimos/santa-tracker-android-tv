@@ -2,7 +2,7 @@
 
 [Overview](../README.md) · [Remote controls](remote.md) · [Architecture](architecture.md) · [Source and license notes](../LICENSES.md)
 
-The village and its fifteen activities, including the storybook and Reindeer Daycare games, work offline along with the countdown. The TV's first language is used by default. From *Play*, press **Up**, **OK**, then **OK** on the first menu entry to pick a language. The first row restores automatic selection. See [Change the language](remote.md#change-the-language) for the controls.
+The village and its eighteen activities, including the storybook and Greenhouse games, work offline along with the countdown. The TV's first language is used by default. From *Play*, press **Up**, **OK**, then **OK** on the first menu entry to pick a language. The first row restores automatic selection. See [Change the language](remote.md#change-the-language) for the controls.
 
 ## Choose the right source
 
@@ -15,6 +15,8 @@ Snowball Storm keeps five original `snowball_` messages from each language catal
 Elf Express keeps all 27 original `elfexpress_` messages in each pack. The TV uses `express_nav`, `express_sort` and `express_ten` for controller instructions and the recycling limit. The shared templates combine localized button names with arrows and icons. To change the wording for a language, override those keys in its TV dictionary. Keep the two named fields in the original sleigh counter intact.
 
 The German launcher name, TV banner and the original language of the legal notices stay fixed. Artwork and sound are shared across languages.
+
+The Greenhouse uses Google's `scene_jetpack`, `scene_santasearch` and `scene_dash` titles. The `santasearch_` messages include the four scenes and six character names. Preserve the `reindeer` key. The TV dictionary shares `greenhouse` with the animation demo. Check `back_greenhouse`, `jetpack_controls`, `penguin_controls` and the `search_` labels on the controller. Make the difference between pressing OK to check a location and holding OK to zoom clear.
 
 Reindeer Daycare uses Google's `scene_quickdraw`, `scene_canvas` and `scene_snowbox` titles. The importer takes the 31 prompts from the Speed Sketch word list. Its `santa` identifier maps to `speedsketch_item~santa claus`. Keep the original `{{thing}}` and `{{recognized}}` tokens in Google feedback. Translate `nursery`, the `canvas_`, `sketch_` and `box_` terms and, where needed, the shared `back_nursery` template. Check the long canvas title, the robot's bubble, the action column and the object palette from a distance.
 

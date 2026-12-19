@@ -58,6 +58,10 @@ export NODE_PATH="$TOOLS/node_modules"
 "$TOOLS/node_modules/.bin/playwright" install chromium
 node tools/import-village.cjs "$WEB"
 node tools/import-nursery.cjs "$WEB"
+node tools/import-greenhouse.cjs "$WEB"
+node tools/import-jetpack.cjs "$WEB"
+node tools/import-santasearch.cjs "$WEB"
+node tools/import-penguindash.cjs "$WEB"
 node tools/import-speedsketch.cjs "$WEB"
 node tools/import-santascanvas.cjs "$WEB"
 node tools/import-snowbox.cjs "$WEB"
@@ -92,6 +96,10 @@ Only a map regeneration needs the Natural Earth download above. An existing copy
 | [Toy Workshop](../tools/import-village.cjs) | Combines layers 0 and 1, keeps scroll layer 2 and draws layer 4 above the cards. The importer checks that the cropped foreground rows are transparent. The verifier checks the unmodified scroll animation, three card animations, three preview images and five MP3 clips against their originals. |
 | [Christmas kitchen](../tools/import-village.cjs) | Scales desktop layers 0, 2 and 4 and verifies that the rows omitted from layers 2 and 4 are transparent. Checks the desktop layer order, card order and title mapping. The verifier compares the room loop, three card animations, three preview images and two MP3 clips against the pinned source. |
 | [Reindeer Daycare](../tools/import-nursery.cjs) | Checks card order, frame counts and dimensions. Converts the desktop background and tiled divider to WebP. Preserves the two Lottie layers, card animations, previews and original recordings 14812 and 14813. |
+| [Greenhouse](../tools/import-greenhouse.cjs) | Reuses the four layers in the village import. Validates the card order and animation timing. Packages the divider, three previews, three card animations and recordings 14828 and 14829. |
+| [Elf Jetpack](../tools/import-jetpack.cjs) | Copies eight PNGs and nine Ogg files. Rasterizes four SVGs for the native renderer. |
+| [Santa Search](../tools/import-santasearch.cjs) | Uses a local Chromium canvas to render four SVGs. Packages a small overview and 60 overlapping tiles per map. Extracts 140 visible character positions by comparing each layer with its background, correcting two groups in the mountains and one on the beach. Includes 25 interface graphics and eight recordings. |
+| [Penguin Dash](../tools/import-penguindash.cjs) | Checks and exports ten courses, 41 original PNGs, seven losslessly repacked strips and ten recordings. The TV draws water behind the wave sprites. The Web video is excluded. |
 | [Quick Draw](../tools/import-speedsketch.cjs) | Verifies four rounds, 30 seconds and 31 distinct prompts. Rasterizes reference SVGs and scene sprites and extracts the marker sound. The language importer reads the same prompts. No recognition endpoint or service credentials are bundled. |
 | [Santa’s Canvas](../tools/import-santascanvas.cjs) | Packs 755 WebP frames, a byte-offset index, 20 colors, 258 tool entries and the spray settings. Copies 32 Ogg recordings. Regenerate the binary and both TSV files together. |
 | [Snowbox](../tools/import-snowbox.cjs) | Converts 13 OBJ models to triangle buffers for OpenGL ES and copies 17 images and 11 recordings. The importer runs without a browser. |

@@ -104,6 +104,32 @@ def verify(web):
         clips = [s for s in sources if s.startswith(f"static/audio/{prefix}_") and s.endswith(".mp3")]
         require(len(clips) == 1, f"Expected one nursery clip for {label}")
         unchanged[f"res/raw/nursery_{label}.mp3"] = clips[0]
+    greenhouse = "static/scenes/modvil/img/modules/greenhouse"
+    for layer in ("1", "2"):
+        unchanged[f"assets/dorf/greenhouse_{layer}.json"] = f"{greenhouse}/{layer}.json"
+    for name in ("0.png", "3.png", "divider.svg"):
+        asset = name.replace(".svg", ".webp")
+        require(f"{greenhouse}/{name}" in sources and f"assets/dorf/greenhouse_{asset}" in outputs,
+                f"Missing greenhouse layer {name}")
+    for key in ("jetpack", "santasearch", "penguindash"):
+        unchanged[f"assets/dorf/{key}.json"] = f"static/img/card/{key}.json"
+        unchanged[f"assets/dorf/{key}_preview.png"] = f"static/img/scenes/{key}_2x.png"
+    for label, prefix in (("ambience", 14829), ("swing", 14828)):
+        clips = [s for s in sources if s.startswith(f"static/audio/{prefix}_") and s.endswith(".mp3")]
+        require(len(clips) == 1, f"Expected one greenhouse clip for {label}")
+        unchanged[f"res/raw/greenhouse_{label}.mp3"] = clips[0]
+    for name in ("birds", "clock", "clouds", "danger", "fire", "goal", "items", "player"):
+        unchanged[f"assets/jetpack/{name}.png"] = f"static/scenes/jetpack/img/{name}.png"
+    for name in ("museum", "secretlab", "mountains", "beach"):
+        require(f"static/scenes/santasearch/img/maps/{name}.svg" in sources and
+                all(f"assets/search/{name}.{ext}" in outputs for ext in ("bin", "tsv")),
+                f"Missing Santa Search scene {name}")
+    require("static/scenes/penguindash/js/config/levels.js" in sources and "assets/penguin/levels.txt" in outputs,
+            "Missing Penguin Dash tracks")
+    originals = {digest for name, digest in sources.items() if name.startswith("static/audio/")}
+    for label, count in (("jetpack", 9), ("search", 8), ("penguin", 10)):
+        clips = [v for k, v in outputs.items() if k.startswith(f"res/raw/{label}_") and k.endswith(".ogg")]
+        require(len(clips) == count and all(c in originals for c in clips), f"Unexpected {label} recordings")
     translations = "static/scenes/translations/"
     queries = {item.get(android + "name") for item in manifest.findall("./queries/intent/action")}
     require("android.intent.action.TTS_SERVICE" in queries, "Missing offline voice service query")

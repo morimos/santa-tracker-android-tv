@@ -25,11 +25,12 @@ Start on *Spielen*. The focus outline tells you what OK will open. On a fresh la
 | Spielzeugwerkstatt | Geschenkeautomat | Wichtel-Express | Schneeballsturm |
 | Weihnachtsküche | Weihnachtstraditionen aus aller Welt | Übersetzungen | In der Weihnachtswerkstatt |
 | Rentierkindergarten | Flugs gezeichnet | Die Leinwand des Weihnachtsmanns | Schneebox |
+| Gewächshaus | Wichtel-Jetpack | Such den Weihnachtsmann | Pinguin gib Acht |
 
 | Button | Action |
 | --- | --- |
 | OK on *Spielen* | Start Bimmelbahnfahrt. |
-| Down | Move through the cinema, station, science lab, toy workshop, Christmas kitchen and Reindeer Daycare. The return button is below the daycare. |
+| Down | Move through the cinema, station, science lab, toy workshop, Christmas kitchen, Reindeer Daycare and Greenhouse. The return button is below the Greenhouse. |
 | Up | Move to the previous section in the selected column. From *Spielen*, go up to *Menü*. Right selects sound and then the countdown. |
 | Left or Right | Move between adjacent cards. The focus stops at the outer edges. At the entrance, Left reaches *Leitfaden für Familien* and Right reaches the featured card. |
 | OK on the speaker | Toggle village sound. Sound starts muted and the app remembers the choice locally. |
@@ -77,7 +78,7 @@ From *Spielen* on a fresh start, press Down five times to select *Übersetzungen
 
 ## Rentierkindergarten (Reindeer Daycare)
 
-From *Spielen*, press Down six times. The centre card opens Santa’s Canvas. Left selects Quick Draw and Right from the centre selects Snowbox. Press OK to enter. The menu provides shortcuts to the room and each card. Up or Back returns to the kitchen in the same column. Down moves to *Zum Dorfanfang*. OK there returns to *Spielen*. Up or Back restores your daycare selection.
+From *Spielen*, press Down six times. The centre card opens Santa’s Canvas. Left selects Quick Draw and Right from the centre selects Snowbox. Press OK to enter. The menu provides shortcuts to the room and each card. Up or Back returns to the kitchen in the same column. Down moves to the Greenhouse in the same column.
 
 ## Quick Draw
 
@@ -114,6 +115,46 @@ Save writes a JPEG to `Pictures/Weihnachtsdorf` on the TV. This is a flattened p
 | Edit | Arrows, OK | Move, turn, recolor, resize or delete a piece. Confirm changes with OK. Back leaves the current step. |
 | Palette | Down | Choose Camera, Zoom or GIF. Use the arrows and OK to adjust the view. GIF saves a rotating view in `Pictures/Weihnachtsdorf`. |
 | Palette | Back | Pause, resume, start over, change sound or return to the same village card. |
+
+## Gewächshaus (Greenhouse)
+
+From *Spielen*, press Down seven times. The centre card opens Santa Search. Choose Left for Elf Jetpack or Right for Penguin Dash. The village menu also lists the Greenhouse and each activity. From any card, Up or Back returns to Reindeer Daycare in the same column. Down selects *Zum Dorfanfang*. OK there returns to *Spielen*. Up or Back restores the last Greenhouse card.
+
+## Elf Jetpack
+
+Press OK to start. You have 60 seconds on the clock. Each of the ten stages lasts 21 seconds. Fly through gifts, balls and sweets to score. Clocks add five or ten seconds. Avoid hazards that reduce your score and remaining time.
+
+| Button | Action |
+| --- | --- |
+| Arrows | Tap for a small correction. Hold to fly and release to slow down. Pickups are automatic. |
+| OK or Back during flight | Pause. Use Up / Down and OK to resume, restart, change sound or return to the Greenhouse. |
+| Back on the start screen | Return to the left card. |
+| Results | Choose another flight or return to the village. |
+
+## Santa Search
+
+Choose the museum, lab, mountains or beach with the arrows and OK. Each scene hides Santa, a penguin, a gingerbread man, a reindeer, Pegman and Mrs Claus. Find them in any order. There is no timer.
+
+| Where | Button | Action |
+| --- | --- | --- |
+| Search | Arrows | Move the magnifying glass. The view pans near the edges when zoomed. |
+| Search | OK | Check the spot under the cursor. Hold OK to cycle through zoom levels from 1× to 4×. |
+| Search | Back | Open the tools. Press Back again to resume. |
+| Tools | Up / Down | Choose zoom, a hint, restart, scene selection, sound, return to the Greenhouse or resume. |
+| Zoom | Left / Right, OK | Adjust the magnification and return to the picture. |
+| Hint | Left / Right, OK | Choose a missing character. The view moves to the surrounding area at 2× zoom. |
+| Six figures found | Arrows, OK | Play again, choose another picture or return to the Greenhouse. Back opens scene selection. |
+
+## Penguin Dash
+
+Press OK to start. The clock counts up. Each gift earns 10 points and each move to the next course earns 50. Falling in the water adds 20 seconds and returns the penguin to the beginning of that course.
+
+| Button | Action |
+| --- | --- |
+| Arrows | Hold to accelerate. Release to glide and press the opposite direction to brake. Moving platforms carry the penguin. |
+| OK or Back while skating | Pause. Use Up / Down and OK to resume, restart, change sound or return to the Greenhouse. |
+| Back on the start screen | Return to the right card. |
+| Results | Play again or return to the Greenhouse. |
 
 ## Holiday Traditions
 

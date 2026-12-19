@@ -1,4 +1,4 @@
-Weihnachtsdorf TV · Test 0.18.0
+Weihnachtsdorf TV · Test 0.19.0
 Unabhängiges Open-Source-Projekt ohne kommerzielles Ziel.
 Kein offizielles Angebot von Google. Android is a trademark of Google LLC.
 Google, Google Home, Google Sans und Android TV sind Marken von Google LLC.
@@ -62,6 +62,41 @@ Küchenanimation, drei Kartenanimationen, drei Vorschaubilder und die Töne
 und Vorschau für die TV-Fernbedienung angepasst. Quellen und Prüfsummen
 in village-sources.json und languages-sources.json. Es gelten die oben
 genannten Lizenzen des Weihnachtsdorfs.
+
+Gewächshaus · Google Santa Tracker Web, © 2020 Google LLC.
+static/scenes/modvil/img/modules/greenhouse, static/img/card, static/img/scenes,
+static/src, _messages und static/audio. Zwei skalierte PNG-Ebenen und zwei
+Originalanimationen werden mit dem Techniktest geteilt. Trenner gerastert,
+drei Kartengrafiken mit Animationen und die Aufnahmen 14828 und 14829
+unverändert eingebunden. Kamerafahrt, Kartenauswahl und Schaukelgeräusch
+für TV angepasst. Prüfsummen in greenhouse-sources.json und village-sources.json.
+
+Wichtel-Jetpack · Google Santa Tracker Web
+Copyright 2015 Google Inc. All rights reserved. © 2020 Google LLC.
+static/scenes/jetpack, static/scenes/_shared, _messages und static/audio.
+Acht PNG-Dateien und neun Tonaufnahmen unverändert übernommen. Vier SVGs
+gerastert. Die zehn Stufen, Flugsteuerung, Treffer, Zeit und Wertung wurden
+für Android TV umgesetzt. Quellen und Prüfsummen in jetpack-sources.json.
+
+Such den Weihnachtsmann · Google Santa Tracker Web
+Copyright 2015 Google Inc. All rights reserved. © 2020 Google LLC.
+static/scenes/santasearch, _messages und static/audio. Vier SVG-Wimmelbilder
+gerastert und gekachelt, 140 Figurenpositionen und die Bedienelemente für
+die TV-Darstellung aufbereitet. Drei Figurengruppen am Strand und in den Bergen
+für Sichtbarkeit und Trefferprüfung angepasst. Acht Tonaufnahmen unverändert.
+Quellen und Prüfsummen in santasearch-sources.json.
+
+Pinguin gib Acht · Google Santa Tracker Web
+Copyright 2015 Google Inc. All rights reserved. © 2020 Google LLC.
+static/scenes/penguindash, _messages und static/audio. Zehn Strecken für
+Android TV aufbereitet, 41 PNG-Dateien unverändert übernommen, sieben
+Animationsstreifen verlustfrei neu angeordnet. Eigener Wasserhintergrund mit
+Google-Wellengrafiken. Zehn Tonaufnahmen unverändert. Quellen und Prüfsummen
+in penguindash-sources.json.
+
+Für diese vier Einträge gelten für übernommene Bilder und Tonaufnahmen
+CC BY 4.0, für die übrigen Quelldateien Apache 2.0 gemäß der oben genannten
+Web-Lizenz. Sprachquellen und Prüfsummen stehen in languages-sources.json.
 
 Rentierkindergarten · Google Santa Tracker Web, © 2020 Google LLC.
 static/scenes/modvil/img/modules/nursery, static/img/card, static/img/scenes,

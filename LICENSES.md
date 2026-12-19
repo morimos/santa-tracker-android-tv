@@ -16,6 +16,7 @@ The [upstream web license](santa-tracker/src/main/assets/legal/Google-Santa-Trac
 | Area | Credit and changes | Manifest |
 | --- | --- | --- |
 | Village and cinema | © 2020 Google LLC. Rasterized, grouped and cropped layers for Canvas. Adapted motion, sound and cards to the remote. Combined village layers with a new title for the TV banner. | [Village](santa-tracker/src/main/assets/legal/village-sources.json) |
+| Bimmelbahnfahrt | © Google LLC. `present-system.js` © 2023 Google LLC and `scoreboard.js` © 2015 Google Inc. Converted the workshop and gift, sampled animation, adapted aiming and throwing, and rasterized the pause and game-over art from `static/img/overlay`. | [Railroad](santa-tracker/src/main/assets/legal/railroad-sources.json) |
 
 ### Posters and calendar
 
@@ -39,6 +40,8 @@ The [library inventory](santa-tracker/src/main/assets/legal/libraries.txt) lists
 - [Lottie Android 6.4.1](https://github.com/airbnb/lottie-android) by Airbnb and [Okio 1.17.6](https://github.com/square/okio/tree/okio-parent-1.17.6) by Square and contributors.
 
 Kotlin's `MathJVM.kt` includes functions derived from work by Eric Ford and Hubert Holin, © 2001, under the [Boost Software License 1.0](santa-tracker/src/main/assets/legal/boost-LICENSE.txt). See the [Kotlin third-party inventory](https://github.com/JetBrains/kotlin/blob/v1.9.24/license/README.md).
+
+Sound mapping refers to `static/third_party/lib/klang/config.js`. The project includes the full [Plan8 Production MIT notice](https://github.com/google/santa-tracker-web/blob/2b5ecb5a7d11615a5bfcb6decbcccc38d9e98bc5/static/third_party/lib/klang/LICENSE) in the [bundled credits](santa-tracker/src/main/assets/legal/NOTICE.txt). The Klang engine is excluded.
 
 The Gradle 8.7 wrapper downloads a distribution with a pinned checksum. The [Gradle license](gradle/wrapper/LICENSE) and [notice](gradle/wrapper/NOTICE) cover that distribution. Gradle and the test tools stay outside the app. The optional [importers](tools) use separately installed tools. Their dependencies and the entire web checkout are external to this tree.
 

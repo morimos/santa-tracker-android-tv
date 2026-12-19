@@ -30,11 +30,11 @@ These commands use Node.js 24 and the tool versions used for the import checks. 
 ```sh
 TOOLS="$(mktemp -d)"
 npm install --prefix "$TOOLS" --no-audit --no-fund --ignore-scripts \
-  sharp@0.35.6 sass@1.83.4 playwright@1.61.0
+  sharp@0.35.6 sass@1.83.4 playwright@1.61.0 three@0.158.0 draco3dgltf@1.5.6 three-mesh-bvh@0.6.8
 export NODE_PATH="$TOOLS/node_modules"
 "$TOOLS/node_modules/.bin/playwright" install chromium
 node tools/import-village.cjs "$WEB"
-
+node tools/import-railroad.cjs "$WEB"
 python3 tools/verify-sources.py --web "$WEB"
 git diff --stat
 ```
@@ -44,6 +44,7 @@ git diff --stat
 | Importer | Inputs and outputs |
 | --- | --- |
 | [Village](../tools/import-village.cjs) | Rasterizes SVG and SCSS layers, extracts motion tracks, copies audio and social preview PNGs, and composes the TV banner. The two font files are local inputs. |
+| [Bimmelbahnfahrt](../tools/import-railroad.cjs) | Converts the workshop, camera tracks, target visibility and gift geometry to a binary scene. Copies sprite and sound files and rasterizes overlay artwork. |
 
 ### Poster provenance
 

@@ -19,7 +19,7 @@ flowchart TD
     Entry --> Posters["Local poster dialog"]
     Entry --> Station["Station cards"]
     Entry --> Tools["Diagnostics"]
-
+    Entry --> Railroad["RailroadActivity"]
 ```
 
 ## How input reaches a scene
@@ -46,6 +46,11 @@ Keep the three posters and three station entries in matching column order. The g
 
 `DorfArt` preloads three local PNG posters. The TV layer draws a white triangle inside a dark circle. OK opens an explanation in the same activity. There is no playback service, remote configuration switch, hidden URL or player dependency. Keep the posters independent of any later decision on film rights. A new dependency can add permissions via manifest merging. Verify the built manifest as well as the source manifest.
 
+### Bimmelbahnfahrt
+
+[RailroadActivity](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/RailroadActivity.kt) pairs a 1280 × 720 OpenGL ES 3.0 surface with a Canvas HUD at display resolution. Key decisions enter the rendering thread through `queueEvent`. `RailRenderer` sends HUD state back to the main thread. `Choreographer` requests frames during play. Pause and game over update on demand. Window focus loss pauses a round and silences sound.
+
+`RailScene` reads `workshop.bin`. `RailGame` chooses visible targets, reserves elves while gifts are in flight and starts the round on the first successful delivery. Missing an explicit target falls back to automatic selection. Keep the binary layout and the importer in sync.
 ### Diagnostics
 
 `Techniktests` includes a greenhouse scene and an isolated 3D test. The greenhouse lazily loads its Lottie compositions and lets the remote step the camera. The 3D test reports input-to-render-start latency. It cannot measure wireless remote latency or the display panel's response time.

@@ -62,8 +62,7 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
         .replace(" mit den "," mit den\n").lines()
     private val names=arrayOf("TAGE","STD.","MIN.","SEK.")
     private val chromeButtons=listOf(Stop.MENU,Stop.SOUND)
-    private val featured = films[Math.floorMod(java.time.LocalDate.now().dayOfYear,3)]
-    val pick get() = featured
+    private val featured = "Bimmelbahnfahrt"
 
     init {
         setWillNotDraw(false)
@@ -80,7 +79,7 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
         place(Stop.ELF,800,TRANSIT+518,480,360)
         place(Stop.BOOK,1304,TRANSIT+317,480,360)
         place(Stop.TOP,800,TRANSIT+1356,244,56)
-        controls.getValue(Stop.PICK).contentDescription="Empfohlen · "+featured.label
+        controls.getValue(Stop.PICK).contentDescription="Empfohlen · "+featured
         syncLabels()
         val loader = java.util.concurrent.Executors.newSingleThreadExecutor()
         loader.execute {
@@ -318,7 +317,7 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
         shape(c,RectF(1217f,763f,1340f,791f),3f,0xffffbf1e)
         label(c,textLabels.getString("featured").uppercase(java.util.Locale.GERMAN),1278f,783f,14f,bold)
         iconPlay(c,1234f,820f,11f)
-        label(c,featured.label,1380f,830f,30f,lobster,268f)
+        label(c,featured,1380f,830f,30f,lobster,268f)
         ring(c,Stop.PICK,pick,22f)
         paint.style=Paint.Style.STROKE
         paint.strokeWidth=5f

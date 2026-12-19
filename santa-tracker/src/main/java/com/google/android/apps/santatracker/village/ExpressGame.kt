@@ -8,6 +8,8 @@ import java.util.Random
 import kotlin.math.*
 
 internal enum class ExpressKey { LEFT, RIGHT, UP, DOWN, OK, BACK, MENU }
+// Keep ELF and SHIFT first so saved rounds with the old startFocused boolean still load.
+internal enum class ExpressFocus { ELF, SHIFT, WORKSHOP }
 internal enum class ExpressMode { SELECT, WELCOME, PRACTICE, RECYCLE, SNOW, PLAY, REST, TAKEOFF, WON, LOST, PAUSE }
 internal enum class ExpressCue { PICK, MISS, LEVEL, CHEER }
 internal enum class ExpressStage { BELT, EDGE, FADE, BAG, STATION, WRAP, PIPE, DONE }
@@ -78,7 +80,8 @@ internal class ExpressGame(
     val tutorial get() = phase == ExpressMode.WELCOME || phase == ExpressMode.PRACTICE || phase == ExpressMode.RECYCLE
     var exit = false
     var elf = 0
-    var startFocused = false
+    var focus = ExpressFocus.ELF
+        private set
     var menu = 0
     var index = 0
     val wave get() = waves[index]
@@ -109,6 +112,8 @@ internal class ExpressGame(
     private fun setMode(next: ExpressMode) {
         mode = next
         time = 0f
+        if (next == ExpressMode.SELECT) focus = ExpressFocus.ELF
+        if (next == ExpressMode.WON || next == ExpressMode.LOST) focus = ExpressFocus.SHIFT
     }
 
     private fun resetRoom() {
@@ -163,15 +168,27 @@ internal class ExpressGame(
             return
         }
         when (mode) {
-            ExpressMode.SELECT -> when {
-                ok && startFocused -> begin(true)
-                ok -> startFocused = true
-                up && startFocused -> startFocused = false
-                !startFocused && left && elf%3 > 0 -> elf--
-                !startFocused && right && elf%3 < 2 -> elf++
-                !startFocused && up && elf >= 3 -> elf -= 3
-                down && !startFocused && elf < 3 -> elf += 3
-                down -> startFocused = true
+            ExpressMode.SELECT, ExpressMode.WON, ExpressMode.LOST -> when (focus) {
+                ExpressFocus.ELF -> when {
+                    left && elf%3 > 0 -> elf--
+                    right && elf%3 < 2 -> elf++
+                    up && elf >= 3 -> elf -= 3
+                    down && elf < 3 -> elf += 3
+                    down || ok -> focus = ExpressFocus.SHIFT
+                }
+                ExpressFocus.SHIFT -> when {
+                    up && mode == ExpressMode.SELECT -> focus = ExpressFocus.ELF
+                    down -> focus = ExpressFocus.WORKSHOP
+                    ok && mode == ExpressMode.SELECT -> begin(true)
+                    ok -> {
+                        begin(false)
+                        setMode(ExpressMode.SELECT)
+                    }
+                }
+                ExpressFocus.WORKSHOP -> when {
+                    up -> focus = ExpressFocus.SHIFT
+                    ok -> exit = true
+                }
             }
             ExpressMode.WELCOME -> if (ok) {
                 toys.add(ExpressToy(1,0,0,158f))
@@ -213,11 +230,6 @@ internal class ExpressGame(
                 }
             }
             ExpressMode.TAKEOFF -> if (ok && time >= 1f) setMode(ExpressMode.WON)
-            ExpressMode.WON, ExpressMode.LOST -> if (ok) {
-                begin(false)
-                startFocused = false
-                setMode(ExpressMode.SELECT)
-            }
             ExpressMode.REST -> Unit
         }
     }
@@ -385,7 +397,7 @@ internal class ExpressGame(
             out.writeUTF(mode.name)
             out.writeUTF(beforePause.name)
             out.writeBoolean(muted)
-            out.writeBoolean(startFocused)
+            out.writeByte(focus.ordinal)
             listOf(elf,menu,index,score,combo,loaded,recycled,stars,facing,floor).forEach(out::writeInt)
             listOf(elapsed,time,flash,binPulse,slow,snowHit,x,height,destination).forEach(out::writeFloat)
             flow.save(out)
@@ -408,7 +420,7 @@ internal class ExpressGame(
             mode = ExpressMode.valueOf(input.readUTF())
             beforePause = ExpressMode.valueOf(input.readUTF())
             muted = input.readBoolean()
-            startFocused = input.readBoolean()
+            focus = ExpressFocus.entries[input.readUnsignedByte()]
             elf = input.readInt()
             menu = input.readInt()
             index = input.readInt()

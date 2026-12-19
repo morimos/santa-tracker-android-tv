@@ -40,6 +40,12 @@ internal class ExpressView(
     }
     private var description = ""
     private val center = 525f
+    private val shiftLabel get() = ui[if (game.mode == ExpressMode.SELECT) "elfexpress_start" else "again"]
+    private val focusedLabel get() = when (game.focus) {
+        ExpressFocus.ELF -> elves[game.elf]
+        ExpressFocus.SHIFT -> shiftLabel
+        ExpressFocus.WORKSHOP -> ui["back_shop"]
+    }
 
     fun refresh(active: Boolean) {
         visible = active
@@ -54,13 +60,14 @@ internal class ExpressView(
             if (running) clock.postFrameCallback(this) else clock.removeFrameCallback(this)
         }
         val text = when (game.mode) {
-            ExpressMode.SELECT -> if (game.startFocused) ui["elfexpress_start"] else elves[game.elf]
+            ExpressMode.SELECT -> focusedLabel
             ExpressMode.WELCOME -> ui["elfexpress_tut_welcome"]+" "+ui["express_sort"]
             ExpressMode.RECYCLE -> ui["elfexpress_tut_miss"]
             ExpressMode.SNOW -> ui["elfexpress_tut_snowball"]
             ExpressMode.PAUSE -> ui[option(game.menu)]
-            ExpressMode.WON, ExpressMode.TAKEOFF -> ui["elfexpress_sr_win"]
-            ExpressMode.LOST -> ui["end_game"]
+            ExpressMode.TAKEOFF -> ui["elfexpress_sr_win"]
+            ExpressMode.WON -> ui["elfexpress_sr_win"]+" · "+focusedLabel
+            ExpressMode.LOST -> ui["end_game"]+" · "+focusedLabel
             else -> counters[game.index]+" · "+controls
         }
         if (text != description) {
@@ -134,22 +141,27 @@ internal class ExpressView(
         label(c,text,center,y,23f,if (selected) Color.WHITE else art.navy,w-26)
     }
 
+    private fun shiftButtons(c: Canvas, y: Float) {
+        button(c,y,shiftLabel,game.focus == ExpressFocus.SHIFT,390f)
+        button(c,y+68f,ui["back_shop"],game.focus == ExpressFocus.WORKSHOP,390f)
+        val arrows = if (game.mode == ExpressMode.SELECT) "↔ ↕" else "↕"
+        label(c,arrows+"   "+ui["select"]+"         OK   "+ui["confirm"],center,y+123f,18f,art.navy,456f)
+    }
+
     private fun select(c: Canvas) {
-        panel(c,44f,612f)
-        label(c,title,center,96f,45f,red,453f,script)
-        label(c,ui["elfexpress_pick_elf"],center,148f,23f,art.blue)
+        panel(c,30f,640f)
+        label(c,title,center,79f,45f,red,453f,script)
+        label(c,ui["elfexpress_pick_elf"],center,128f,23f,art.blue)
         for (i in 0..5) {
             val x = center+(i%3-1)*122
-            val y = 182f+i/3*147
+            val y = 156f+i/3*147
             val chosen = game.elf == i
             art.box(c,x-53,y,106f,134f,13f,if (chosen) 0xffcef7ff.toInt() else 0xff556679.toInt())
-            if (chosen) art.box(c,x-55,y-2,110f,138f,14f,if (game.startFocused) art.blue else red,5f)
+            if (chosen) art.box(c,x-55,y-2,110f,138f,14f,if (game.focus == ExpressFocus.ELF) red else art.blue,5f)
             art.elf(c,i,x,y+121,.205f)
         }
-        label(c,elves[game.elf],center,488f,19f,art.blue)
-        button(c,551f,ui["elfexpress_start"],game.startFocused)
-        label(c,"↔ ↕   "+ui["select"]+"         OK   "+ui["confirm"]+"         "+ui["back_shop"],
-            center,615f,17f,art.navy,456f)
+        label(c,elves[game.elf],center,460f,19f,art.blue)
+        shiftButtons(c,512f)
     }
 
     private fun option(i: Int) = when {
@@ -222,13 +234,12 @@ internal class ExpressView(
 
     private fun result(c: Canvas) {
         val won = game.mode == ExpressMode.WON
-        panel(c,151f,398f,590f)
-        label(c,ui[if (won) "elfexpress_win_big" else "end_game"],center,222f,49f,red,526f,script)
-        paragraph(c,ui[if (won) "elfexpress_win_small" else "express_ten"],center,293f,534,68f,24f)
+        panel(c,128f,444f,590f)
+        label(c,ui[if (won) "elfexpress_win_big" else "end_game"],center,193f,49f,red,526f,script)
+        paragraph(c,ui[if (won) "elfexpress_win_small" else "express_ten"],center,264f,534,68f,24f)
         label(c,ui("rail_score",game.score)+"     ★ "+Integer.bitCount(game.stars)+" / 8",
-            center,363f,27f,art.blue,510f)
-        button(c,442f,"OK    "+ui["again"],true)
-        label(c,ui["back_shop"],center,510f,19f,art.navy,490f)
+            center,334f,27f,art.blue,510f)
+        shiftButtons(c,408f)
     }
 
     override fun onDraw(canvas: Canvas) {

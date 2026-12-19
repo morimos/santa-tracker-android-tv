@@ -6,7 +6,7 @@ Christmas Village TV is an independent, unofficial, non-commercial community for
 
 ## Choose a language
 
-Version `0.13.0` on `develop` includes **46 language variants**. On first launch the app follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
+Version `0.13.1` on `develop` includes **46 language variants**. On first launch the app follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
 
 From **Play**, press **Up** and **OK** to open the village menu. Choose the first item, **Language**. Use **Up / Down** to move one row or **Left / Right** to skip five. **OK** saves the choice on this TV. **Back** cancels. The first row, **Use TV language**, restores automatic selection. See [Contributing translations](docs/translations.md) to improve a label or remote hint.
 

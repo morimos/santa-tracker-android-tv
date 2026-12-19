@@ -43,6 +43,84 @@ class ExpressTest {
         }
     }
 
+    @Test fun downFromStartLeavesForTheWorkshopWithoutStartingAShift() = with(game()) {
+        repeat(2) { key(ExpressKey.RIGHT) }
+        repeat(2) { key(ExpressKey.DOWN) }
+        assertEquals(5,elf)
+        assertEquals(ExpressFocus.SHIFT,focus)
+        key(ExpressKey.DOWN)
+        assertEquals(ExpressFocus.WORKSHOP,focus)
+        key(ExpressKey.DOWN,3)
+        key(ExpressKey.OK,1)
+        assertFalse(exit)
+        ok()
+        assertTrue(exit)
+        assertEquals(ExpressMode.SELECT,mode)
+    }
+
+    @Test fun upFromWorkshopReturnsToStartAndTheChosenElf() = with(game()) {
+        key(ExpressKey.RIGHT)
+        ok()
+        key(ExpressKey.DOWN)
+        key(ExpressKey.UP)
+        assertEquals(ExpressFocus.SHIFT,focus)
+        key(ExpressKey.UP)
+        assertEquals(ExpressFocus.ELF,focus)
+        key(ExpressKey.RIGHT)
+        assertEquals(2,elf)
+        ok()
+        key(ExpressKey.DOWN)
+        key(ExpressKey.UP)
+        ok()
+        assertEquals(ExpressMode.WELCOME,mode)
+        assertFalse(exit)
+    }
+
+    @Test fun workshopFocusSurvivesRecreation() {
+        val original = game().apply {
+            key(ExpressKey.RIGHT)
+            ok()
+            key(ExpressKey.DOWN)
+        }
+        with(game()) {
+            restore(original.save())
+            assertEquals(1,elf)
+            assertEquals(ExpressFocus.WORKSHOP,focus)
+            ok()
+            assertTrue(exit)
+        }
+    }
+
+    @Test fun backAndWorkshopButtonBothExitAfterWinningOrLosing() {
+        val won = shift().also { playShift(it) }
+        val lost = shift().apply { advance(90f) }
+        assertEquals(ExpressMode.LOST,lost.mode)
+        for (result in listOf(won,lost)) {
+            val saved = result.save()
+            assertEquals(ExpressFocus.SHIFT,result.focus)
+            result.key(ExpressKey.DOWN)
+            assertEquals(ExpressFocus.WORKSHOP,result.focus)
+            result.ok()
+            assertTrue(result.exit)
+            with(game()) {
+                restore(saved)
+                key(ExpressKey.DOWN)
+                key(ExpressKey.UP)
+                ok()
+                assertEquals(ExpressMode.SELECT,mode)
+                assertEquals(ExpressFocus.ELF,focus)
+                assertFalse(exit)
+                key(ExpressKey.BACK)
+                assertTrue(exit)
+            }
+            with(game()) {
+                restore(saved)
+                key(ExpressKey.BACK)
+                assertTrue(exit)
+            }
+        }
+    }
+
     @Test fun tutorialWithTwoDifferentToysAndRecyclingDemo() = with(game()) {
         practice()
         key(ExpressKey.LEFT)

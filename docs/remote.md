@@ -78,7 +78,13 @@ Avoid incoming snowballs and leave shaking ice before it sinks. Walk over a wrap
 
 ## Wichtel-Express (Elf Express)
 
-From *Play*, press Down four times and OK. Move through the six elves with the D-pad. Press OK to focus *Start the shift* and OK again to begin. The tutorial starts with two toys on different floors. To skip it, press Back, move down to *Skip tutorial* and press OK.
+From *Play*, press Down four times and OK. Use the D-pad to select one of six elves. Press OK or move Down from the bottom row to focus *Start the shift* (*Schicht beginnen*).
+
+- **Before a shift**, press OK on *Start the shift* to begin. Down highlights *Back · Toy workshop* (*Zurück zur Werkstatt*). Up returns to the start button and another Up restores the selected elf.
+- **After a win or loss**, *Play again* (*Noch einmal*) has focus. Down highlights *Back · Toy workshop*. Up returns to *Play again*. Press OK there to choose an elf for a new shift.
+- **On either screen**, press Back or confirm *Back · Toy workshop* with OK to leave the game. The village keeps the *Elf Express* card selected.
+
+The tutorial starts with two toys on different floors. To skip it, press Back, move down to *Skip tutorial* and press OK.
 
 | Control | Action |
 | --- | --- |
@@ -86,7 +92,7 @@ From *Play*, press Down four times and OK. Move through the six elves with the D
 | Up or Down | Walk to the ladder and climb one floor. Press again to go farther. You can choose a side while climbing. |
 | Right | Run to the chute. Toys matching its icon go to the wrapper. If neither matches, the oldest goes to recycling. The tutorial prevents wrong drops. |
 | OK | Reach for a toy early or deliver by hand near the ladder or chute. Confirm instructions and play again after the shift. |
-| Back or Menu | Pause. Use Up, Down and OK to resume, restart the shift, change sound, skip the tutorial when available or return to the workshop. Back resumes. |
+| Back or Menu during a shift | Pause. Use Up, Down and OK to resume, restart the shift, change sound, skip the tutorial when available or return to the workshop. Back resumes. |
 | Home | Leave the app through Android TV. Gameplay pauses when the app loses focus. |
 
 Each full sleigh unlocks the next round. The second round opens three more floors. From the third round on, each chute has two toy icons. A snowball turns your elf into a snowman for 2.5 seconds of movement at half speed. A gust can speed up a belt. Ten recycled toys in one round end the shift. Load a sleigh without recycling any toys to earn a star.

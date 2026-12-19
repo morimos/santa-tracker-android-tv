@@ -73,6 +73,13 @@ def verify(web):
         clips = [s for s in sources if s.startswith(f"static/audio/{prefix}_") and s.endswith(".mp3")]
         require(len(clips) == 1, f"Expected one Code Lab clip for {suffix}")
         unchanged[f"res/raw/code_{suffix}.mp3"] = clips[0]
+    gum_clips = {"goal": 511, "bounce3": 512, "bounce2": 513, "bounce1": 514,
+                 "factory": 515, "fall": 516, "turn3": 517, "turn2": 518, "turn1": 519,
+                 "roll": 520, "drop": 522, "close": 726, "open": 843, "level": 13627}
+    for suffix, prefix in gum_clips.items():
+        clips = [s for s in sources if s.startswith(f"static/audio/{prefix}_") and s.endswith(".ogg")]
+        require(len(clips) == 1, f"Expected one Gumball clip for {suffix}")
+        unchanged[f"res/raw/gum_{suffix}.ogg"] = clips[0]
     for output, original in unchanged.items():
         require(original in sources and outputs.get(output) == sources[original],
                 f"Expected an unchanged source for {output}")

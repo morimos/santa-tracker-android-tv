@@ -51,9 +51,7 @@ internal class DorfArt(private val ctx: Context) {
     fun prepareSections() {
         sections.forEach { load(it) }
         (films+Stop.BOOK).forEach { load(it.asset+".png") }
-        scienceCards.filter { it.isPreview }.forEach { preview(it) }
     }
-    fun preview(stop: Stop): Bitmap = load(stop.asset + "_preview.png")
 
     fun image(c:Canvas,key:String,x:Float,y:Float,w:Float,h:Float,cover:Boolean=false) {
         val bmp = load(key)

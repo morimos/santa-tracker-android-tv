@@ -30,10 +30,25 @@ Press Down three times from *Spielen* or choose *Forschungslabor* from the villa
 | From the station, press Down on | Lab card | OK |
 | --- | --- | --- |
 | Weihnachtsmann-Selfie | Code-Labor | Start the two picture puzzles and twelve mazes. |
-| Wichtelkiste | Lolli-Flipper | Show an illustrated preview. OK or Back closes it. |
+| Wichtelkiste | Lolli-Flipper | Start the timed candy game. |
 | Ollie im Meer | Bimmelbahnfahrt | Start the ride. Exiting the ride restores the lab selection. |
 
-Lolli-Flipper is a preview. Up or Back on a lab card returns to its station card. Up or Back on *Zum Dorfanfang* restores the last lab selection.
+Up or Back on a lab card returns to its station card. Up or Back on *Zum Dorfanfang* restores the last lab selection.
+
+## Lolli-Flipper (Gumball)
+
+Select the middle card in *Forschungslabor* and press OK. The first candy drops automatically. Guide it down the candy canes into the funnel in the middle. On the first board, tilt right to reach the second cane, then left to reach the last one. Release or tilt right as the candy approaches the funnel.
+
+| Button | Action |
+| --- | --- |
+| Hold Left or Right | Tilt the board up to nine degrees. Short taps make small corrections. |
+| Release | Return the board to horizontal. The candies keep rolling. |
+| OK, Back, Menu or Play/Pause | Pause the action and the clock. Back resumes from the pause menu. |
+| Arrows and OK while paused | Resume, restart from level one, toggle sound for this session or return to the selected card in the lab. |
+| Home | Leave the app. A suspended round reopens paused. |
+| Arrows and OK after the round | Play again or return to the lab. Back also returns to the lab. |
+
+You start with 60 seconds. Collect every candy on a board to advance and earn 20 more seconds. The yellow lights count the candies on the board and turn green as you collect them. A missed candy drops again from its original outlet. A catch earns 50 points times the level number, minus 50 for every previous miss of that candy, with a minimum of 50. The round ends when the clock runs out or you clear level 17.
 
 ## Code-Labor (Code Lab)
 

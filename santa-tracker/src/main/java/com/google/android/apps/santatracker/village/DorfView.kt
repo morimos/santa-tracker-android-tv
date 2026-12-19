@@ -65,7 +65,6 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
     private val names=arrayOf("TAGE","STD.","MIN.","SEK.")
     private val chromeButtons=listOf(Stop.MENU,Stop.SOUND)
     private val featured = "Bimmelbahnfahrt"
-    private val previewLabel = resources.getString(R.string.science_preview)
 
     init {
         setWillNotDraw(false)
@@ -121,7 +120,6 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
             text=""
             contentDescription=when {
                 k in films -> k.label + " · Nur Filmplakat"
-                k.isPreview -> k.label + " · " + previewLabel
                 else -> k.label
             }
             isFocusable=true
@@ -195,7 +193,6 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
         position()
         invalidate()
     }
-    fun previewImage(stop: Stop) = art.preview(stop)
     fun enterLab() {
         animator?.end()
         lab=true
@@ -515,10 +512,6 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
                 // Fit the web player's 1024 × 800 art into its 85% × 60% slot.
                 val width = if (k in scienceCards) h*1.2f*1024/800 else w*1.7f
                 animation(c,k.asset,-width/2,-h*.7f,width,h*1.2f,pose(animatedCards.indexOf(k)))
-                if (k.isPreview) {
-                    shape(c,RectF(-w+16,-h+16,-w+144,-h+53),19f,0xe5163d53)
-                    label(c,previewLabel,-w+80,-h+41,19f,bold)
-                }
             }
             else -> {
                 art.image(c,k.asset+".png",-w,-h,w*2,h*2,true)

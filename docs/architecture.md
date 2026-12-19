@@ -22,7 +22,7 @@ flowchart TD
     Entry --> Railroad["RailroadActivity"]
     Entry --> Lab["Science Lab cards"]
     Lab --> Code["CodeLabActivity"]
-    Lab --> Preview["Lolli-Flipper preview"]
+    Lab --> Gumball["GumballActivity"]
     Lab --> Railroad
     Station --> Maker["MakerActivity"]
     Station --> Selfie["SelfieActivity"]
@@ -61,7 +61,19 @@ The lab follows the station in the same scrolling view. Its 1600 × 1440 surface
 
 The 35-frame loop advances at 15 fps while the lab is visible. Crossing frame 28 triggers one drop, even if a frame was skipped. `DorfAudio` prepares the longer ambience asynchronously, adjusts its volume with scroll progress and pauses it when leaving the lab or losing audio focus. The village mute setting covers both sounds.
 
-The left card starts Code Lab. The middle card opens [SciencePreview](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/SciencePreview.kt), a local dialog for Lolli-Flipper. The right card uses the same `RailroadActivity` as Play, the featured card and the menu. Closing any of these restores the selected card.
+The left card starts Code Lab. The middle card opens Gumball. The right card uses the same `RailroadActivity` as Play, the featured card and the menu. Closing any of these restores the selected card.
+
+### Lolli-Flipper
+
+[GumballActivity](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/GumballActivity.kt) passes key-down and key-up events separately. Holding Left or Right accelerates toward a nine-degree tilt. A short tap lasts at least six simulation ticks so the game can register a press and release between frames. Losing focus pauses the round and clears held inputs. A saved round includes ball positions and velocities, respawn counters, the dispenser queue, board motion, clock, score and transition progress. Android recreation opens a live round paused. Leaving through the menu ends the session.
+
+[GumballGame](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/GumballGame.kt) runs the clock, dispenser, score and menus. It reads the 17 levels from [levels.txt](../santa-tracker/src/main/assets/gumball/levels.txt). The clock starts at 40 seconds plus the first 20-second level bonus. The dispenser waits one second, travels at 300 logical pixels per second and leaves 700 ms between drops at one outlet. A candy that misses the target reenters the queue when it leaves the sides or spends 3.5 seconds on the floor.
+
+[GumballWorld](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/GumballWorld.kt) uses JBox2D 2.2.1.1 from the original Android module. At 100 logical pixels per metre, the pivot is the world origin. The board and mirrored candy canes share a kinematic body. The floor and funnel stay fixed. The polygon contact margin follows Box2DWeb's 0.005 m value so a candy can roll out of a hook. Collision handlers defer body changes until the world step ends.
+
+[GumballView](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/GumballView.kt) advances the simulation at 60 ticks per second from the Android frame clock. [GumballArt](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/GumballArt.kt) renders a 1600 × 900 canvas. The pivot at (800, 420) preserves the vertical offset of the web scene. The TV score display shows the time, points and level together. [GumballSound](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/GumballSound.kt) inherits the village mute setting, handles audio focus and mixes the local music and effects.
+
+[GumballTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/GumballTest.kt) replays all 17 levels using direction changes and releases. Only the subpixel variation at the outlet is fixed for that test. The app keeps the original random variation. Physics engine and frame timing differences can change individual bounces. Also test a real remote for key hold, release, pause, restart and return to the middle lab card.
 
 ### Code-Labor
 

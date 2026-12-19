@@ -2,7 +2,8 @@ Weihnachtsdorf TV · Bibliotheken / Dependencies
 
 Android Gradle Plugin release dependency inventory, including version
 constraints and metadata artifacts. Maven coordinates follow below.
-The declared project license for these modules is Apache License 2.0.
+JBox2D uses the BSD 2-Clause license. See jbox2d-LICENSE.txt.
+The other modules declare the Apache License 2.0.
 The full text is in Google-Santa-Tracker.txt. Additional notices follow.
 
 AndroidX, Copyright The Android Open Source Project and contributors
@@ -81,6 +82,7 @@ androidx.viewpager:viewpager:1.0.0
 com.airbnb.android:lottie:6.4.1
 com.google.guava:listenablefuture:1.0
 com.squareup.okio:okio:1.17.6
+org.jbox2d:jbox2d-library:2.2.1.1
 org.jetbrains:annotations:13.0
 org.jetbrains.kotlin:kotlin-stdlib:1.9.24
 org.jetbrains.kotlin:kotlin-stdlib-common:1.9.24

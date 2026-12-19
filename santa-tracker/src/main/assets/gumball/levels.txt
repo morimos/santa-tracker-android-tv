@@ -1,0 +1,71 @@
+easy -200
+easy -200 -250
+easy 100 50 0 -50 -100 -150 -200 -250 -300
+board2 -250 250
+board2 250 -250 250
+board3 -250 150
+slideTight -250
+board4 -250 -200 -150
+board4 250 250 250 250 250 250
+board4 250 250 250 -200 -250
+board5 -270 -270 -270
+board6 -270 250 290 -270
+board7 0
+board7 -340 -100 0 170 300 300
+board8 300 100 50 -250
+board10 -230 -270
+board10 -230 -270 250 250 250
+
+easy -125 -124 500 0 false
+easy 125 40 500 0 true
+easy -220 166 300 12 false
+board2 -260 -132 250 6 false
+board2 228 -132 300 0 true
+board2 -24 -28 356 180 true
+board2 253 65 280 186 true
+board2 -226 156 300 0 false
+board3 -278 -127 200 12 false
+board3 140 -85 215 0 false
+board3 -125 -4 195 0 true
+board3 310 38 190 8 true
+board3 -250 100 300 180 true
+board3 217 134 300 180 false
+board4 -215 -153 284 0 false
+board4 239 -177 340 175 false
+board4 -29 -90 310 180 false
+board4 -285 -20 260 8 false
+board4 222 24 150 170 false
+board4 -128 80 275 0 true
+board4 -250 160 350 180 true
+board4 250 195 310 0 true
+board5 -128 -144 525 177 true
+board5 144 -62 494 180 false
+board5 -255 -6 320 0 false
+board5 -30 90 440 177 true
+board5 225 167 340 180 true
+board6 -227 -148 285 4 false
+board6 280 -183 252 180 false
+board6 83 -73 490 0 true
+board6 -197 -6 190 180 false
+board6 -96 96 624 180 true
+board6 227 164 360 170 false
+board7 -72 -193 383 180 false
+board7 -10 -80 498 0 false
+board7 -223 -15 356 180 false
+board7 306 -2 180 170 false
+board7 32 100 554 0 true
+board7 -238 176 360 170 true
+board8 300 -175 226 180 false
+board8 -286 -90 250 8 false
+board8 96 -83 306 180 false
+board8 -128 38 210 0 true
+board8 -240 138 326 180 true
+board8 308 58 200 0 true
+board8 193 142 244 166 false
+board10 -288 -146 180 0 false
+board10 208 -142 400 6 true
+board10 50 -48 460 190 false
+board10 252 124 334 180 true
+slideTight -250 -100 300 0 false
+slideTight 0 0 450 163 false
+slideTight 220 150 350 163 false

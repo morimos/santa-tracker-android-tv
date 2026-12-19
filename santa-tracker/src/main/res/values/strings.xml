@@ -1,10 +1,8 @@
 <!-- Copyright 2019 Google LLC. Apache-2.0. Modified for Android TV. -->
 <resources>
     <string name="app_name">Weihnachtsdorf TV · Test</string>
-    <string name="science_preview">Vorschau</string>
     <string name="science_code_hint">Mit Codeblöcken zeigst du dem Wichtel den Weg zum Geschenk.</string>
     <string name="science_gumball_hint">Kippe das Spielfeld, um die Bonbons ins Ziel zu rollen.</string>
-    <string name="science_preview_only">Das Spiel ist auf dem Fernseher noch nicht verfügbar.</string>
     <string name="science_return">Zurück zum Labor</string>
     <string name="graphics_start">3D-Test · Pfeiltasten zum Auswählen · OK zum Markieren</string>
     <string name="graphics_failure">3D-Test konnte nicht gestartet werden. Zurück zum Dorf.</string>

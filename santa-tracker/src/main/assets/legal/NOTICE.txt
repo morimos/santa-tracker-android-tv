@@ -1,4 +1,4 @@
-Weihnachtsdorf TV · Test 0.7.0
+Weihnachtsdorf TV · Test 0.8.0
 Unabhängiges Open-Source-Projekt ohne kommerzielles Ziel.
 Kein offizielles Angebot von Google. Android is a trademark of Google LLC.
 Google, Google Sans und Android TV sind Marken von Google LLC.
@@ -43,6 +43,19 @@ SVG-Grafiken wurden gerastert, Karten und deutsche Texte extrahiert.
 Spielregeln und Animationen wurden nach Kotlin übertragen. Blockeditor,
 Fokus und Hinweise wurden für die TV-Fernbedienung angepasst. Es gelten
 die oben genannten Web-Lizenzen. Quellen und Prüfsummen in codelab-sources.json.
+
+Lolli-Flipper · Google Santa Tracker Web, © 2020 Google LLC.
+Copyright 2015 Google Inc. All rights reserved.
+static/scenes/gumball, _shared, static/audio und Klang-Konfiguration.
+17 Level aus zehn Brettvorlagen übernommen, Szenenhintergrund und SVGs
+gerastert, 14 Tondateien unverändert übernommen. Musik und Pausengrafik
+werden mit der Bimmelbahnfahrt geteilt. Spielregeln und Bewegung für
+Android TV nach Kotlin übertragen. Bedienung und Anzeige für TV angepasst.
+Es gelten die oben genannten Web-Lizenzen. Siehe gumball-sources.json.
+Physik nach dem Google-Android-Modul gumball, © 2019 Google LLC.
+JBox2D 2.2.1.1, Copyright (c) 2013, Daniel Murphy. All rights reserved.
+BSD 2-Clause. Vollständige Bedingungen und Haftungsausschluss in
+jbox2d-LICENSE.txt unter „Quellen und Lizenzen“.
 
 Bimmelbahnfahrt · Google Santa Tracker Web, © Google LLC.
 static/scenes/railroad, static/scenes/_shared/js/scoreboard.js, static/audio

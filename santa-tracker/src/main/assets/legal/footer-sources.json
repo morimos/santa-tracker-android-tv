@@ -1,0 +1,18 @@
+{
+  "web": "569b9e8837739e4e230c7afdd753fae9d7f60674",
+  "sha256": {
+    "static/scenes/modvil/index.html": "011b7f2f7730fc3d191cf2eb933a3c5af446b963ff355e9a7ddd4f6aa2147164",
+    "static/src/strings/scenes.js": "091215d2f4715fef8e56bdc859ba82e5ae9a3ca395f001aba74c5a39f279f64b",
+    "static/src/elements/santa-card.js": "bc10ed9d6150de0eebd54cfd787eb0033de5cdf444d9511b51c02c345d90377c",
+    "static/scenes/modvil/img/modules/footer/0.svg": "358df348cda2092715031940407f1fd63bf8973b266ba16e8efbf1cdc976a321",
+    "static/img/card/snowdodgeball.json": "8005989879e8d349f047f3d8ba436d714989cfd73501a1ea545d0c2a281d737e",
+    "static/img/card/presentdrop.json": "271b2636d1239eb66813fc98cd4dcfa99690a89d14930224c99241bdce2bd19b",
+    "static/img/scenes/presentdrop_2x.png": "6bef13129a44bf85877f2bfb8f2ff9e4179f40fd981736e4876a1cdc115e870a"
+  },
+  "generated": {
+    "assets/dorf/footer_0.webp": "ad99b855009866cb1aeb10b3ae5de84ea5fa8f66af4696f3708e4f1e8926f0e1",
+    "assets/dorf/snowdodgeball.json": "8005989879e8d349f047f3d8ba436d714989cfd73501a1ea545d0c2a281d737e",
+    "assets/dorf/presentdrop.json": "271b2636d1239eb66813fc98cd4dcfa99690a89d14930224c99241bdce2bd19b",
+    "assets/dorf/presentdrop_preview.png": "6bef13129a44bf85877f2bfb8f2ff9e4179f40fd981736e4876a1cdc115e870a"
+  }
+}

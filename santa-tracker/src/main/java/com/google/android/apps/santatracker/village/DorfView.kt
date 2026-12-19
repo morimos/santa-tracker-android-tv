@@ -66,8 +66,10 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
     private var gymRequested = false
     private var gymReady = false
     private var gymTime = 0L
+    private var finaleRequested = false
+    private var finaleReady = false
     private val longTitles by lazy {
-        (kitchenCards + nurseryCards + greenhouseCards + wrappingCards + discoCards + gymCards).associateWith { cardTitle(ui[it.labelKey]) }
+        (kitchenCards + nurseryCards + greenhouseCards + wrappingCards + discoCards + gymCards + footerCards).associateWith { cardTitle(ui[it.labelKey]) }
     }
     private var camera = model.camera()
     private var animator:ValueAnimator? = null
@@ -226,6 +228,16 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         }
     }
 
+    private fun requestFinale() {
+        if (finaleRequested) return
+        finaleRequested = true
+        footerCards.forEach { loadAnimation(it.asset) }
+        kotlin.concurrent.thread(name = "finale-art") {
+            art.prepareFinale()
+            post { finaleReady = true; invalidate() }
+        }
+    }
+
     private fun loadAnimation(name:String) {
         LottieCompositionFactory.fromAsset(context.applicationContext,"dorf/"+name+".json")
             .addFailureListener { android.util.Log.e("Dorf",name,it) }
@@ -304,6 +316,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         if (model.page >= Stop.JETPACK.row) requestWrapping()
         if (model.page >= Stop.SKI.row) requestDisco()
         if (model.page >= Stop.BOOGIE.row) requestGym()
+        if (model.page >= Stop.MERCATOR.row) requestFinale()
         animator?.cancel()
         // Focus the new control before hiding the current row. This avoids Android
         // selecting an arbitrary visible button when the old view disappears.
@@ -587,7 +600,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
                 else buffers.getOrPut("scroll"){Texture(Rect(0,0,VW,MODULE_HEIGHT))}
             "elfmaker","santaselfie","codelab","gumball","railroad","presentbounce","elfexpress","snowball",
             "traditions","translations","buildandbolt","jetpack","santasearch","penguindash","elfski","seasonofgiving","racer",
-            "codeboogie","jamband","wrapbattle","mercator","glider","runner" ->
+            "codeboogie","jamband","wrapbattle","mercator","glider","runner","snowdodgeball","presentdrop" ->
                 buffers.getOrPut(key){Texture(Rect(0,0,w.roundToInt(),h.roundToInt()))}
             else -> null
         }
@@ -639,7 +652,8 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         if(camera+VH>WRAPPING && camera<WRAPPING_END) wrapping(c)
         if(camera+VH>DISCO && camera<DISCO_END) disco(c)
         if(camera+VH>GYM && camera<GYM_END) gym(c)
-        if(camera+VH>GYM_END) returnButton(c)
+        if(camera+VH>FINALE && camera<FINALE_END) finale(c)
+        if(camera+VH>FINALE_END) returnButton(c)
     }
 
     private fun scienceLab(c: Canvas) {
@@ -776,6 +790,16 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         }
     }
 
+    private fun finale(c: Canvas) {
+        c.save()
+        c.translate(0f, FINALE.toFloat())
+        c.clipRect(0, 0, VW, FINALE_HEIGHT)
+        c.drawColor(0xff8ab8d4.toInt())
+        if (finaleReady) art.image(c,"footer_0.webp",0f,0f,VW.toFloat(),FINALE_HEIGHT.toFloat())
+        footerCards.forEach { card(c, it, FINALE) }
+        c.restore()
+    }
+
     private fun returnButton(c: Canvas) {
         c.save()
         c.translate(0f,RETURN_Y.toFloat())
@@ -792,7 +816,11 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
 
     private fun pose(i:Int): Float {
         val card = animatedCards[i]
-        val duration = if (card == Stop.RAILROAD) 11_000f/24 else 500f
+        val duration = when (card) {
+            Stop.RAILROAD -> 11_000f / 24
+            Stop.DODGE -> 13_000f / 29.97f
+            else -> 500f
+        }
         return cardPose(time-focusTime,poseStart[i],if(model.focus==card)1f else 0f,duration)
     }
 
@@ -835,6 +863,8 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
                     Stop.MERCATOR -> 0xffbf8f68
                     Stop.GLIDER -> 0xff7f54fa
                     Stop.RUNNER -> 0xffd92626
+                    Stop.DODGE -> 0xfff8c328
+                    Stop.DROP -> 0xff2c84db
                     Stop.SELFIE -> 0xff6bb4fd
                     else -> 0xff3399ff
                 }

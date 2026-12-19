@@ -1,4 +1,4 @@
-Weihnachtsdorf TV · Test 0.22.0
+Weihnachtsdorf TV · Test 0.23.0
 Unabhängiges Open-Source-Projekt ohne kommerzielles Ziel.
 Kein offizielles Angebot von Google. Android is a trademark of Google LLC.
 Google, Google Home, Google Sans und Android TV sind Marken von Google LLC.
@@ -62,6 +62,25 @@ Küchenanimation, drei Kartenanimationen, drei Vorschaubilder und die Töne
 und Vorschau für die TV-Fernbedienung angepasst. Quellen und Prüfsummen
 in village-sources.json und languages-sources.json. Es gelten die oben
 genannten Lizenzen des Weihnachtsdorfs.
+
+Dorfabschluss · Google Santa Tracker Web, © 2020 Google LLC.
+static/scenes/modvil/img/modules/footer, static/img/card, static/img/scenes,
+static/src und _messages. Hintergrund gerastert, zwei animierte Karten
+für die Fernbedienung angeordnet und die Vorschau von Bescherung übernommen.
+Siehe footer-sources.json.
+
+Schneeball-Spiel · Google Santa Tracker Web, Copyright 2025 Google LLC.
+static/scenes/snowdodgeball, static/audio und _messages. Wichtelanimationen
+und Geschenkbilder übernommen, Schneeball gerastert, vorhandene Töne und
+Animationen aus Build & Bolt wiederverwendet. Spiel, Zielauswahl und Anleitung
+für die TV-Fernbedienung angepasst. Siehe snowdodgeball-sources.json.
+
+Bescherung · Google Santa Tracker Web.
+Copyright 2015 Google Inc. All rights reserved. © 2020 Google LLC.
+static/scenes/presentdrop, static/audio, Klang und _messages. Sieben
+PNG-Grafiken und zwei Tonaufnahmen übernommen, neun Aufnahmen mit anderen
+Spielen geteilt. Bewegung und Abwurf für die Fernbedienung angepasst.
+Siehe presentdrop-sources.json.
 
 Rentier-Turnhalle · Google Santa Tracker Web, © 2020 Google LLC.
 static/scenes/modvil/img/modules/gym, static/img/card, static/img/scenes,

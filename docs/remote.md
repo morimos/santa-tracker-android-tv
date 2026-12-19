@@ -15,7 +15,7 @@ If you selected an unfamiliar language, open the first menu entry and press Left
 
 ## Village
 
-Start on *Spielen*. The focus outline tells you what OK will open. On a fresh launch, the middle column is selected. Each section shows three cards at once. Left and Right change the selected card without scrolling. Up and Down keep the current column. Choosing a section from the menu also keeps the column.
+Start on *Spielen*. The focus outline tells you what OK will open. On a fresh launch, the middle column is selected. The first ten sections show three cards each. The finale has two. Left and Right change the selected card without scrolling. Vertical movement and menu jumps preserve the column. The middle column enters the finale on the left.
 
 | Section | Left | Middle | Right |
 | --- | --- | --- | --- |
@@ -29,11 +29,12 @@ Start on *Spielen*. The focus outline tells you what OK will open. On a fresh la
 | Geschenkepackerei | Wichtel auf der Piste | Zeit des Gebens | Rentierrennen |
 | Weihnachts-Disco | Code-Boogie | Wichtel-Wunschkonzert | Verpackungskünstler |
 | Rentier-Turnhalle | Kartenquiz | Schwebender Wichtel | Rasendes Rentier |
+| Dorfabschluss | Schneeball-Spiel | — | Bescherung |
 
 | Button | Action |
 | --- | --- |
 | OK on *Spielen* | Start Bimmelbahnfahrt. |
-| Down | Move through the cinema, station, science lab, toy workshop, Christmas kitchen, Reindeer Daycare, Greenhouse, Gift Wrapping, Christmas Disco and Reindeer Gym. The return button is below the Gym. |
+| Down | Move through the cinema, station, science lab, toy workshop, Christmas kitchen, Reindeer Daycare, Greenhouse, Gift Wrapping, Christmas Disco, Reindeer Gym and village finale. The return button is below the finale. |
 | Up | Move to the previous section in the selected column. From *Spielen*, go up to *Menü*. Right selects sound and then the countdown. |
 | Left or Right | Move between adjacent cards. The focus stops at the outer edges. At the entrance, Left reaches *Leitfaden für Familien* and Right reaches the featured card. |
 | OK on the speaker | Toggle village sound. Sound starts muted and the app remembers the choice locally. |
@@ -217,7 +218,7 @@ Back pauses play. Choose with Up and Down and confirm with OK. Restart returns t
 
 ## Rentier-Turnhalle (Reindeer Gym)
 
-Move down ten times from *Spielen* to reach *Schwebender Wichtel*. Use Left or Right to switch cards and OK to open one. Up or Back returns to the Disco in the same column. Down selects *Zum Dorfanfang*. From there OK goes to *Spielen* and Up or Back restores the last Gym card.
+Move down ten times from *Spielen* to reach *Schwebender Wichtel*. Use Left or Right to switch cards and OK to open one. Up or Back returns to the Disco in the same column. Down opens the village finale.
 
 In all three games, press OK on the title screen to start. Back opens the pause menu during play, except when carrying a country. Choose resume, restart, sound or return to the Gym with the arrows and OK. Back at the title or results returns to the same card.
 
@@ -232,6 +233,22 @@ Hold an arrow to steer. Release it and tap OK to drop a gift into a chimney. The
 ## Reindeer Runner
 
 The reindeer runs automatically. Press Up or OK to jump. Release and press again while airborne for a second jump. Hold Down on the ground to slide under an obstacle or press Down in the air to descend faster. Collect gifts and treats for points. Clocks extend the race and magnets draw in collectibles.
+
+## Dorfabschluss (Village finale)
+
+Press Down eleven times from *Spielen* on a fresh launch. From the Gym, the left and middle cards lead to *Schneeball-Spiel*. The right card leads to *Bescherung*. Left and Right switch games. Up or Back restores the Gym column you came from. After a horizontal change, it selects the corresponding outer column. Down selects *Zum Dorfanfang*. OK returns to *Spielen*. Up or Back returns to the selected game card.
+
+In either game, press OK on the title screen to start. During play, press Back to pause. Use the arrows and OK to resume, restart, change sound or return to the finale. Back on the title or results screen returns to the same card.
+
+## Snow Dodgeball
+
+Your three elves collect snowballs automatically. The dots on the right show how many are ready. Press Up to target the opposing team or Down to select your own. Left and Right cycle through the elves in their current screen order. The ring follows the chosen elf. Press OK to throw at an opponent's current position or to make a teammate dodge. There is no need to hold two buttons at once.
+
+Five hits decide the round. Win to advance through three levels. The results show hits taken, balls thrown and accuracy.
+
+## Present Drop
+
+Hold Left or Right to move the elf and release to stop. Tap OK or Down to drop one gift. Release and press again after half a second for another. Lead the moving chimneys to allow for the fall. Narrow chimneys pay double, and every additional hit in the same chimney doubles its value. Every successful delivery adds one second to the initial minute. Try to last through ten increasingly fast levels.
 
 ## Holiday Traditions
 

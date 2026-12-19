@@ -42,7 +42,7 @@ class VillageModelTest {
     )
 
     @Test fun everyDirectionAndBackWorkFromEveryCard() {
-        assertEquals(rows, villageSections.map { it.cards })
+        assertEquals(rows + listOf(listOf(Stop.DODGE, Stop.DROP)), villageSections.map { it.cards })
         rows.forEachIndexed { index, cards ->
             cards.forEachIndexed { col, card ->
                 val m = VillageModel().apply { select(card) }
@@ -53,7 +53,8 @@ class VillageModelTest {
                 val up = rows.getOrNull(index - 1)?.get(col) ?: Stop.PLAY
                 assertEquals(up, m.move(Way.UP))
                 assertEquals(up, m.back())
-                assertEquals(rows.getOrNull(index + 1)?.get(col) ?: Stop.TOP, m.move(Way.DOWN))
+                val down = rows.getOrNull(index + 1)?.get(col) ?: if (col == 2) Stop.DROP else Stop.DODGE
+                assertEquals(down, m.move(Way.DOWN))
             }
         }
     }
@@ -67,8 +68,14 @@ class VillageModelTest {
                 m.select(m.move(Way.DOWN))
                 assertEquals(cards[col], m.focus)
             }
+            val finale = if (col == 2) Stop.DROP else Stop.DODGE
+            m.select(m.move(Way.DOWN))
+            assertEquals(finale, m.focus)
             m.select(m.move(Way.DOWN))
             assertEquals(Stop.TOP, m.focus)
+            m.select(m.move(Way.UP))
+            assertEquals(finale, m.focus)
+            assertEquals(col, m.column)
             for (cards in rows.asReversed()) {
                 m.select(m.move(Way.UP))
                 assertEquals(cards[col], m.focus)
@@ -129,10 +136,12 @@ class VillageModelTest {
         m.select(Stop.BATTLE)
         assertEquals(Stop.RUNNER,m.move(Way.DOWN))
         m.select(Stop.RUNNER)
+        assertEquals(Stop.DROP,m.move(Way.DOWN))
+        m.select(Stop.DROP)
         assertEquals(Stop.TOP,m.move(Way.DOWN))
         m.select(Stop.TOP)
-        assertEquals(Stop.RUNNER,m.move(Way.UP))
-        assertEquals((GYM_END + FOOTER_HEIGHT).toFloat(), m.camera()+VH, 0f)
+        assertEquals(Stop.DROP,m.move(Way.UP))
+        assertEquals((FINALE_END + FOOTER_HEIGHT).toFloat(), m.camera()+VH, 0f)
         m.select(Stop.PLAY)
         assertEquals(0f,m.camera())
     }

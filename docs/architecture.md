@@ -51,6 +51,9 @@ flowchart TD
     Gym --> MapQuiz["MercatorActivity · offline puzzle"]
     Gym --> Glider["GliderActivity · gift drops"]
     Gym --> Runner["RunnerActivity · obstacle course"]
+    Entry --> Finale["Village finale cards"]
+    Finale --> Dodge["DodgeActivity · team snowball match"]
+    Finale --> Drop["PresentDropActivity · moving chimneys"]
     Entry --> Lab["Science Lab cards"]
     Lab --> Code["CodeLabActivity"]
     Lab --> Gumball["GumballActivity"]
@@ -79,9 +82,9 @@ The [translation guide](translations.md) describes the two text sources and offl
 
 **Example.** From the initial Play button press Down to select the middle poster. Move Right and then Down to reach the right station card. Back from that row selects the right poster. Another Back returns to Play. This path is covered in [VillageModelTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/VillageModelTest.kt).
 
-The ordered `villageSections` list supplies the section menu, navigation and card geometry. Each `VillageSection` declares three cards, one camera position and a small optional height offset for the middle card. The same 416 × 312 logical bounds place the artwork and Android buttons. At each edge the focus stops. Up, Down, Back and menu jumps use the currently selected column. Only the entrance, header and single return button have special directional rules.
+The ordered `villageSections` list supplies the section menu, navigation and card geometry. Each `VillageSection` declares two or three cards, one camera position and a small optional height offset for the middle card. The same 416 × 312 logical bounds place the artwork and Android buttons. At each edge the focus stops. Up, Down, Back and menu jumps use the currently selected column. In a two-card row, horizontal movement uses the actual card index. The model remembers the logical column separately so a round trip through the middle column works even across activity recreation.
 
-When adding a section, register its cards in left-to-right order, place the row between its neighbors and keep the footer below the final section. Run the grid tests for all paths, focus ring margins and column changes. Check the original artwork at each fixed camera position, including the foreground during transitions.
+When adding a section, register its cards in left-to-right order, place the row between its neighbors and keep the return button below the finale. Run the grid tests for all paths, focus ring margins and column changes. Check the original artwork at each fixed camera position, including the foreground during transitions.
 
 ## Drawing and lifetime
 
@@ -152,9 +155,17 @@ The eighth room starts loading as the camera reaches the Greenhouse. Two raster 
 
 **Reindeer Racer.** [RacerGame](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/RacerGame.kt) updates the reindeer, reins and sleigh at 60 ticks per second. [RacerTrack](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/RacerTrack.kt) generates the course. The Canvas view draws the cabinet in the center and puts the clock, score and controls on the sides. A tap on Up keeps the throttle engaged so a remote can steer without holding two buttons.
 
+### Village finale
+
+Entering the Gym starts loading the desktop footer image and two card animations. The original 1440 × 1000 artwork spans 1600 × 1111 logical units. There is no divider or room loop. The cards sit on the same row for horizontal D-pad travel and leave Santa visible between them. The separate return button has its own camera position.
+
+**Snow Dodgeball.** `DodgeGame` tracks both three-elf teams, ball pickups, movement, dodges, five-hit rounds and results. Targeting follows a stable elf ID. A horizontal press sorts the selected team by current screen position. The throw aims at the selected opponent's position at release. The other team uses the game's local AI. TV demonstrations replace the Web mouse prompts.
+
+**Present Drop.** `PresentDropGame` handles rail movement, one drop per press, scoring and ten 21-second levels. It checks gifts crossing the chimney lip. One successful delivery adds one second, matching the runtime in the Web game. Key release stops movement. Pausing clears held input. The stage draws four environments from the bundled sheets.
+
 ### Reindeer Gym and its three activities
 
-The Disco triggers background loading of the Gym. Both room layers loop at 30 fps while visible. The 16-frame exercise and 72-frame pool animations use the same elapsed clock. The sound cue crosses frame 1 of every third exercise loop. The navigation tests follow all three columns into the Gym, back to the Disco and through the return button.
+The Disco triggers background loading of the Gym. Both room layers loop at 30 fps while visible. The 16-frame exercise and 72-frame pool animations use the same elapsed clock. The sound cue crosses frame 1 of every third exercise loop. The navigation tests follow all three columns into the Gym, back to the Disco and through the finale to the return button.
 
 **Map Quiz.** The importer decodes the Web level data. The game places the outlines over the same Natural Earth data used by Holiday Traditions. Hit testing uses the level geometry so a small difference in the background border cannot block a match. The last level recalculates the outline on the globe as the player moves it. D-pad selection orders pieces along the chosen axis to keep overlapping outlines reachable.
 

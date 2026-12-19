@@ -74,6 +74,9 @@ node tools/import-gym.cjs "$WEB"
 node tools/import-mercator.cjs "$WEB"
 node tools/import-glider.cjs "$WEB"
 node tools/import-runner.cjs "$WEB"
+node tools/import-footer.cjs "$WEB"
+node tools/import-snowdodgeball.cjs "$WEB"
+node tools/import-presentdrop.cjs "$WEB"
 node tools/import-speedsketch.cjs "$WEB"
 node tools/import-santascanvas.cjs "$WEB"
 node tools/import-snowbox.cjs "$WEB"
@@ -120,6 +123,9 @@ Only a map regeneration needs the Natural Earth download above. An existing copy
 | [Code Boogie](../tools/import-codeboogie.cjs) | Extracts nine dances, packs 101 images into a WebP atlas and copies 22 Ogg files. |
 | [Elf Jamband](../tools/import-jamband.cjs) | Samples the stage and instrument animations at 30 fps from the local styles with Playwright and Sass. Packs 77 images, 20 musical parts, ten previews and the crowd recording. |
 | [Wrap Battle](../tools/import-wrapbattle.cjs) | Converts the charts to 341 notes across four songs, samples 18 character sheets, rasterizes 14 SVGs and packages the scene graphics and 41 Ogg files. |
+| [Village finale](../tools/import-footer.cjs) | Renders the desktop SVG to lossless WebP and copies both animated cards and the Present Drop preview. The pinned source has no separate Snow Dodgeball preview. |
+| [Snow Dodgeball](../tools/import-snowdodgeball.cjs) | Copies three player animations and four gift images. Converts the ball to WebP. Checks that the other three animations match the Build & Bolt files. Reuses local sounds. |
+| [Present Drop](../tools/import-presentdrop.cjs) | Copies seven PNGs and two Ogg recordings. Checks the nine shared recordings against the existing sound files. |
 | [Reindeer Gym](../tools/import-gym.cjs) | Scales the desktop room, tiles the divider and checks the two loops, three animated cards and five recordings. Elf Glider uses the Web social preview from `prod/images/og/glider.png` because its 2x scene preview is absent. |
 | [Map Quiz](../tools/import-mercator.cjs) | Packs the ten original level definitions, 118 distinct countries, three graphics and four effects. Uses the existing Natural Earth `land.bin` without fetching tiles. Regenerate the language packs if the country list changes. |
 | [Elf Glider](../tools/import-glider.cjs) | Exports 48 graphics, the 26 building and tree entries and the wind and gift recordings. |

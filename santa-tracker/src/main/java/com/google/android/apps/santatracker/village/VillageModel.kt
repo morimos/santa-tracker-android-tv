@@ -31,9 +31,12 @@ internal const val DISCO = WRAPPING_END
 internal const val DISCO_END = DISCO + MODULE_HEIGHT + DIVIDER_HEIGHT
 internal const val GYM = DISCO_END
 internal const val GYM_END = GYM + MODULE_HEIGHT + DIVIDER_HEIGHT
+internal const val FINALE = GYM_END
+internal const val FINALE_HEIGHT = VW * 1000 / 1440
+internal const val FINALE_END = FINALE + FINALE_HEIGHT
 // Leave enough room to scroll the last card row completely above the return view.
 internal const val FOOTER_HEIGHT = 288
-internal const val RETURN_Y = GYM_END + FOOTER_HEIGHT / 2
+internal const val RETURN_Y = FINALE_END + FOOTER_HEIGHT / 2
 
 internal enum class Way { LEFT, RIGHT, UP, DOWN }
 internal enum class Stop(val labelKey:String, val asset:String = "") {
@@ -69,6 +72,8 @@ internal enum class Stop(val labelKey:String, val asset:String = "") {
     MERCATOR("scene_mercator","mercator"),
     GLIDER("scene_glider","glider"),
     RUNNER("scene_runner","runner"),
+    DODGE("scene_snowdodgeball","snowdodgeball"),
+    DROP("scene_presentdrop","presentdrop"),
     TOP("top")
 }
 internal val films = listOf(Stop.LIGHT, Stop.LOG, Stop.PENGUIN)
@@ -81,7 +86,8 @@ internal val greenhouseCards = listOf(Stop.JETPACK, Stop.SEARCH, Stop.DASH)
 internal val wrappingCards = listOf(Stop.SKI, Stop.GIVING, Stop.RACER)
 internal val discoCards = listOf(Stop.BOOGIE, Stop.JAM, Stop.BATTLE)
 internal val gymCards = listOf(Stop.MERCATOR, Stop.GLIDER, Stop.RUNNER)
-internal val animatedCards = listOf(Stop.SELFIE, Stop.ELF) + scienceCards + workshopCards + kitchenCards + nurseryCards + greenhouseCards + wrappingCards + discoCards + gymCards
+internal val footerCards = listOf(Stop.DODGE, Stop.DROP)
+internal val animatedCards = listOf(Stop.SELFIE, Stop.ELF) + scienceCards + workshopCards + kitchenCards + nurseryCards + greenhouseCards + wrappingCards + discoCards + gymCards + footerCards
 
 internal const val CARD_WIDTH = 416
 internal const val CARD_HEIGHT = 312
@@ -95,8 +101,13 @@ internal class VillageSection(
     private val sideY: Int,
     private val middleOffset: Int = 0
 ) {
-    init { require(cards.size == 3) }
-    fun centerX(column: Int) = VW / 2 + (column - 1) * 486
+    init { require(cards.size in 2..3) }
+
+    // The last row has two games. The middle column enters on the left.
+    fun cardForColumn(column: Int): Stop =
+        if (cards.size == 3) cards[column] else if (column == 2) cards.last() else cards.first()
+
+    fun centerX(column: Int) = if (cards.size == 2) 334 + column * 932 else VW / 2 + (column - 1) * 486
     fun centerY(column: Int) = cameraY + sideY + if (column == 1) middleOffset else 0
 }
 
@@ -114,7 +125,9 @@ internal val villageSections = listOf(
     // Leave the DJ and the dancers visible below the centre card.
     VillageSection("disco", discoCards, DISCO - DIVIDER_HEIGHT, 314, -42),
     // Keep the pool and the exercising reindeer above the card row.
-    VillageSection("gym", gymCards, GYM - DIVIDER_HEIGHT, 653, -10)
+    VillageSection("gym", gymCards, GYM - DIVIDER_HEIGHT, 653, -10),
+    // Keep Santa visible between the two games and the sleigh below them.
+    VillageSection("footer", footerCards, FINALE, 302)
 )
 
 private val rows = buildMap {
@@ -136,16 +149,21 @@ internal class VillageModel(
         focus = next
         if (next.row >= 0) page = next.row
         if (next.row in 1..villageSections.size) {
-            column = villageSections[page - 1].cards.indexOf(next)
+            val section = villageSections[page - 1]
+            // Preserve the entry column for Up/Back until the user actually switches sides.
+            if (section.cardForColumn(column) != next) {
+                column = if (next == section.cards.last()) 2 else section.cards.indexOf(next)
+            }
         }
     }
 
     fun move(way: Way): Stop {
         val section = villageSections.getOrNull(focus.row - 1)
         if (section != null) {
+            val index = section.cards.indexOf(focus)
             return when (way) {
-                Way.LEFT -> section.cards[maxOf(0, column - 1)]
-                Way.RIGHT -> section.cards[minOf(section.cards.lastIndex, column + 1)]
+                Way.LEFT -> section.cards[maxOf(0, index - 1)]
+                Way.RIGHT -> section.cards[minOf(section.cards.lastIndex, index + 1)]
                 Way.UP -> inPage(page - 1)
                 Way.DOWN -> inPage(page + 1)
             }
@@ -167,7 +185,7 @@ internal class VillageModel(
     fun inPage(target: Int): Stop = when (target) {
         0 -> Stop.PLAY
         Stop.TOP.row -> Stop.TOP
-        else -> villageSections[target - 1].cards[column]
+        else -> villageSections[target - 1].cardForColumn(column)
     }
 
     fun back(): Stop? = when {
@@ -179,7 +197,7 @@ internal class VillageModel(
 
     fun camera(): Float = when (page) {
         0 -> 0f
-        Stop.TOP.row -> (GYM_END + FOOTER_HEIGHT - VH).toFloat()
+        Stop.TOP.row -> (FINALE_END + FOOTER_HEIGHT - VH).toFloat()
         else -> villageSections[page - 1].cameraY.toFloat()
     }
 }

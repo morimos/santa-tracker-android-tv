@@ -6,13 +6,13 @@ Christmas Village TV is an independent, unofficial, non-commercial community for
 
 ## Choose a language
 
-Version `0.22.0` on `develop` opens the **Reindeer Gym**. Fit countries onto a map, drop presents down chimneys or jump over obstacles on a timed run. The village now has ten sections and 27 playable activities. The app includes **46 language variants**. On first launch it follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
+Version `0.23.0` on `develop` adds the **village finale** below the Reindeer Gym. Play a three-on-three game of Snow Dodgeball or aim gifts at passing chimneys in Present Drop. The village now has eleven sections and 29 playable activities. The app includes **46 language variants**. On first launch it follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
 
 From **Play**, press **Up** and **OK** to open the village menu. Choose the first item, **Language**. Use **Up / Down** to move one row or **Left / Right** to skip five. **OK** saves the choice on this TV. **Back** cancels. The first row, **Use TV language**, restores automatic selection. See [Contributing translations](docs/translations.md) to improve a label or remote hint.
 
 ## Explore the village
 
-**Play** starts with focus. Use **Left / Right** to select a card. **Up / Down** move between sections in the same column. **OK** opens the selected card and **Back** returns. **Home** remains a system action.
+**Play** starts with focus. Use **Left / Right** to select a card. **Up / Down** move between sections. In the last row the left and middle columns lead to Snow Dodgeball, the right column to Present Drop. **OK** opens the selected card and **Back** returns. **Home** remains a system action.
 
 | Destination | From Play | What you can do |
 | --- | --- | --- |
@@ -53,6 +53,9 @@ From **Play**, press **Up** and **OK** to open the village menu. Choose the firs
 | [Map Quiz](docs/remote.md#map-quiz) | Down ten times, Left, OK | Pick up a country with OK, move it with the arrows and press OK to place it. |
 | [Elf Glider](docs/remote.md#elf-glider) | Down ten times, OK | Steer with the arrows. Tap OK to drop a gift or hold it for repeated drops. |
 | [Reindeer Runner](docs/remote.md#reindeer-runner) | Down ten times, Right, OK | Press Up or OK once or twice to jump. Hold Down to slide. |
+| [Village finale](docs/remote.md#dorfabschluss-village-finale) | Down eleven times or choose it from the menu | Left and Right switch games. Down selects the separate button to return to the start. |
+| [Snow Dodgeball](docs/remote.md#snow-dodgeball) | Down eleven times, OK | Select a team with Up or Down and an elf with Left or Right. OK throws at an opponent or dodges with a teammate. |
+| [Present Drop](docs/remote.md#present-drop) | Down eleven times, Right, OK | Hold Left or Right to move. Tap OK or Down to drop one gift. Each hit adds a second. |
 
 In *Code Lab*, use OK to pick up and place puzzle pieces. In the first maze, add a block with OK, then press Right twice and OK to run the program. The [Code Lab controls](docs/remote.md#code-labor-code-lab) explain how to edit a loop or correct a jump. Leaving the game ends the session.
 

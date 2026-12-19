@@ -147,6 +147,8 @@ class VillageActivity : VillageScreen() {
             Stop.BATTLE -> startActivity(Intent(this,BattleActivity::class.java).putExtra("muted",audio.muted))
             Stop.MERCATOR -> startActivity(Intent(this,MercatorActivity::class.java).putExtra("muted",audio.muted))
             Stop.GLIDER -> startActivity(Intent(this,GliderActivity::class.java).putExtra("muted",audio.muted))
+            Stop.DODGE -> startActivity(Intent(this,DodgeActivity::class.java).putExtra("muted",audio.muted))
+            Stop.DROP -> startActivity(Intent(this,PresentDropActivity::class.java).putExtra("muted",audio.muted))
             Stop.RUNNER -> startActivity(Intent(this,RunnerActivity::class.java).putExtra("muted",audio.muted))
             Stop.JETPACK -> startActivity(Intent(this,JetpackActivity::class.java).putExtra("muted",audio.muted))
             Stop.SEARCH -> startActivity(Intent(this,SearchActivity::class.java).putExtra("muted",audio.muted))
@@ -174,7 +176,7 @@ class VillageActivity : VillageScreen() {
         val sections = listOf(ui["home"]) + villageSections.map { ui[it.titleKey] }
         val actions = listOf(ui["scene_family"], ui["technical"], ui["credits"],
             ui["scene_railroad"], ui["scene_santaselfie"], ui["scene_ollieundersea"], ui["scene_codelab"], ui["scene_gumball"], ui["scene_presentbounce"], ui["scene_elfexpress"], ui["scene_snowball"]) +
-            (kitchenCards + nurseryCards + greenhouseCards + wrappingCards + discoCards + gymCards).map { ui[it.labelKey] }
+            (kitchenCards + nurseryCards + greenhouseCards + wrappingCards + discoCards + gymCards + footerCards).map { ui[it.labelKey] }
         val language = if (ui.locale.language == "en") ui["language"] else ui["select_language"]
         choices(ui["village"], listOf(language) + sections + actions) { selected ->
             if (selected == 0) {
@@ -216,6 +218,8 @@ class VillageActivity : VillageScreen() {
                 26 -> village.choose(Stop.MERCATOR)
                 27 -> village.choose(Stop.GLIDER)
                 28 -> village.choose(Stop.RUNNER)
+                29 -> village.choose(Stop.DODGE)
+                30 -> village.choose(Stop.DROP)
             }
         }
     }
@@ -234,7 +238,8 @@ class VillageActivity : VillageScreen() {
             "greenhouse-sources.json","jetpack-sources.json","santasearch-sources.json","penguindash-sources.json",
             "wrapping-sources.json","elfski-sources.json","seasonofgiving-sources.json","racer-sources.json",
             "disco-sources.json","codeboogie-sources.json","jamband-sources.json","wrapbattle-sources.json",
-            "gym-sources.json","mercator-sources.json","glider-sources.json","runner-sources.json")
+            "gym-sources.json","mercator-sources.json","glider-sources.json","runner-sources.json",
+            "footer-sources.json","snowdodgeball-sources.json","presentdrop-sources.json")
         choices(ui["credits"],listOf(ui["notices"],"Google Santa Tracker Web",
             "Google Santa Tracker Android","Lobster","Google Sans",ui["trademarks"],
             ui["libraries"],ui["boost"],ui["files"],ui["scene_railroad"],ui["scene_elfmaker"],ui["scene_santaselfie"],ui["scene_ollieundersea"],ui["scene_codelab"],
@@ -243,7 +248,8 @@ class VillageActivity : VillageScreen() {
             ui["greenhouse"],ui["scene_jetpack"],ui["scene_santasearch"],ui["scene_dash"],
             ui["wrapping"],ui["scene_elfski"],ui["scene_seasonofgiving"],ui["scene_racer"],
             ui["disco"],ui["scene_codeboogie"],ui["scene_jamband"],ui["scene_wrap"],
-            ui["gym"],ui["scene_mercator"],ui["scene_glider"],ui["scene_runner"])){i->
+            ui["gym"],ui["scene_mercator"],ui["scene_glider"],ui["scene_runner"],
+            ui["footer"],ui["scene_snowdodgeball"],ui["scene_presentdrop"])){i->
             val content=assets.open("legal/"+sources[i]).bufferedReader().use {it.readText()}
             AlertDialog.Builder(this).setTitle(sources[i]).setMessage(content).setPositiveButton(ui["back"],null).show()
         }

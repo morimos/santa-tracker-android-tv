@@ -132,6 +132,24 @@ def verify(web):
         clips = [s for s in sources if s.startswith(f"static/audio/{prefix}_") and s.endswith(".mp3")]
         require(len(clips) == 1, f"Expected one Gift Wrapping clip for {label}")
         unchanged[f"res/raw/wrapping_{label}.mp3"] = clips[0]
+    require("static/scenes/modvil/img/modules/footer/0.svg" in sources and
+            "assets/dorf/footer_0.webp" in outputs, "Missing village finale artwork")
+    for key in ("snowdodgeball", "presentdrop"):
+        unchanged[f"assets/dorf/{key}.json"] = f"static/img/card/{key}.json"
+    unchanged["assets/dorf/presentdrop_preview.png"] = "static/img/scenes/presentdrop_2x.png"
+    dodge = "static/scenes/snowdodgeball/img"
+    for side in ("front", "back", "side"):
+        for team, folder in (("a", "bolt"), ("b", "snowdodgeball")):
+            name = f"players/{team}/{side}.json"
+            unchanged[f"assets/{folder}/{name}"] = f"{dodge}/{name}"
+    for color in ("blue", "red"):
+        for state in ("true", "false"):
+            gift = f"gift_{color}_{state}.png"
+            unchanged[f"assets/snowdodgeball/{gift}"] = f"{dodge}/{gift}"
+    require(f"{dodge}/snowball.svg" in sources and "assets/snowdodgeball/snowball.webp" in outputs,
+            "Missing Snow Dodgeball projectile")
+    for name in ("chimneys", "environment", "level-bg", "level-fg", "mountains", "player-rails", "player"):
+        unchanged[f"assets/presentdrop/{name}.png"] = f"static/scenes/presentdrop/img/{name}.png"
     gym = "static/scenes/modvil/img/modules/gym"
     for layer in ("1", "2"):
         unchanged[f"assets/dorf/gym_{layer}.json"] = f"{gym}/{layer}.json"
@@ -156,6 +174,7 @@ def verify(web):
             ("gym", {"ambience": 14899, "grunt4": 14900, "grunt3": 14901, "grunt2": 14902, "grunt1": 14903}),
             ("mercator", {"success": 5745, "place": 5746, "pickup": 5747, "nextlevel": 5748}),
             ("glider", {"wind": 5968, "drop": 5969}),
+            ("presentdrop", {"drop": 696, "pull": 703}),
             ("runner", {"present": 6064, "jump2": 6065, "jump1": 6066})):
         ext = "mp3" if group == "gym" else "ogg"
         for label, number in clips.items():

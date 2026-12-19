@@ -17,7 +17,8 @@ class LanguagePacksTest(unittest.TestCase):
         self.assertEqual(46, len(self.packs))
         google_files = {f"_messages/{tag}.json" for tag in self.packs}
         self.assertEqual(google_files | {"static/scenes/storybook/js/model.js", "static/scenes/traditions/index.html",
-                                        "static/scenes/translations/index.html", "en_src_messages.json"},
+                                        "static/scenes/translations/index.html", "static/scenes/speedsketch/js/constants.js",
+                                        "en_src_messages.json"},
                          set(read(MANIFEST)["sha256"]))
 
     def test_tv_copy_and_activity_words_are_complete(self):
@@ -42,6 +43,20 @@ class LanguagePacksTest(unittest.TestCase):
                 self.assertTrue(all(s.strip() for page in pages for s in page))
                 for key in ("codelab-result-too-many-blocks-success", "codelab-result-missing-block-success"):
                     self.assertIn("{{ideal}}", pack["google"][key])
+
+    def test_nursery_vocabulary_and_remote_controls(self):
+        for tag, pack in self.packs.items():
+            with self.subTest(tag=tag):
+                tv, google = pack["tv"], pack["google"]
+                for key in ("scene_quickdraw", "scene_canvas", "scene_snowbox"):
+                    self.assertIn(google[key], tv["guide"])
+                for key in ("sketch_controls", "canvas_draw", "box_controls"):
+                    self.assertIn("OK", tv[key])
+                    self.assertIn(tv[key], tv["guide"])
+                self.assertIn(tv["nursery"], tv["back_nursery"])
+                self.assertEqual(31, sum(k.startswith("speedsketch_item~") for k in google))
+                self.assertTrue(google["speedsketch_item~santa claus"].strip())
+        self.assertEqual("Rentierkindergarten", self.packs["de"]["tv"]["nursery"])
 
     def test_kitchen_titles_and_workshop_controls(self):
         for tag, pack in self.packs.items():

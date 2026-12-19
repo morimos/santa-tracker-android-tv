@@ -19,7 +19,7 @@ KEYS = """
 santatracker santasvillage village_explore play featured scene_family
 scene_railroad scene_santaselfie scene_elfmaker scene_ollieundersea scene_codelab
 scene_gumball scene_presentbounce scene_elfexpress scene_snowball
-scene_traditions scene_translations scene_build
+scene_traditions scene_translations scene_build scene_quickdraw scene_canvas scene_snowbox
 scene_videoscene_likealight scene_videoscene_yulelog scene_videoscene_penguinproof
 countdown_days countdown_hours countdown_minutes countdown_seconds countdown_until
 holiday_message_0 language select-language back_to_previous_page close next
@@ -71,8 +71,13 @@ def web_inputs(repo):
     messages = {f.stem: json.loads(load("_messages/" + f.name))
                 for f in sorted((repo / "_messages").glob("*.json"))}
     english = messages["en"]
-    keys = KEYS + traditions + translations + [
-        k for k in english if k.startswith(("codelab-", "elfexpress_", "snowball_", "buildandbolt-")) and "mwc-promo" not in k]
+    sketch = load("static/scenes/speedsketch/js/constants.js")
+    words = json.loads(re.search(r"WORDS:\s*(\[[^\]]+\])", sketch)[1])
+    if len(set(words)) != 31:
+        raise ValueError("Review Speed Sketch vocabulary before updating its local matcher")
+    drawing = ["speedsketch_item~" + ("santa claus" if w == "santa" else w) for w in words]
+    keys = KEYS + traditions + translations + drawing + [
+        k for k in english if k.startswith(("codelab-", "elfexpress_", "snowball_", "buildandbolt-", "quickdraw-")) and "mwc-promo" not in k]
     # The pinned release contains these six strings only in the source catalog.
     source = json.loads(load("en_src_messages.json"))
     snow = {k: v["message"] for k, v in source.items() if k.startswith(("snowball_mode_", "snowball_gameover_"))}

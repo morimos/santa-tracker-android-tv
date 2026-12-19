@@ -28,6 +28,7 @@ holiday_message_0 language select-language back_to_previous_page close next
 gameover pause playagain score time level gotovillage railroad_throw
 scene_codeboogie scene_jamband scene_wrap error-try-again
 scene_mercator scene_glider scene_runner
+scene_snowdodgeball scene_presentdrop
 """.split()
 REFERENCE = re.compile(r"(?<!\{)\{([a-z][a-zA-Z0-9_-]*)\}(?!\})")
 
@@ -80,7 +81,7 @@ def web_inputs(repo):
         raise ValueError("Review Speed Sketch vocabulary before updating its local matcher")
     drawing = ["speedsketch_item~" + ("santa claus" if w == "santa" else w) for w in words]
     keys = KEYS + traditions + translations + drawing + [
-        k for k in english if k.startswith(("codelab-", "elfexpress_", "snowball_", "buildandbolt-", "quickdraw-", "santasearch_")) and "mwc-promo" not in k]
+        k for k in english if k.startswith(("codelab-", "elfexpress_", "snowball_", "snowdodgeball_", "buildandbolt-", "quickdraw-", "santasearch_")) and "mwc-promo" not in k]
     # The final map also includes Mongolia and South Africa. Their names
     # appear in the same catalogs as quiz answers, outside the HTML list.
     countries = re.findall(r'msgid="([a-z]+_country_name)"', load("static/scenes/mercator/index.html"))

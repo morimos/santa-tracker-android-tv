@@ -46,6 +46,22 @@ class LanguagePacksTest(unittest.TestCase):
                 for key in ("codelab-result-too-many-blocks-success", "codelab-result-missing-block-success"):
                     self.assertIn("{{ideal}}", pack["google"][key])
 
+    def test_finale_controls_and_messages(self):
+        for tag, pack in self.packs.items():
+            with self.subTest(tag=tag):
+                tv, google = pack["tv"], pack["google"]
+                for key in ("scene_snowdodgeball", "scene_presentdrop"):
+                    self.assertIn(google[key], tv["guide"])
+                self.assertEqual(7, sum(k.startswith("snowdodgeball_") for k in google))
+                for key in ("dodge_controls", "presentdrop_controls"):
+                    self.assertIn("OK", tv[key])
+                    self.assertIn(tv[key], tv["guide"])
+                for key in ("dodge_throw", "dodge_evade", "dodge_select"):
+                    self.assertIn(tv[key], tv["dodge_controls"])
+                self.assertIn(tv["footer"], tv["back_footer"])
+        self.assertEqual("Schneeball-Spiel", self.packs["de"]["google"]["scene_snowdodgeball"])
+        self.assertEqual("Bescherung", self.packs["de"]["google"]["scene_presentdrop"])
+
     def test_gym_controls_and_country_labels(self):
         for tag, pack in self.packs.items():
             with self.subTest(tag=tag):

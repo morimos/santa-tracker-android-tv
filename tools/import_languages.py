@@ -65,10 +65,14 @@ def web_inputs(repo):
     traditions = re.findall(r'msgid="([a-z_-]+)"', load("static/scenes/traditions/index.html"))
     if len(set(traditions)) != 43 or sum(k.endswith("_tradition") for k in traditions) != 20:
         raise ValueError("Review changed Holiday Traditions messages")
+    translations = sorted(set(re.findall(r'msgid="([\w-]+)"', load("static/scenes/translations/index.html"))))
+    if len(translations) != 26 or "detected" not in translations:
+        raise ValueError("Review changed Translations language selectors")
     messages = {f.stem: json.loads(load("_messages/" + f.name))
                 for f in sorted((repo / "_messages").glob("*.json"))}
     english = messages["en"]
-    keys = KEYS + traditions + [k for k in english if k.startswith(("codelab-", "elfexpress_", "snowball_")) and "mwc-promo" not in k]
+    keys = KEYS + traditions + translations + [
+        k for k in english if k.startswith(("codelab-", "elfexpress_", "snowball_")) and "mwc-promo" not in k]
     # The pinned release contains these six strings only in the source catalog.
     source = json.loads(load("en_src_messages.json"))
     snow = {k: v["message"] for k, v in source.items() if k.startswith(("snowball_mode_", "snowball_gameover_"))}

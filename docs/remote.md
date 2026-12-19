@@ -69,7 +69,8 @@ From *Spielen* on a fresh start, press Down five times to select *Übersetzungen
 | Button | Action |
 | --- | --- |
 | OK on the left card | Open the Holiday Traditions world map. |
-| OK on the middle or right card | Preview the local illustration and title. |
+| OK on the middle card | Open Translations with Play selected. |
+| OK on the right card | Preview the local illustration and title for Build & Bolt. |
 | OK or Back in a preview | Close the preview and keep focus on the same card. |
 | Up or Back on a card | Return to the workshop in the selected column. |
 | Down on a card | Select *Zum Dorfanfang*. OK returns to *Spielen*. Up or Back restores the kitchen card. Left and Right leave the button selected. |
@@ -83,6 +84,25 @@ From *Spielen* on a fresh start, press Down five times to select *Übersetzungen
 | Arrows | Move to a nearby pin in that direction. If there is no pin ahead, the selection stays put. | Left and Right step through the countries in the original reading order and wrap at either end. Up and Down scroll a long story three lines at a time. |
 | OK | Open the selected country. | Return to the map with the last country selected. |
 | Back | Return to the same kitchen card. | Return to the map with the last country selected. |
+
+## Translations
+
+From *Spielen*, press Down five times and OK to open *Übersetzungen*. The left panel starts in the app language if supported, otherwise English. The right panel starts in a different, randomly chosen language. Compare the four original expressions in any of the 25 choices, including *Elfisch*. These choices last for this visit.
+
+| Where | Button | Action |
+| --- | --- | --- |
+| Play | Left / Right | Move to the previous or next expression. Both panels change together and wrap at either end. |
+| Play | OK | Hear the right panel. An explicit request works with village music off. A new selection interrupts the previous reading. |
+| Play | Up | Focus the target language on the right. |
+| Upper row | Left / Right | Move between source language, target language and shuffle (*Zufall*). |
+| Upper row | OK | Open a language list or shuffle both the expression and target language. Shuffle keeps the source and avoids repeating the previous target or phrase. |
+| Upper row | Down | Return to Play. |
+| Language list | Up / Down | Move by one language, wrapping at either end. |
+| Language list | Left / Right | Jump five entries, stopping at the first or last language. |
+| Language list | OK / Back | Confirm or cancel and return to the selector. |
+| Outside a list | Back | Return to the middle kitchen card. |
+
+Elvish uses pictograms and four local recordings. Other languages use installed offline voices. If a voice is unavailable, you can still compare the written forms, switch languages or choose Elvish.
 
 ## Schneeballsturm (Snowball Storm)
 

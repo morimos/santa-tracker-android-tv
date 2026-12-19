@@ -1,7 +1,7 @@
-Weihnachtsdorf TV · Test 0.15.0
+Weihnachtsdorf TV · Test 0.16.0
 Unabhängiges Open-Source-Projekt ohne kommerzielles Ziel.
 Kein offizielles Angebot von Google. Android is a trademark of Google LLC.
-Google, Google Sans und Android TV sind Marken von Google LLC.
+Google, Google Home, Google Sans und Android TV sind Marken von Google LLC.
 Markennamen dienen zur Angabe von Herkunft und Plattform.
 
 © 2026 Weihnachtsdorf TV contributors. Eigener Code, Dokumentation und
@@ -76,6 +76,18 @@ in traditions-sources.json und languages-sources.json.
 Weltkarte · Made with Natural Earth. Admin 0 Countries, 1:50m, Version 5.1.2.
 Gemeinfreie Daten. Länderumrisse für die Offline-Anzeige projiziert und
 kompakt gespeichert. https://www.naturalearthdata.com/about/terms-of-use/
+
+Übersetzungen · Google Santa Tracker Web
+Copyright 2015 Google Inc. All rights reserved. © 2020 Google LLC.
+static/scenes/translations, static/scenes/_shared, _messages, Klang und
+static/audio. Vier Ausdrücke, 25 Sprachoptionen und die Beschriftungen
+aus dem Original. Raum zugeschnitten, SVG-Grafiken gerastert, Augen,
+Leuchten und Schallwellen getrennt und für Android TV animiert.
+Der abgebildete Google-Home-Lautsprecher ist Teil der Illustration.
+Elfische Originalaufnahmen 6043, 6041, 6040 und 6039 sowie Musik 13622
+unverändert übernommen. Die übrigen Stimmen stellt das Gerät bereit.
+Bilder und Ton unter CC BY 4.0, Code und Texte unter Apache 2.0.
+Quellen und Prüfsummen in translations-sources.json und languages-sources.json.
 
 Schneeballsturm · Google Santa Tracker Web, © 2020 Google LLC.
 js/constants.js · Copyright 2018 Google Inc. All rights reserved.

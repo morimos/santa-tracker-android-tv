@@ -91,6 +91,21 @@ def verify(web):
         clips = [s for s in sources if s.startswith(f"static/audio/{prefix}_") and s.endswith(".mp3")]
         require(len(clips) == 1, f"Expected one kitchen clip for {suffix}")
         unchanged[f"res/raw/kitchen_{suffix}.mp3"] = clips[0]
+    translations = "static/scenes/translations/"
+    queries = {item.get(android + "name") for item in manifest.findall("./queries/intent/action")}
+    require("android.intent.action.TTS_SERVICE" in queries, "Missing offline voice service query")
+    for key in ("index.html", "js/scene.js", "js/constants.js", "translations-scene.scss",
+                "sass/_elves.scss", "sass/_google-home.scss"):
+        require(translations + key in sources, f"Missing Translations input {key}")
+    for name in ("room", "desk", "elves", "eyes_0", "eyes_1", "speaker", "warm", "cool", "waves",
+                 "arrows", "arrow-key-left", "arrow-key-right", "play", "shuffle", "dropdown-arrow",
+                 "dropdown-arrow-active", "elf_0", "elf_1", "elf_2", "elf_3"):
+        require(f"assets/translations/{name}.png" in outputs, f"Missing Translations layer {name}")
+    require("assets/translations/phrases.tsv" in outputs, "Missing Translations phrase table")
+    for i, cue in enumerate(("santaclaus", "hohoho", "happynewyear", "seasonsgreetings")):
+        clips = [s for s in sources if s.endswith(f"_translations_elf_{cue}.ogg")]
+        require(len(clips) == 1, f"Expected one Elvish recording for {cue}")
+        unchanged[f"res/raw/translation_elf_{i}.ogg"] = clips[0]
     traditions = "static/scenes/traditions/"
     for key in ("index.html", "index.js", "js/traditions.js", "traditions-scene.scss", "img/traditions_icon.svg"):
         require(traditions + key in sources, f"Missing Holiday Traditions input {key}")

@@ -27,7 +27,9 @@ flowchart TD
     Entry --> Kitchen["Christmas kitchen cards"]
     Kitchen --> Traditions["TraditionsActivity"]
     Traditions --> Atlas["TraditionsAtlas · offline map"]
-    Kitchen --> Preview["Translations and Build & Bolt previews"]
+    Kitchen --> Translations["TranslationsActivity"]
+    Translations --> Voice["Bundled clips or installed offline voices"]
+    Kitchen --> Preview["Build & Bolt preview"]
     Entry --> Lab["Science Lab cards"]
     Lab --> Code["CodeLabActivity"]
     Lab --> Gumball["GumballActivity"]
@@ -95,7 +97,7 @@ The scroll position determines the frame of the 178-frame scene. The snowman and
 
 Selecting the workshop or jumping farther down the village starts loading the kitchen. Its desktop composition draws layer 0, the 168-frame loop, layer 2, the three cards and the static foreground in that order. The kitchen clock runs at 24 fps while the room is visible. Crossing frame 20 triggers the fire cue. The Web module uses `4.png` for the foreground, so the unused animation `4.json` and its pancake cue stay outside the APK.
 
-The kitchen uses the shared focus grid. Long titles can wrap to two lines. The left card opens Holiday Traditions. [KitchenPreview](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/KitchenPreview.kt) opens a bundled illustration for Translations or Build & Bolt. Closing the dialog leaves the same card focused. The return row sits below the kitchen divider and remembers the column. [KitchenTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/KitchenTest.kt) covers this path, layer clearance, animation timing and sound transitions.
+The kitchen uses the shared focus grid. Long titles can wrap to two lines. The left card opens Holiday Traditions and the middle card opens Translations. [KitchenPreview](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/KitchenPreview.kt) opens a bundled illustration for Build & Bolt. Closing the dialog leaves the same card focused. The return row sits below the kitchen divider and remembers the column. [KitchenTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/KitchenTest.kt) covers this path, layer clearance, animation timing and sound transitions.
 
 ### Holiday Traditions
 
@@ -106,6 +108,16 @@ The kitchen uses the shared focus grid. Long titles can wrap to two lines. The l
 [TraditionsAtlas](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/TraditionsAtlas.kt) reads public-domain Natural Earth polygons projected into Web Mercator at import time. A worker draws the visible outlines, wraps the map at the date line and discards outdated requests when the viewer pages quickly. The overview stays cached. The detail camera fits Google's viewports to the space between the story and illustration. Country outlines, framing and highlights can differ from the Web map. No map SDK, API key, location permission or network connection is required.
 
 [TraditionsView](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/TraditionsView.kt) draws the original pin strips, country art and a localized reading panel. Android's `StaticLayout` measures each line, including fallback fonts. Scrolling uses whole lines. Returning to the map preserves the selected country.
+
+### Translations
+
+[TranslationsActivity](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/TranslationsActivity.kt) passes remote events to [TranslationsModel](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/TranslationsModel.kt). Play, the two language selectors and shuffle form two rows. A list cursor stages changes until OK. The activity restores both languages, the expression, focus and any open list after recreation. Leaving the activity stops audio. These choices never change the app locale.
+
+[TranslationsView](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/TranslationsView.kt) measures the phrases with Android text layout and animates both panels together over 650 ms. [TranslationsArt](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/TranslationsArt.kt) draws the imported layers at the Web desktop anchor. Independent eye paths follow the original blink schedules. The speaker lights and waves follow actual playback.
+
+[TranslationsSound](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/TranslationsSound.kt) plays one of four Elvish clips or requests an installed Android voice. The manifest declares visibility of TTS services. Before speaking, it checks the requested language, Chinese script or region, the network requirement and the missing-data flag. Unsupported languages stay readable. The Web TTS endpoint is absent from the app. Each request has an ID so a delayed callback cannot restart an older reading.
+
+[TranslationsTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/TranslationsTest.kt) covers the phrase table, selection in both lists, cancellation, restoration, wrapping, shuffle and voice eligibility. For a device check, use a TV without a network connection. Try Elvish, an installed voice and a language without local data. Check Home during playback and Back from the list and the main scene.
 
 ### Schneeballsturm (Snowball Storm)
 

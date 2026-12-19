@@ -16,7 +16,7 @@ class LanguagePacksTest(unittest.TestCase):
             self.assertEqual(path.read_bytes(), data, path.name)
         self.assertEqual(46, len(self.packs))
         google_files = {f"_messages/{tag}.json" for tag in self.packs}
-        self.assertEqual(google_files | {"static/scenes/storybook/js/model.js"}, set(read(MANIFEST)["sha256"]))
+        self.assertEqual(google_files | {"static/scenes/storybook/js/model.js", "en_src_messages.json"}, set(read(MANIFEST)["sha256"]))
 
     def test_tv_copy_and_activity_words_are_complete(self):
         english = self.packs["en"]
@@ -53,6 +53,19 @@ class LanguagePacksTest(unittest.TestCase):
                 self.assertIn("OK", pack["tv"]["express_nav"])
                 self.assertIn("express_sort", pack["tv"])
                 self.assertIn("express_ten", pack["tv"])
+
+    def test_snowball_messages_and_remote_controls(self):
+        for tag, pack in self.packs.items():
+            with self.subTest(tag=tag):
+                counter = pack["google"]["snowball_remaining"]
+                for field in ("{{remaining}}", "{{total}}"):
+                    self.assertIn(field, counter)
+                tv = pack["tv"]
+                for key, count in (("quick", "25"), ("arena", "100")):
+                    self.assertIn(count, tv["snow_" + key + "_info"])
+                self.assertIn("OK", tv["snow_nav"])
+                self.assertIn(tv["snow_nav"], tv["guide"])
+                self.assertNotEqual(tv["snow_win"], tv["snow_lose"])
 
     def test_german_originals(self):
         google = self.packs["de"]["google"]

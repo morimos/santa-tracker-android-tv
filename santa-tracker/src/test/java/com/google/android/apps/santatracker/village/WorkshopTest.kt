@@ -98,11 +98,10 @@ class WorkshopTest {
         assertEquals(0, WorkshopCues().advance(workshopProgress(m.camera()), 0))
     }
 
-    @Test fun everyPreviewHasOriginalGermanTextArtworkAndMotion() {
+    @Test fun everyGameHasOriginalGermanTextArtworkAndMotion() {
         val village = File("src/main/assets/dorf")
         val labels = village.resolve("de.json").readText()
         assertEquals(listOf("presentbounce","elfexpress","snowball"), workshopCards.map { it.asset })
-        assertEquals(listOf(Stop.SNOWBALL), previewCards)
         val german = listOf("Geschenkeautomat", "Wichtel-Express", "Schneeballsturm")
         val pack = File("src/main/assets/i18n/de.json").readText()
         for ((index, stop) in workshopCards.withIndex()) {

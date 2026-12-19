@@ -57,10 +57,24 @@ Press Down four times from *Spielen* after a fresh start to select *Wichtel-Expr
 
 | Button | Action |
 | --- | --- |
-| OK | Start *Geschenkeautomat* on the left or *Wichtel-Express* in the middle. The right card opens the *Schneeballsturm* preview. |
-| OK or Back in a preview | Close the preview and keep focus on its card. |
+| OK | Start *Geschenkeautomat* on the left, *Wichtel-Express* in the middle or *Schneeballsturm* on the right. |
 | Up or Back on a card | Select the lab card in the same column, including after a horizontal move. |
 | Down on any card | Select *Zum Dorfanfang*. OK returns to *Spielen*. Up or Back restores the previous workshop card. Left and Right leave the button selected. |
+
+## Schneeballsturm (Snowball Storm)
+
+From *Play*, press Down four times, Right, then OK. Quick Mode (*Schnellspiel*) has 25 elves and a smaller island. Arena Mode (*Arena*) has 100 elves. The total includes you and elves that will arrive during the round. Both games run offline against bots.
+
+| Button | Action |
+| --- | --- |
+| Left or Right, then OK | Choose a mode and start. Back returns to the workshop. |
+| OK during the opening animation | Skip to the parachute descent. Find the red ring on the ice. |
+| D-pad | Tap to take a step or hold to keep walking. The arrow shows the next throw direction. The elf follows the hexes around obstacles. |
+| OK after landing | Throw one snowball along the arrow, even after releasing the D-pad. Holding OK does not repeat the throw. |
+| Back, Menu or Play/Pause | Pause. Use the D-pad and OK to resume, restart this mode, toggle sound or return to the workshop. Back resumes. Home stays with Android. |
+| End of a round | Choose another match in the same mode, change modes or return to the workshop. Back returns to the selected card. |
+
+Avoid incoming snowballs and leave shaking ice before it sinks. Walk over a wrapped gift for three large snowballs. You can carry one spare pack. A green shield gift protects you from snowballs for three seconds. Another shield renews the timer. The shield cannot save you from sinking. *Iced* counts other elves eliminated while you were still in play, including those hit by bots. Be the last elf left to win.
 
 ## Wichtel-Express (Elf Express)
 

@@ -22,7 +22,8 @@ flowchart TD
     Entry --> Railroad["RailroadActivity"]
     Entry --> Workshop["Toy Workshop cards"]
     Workshop --> Bounce["BounceActivity"]
-    Workshop --> Preview["Two local preview dialogs"]
+    Workshop --> Express["ExpressActivity"]
+    Workshop --> Snow["SnowActivity"]
     Entry --> Lab["Science Lab cards"]
     Lab --> Code["CodeLabActivity"]
     Lab --> Gumball["GumballActivity"]
@@ -82,9 +83,17 @@ The left card starts Code Lab. The middle card opens Gumball. The right card use
 
 The workshop follows the original desktop module. Two static backgrounds sit behind the scroll animation. Cards appear between that animation and the cropped foreground. Entering the lab or jumping directly to the workshop starts the bitmap decoder and requests the four Lottie compositions. The foreground starts at logical y = 840. The top 1,008 physical rows contain no artwork at 1080p and are omitted during import.
 
-The workshop uses the same three columns as the lab. Its footer occupies a separate row. Up and Back return to the workshop in the selected column. The activity restores the selected card and any open [preview](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/WorkshopPreview.kt) after recreation. The left and middle cards launch Present Bounce and Elf Express. Only Snowball Storm uses the preview dialog.
+The workshop uses the same three columns as the lab. Its footer occupies a separate row. Up and Back return to the workshop in the selected column. The activity restores the selected card after recreation. The three cards launch Present Bounce, Elf Express and Snowball Storm from left to right.
 
 The scroll position determines the frame of the 178-frame scene. The snowman and jump cues fire on crossings of frames 38 and 74 in either direction, with a one-second cooldown per cue. The workshop uses its own looping ambience, so it can fade in as the lab fades out. [WorkshopTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/WorkshopTest.kt) exercises the camera, directional paths, cue crossings and bundled previews.
+
+### Schneeballsturm (Snowball Storm)
+
+[SnowActivity](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/SnowActivity.kt) passes key-down and key-up separately. A short press begins a step immediately. Holding the key keeps a direction active until release. Two-hex lookahead produces a throw heading that the red marker shows even at rest. Each new confirmation press launches one shot after landing. Losing focus releases the D-pad and pauses the simulation. A ViewModel retains the match across activity recreation. Exiting the activity or losing the process ends the match.
+
+[SnowGame](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/SnowGame.kt) implements the two offline modes from [modes.txt](../santa-tracker/src/main/assets/snowball/modes.txt). Choreographer advances a fixed 60 Hz simulation in bounded steps. Drops, shields, bot arrivals and erosion share that clock. [SnowIsland](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/SnowIsland.kt) uses staggered hex columns, the seeded terrain generator, connected spawn cells and a separate erosion stream. Bots use a compact spatial tree for target visibility and breadth-first paths. Navigation and collision tests are native approximations, so seeded matches need not reproduce a browser replay. The score freezes at the last tick the player survived.
+
+[SnowRenderer](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/SnowRenderer.kt) renders a depth-tested OpenGL ES 2 scene. It shares a vertex buffer of sampled elf poses across all players and batches the terrain, trees, parachutes, gifts and particles. The GL thread reads the match under the same lock used for simulation and input. The [Canvas overlay](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/SnowHud.kt) uses the active language pack and fits text to TV controls. [SnowSound](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/SnowSound.kt) releases audio focus during pause. [SnowTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/SnowTest.kt) exercises both modes and the mesh layout without Android or a Web checkout.
 
 ### Wichtel-Express (Elf Express)
 

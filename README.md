@@ -6,7 +6,7 @@ Christmas Village TV is an independent, unofficial, non-commercial community for
 
 ## Choose a language
 
-Version `0.12.0` on `develop` includes **46 language variants**. On first launch the app follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
+Version `0.13.0` on `develop` includes **46 language variants**. On first launch the app follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
 
 From **Play**, press **Up** and **OK** to open the village menu. Choose the first item, **Language**. Use **Up / Down** to move one row or **Left / Right** to skip five. **OK** saves the choice on this TV. **Back** cancels. The first row, **Use TV language**, restores automatic selection. See [Contributing translations](docs/translations.md) to improve a label or remote hint.
 
@@ -25,9 +25,10 @@ From **Play**, press **Up** and **OK** to open the village menu. Choose the firs
 | Science lab | Down three times or choose it from the menu | Play Code Lab on the left, Gumball Tilt in the middle or Railroad Ride on the right. |
 | Code Lab | Down three times, left card, OK | Solve two picture puzzles and program an elf through twelve mazes using moves, loops and jumps. |
 | Gumball Tilt | Down three times, middle card, OK | Tilt the board and guide 59 candies into the funnel across 17 levels. |
-| Toy workshop | Down four times or choose it from the menu | Play Present Bounce on the left or Elf Express in the middle. Snowball Storm on the right has an illustrated preview. |
+| Toy workshop | Down four times or choose it from the menu | Play Present Bounce on the left, Elf Express in the middle or Snowball Storm on the right. |
 | [Present Bounce](docs/remote.md#geschenkeautomat-present-bounce) | Down four times, Left, OK | Move and rotate conveyors and springs to guide round and square gifts into a sack across ten levels. |
 | [Elf Express](docs/remote.md#wichtel-express-elf-express) | Down four times, OK | Pick an elf, sort toys on five floors and load eight sleighs. Watch out for snowballs and gusts. |
+| [Snowball Storm](docs/remote.md#schneeballsturm-snowball-storm) | Down four times, Right, OK | Pick a 25-elf or 100-elf match against local bots. Move and aim with the D-pad. Press OK to throw in the direction of the red arrow. Back pauses the match. |
 
 In *Code Lab*, use OK to pick up and place puzzle pieces. In the first maze, add a block with OK, then press Right twice and OK to run the program. The [Code Lab controls](docs/remote.md#code-labor-code-lab) explain how to edit a loop or correct a jump. Leaving the game ends the session.
 
@@ -75,7 +76,7 @@ The application ID is `io.github.morimos.santatrackertv`. Debug builds add `.deb
 
 ## Development
 
-Android views, Canvas and Lottie render the village without a WebView. See the [architecture](docs/architecture.md) for focus, lifecycle and seasonal tests. The [asset guide](docs/assets.md) explains how to verify sources with `python3 tools/verify-sources.py`.
+Android views, Canvas, OpenGL ES and Lottie render the village without a WebView. See the [architecture](docs/architecture.md) for focus, lifecycle and seasonal tests. The [asset guide](docs/assets.md) explains how to verify sources with `python3 tools/verify-sources.py`.
 
 Before changing a port, run `python3 tools/web_reference.py check` to compare the [approved Web revision](tools/web-revision.txt) with Google's current `main`. Follow the [review workflow](AGENTS.md) before adopting changes. This optional development tool leaves the bundled content unchanged.
 

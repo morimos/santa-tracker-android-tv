@@ -115,6 +115,24 @@ def verify(web):
         clips = [s for s in sources if s.startswith(f"static/audio/{prefix}_") and s.endswith(".ogg")]
         require(len(clips) == 1, f"Expected one Elf Express clip for {suffix}")
         unchanged[f"res/raw/express_{suffix}.ogg"] = clips[0]
+    snow = "static/scenes/snowball/"
+    for name in ("sleigh", "tiles", "parachute", "parachute-button", "powerup-1",
+                 "shield-gift", "snowball", "item-frame"):
+        unchanged[f"assets/snowball/{name}.png"] = snow + f"img/{name}.png"
+    for name in ("models/elf-animated.gltf", "models/elf-animated.bin", "js/snowball-game.js",
+                 "js/snowball/components/game-map.js", "js/snowball/levels/local-level.js",
+                 "img/elves-parachuting.svg", "index.scss"):
+        require(snow + name in sources, f"Missing Snowball Storm input for {name}")
+    for name in ("pause", "gameover", "gameover-lose"):
+        require("static/img/overlay/" + name + ".svg" in sources, f"Missing Snowball overlay for {name}")
+    for name in ("elf.bin", "modes.txt", "cloud.webp", "arrival.webp", "lose.webp"):
+        require("assets/snowball/" + name in outputs, f"Missing Snowball Storm output for {name}")
+    for effect, ids in {"toss": (12889, 12890), "hit": (12888, 12887, 12886),
+                        "frozen": (12885, 12884, 12883), "pick": (13623, 13625)}.items():
+        for i, prefix in enumerate(ids, 1):
+            clips = [s for s in sources if s.startswith(f"static/audio/{prefix}_") and s.endswith(".ogg")]
+            require(len(clips) == 1, f"Expected one Snowball Storm clip for {prefix}")
+            unchanged[f"res/raw/snow_{effect}{i}.ogg"] = clips[0]
     for output, original in unchanged.items():
         require(original in sources and outputs.get(output) == sources[original],
                 f"Expected an unchanged source for {output}")

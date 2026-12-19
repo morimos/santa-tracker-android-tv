@@ -19,7 +19,6 @@ class VillageActivity : VillageScreen() {
     private lateinit var audio:DorfAudio
     private val model=VillageModel()
     private var foreground=false
-    private var preview: android.app.Dialog? = null
     private val clockTick = object : Runnable {
         override fun run() {
             val now = Instant.now()
@@ -62,9 +61,6 @@ class VillageActivity : VillageScreen() {
         stage.addView(village, FrameLayout.LayoutParams(w,w*VH/VW,Gravity.CENTER))
         setContentView(stage)
         village.choose(model.focus,false)
-        if (savedInstanceState?.getBoolean("workshopPreview") == true && model.focus in previewCards) {
-            openPreview(model.focus)
-        }
         onBackPressedDispatcher.addCallback(this,object:OnBackPressedCallback(true){
             override fun handleOnBackPressed() {
                 if(village.lab) village.exitLab()
@@ -77,13 +73,11 @@ class VillageActivity : VillageScreen() {
         outState.putString("focus",model.focus.name)
         outState.putInt("page",model.page)
         outState.putInt("column",model.column)
-        outState.putBoolean("workshopPreview", preview?.isShowing == true)
         super.onSaveInstanceState(outState)
     }
     override fun onResume() {super.onResume();foreground=true;refresh()}
     override fun onPause() {foreground=false;refresh();super.onPause()}
     override fun onDestroy() {
-        preview?.dismiss()
         audio.close()
         super.onDestroy()
     }
@@ -138,16 +132,10 @@ class VillageActivity : VillageScreen() {
             Stop.FAMILY -> guide()
             Stop.PRESENT -> startActivity(Intent(this,BounceActivity::class.java).putExtra("muted",audio.muted))
             Stop.EXPRESS -> startActivity(Intent(this,ExpressActivity::class.java).putExtra("muted",audio.muted))
-            Stop.SNOWBALL -> openPreview(stop)
+            Stop.SNOWBALL -> startActivity(Intent(this,SnowActivity::class.java).putExtra("muted",audio.muted))
             Stop.TOP -> village.choose(Stop.PLAY)
             Stop.BOOK -> startActivity(Intent(this,BookActivity::class.java).putExtra("muted",audio.muted))
             Stop.LIGHT,Stop.LOG,Stop.PENGUIN -> film(stop)
-        }
-    }
-    private fun openPreview(stop: Stop) {
-        if (preview != null) return
-        preview = workshopPreview(stop).apply {
-            setOnDismissListener { preview = null }
         }
     }
     private fun railroad() {
@@ -167,7 +155,7 @@ class VillageActivity : VillageScreen() {
     private fun menu() {
         val sections = listOf(ui["home"]) + villageSections.map { ui[it.titleKey] }
         val actions = listOf(ui["scene_family"], ui["technical"], ui["credits"],
-            ui["scene_railroad"], ui["scene_santaselfie"], ui["scene_ollieundersea"], ui["scene_codelab"], ui["scene_gumball"], ui["scene_presentbounce"], ui["scene_elfexpress"])
+            ui["scene_railroad"], ui["scene_santaselfie"], ui["scene_ollieundersea"], ui["scene_codelab"], ui["scene_gumball"], ui["scene_presentbounce"], ui["scene_elfexpress"], ui["scene_snowball"])
         val language = if (ui.locale.language == "en") ui["language"] else ui["select_language"]
         choices(ui["village"], listOf(language) + sections + actions) { selected ->
             if (selected == 0) {
@@ -190,6 +178,7 @@ class VillageActivity : VillageScreen() {
                 7 -> village.choose(Stop.GUMBALL)
                 8 -> village.choose(Stop.PRESENT)
                 9 -> village.choose(Stop.EXPRESS)
+                10 -> village.choose(Stop.SNOWBALL)
             }
         }
     }
@@ -202,11 +191,11 @@ class VillageActivity : VillageScreen() {
         val sources=listOf("NOTICE.txt","Google-Santa-Tracker-Web.txt","Google-Santa-Tracker.txt",
             "lobster-OFL.txt","googlesans-OFL.txt","googlesans-TRADEMARKS.md",
             "libraries.txt","boost-LICENSE.txt","village-sources.json","railroad-sources.json","elfmaker-sources.json","selfie-sources.json","storybook-sources.json","codelab-sources.json",
-            "gumball-sources.json","presentbounce-sources.json","elfexpress-sources.json","jbox2d-LICENSE.txt","languages-sources.json")
+            "gumball-sources.json","presentbounce-sources.json","elfexpress-sources.json","snowball-sources.json","jbox2d-LICENSE.txt","languages-sources.json")
         choices(ui["credits"],listOf(ui["notices"],"Google Santa Tracker Web",
             "Google Santa Tracker Android","Lobster","Google Sans",ui["trademarks"],
             ui["libraries"],ui["boost"],ui["files"],ui["scene_railroad"],ui["scene_elfmaker"],ui["scene_santaselfie"],ui["scene_ollieundersea"],ui["scene_codelab"],
-            ui["scene_gumball"],ui["scene_presentbounce"],ui["scene_elfexpress"],ui["jbox"],ui["language"])){i->
+            ui["scene_gumball"],ui["scene_presentbounce"],ui["scene_elfexpress"],ui["scene_snowball"],ui["jbox"],ui["language"])){i->
             val content=assets.open("legal/"+sources[i]).bufferedReader().use {it.readText()}
             AlertDialog.Builder(this).setTitle(sources[i]).setMessage(content).setPositiveButton(ui["back"],null).show()
         }

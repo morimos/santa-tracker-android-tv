@@ -149,7 +149,6 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             text=""
             contentDescription=when {
                 k in films -> ui[k.labelKey] + ui["film_suffix"]
-                k in previewCards -> ui[k.labelKey] + ui["preview_suffix"]
                 else -> ui[k.labelKey]
             }
             isFocusable=true

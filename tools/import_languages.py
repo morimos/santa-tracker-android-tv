@@ -64,7 +64,12 @@ def web_inputs(repo):
     messages = {f.stem: json.loads(load("_messages/" + f.name))
                 for f in sorted((repo / "_messages").glob("*.json"))}
     english = messages["en"]
-    keys = KEYS + [k for k in english if k.startswith(("codelab-", "elfexpress_")) and "mwc-promo" not in k]
+    keys = KEYS + [k for k in english if k.startswith(("codelab-", "elfexpress_", "snowball_")) and "mwc-promo" not in k]
+    # The pinned release contains these six strings only in the source catalog.
+    source = json.loads(load("en_src_messages.json"))
+    snow = {k: v["message"] for k, v in source.items() if k.startswith(("snowball_mode_", "snowball_gameover_"))}
+    if len(snow) != 6:
+        raise ValueError("Review Snowball mode and result strings")
     result = {}
     for tag, data in messages.items():
         def text(key):
@@ -74,6 +79,8 @@ def web_inputs(repo):
                 return english[key]["message"]
             return value
         pack = {key: text(key) for key in keys}
+        for key, fallback in snow.items():
+            pack.setdefault(key, data.get(key, {}).get("message") or fallback)
         pack["pages"] = [[text(key) for key in page] for page in pages]
         result[tag] = pack
     return sources, result

@@ -26,7 +26,7 @@ scene_videoscene_likealight scene_videoscene_yulelog scene_videoscene_penguinpro
 countdown_days countdown_hours countdown_minutes countdown_seconds countdown_until
 holiday_message_0 language select-language back_to_previous_page close next
 gameover pause playagain score time level gotovillage railroad_throw
-codeboogie-go codeboogie-success error-try-again
+scene_codeboogie scene_jamband scene_wrap error-try-again
 """.split()
 REFERENCE = re.compile(r"(?<!\{)\{([a-z][a-zA-Z0-9_-]*)\}(?!\})")
 
@@ -80,6 +80,9 @@ def web_inputs(repo):
     drawing = ["speedsketch_item~" + ("santa claus" if w == "santa" else w) for w in words]
     keys = KEYS + traditions + translations + drawing + [
         k for k in english if k.startswith(("codelab-", "elfexpress_", "snowball_", "buildandbolt-", "quickdraw-", "santasearch_")) and "mwc-promo" not in k]
+    # The TV editor supports both dance modes but does not publish dances online.
+    keys.extend(k for k in english if k.startswith(("codeboogie-", "wrapbattle_"))
+                and k not in ("codeboogie-share-moves", "codeboogie-mode-freestyle-description"))
     # Only the five organizations and the painting instruction used in the offline gallery.
     keys.extend(f"nonprofit-{org}-{field}" for org in ("khan", "lwb", "code", "donorschoose", "pratham")
                 for field in ("type", "description"))

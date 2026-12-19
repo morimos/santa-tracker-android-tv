@@ -46,6 +46,31 @@ class LanguagePacksTest(unittest.TestCase):
                 for key in ("codelab-result-too-many-blocks-success", "codelab-result-missing-block-success"):
                     self.assertIn("{{ideal}}", pack["google"][key])
 
+    def test_disco_activities_and_remote_controls(self):
+        titles = ("scene_codeboogie", "scene_jamband", "scene_wrap")
+        for tag, pack in self.packs.items():
+            with self.subTest(tag=tag):
+                tv, google = pack["tv"], pack["google"]
+                for key in titles:
+                    self.assertIn(google[key], tv["guide"])
+                for key in ("boogie_controls", "jam_controls", "battle_controls"):
+                    self.assertIn("OK", tv[key])
+                    self.assertIn(tv[key], tv["guide"])
+                self.assertIn(tv["disco"], tv["back_disco"])
+                for key in ("codeboogie-mode-dance-class", "codeboogie-mode-freestyle",
+                            "wrapbattle_combo", "wrapbattle_feedback_perfect", "wrapbattle_feedback_miss"):
+                    self.assertTrue(google[key].strip())
+                self.assertNotIn("codeboogie-share-moves", google)
+                # Five catalogs omit the number and two localize the placeholder itself.
+                placeholders = {"is": "best", "lt": "idealius"}
+                expected = [] if tag in {"hr", "lv", "pl", "ru", "sr"} else [placeholders.get(tag, "ideal")]
+                for result in ("missing-block-success", "too-many-blocks-success"):
+                    feedback = google["codeboogie-result-" + result]
+                    self.assertTrue(feedback.strip())
+                    self.assertEqual(expected, re.findall(r"\{\{([^{}]+)\}\}", feedback))
+        self.assertEqual(["Code-Boogie", "Wichtel-Wunschkonzert", "Verpackungskünstler"],
+                         [self.packs["de"]["google"][key] for key in titles])
+
     def test_wrapping_games_and_offline_ornaments(self):
         for tag, pack in self.packs.items():
             with self.subTest(tag=tag):

@@ -13,19 +13,20 @@ class VillageModelTest {
     }
     @Test fun allControlsReachableAndReturnToStart() {
         val todo = ArrayDeque<VillageModel>()
-        val states = mutableSetOf<Triple<Stop,Int,Int>>()
+        data class State(val focus: Stop, val page: Int, val column: Int, val workshop: Stop, val left: Stop)
+        val states = mutableSetOf<State>()
         todo.add(VillageModel())
         while(todo.isNotEmpty()){
             val m=todo.removeFirst()
-            if(!states.add(Triple(m.focus,m.page,m.column))) continue
+            if(!states.add(State(m.focus,m.page,m.column,m.workshopFocus,m.workshopLeft))) continue
             for(direction in Way.values()) {
-                todo.add(VillageModel(m.focus,m.page,m.column).apply { select(m.move(direction)) })
+                todo.add(VillageModel(m.focus,m.page,m.column,m.workshopFocus,m.workshopLeft).apply { select(m.move(direction)) })
             }
-            repeat(4) { m.back()?.let(m::select) }
+            repeat(5) { m.back()?.let(m::select) }
             assertEquals(Stop.PLAY,m.focus)
             assertNull(m.back())
         }
-        assertEquals(Stop.values().toSet(),states.map { it.first }.toSet())
+        assertEquals(Stop.values().toSet(),states.map { it.focus }.toSet())
     }
     @Test fun downAndBackPreserveColumn() {
         for(i in 0..2) {
@@ -42,9 +43,11 @@ class VillageModelTest {
         m.select(Stop.BOOK)
         assertEquals(Stop.RAILROAD,m.move(Way.DOWN))
         m.select(Stop.RAILROAD)
+        assertEquals(Stop.SNOWBALL,m.move(Way.DOWN))
+        m.select(Stop.SNOWBALL)
         assertEquals(Stop.TOP,m.move(Way.DOWN))
         m.select(Stop.TOP)
-        assertEquals(Stop.RAILROAD,m.move(Way.UP))
+        assertEquals(Stop.SNOWBALL,m.move(Way.UP))
         assertEquals(RETURN_Y+72f,m.camera()+VH)
         m.select(Stop.PLAY)
         assertEquals(0f,m.camera())

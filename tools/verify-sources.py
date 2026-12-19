@@ -64,6 +64,18 @@ def verify(web):
         clips = [s for s in sources if s.startswith(f"static/audio/{prefix}_") and s.endswith(".mp3")]
         require(len(clips) == 1, f"Expected one Science Lab clip for {suffix}")
         unchanged[f"res/raw/science_{suffix}.mp3"] = clips[0]
+    workshop = "static/scenes/modvil/img/modules/toymaking"
+    unchanged["assets/dorf/toymaking_2.json"] = f"{workshop}/2.json"
+    for layer in ("0.png", "1.png", "4.png", "divider.svg"):
+        require(f"{workshop}/{layer}" in sources, f"Missing workshop layer {layer}")
+    for key in ("presentbounce", "elfexpress", "snowball"):
+        unchanged[f"assets/dorf/{key}.json"] = f"static/img/card/{key}.json"
+        unchanged[f"assets/dorf/{key}_preview.png"] = f"static/img/scenes/{key}_2x.png"
+    toy_clips = {"ambience": 14805, "snowman": 14826, "jump1": 14823, "jump2": 14825, "jump3": 14824}
+    for suffix, prefix in toy_clips.items():
+        clips = [s for s in sources if s.startswith(f"static/audio/{prefix}_") and s.endswith(".mp3")]
+        require(len(clips) == 1, f"Expected one workshop clip for {suffix}")
+        unchanged[f"res/raw/toy_{suffix}.mp3"] = clips[0]
     for number in (1, 2):
         image = f"puzzle-{number}.png"
         unchanged[f"assets/codelab/{image}"] = f"static/scenes/codelab/img/{image}"

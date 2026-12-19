@@ -53,6 +53,10 @@ internal class DorfArt(private val ctx: Context) {
         (films+Stop.BOOK).forEach { load(it.asset+".png") }
     }
 
+    fun prepareWorkshop() {
+        for (file in listOf("toymaking_0.webp", "toymaking_4.webp", "toy_divider.webp")) load(file)
+    }
+
     fun image(c:Canvas,key:String,x:Float,y:Float,w:Float,h:Float,cover:Boolean=false) {
         val bmp = load(key)
         target.set(x,y,x+w,y+h)

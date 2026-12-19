@@ -21,10 +21,11 @@ internal class DorfAudio(context:Context) : AutoCloseable {
     private val bike=pool.load(app,R.raw.village_bike,1)
     private val drip=pool.load(app,R.raw.science_drip,1)
     private var music:MediaPlayer?=null
-    private var scienceLoop: MediaPlayer? = null
-    private var loopReady = false
-    private var loopFailed = false
-    private var loopVolume = 0f
+    private val scienceLoop = RoomLoop(R.raw.science_ambience)
+    private val toyLoop = RoomLoop(R.raw.toy_ambience)
+    private val snowman = pool.load(app, R.raw.toy_snowman, 1)
+    private val jumps = intArrayOf(R.raw.toy_jump1, R.raw.toy_jump2, R.raw.toy_jump3)
+        .map { pool.load(app, it, 1) }
     private var visible=false
     private var ownsFocus=false
     private var closed=false
@@ -63,6 +64,7 @@ internal class DorfAudio(context:Context) : AutoCloseable {
         } else {
             music?.pause()
             science(0f, false)
+            workshop(0f, 0)
             pool.autoPause()
         }
     }
@@ -74,46 +76,70 @@ internal class DorfAudio(context:Context) : AutoCloseable {
         if(before/5000!=now/5000) {play(skier,.24f);play(fountain,.17f)}
         if(before/14000!=now/14000)play(bike,.24f)
     }
-    // The 15-second room ambience is too long for a SoundPool sample.
     fun science(gain: Float, drop: Boolean) {
-        val volume = if (visible && ownsFocus && !muted && !closed) gain else 0f
-        if (volume > 0f && drop) play(drip, .45f * volume)
-        if (volume == loopVolume || loopFailed) return
-        if (scienceLoop == null) {
-            scienceLoop = MediaPlayer().apply {
-                setAudioAttributes(attributes)
-                app.resources.openRawResourceFd(R.raw.science_ambience).use {
-                    setDataSource(it.fileDescriptor, it.startOffset, it.length)
-                }
-                setOnPreparedListener {
-                    if (!closed) {
-                        it.isLooping = true
-                        loopReady = true
-                    }
-                }
-                setOnErrorListener { player, _, _ ->
-                    loopFailed = true
-                    player.release()
-                    scienceLoop = null
-                    true
-                }
-                prepareAsync()
-            }
-        }
-        if (!loopReady) return
-        scienceLoop?.let {
-            if (volume == 0f) it.pause() else {
-                it.setVolume(.56f * volume, .56f * volume)
-                if (loopVolume == 0f) it.start()
-            }
-        }
-        loopVolume = volume
+        if (drop) play(drip, .45f * gain)
+        scienceLoop.volume(gain)
     }
+
+    fun workshop(gain: Float, cues: Int) {
+        if (cues and WorkshopCues.SNOW != 0) play(snowman, .45f * gain)
+        if (cues and WorkshopCues.JUMP != 0) play(jumps.random(), .45f * gain)
+        toyLoop.volume(gain)
+    }
+
+    // Both 15-second loops can be audible while scrolling through the divider.
+    private inner class RoomLoop(private val resource: Int) {
+        private var player: MediaPlayer? = null
+        private var ready = false
+        private var failed = false
+        private var level = 0f
+
+        fun volume(gain: Float) {
+            val volume = if (visible && ownsFocus && !muted && !closed) gain else 0f
+            if (volume == level || failed) return
+            if (player == null) {
+                player = MediaPlayer().apply {
+                    setAudioAttributes(attributes)
+                    app.resources.openRawResourceFd(resource).use {
+                        setDataSource(it.fileDescriptor, it.startOffset, it.length)
+                    }
+                    setOnPreparedListener {
+                        if (!closed) {
+                            it.isLooping = true
+                            ready = true
+                        }
+                    }
+                    setOnErrorListener { source, _, _ ->
+                        failed = true
+                        source.release()
+                        player = null
+                        true
+                    }
+                    prepareAsync()
+                }
+            }
+            if (!ready) return
+            player?.let {
+                if (volume == 0f) it.pause() else {
+                    it.setVolume(.56f * volume, .56f * volume)
+                    if (level == 0f) it.start()
+                }
+            }
+            level = volume
+        }
+
+        fun release() {
+            player?.release()
+            player = null
+        }
+    }
+
     override fun close() {
         closed=true
         visible(false)
         music?.release()
-        scienceLoop?.release()
+        scienceLoop.release()
+        toyLoop.release()
         pool.release()
     }
 }

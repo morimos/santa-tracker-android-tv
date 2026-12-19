@@ -18,7 +18,7 @@ class ScienceLabTest {
         assertEquals(Stop.RAILROAD,model.move(Way.RIGHT))
     }
 
-    @Test fun columnsSurviveTheReturnButtonAndBack() {
+    @Test fun columnsSurviveTheWorkshopAndBack() {
         val routes = listOf(Stop.SELFIE to Stop.CODE, Stop.ELF to Stop.GUMBALL, Stop.BOOK to Stop.RAILROAD)
         for ((station,lab) in routes) {
             val model = VillageModel()
@@ -28,8 +28,7 @@ class ScienceLabTest {
             assertEquals(station,model.move(Way.UP))
             assertEquals(station,model.back())
             model.select(model.move(Way.DOWN))
-            assertEquals(Stop.TOP,model.focus)
-            assertEquals(Stop.TOP,model.move(Way.DOWN))
+            assertEquals(if (lab == Stop.RAILROAD) Stop.SNOWBALL else Stop.PRESENT,model.focus)
             assertEquals(lab,model.move(Way.UP))
             assertEquals(lab,model.back())
             model.select(Stop.PLAY)

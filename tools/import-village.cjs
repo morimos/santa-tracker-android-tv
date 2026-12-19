@@ -82,7 +82,8 @@ async function run(browser) {
     await grab(name,w,h,'background:url('+village(names[name]||name)+') center/contain no-repeat');
   }
   for(const [name,file] of [['divider','village/divider'],['movies_divider','modules/movies/divider'],
-      ['hub_divider','modules/transithub/divider'],['science_divider','modules/sciencelab/divider']]){
+      ['hub_divider','modules/transithub/divider'],['science_divider','modules/sciencelab/divider'],
+      ['toy_divider','modules/toymaking/divider']]){
     await grab(name,1600,72,'background:#eee url('+dataUri(file)+') center/auto 72px repeat-x');
   }
   await grab('ornament',450,250,'background:url('+dataUri('ornament')+') center/contain no-repeat');
@@ -94,6 +95,9 @@ async function run(browser) {
   const lab=villageHtml.match(/<modvil-module id="sciencelab"[^>]*>([\s\S]*?)<\/modvil-module>/)[1];
   const scienceCards=Array.from(lab.matchAll(/<santa-card id="(\w+)"/g),m=>m[1]);
   assert.deepEqual(scienceCards,['codelab','gumball','railroad']);
+  const workshop=villageHtml.match(/<modvil-module id="toymaking"[^>]*>([\s\S]*?)<\/modvil-module>/)[1];
+  const toyCards=Array.from(workshop.matchAll(/<santa-card id="(\w+)"/g),m=>m[1]);
+  assert.deepEqual(toyCards,['presentbounce','elfexpress','snowball']);
   for(const file of ['index.scss','elements/modvil-module.js','elements/modvil-module.scss','animationSoundTriggers.js']){
     read(scene+file);
   }
@@ -101,13 +105,26 @@ async function run(browser) {
   read('static/third_party/lib/klang/config.js');
   await grab('sciencelab_0',1600,1440,'background:#3499ff url('+dataUri('modules/sciencelab/0')+') center/cover no-repeat');
   for(const i of [1,2])write('assets/dorf/sciencelab_'+i+'.json',mod('sciencelab/'+i+'.json'));
-  for(const key of ['codelab','gumball']){
+  // Two static layers sit behind the scroll animation. Keep the foreground above the cards.
+  const background = await sharp(mod('toymaking/0.png')).ensureAlpha()
+    .composite([{input:mod('toymaking/1.png')}]).png().toBuffer();
+  for(const [name,bytes] of [['toymaking_0',background],['toymaking_4',mod('toymaking/4.png')]]){
+    const raster = await sharp(bytes).resize(1920,1728,{fit:'cover',position:'centre'}).png().toBuffer();
+    if (name==='toymaking_4') {
+      // The top 840 logical pixels are empty. Save nearly 8 MB when decoded on a 1080p TV.
+      const blank = await sharp(raster).extract({left:0,top:0,width:1920,height:1008}).extractChannel('alpha').raw().toBuffer();
+      assert(!blank.some(Boolean));
+      await texture(name,await sharp(raster).extract({left:0,top:1008,width:1920,height:720}).png().toBuffer());
+    } else await texture(name,raster);
+  }
+  write('assets/dorf/toymaking_2.json',mod('toymaking/2.json'));
+  for(const key of ['codelab','gumball',...toyCards]){
     write('assets/dorf/'+key+'_preview.png',read('static/img/scenes/'+key+'_2x.png'));
   }
   // The social preview artwork has no embedded player branding.
   for(const key of films) write('assets/dorf/'+key+'.png',read('prod/images/og/'+key+'.png'));
   write('assets/dorf/storybook.png',read('static/img/scenes/storybook_2x.png'));
-  for(const key of ['elfmaker','santaselfie',...scienceCards])write('assets/dorf/'+key+'.json',read('static/img/card/'+key+'.json'));
+  for(const key of ['elfmaker','santaselfie',...scienceCards,...toyCards])write('assets/dorf/'+key+'.json',read('static/img/card/'+key+'.json'));
   for(const name of ['movies','transithub','greenhouse']){
     for(const file of fs.readdirSync(path.join(web,scene+'img/modules/'+name))){
       if(!/^\d+\.(png|json)$/.test(file))continue;
@@ -118,14 +135,15 @@ async function run(browser) {
     }
   }
   const sounds={village_music:13662,village_tap:842,village_fountain:14885,village_skier:14904,village_bike:14907,
-    science_drip:14801,science_ambience:14802};
+    science_drip:14801,science_ambience:14802,
+    toy_ambience:14805,toy_jump1:14823,toy_jump3:14824,toy_jump2:14825,toy_snowman:14826};
   const audio=fs.readdirSync(path.join(web,'static/audio'));
   for(const [key,prefix] of Object.entries(sounds)){
     const file=audio.find(s=>s.startsWith(prefix+'_')&&s.endsWith('.mp3'));
     write('res/raw/'+key+'.mp3',read('static/audio/'+file));
   }
   const de=JSON.parse(read('_messages/de.json'));
-  const ids=['santatracker','village_explore','play','featured','scene_family'];
+  const ids=['santatracker','village_explore','play','featured','scene_family',...toyCards.map(k=>'scene_'+k)];
   write('assets/dorf/de.json',JSON.stringify(Object.fromEntries(ids.map(k=>[k,de[k].message]))));
   for (const name of ['sans','lobster'])output['res/font/'+name+'.ttf']=hash(fs.readFileSync(path.join(main,'res/font/'+name+'.ttf')));
   const font='data:font/ttf;base64,'+fs.readFileSync(path.join(main,'res/font/lobster.ttf')).toString('base64');

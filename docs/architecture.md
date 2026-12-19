@@ -20,6 +20,8 @@ flowchart TD
     Entry --> Station["Station cards"]
     Entry --> Tools["Diagnostics"]
     Entry --> Railroad["RailroadActivity"]
+    Entry --> Workshop["Toy Workshop cards"]
+    Workshop --> Preview["Local preview dialog"]
     Entry --> Lab["Science Lab cards"]
     Lab --> Code["CodeLabActivity"]
     Lab --> Gumball["GumballActivity"]
@@ -55,13 +57,21 @@ Keep the posters, station cards and lab cards in matching column order. The grap
 
 ### Forschungslabor
 
-The lab follows the station in the same scrolling view. Its 1600 × 1440 surface starts after the station divider. The camera follows the selected card, leaving room for the fixed sound and menu controls. The return button lives below the lab divider. [ScienceLabTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/ScienceLabTest.kt) covers column changes, camera bounds and sound timing.
+The lab follows the station in the same scrolling view. Its 1600 × 1440 surface starts after the station divider. The camera follows the selected card, leaving room for the fixed sound and menu controls. The workshop follows the lab divider. [ScienceLabTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/ScienceLabTest.kt) covers column changes, camera bounds and sound timing.
 
-`DorfView` draws the rasterized background, looping Lottie layer, scroll-controlled Lottie layer and three animated cards in the order specified by the Web module. The scroll calculation includes the 72-unit divider. At rest the lab and station reuse one full-size texture. While moving, both scroll layers draw directly. Card animations ease toward a pose on focus and reverse on blur.
+`DorfView` draws the rasterized background, looping Lottie layer, scroll-controlled Lottie layer and three animated cards in the order specified by the Web module. The scroll calculation includes the 72-unit divider. At rest the lab, station and workshop reuse one full-size texture. While moving, the scroll layers draw directly. Card animations ease toward a pose on focus and reverse on blur.
 
 The 35-frame loop advances at 15 fps while the lab is visible. Crossing frame 28 triggers one drop, even if a frame was skipped. `DorfAudio` prepares the longer ambience asynchronously, adjusts its volume with scroll progress and pauses it when leaving the lab or losing audio focus. The village mute setting covers both sounds.
 
 The left card starts Code Lab. The middle card opens Gumball. The right card uses the same `RailroadActivity` as Play, the featured card and the menu. Closing any of these restores the selected card.
+
+### Spielzeugwerkstatt
+
+The workshop follows the original desktop module. Two static backgrounds sit behind the scroll animation. Cards appear between that animation and the cropped foreground. Entering the lab or jumping directly to the workshop starts the bitmap decoder and requests the four Lottie compositions. The foreground starts at logical y = 840. The top 1,008 physical rows contain no artwork at 1080p and are omitted during import.
+
+The left cards are stacked. `workshopLeft` remembers which one led to the right card. `workshopFocus` records the return target for the footer and menu. Neither changes the lab column. The activity restores both selections and any open [preview](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/WorkshopPreview.kt) after recreation. The three activities currently have local illustrated previews only.
+
+The scroll position determines the frame of the 178-frame scene. The snowman and jump cues fire on crossings of frames 38 and 74 in either direction, with a one-second cooldown per cue. The workshop uses its own looping ambience, so it can fade in as the lab fades out. [WorkshopTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/WorkshopTest.kt) exercises the camera, directional paths, cue crossings and bundled previews.
 
 ### Lolli-Flipper
 

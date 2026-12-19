@@ -11,8 +11,8 @@ Start on *Spielen*. The focus outline tells you what OK will open. On a fresh la
 | Button | Action |
 | --- | --- |
 | OK on *Spielen* | Start Bimmelbahnfahrt. |
-| Down | Move from the entrance to the cinema, station and science lab in turn. Press Down from the lab and OK on *Zum Dorfanfang* to return to the entrance. |
-| Up | Move to the previous section. From *Spielen*, go up to *Menü*. Right selects sound and then the countdown. |
+| Down | Move from the entrance through the cinema, station and science lab to the toy workshop. The return button is below the workshop. |
+| Up | Move to the previous section, or from *Wichtel-Express* to *Geschenkeautomat*. From *Spielen*, go up to *Menü*. Right selects sound and then the countdown. |
 | Left or Right | Move between cards. At the entrance, Left reaches *Leitfaden für Familien* and Right reaches the featured card. |
 | OK on the speaker | Toggle village sound. Sound starts muted and the app remembers the choice locally. |
 | OK on the countdown | Show the scheduled departure in the TV's time zone. |
@@ -33,7 +33,20 @@ Press Down three times from *Spielen* or choose *Forschungslabor* from the villa
 | Wichtelkiste | Lolli-Flipper | Start the timed candy game. |
 | Ollie im Meer | Bimmelbahnfahrt | Start the ride. Exiting the ride restores the lab selection. |
 
-Up or Back on a lab card returns to its station card. Up or Back on *Zum Dorfanfang* restores the last lab selection.
+Up or Back on a lab card returns to its station card. Down enters the toy workshop.
+
+## Spielzeugwerkstatt (Toy Workshop)
+
+Press Down four times from *Spielen* after a fresh start. *Code-Labor* and *Lolli-Flipper* lead to *Geschenkeautomat*. *Bimmelbahnfahrt* leads to *Schneeballsturm*. The menu opens the last workshop selection.
+
+| Button | Action |
+| --- | --- |
+| Down on *Geschenkeautomat* | Move to *Wichtel-Express* below it. Up returns to the upper card. |
+| Right on either left card | Select *Schneeballsturm*. Left returns to the same left card. |
+| OK | Open an illustrated preview. The three games are not yet playable. |
+| OK or Back in a preview | Close the preview and keep focus on its card. |
+| Back on a card | Return to the original lab column. Up on the upper left or right card also returns to the lab. |
+| Down on *Wichtel-Express* or *Schneeballsturm* | Select *Zum Dorfanfang*. OK returns to *Spielen*. Up or Back restores the previous workshop card. |
 
 ## Lolli-Flipper (Gumball)
 

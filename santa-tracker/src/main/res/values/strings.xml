@@ -4,6 +4,11 @@
     <string name="science_code_hint">Mit Codeblöcken zeigst du dem Wichtel den Weg zum Geschenk.</string>
     <string name="science_gumball_hint">Kippe das Spielfeld, um die Bonbons ins Ziel zu rollen.</string>
     <string name="science_return">Zurück zum Labor</string>
+    <string name="toy_preview">Vorschau · Noch nicht spielbar</string>
+    <string name="toy_present_hint">Lenke Geschenke mit Förderbändern und Sprungfedern ins Ziel.</string>
+    <string name="toy_express_hint">Sortiere die Spielzeuge und belade alle acht Schlitten.</string>
+    <string name="toy_snowball_hint">Weiche Schneebällen aus und bleib bis zum Schluss im Spiel.</string>
+    <string name="toy_return">Zurück zur Werkstatt</string>
     <string name="graphics_start">3D-Test · Pfeiltasten zum Auswählen · OK zum Markieren</string>
     <string name="graphics_failure">3D-Test konnte nicht gestartet werden. Zurück zum Dorf.</string>
 </resources>

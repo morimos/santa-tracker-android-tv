@@ -26,7 +26,7 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
     private val bold = Typeface.create(sans,790,false)
     private val controls = mutableMapOf<Stop,View>()
     private val animations = HashMap<String,LottieDrawable>()
-    // The station and lab share one scroll texture. They never rest in the
+    // The station, lab and workshop share one scroll texture. They never rest in the
     // viewport together, and moving layers render directly during a transition.
     // The elevator's composition is only 252 × 360 of the 1440 × 1300 source.
     private class Texture(val area:Rect) {
@@ -40,6 +40,9 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
     private val bounds = java.util.EnumMap<Stop,Rect>(Stop::class.java)
     private var ready = false
     private var sectionsReady = false
+    private var workshopRequested = false
+    private var workshopReady = false
+    private val workshopCues = WorkshopCues()
     private var camera = model.camera()
     private var animator:ValueAnimator? = null
     private var active = false
@@ -83,6 +86,10 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
         place(Stop.CODE,272,SCIENCE+216,480,360)
         place(Stop.GUMBALL,608,SCIENCE+1080,480,360)
         place(Stop.RAILROAD,1296,SCIENCE+446,480,360)
+        // Original modvil percentages in a 1600 × 1440 module, rounded to the nearest pixel.
+        place(Stop.PRESENT,448,WORKSHOP+245,480,360)
+        place(Stop.EXPRESS,288,WORKSHOP+684,480,360)
+        place(Stop.SNOWBALL,1296,WORKSHOP+389,480,360)
         place(Stop.TOP,800,RETURN_Y,290,64)
         controls.getValue(Stop.PICK).contentDescription="Empfohlen · "+featured
         syncLabels()
@@ -94,12 +101,23 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
             post {
                 sectionsReady=true
                 listOf("movies_2","transithub_2","transithub_3","sciencelab_1","sciencelab_2").forEach(::loadAnimation)
-                animatedCards.forEach { loadAnimation(it.asset) }
+                animatedCards.filterNot { it in workshopCards }.forEach { loadAnimation(it.asset) }
                 invalidate()
             }
         }
         loader.shutdown()
     }
+    private fun requestWorkshop() {
+        if (workshopRequested) return
+        workshopRequested = true
+        loadAnimation("toymaking_2")
+        workshopCards.forEach { loadAnimation(it.asset) }
+        kotlin.concurrent.thread(name = "workshop-art") {
+            art.prepareWorkshop()
+            post { workshopReady = true; invalidate() }
+        }
+    }
+
     private fun loadAnimation(name:String) {
         LottieCompositionFactory.fromAsset(context.applicationContext,"dorf/"+name+".json")
             .addFailureListener { android.util.Log.e("Dorf",name,it) }
@@ -120,6 +138,7 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
             text=""
             contentDescription=when {
                 k in films -> k.label + " · Nur Filmplakat"
+                k in workshopCards -> k.label + " · Vorschau"
                 else -> k.label
             }
             isFocusable=true
@@ -171,6 +190,7 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
             focusTime=time
         }
         model.select(k)
+        if (model.page >= 3) requestWorkshop()
         animator?.cancel()
         // Focus the new control before hiding the current row. This avoids Android
         // selecting an arbitrary visible button when the old view disappears.
@@ -228,6 +248,11 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
                 scienceTime += delta
                 audio.science(scienceGain(scienceProgress(camera)), scienceDrip(previous, scienceTime))
             } else audio.science(0f, false)
+            val progress = workshopProgress(camera)
+            val cues = workshopCues.advance(progress, time)
+            if (!lab && workshopReady && camera + VH > WORKSHOP) {
+                audio.workshop(scienceGain(progress), cues)
+            } else audio.workshop(0f, 0)
             invalidate()
             postOnAnimationDelayed(this,18)
         }
@@ -411,9 +436,9 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
         a.setBounds(0,0,w.roundToInt(),h.roundToInt())
         val buffer=when(key) {
             "transithub_2" -> buffers.getOrPut(key){Texture(Rect(402,844,687,1250))}
-            "transithub_3","sciencelab_2" -> if(animator?.isRunning==true) null
+            "transithub_3","sciencelab_2","toymaking_2" -> if(animator?.isRunning==true) null
                 else buffers.getOrPut("scroll"){Texture(Rect(0,0,VW,MODULE_HEIGHT))}
-            "elfmaker","santaselfie","codelab","gumball","railroad" ->
+            "elfmaker","santaselfie","codelab","gumball","railroad","presentbounce","elfexpress","snowball" ->
                 buffers.getOrPut(key){Texture(Rect(0,0,w.roundToInt(),h.roundToInt()))}
             else -> null
         }
@@ -454,7 +479,8 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
         if(camera+VH>SCIENCE-DIVIDER_HEIGHT && camera<SCIENCE) {
             art.image(c,"hub_divider.webp",0f,(SCIENCE-DIVIDER_HEIGHT).toFloat(),1600f,72f)
         }
-        if(camera+VH>SCIENCE) scienceLab(c)
+        if(camera+VH>SCIENCE && camera<SCIENCE_END) scienceLab(c)
+        if(camera+VH>WORKSHOP) workshop(c)
     }
 
     private fun scienceLab(c: Canvas) {
@@ -468,6 +494,23 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
         c.restore()
         if (camera + VH <= SCIENCE + MODULE_HEIGHT) return
         art.image(c,"science_divider.webp",0f,(SCIENCE+MODULE_HEIGHT).toFloat(),1600f,72f)
+    }
+
+    private fun workshop(c: Canvas) {
+        c.save()
+        c.translate(0f, WORKSHOP.toFloat())
+        c.clipRect(0, 0, VW, MODULE_HEIGHT)
+        c.drawColor(0xff00c1f2.toInt())
+        if (workshopReady) {
+            art.image(c,"toymaking_0.webp",0f,0f,1600f,1440f)
+            // Center-crop the 1440 × 1300 scroll composition like xMidYMid slice.
+            animation(c,"toymaking_2",0f,-2f,1600f,1444f,workshopProgress(camera))
+            workshopCards.forEach { card(c,it,WORKSHOP) }
+            art.image(c,"toymaking_4.webp",0f,840f,1600f,600f)
+        } else label(c,"Spielzeugwerkstatt",800f,camera-WORKSHOP+450f,52f)
+        c.restore()
+        if (camera + VH <= WORKSHOP + MODULE_HEIGHT) return
+        if (workshopReady) art.image(c,"toy_divider.webp",0f,(WORKSHOP+MODULE_HEIGHT).toFloat(),1600f,72f)
         c.save()
         c.translate(0f,RETURN_Y.toFloat())
         shape(c,RectF(0f,-72f,1600f,72f),0f,0xff15528b)
@@ -490,9 +533,13 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
         if (b.bottom+24 < camera || b.top-24 > camera+VH) return
         c.save()
         c.translate(b.exactCenterX(),b.exactCenterY()-start)
-        if(model.focus==k)c.scale(1.055f,1.055f)
         val w=b.width()/2f
         val h=b.height()/2f
+        if (model.focus == k) {
+            // Expand away from the sound button above the upper-left workshop card.
+            if (k == Stop.PRESENT) c.scale(1.055f, 1.055f, -w, -h)
+            else c.scale(1.055f,1.055f)
+        }
         val r=RectF(-w,-h,w,h)
         shape(c,RectF(-w-1,-h+6,w+1,h+7),21f,0x55001a2a)
         clip.rewind()
@@ -505,12 +552,15 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
                     Stop.CODE -> 0xff2a57ad
                     Stop.GUMBALL -> 0xffbf8f68
                     Stop.RAILROAD -> 0xff8053fa
+                    Stop.PRESENT -> 0xff29b6f6
+                    Stop.EXPRESS -> 0xff32a658
+                    Stop.SNOWBALL -> 0xff93dae4
                     Stop.SELFIE -> 0xff6bb4fd
                     else -> 0xff3399ff
                 }
                 c.drawColor(background.toInt())
                 // Fit the web player's 1024 × 800 art into its 85% × 60% slot.
-                val width = if (k in scienceCards) h*1.2f*1024/800 else w*1.7f
+                val width = if (k in scienceCards || k in workshopCards) h*1.2f*1024/800 else w*1.7f
                 animation(c,k.asset,-width/2,-h*.7f,width,h*1.2f,pose(animatedCards.indexOf(k)))
             }
             else -> {

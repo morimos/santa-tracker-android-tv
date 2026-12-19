@@ -117,7 +117,11 @@ The kitchen uses the shared focus grid. Long titles can wrap to two lines. The l
 
 [TranslationsSound](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/TranslationsSound.kt) plays one of four Elvish clips or requests an installed Android voice. The manifest declares visibility of TTS services. Before speaking, it checks the requested language, Chinese script or region, the network requirement and the missing-data flag. Unsupported languages stay readable. The Web TTS endpoint is absent from the app. Each request has an ID so a delayed callback cannot restart an older reading.
 
-[TranslationsTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/TranslationsTest.kt) covers the phrase table, selection in both lists, cancellation, restoration, wrapping, shuffle and voice eligibility. For a device check, use a TV without a network connection. Try Elvish, an installed voice and a language without local data. Check Home during playback and Back from the list and the main scene.
+A cold speech service has up to 30 seconds to start a reading. Some engines register bundled voices just after initialization. If no eligible voice is visible, the app checks again after delays of 0.5, 1 and 2 seconds within that deadline. Changing the selection cancels these checks. Each request submits the phrase at most once.
+
+The start callback replaces the startup deadline with a separate 20-second playback limit. If either limit expires, the app returns to Play and releases the stalled engine so the next request can retry. A timeout alone does not trigger the missing-voice notice.
+
+[TranslationsTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/TranslationsTest.kt) covers the phrase table, selection in both lists, cancellation, restoration, wrapping, shuffle, voice eligibility and both time limits. For a device check, use a TV without a network connection. Try Elvish, the first reading after opening the scene, a change between installed voices and a language without local data. Check Home during playback and Back from the list and the main scene.
 
 ### Schneeballsturm (Snowball Storm)
 

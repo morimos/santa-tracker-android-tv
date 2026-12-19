@@ -15,6 +15,36 @@ import com.google.android.apps.santatracker.R
 
 internal enum class Reading { IDLE, PREPARING, SPEAKING, UNAVAILABLE }
 
+/** A cold TV voice can take several seconds to load. Give playback its own time budget. */
+internal class ReadingTimer(
+    private val post: (Runnable, Long) -> Unit,
+    private val remove: (Runnable) -> Unit,
+    private val expired: () -> Unit
+) {
+    private var alarm: Runnable? = null
+
+    fun preparing() = arm(30_000L)
+    fun speaking() = arm(20_000L)
+
+    fun cancel() {
+        alarm?.let(remove)
+        alarm = null
+    }
+
+    private fun arm(delay: Long) {
+        cancel()
+        val next = object : Runnable {
+            override fun run() {
+                if (alarm !== this) return
+                alarm = null
+                expired()
+            }
+        }
+        alarm = next
+        post(next, delay)
+    }
+}
+
 /** Music follows the village setting. Only an explicit Listen action starts a reading. */
 internal class TranslationsSound(
     context: Context, private val muted: Boolean, private val status: (Reading) -> Unit
@@ -38,7 +68,16 @@ internal class TranslationsSound(
     private var sequence = 0L
     private var pending: Utterance? = null
     private data class Utterance(val id: String, val code: String, val text: String)
-    private val timeout = Runnable { finish(Reading.UNAVAILABLE) }
+    private val timer = ReadingTimer({ task, delay -> main.postDelayed(task, delay) }, main::removeCallbacks) {
+        // A stalled service says nothing about which voices are installed. Allow a fresh retry.
+        val resetEngine = pending?.code != PhraseTable.ELVISH
+        finish(Reading.IDLE)
+        if (resetEngine) {
+            ready = false
+            tts?.shutdown()
+            tts = null
+        }
+    }
 
     private val request = AudioFocusRequest.Builder(
         if (muted) AudioManager.AUDIOFOCUS_GAIN_TRANSIENT else AudioManager.AUDIOFOCUS_GAIN
@@ -88,7 +127,7 @@ internal class TranslationsSound(
         val item = Utterance((++sequence).toString(), code, text)
         pending = item
         status(Reading.PREPARING)
-        main.postDelayed(timeout, 8000L)
+        timer.preparing()
         if (!acquire()) return finish(Reading.UNAVAILABLE)
         music?.setVolume(.05f, .05f)
         if (code == PhraseTable.ELVISH) {
@@ -101,12 +140,22 @@ internal class TranslationsSound(
                 true
             }
             player.start()
-            status(Reading.SPEAKING)
+            started()
         } else if (ready) speak(item)
         else if (tts == null) {
             // Some TVs have no engine, or the engine has no voice data installed.
-            tts = TextToSpeech(app) { result -> main.post { initialized(result) } }
+            lateinit var engine: TextToSpeech
+            engine = TextToSpeech(app) { result ->
+                // Initialization can return after a timeout and a retry with a different engine.
+                main.post { if (tts === engine) initialized(result) }
+            }
+            tts = engine
         }
+    }
+
+    private fun started() {
+        timer.speaking()
+        status(Reading.SPEAKING)
     }
 
     private fun initialized(result: Int) {
@@ -133,16 +182,25 @@ internal class TranslationsSound(
     private fun report(id: String, state: Reading) {
         main.post {
             if (pending?.id != id || closed) return@post
-            if (state == Reading.SPEAKING) status(state) else finish(state)
+            if (state == Reading.SPEAKING) started() else finish(state)
         }
     }
 
-    private fun speak(item: Utterance) {
+    private fun speak(item: Utterance, attempt: Int = 0) {
         val engine = tts ?: return finish(Reading.UNAVAILABLE)
         val voice = engine.voices.orEmpty().filter {
             matchesLocalVoice(item.code, it.locale, it.isNetworkConnectionRequired,
                 TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED in it.features.orEmpty())
-        }.maxByOrNull { it.quality } ?: return finish(Reading.UNAVAILABLE)
+        }.maxByOrNull { it.quality }
+        if (voice == null) {
+            // Some engines publish bundled voices shortly after reporting successful initialization.
+            // Retry only the local lookup. Never replay a submitted utterance or extend its deadline.
+            if (attempt >= 3) return finish(Reading.UNAVAILABLE)
+            main.postDelayed({
+                if (pending === item) speak(item, attempt + 1)
+            }, item, 500L shl attempt)
+            return
+        }
         // Never setLanguage() or use a default voice as a fallback. Both can select a network voice.
         if (engine.setVoice(voice) != TextToSpeech.SUCCESS || engine.voice?.name != voice.name ||
             engine.speak(item.text, TextToSpeech.QUEUE_FLUSH, null, item.id) != TextToSpeech.SUCCESS) {
@@ -157,7 +215,8 @@ internal class TranslationsSound(
     private fun finish(result: Reading) {
         val item = pending ?: return
         pending = null
-        main.removeCallbacks(timeout)
+        timer.cancel()
+        main.removeCallbacksAndMessages(item)
         if (ready && item.code != PhraseTable.ELVISH) tts?.stop()
         elf?.release()
         elf = null

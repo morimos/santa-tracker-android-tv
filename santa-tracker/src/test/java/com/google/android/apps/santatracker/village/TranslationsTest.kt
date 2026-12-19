@@ -104,6 +104,68 @@ class TranslationsTest {
         assertEquals(TranslationAction.EXIT, m.handle(TranslationKey.BACK))
     }
 
+    private class ReadingClock {
+        private var now = 0L
+        val alarms = mutableMapOf<Runnable, Long>()
+        var expirations = 0
+        val timer = ReadingTimer(
+            { task, delay -> alarms[task] = now + delay },
+            { task -> alarms.remove(task) },
+            { expirations++ }
+        )
+
+        fun advance(ms: Long) {
+            now += ms
+            for (task in alarms.filterValues { it <= now }.keys) {
+                alarms.remove(task)
+                task.run()
+            }
+        }
+    }
+
+    @Test fun coldVoiceCanFinishAcrossTheOldEightSecondLimit() {
+        val clock = ReadingClock()
+        clock.timer.preparing()
+        clock.advance(7_600)
+        clock.timer.speaking()
+        clock.advance(1_400)
+        clock.timer.cancel()
+        assertTrue(clock.alarms.isEmpty())
+        clock.advance(60_000)
+        assertEquals(0, clock.expirations)
+    }
+
+    @Test fun playbackGetsItsFullLimitEvenAfterASlowStart() {
+        val clock = ReadingClock()
+        clock.timer.preparing()
+        clock.advance(29_999)
+        assertEquals(0, clock.expirations)
+        clock.timer.speaking()
+        assertEquals(1, clock.alarms.size)
+        clock.advance(19_999)
+        assertEquals(0, clock.expirations)
+        clock.advance(1)
+        assertEquals(1, clock.expirations)
+        assertTrue(clock.alarms.isEmpty())
+    }
+
+    @Test fun stalledPreparationExpiresOnceAndCancelledAlarmsCannotStopARetry() {
+        val clock = ReadingClock()
+        clock.timer.preparing()
+        clock.advance(30_000)
+        assertEquals(1, clock.expirations)
+        clock.timer.preparing()
+        val stale = clock.alarms.keys.single()
+        clock.timer.cancel()
+        assertTrue(clock.alarms.isEmpty())
+        clock.timer.preparing()
+        clock.timer.speaking()
+        stale.run()
+        assertEquals(1, clock.expirations)
+        clock.advance(20_000)
+        assertEquals(2, clock.expirations)
+    }
+
     @Test fun onlyInstalledOfflineVoicesInTheRequestedLanguageQualify() {
         assertFalse(matchesLocalVoice("de", Locale.GERMAN, network = true, missing = false))
         assertFalse(matchesLocalVoice("de", Locale.GERMAN, network = false, missing = true))

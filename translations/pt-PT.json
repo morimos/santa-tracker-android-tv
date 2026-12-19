@@ -9,6 +9,10 @@
   "delete": "Eliminar",
   "fast": "Mantém premido para acelerar",
   "full": "As 12 cores estão ocupadas. Remove uma primeiro.",
+  "giving_clear": "Apagar as cores desta bola?",
+  "giving_gallery": "Galeria",
+  "giving_info": "Sobre a organização",
+  "giving_rainbow": "Arco-íris",
   "goal": "Guia o duende até ao presente e evita as árvores.",
   "hint_code": "Guia o duende até ao presente com blocos de código.",
   "hint_express": "Ordena os brinquedos e carrega os oito trenós.",
@@ -22,6 +26,7 @@
   "photo": "Tirar fotografia",
   "pick": "Apanhar",
   "preview": "Pré-visualização",
+  "racer_controls": "↑ Aceleração contínua   ↓ Travar   ← → Virar   OK / {back}  {pause_label}",
   "remote": "Telecomando",
   "repeat_tip": "Coloca blocos no ciclo para os repetir.",
   "save": "Guardar na TV",
@@ -31,6 +36,7 @@
   "search_check": "Verificar",
   "search_maps": "Escolher cena",
   "search_zoom": "Mantém OK premido para ampliar",
+  "ski_controls": "↓ Descer   ← → Virar   OK / {back}  {pause_label}",
   "skip": "Salta uma casa para avançar duas.",
   "snow_arena": "Arena",
   "snow_arena_info": "100 elfos numa arena grande",
@@ -41,5 +47,6 @@
   "station": "Estação dos duendes",
   "switch_pieces": "Troca duas peças.",
   "tabs": "Separadores",
-  "turn": "Rodar"
+  "turn": "Rodar",
+  "wrapping": "Embrulho de presentes"
 }

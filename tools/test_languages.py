@@ -46,6 +46,24 @@ class LanguagePacksTest(unittest.TestCase):
                 for key in ("codelab-result-too-many-blocks-success", "codelab-result-missing-block-success"):
                     self.assertIn("{{ideal}}", pack["google"][key])
 
+    def test_wrapping_games_and_offline_ornaments(self):
+        for tag, pack in self.packs.items():
+            with self.subTest(tag=tag):
+                tv, google = pack["tv"], pack["google"]
+                for key in ("scene_elfski", "scene_seasonofgiving", "scene_racer"):
+                    self.assertIn(google[key], tv["guide"])
+                for key in ("ski_controls", "giving_controls", "racer_controls"):
+                    self.assertIn("OK", tv[key])
+                    self.assertIn(tv[key], tv["guide"])
+                self.assertIn(tv["wrapping"], tv["back_wrapping"])
+                self.assertTrue(google["nonprofit-instruction-coloring"].strip())
+                for org in ("khan", "lwb", "code", "donorschoose", "pratham"):
+                    for field in ("type", "description"):
+                        text = google[f"nonprofit-{org}-{field}"].strip()
+                        self.assertTrue(text)
+                        self.assertNotRegex(text, r"https?://|<[^>]+>")
+        self.assertEqual("Rentierrennen", self.packs["de"]["google"]["scene_racer"])
+
     def test_greenhouse_titles_search_and_remote_controls(self):
         for tag, pack in self.packs.items():
             with self.subTest(tag=tag):

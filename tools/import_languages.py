@@ -62,10 +62,13 @@ def web_inputs(repo):
              for block in re.findall(r"text:\s*\[([^\]]+)\]", model)]
     if len(pages) != 22 or sum(map(len, pages)) != 32 or not all(pages):
         raise ValueError("Review story layout before importing changed pages")
+    traditions = re.findall(r'msgid="([a-z_-]+)"', load("static/scenes/traditions/index.html"))
+    if len(set(traditions)) != 43 or sum(k.endswith("_tradition") for k in traditions) != 20:
+        raise ValueError("Review changed Holiday Traditions messages")
     messages = {f.stem: json.loads(load("_messages/" + f.name))
                 for f in sorted((repo / "_messages").glob("*.json"))}
     english = messages["en"]
-    keys = KEYS + [k for k in english if k.startswith(("codelab-", "elfexpress_", "snowball_")) and "mwc-promo" not in k]
+    keys = KEYS + traditions + [k for k in english if k.startswith(("codelab-", "elfexpress_", "snowball_")) and "mwc-promo" not in k]
     # The pinned release contains these six strings only in the source catalog.
     source = json.loads(load("en_src_messages.json"))
     snow = {k: v["message"] for k, v in source.items() if k.startswith(("snowball_mode_", "snowball_gameover_"))}

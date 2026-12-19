@@ -64,14 +64,25 @@ Press Down four times from *Spielen* after a fresh start to select *Wichtel-Expr
 
 ## Weihnachtsküche (Christmas kitchen)
 
-From *Spielen* on a fresh start, press Down five times to select *Übersetzungen*. Left selects *Weihnachtstraditionen aus aller Welt*. Right from the middle selects *In der Weihnachtswerkstatt*. The menu also lists the kitchen and all three previews.
+From *Spielen* on a fresh start, press Down five times to select *Übersetzungen*. Left selects *Weihnachtstraditionen aus aller Welt*. Right from the middle selects *In der Weihnachtswerkstatt*. The menu also lists the kitchen and all three cards.
 
 | Button | Action |
 | --- | --- |
-| OK on a card | View the local illustration and title. These are previews only. |
+| OK on the left card | Open the Holiday Traditions world map. |
+| OK on the middle or right card | Preview the local illustration and title. |
 | OK or Back in a preview | Close the preview and keep focus on the same card. |
 | Up or Back on a card | Return to the workshop in the selected column. |
 | Down on a card | Select *Zum Dorfanfang*. OK returns to *Spielen*. Up or Back restores the kitchen card. Left and Right leave the button selected. |
+
+## Holiday Traditions
+
+*Weihnachtstraditionen aus aller Welt* opens with the United States selected. The larger pin with a white ring shows the current country. The map and all 20 illustrated stories work offline. To change the sound, use the village sound button before opening the map.
+
+| Button | On the world map | While reading |
+| --- | --- | --- |
+| Arrows | Move to a nearby pin in that direction. If there is no pin ahead, the selection stays put. | Left and Right step through the countries in the original reading order and wrap at either end. Up and Down scroll a long story three lines at a time. |
+| OK | Open the selected country. | Return to the map with the last country selected. |
+| Back | Return to the same kitchen card. | Return to the map with the last country selected. |
 
 ## Schneeballsturm (Snowball Storm)
 

@@ -91,6 +91,19 @@ def verify(web):
         clips = [s for s in sources if s.startswith(f"static/audio/{prefix}_") and s.endswith(".mp3")]
         require(len(clips) == 1, f"Expected one kitchen clip for {suffix}")
         unchanged[f"res/raw/kitchen_{suffix}.mp3"] = clips[0]
+    traditions = "static/scenes/traditions/"
+    for key in ("index.html", "index.js", "js/traditions.js", "traditions-scene.scss", "img/traditions_icon.svg"):
+        require(traditions + key in sources, f"Missing Holiday Traditions input {key}")
+    for code in "us mx gt ca ar br fi is uk gh fr de gr kg kr ru lt ph au nz".split():
+        unchanged[f"assets/traditions/{code}.png"] = traditions + f"img/country/{code}.png"
+    for size in ("small", "large"):
+        unchanged[f"assets/traditions/pins_{size}.png"] = traditions + f"img/pins_{size}_2x.png"
+    for name in ("countries.txt", "land.bin", "icon.png", "globe.png", "previous.png", "next.png"):
+        require("assets/traditions/" + name in outputs, f"Missing Holiday Traditions output {name}")
+    for suffix, prefix in (("maker_music.ogg", 13622), ("village_tap.mp3", 842)):
+        clips = [s for s in sources if s.startswith(f"static/audio/{prefix}_") and s.endswith(Path(suffix).suffix)]
+        require(len(clips) == 1, f"Expected a single original recording for {suffix}")
+        unchanged["res/raw/" + suffix] = clips[0]
     for number in (1, 2):
         image = f"puzzle-{number}.png"
         unchanged[f"assets/codelab/{image}"] = f"static/scenes/codelab/img/{image}"

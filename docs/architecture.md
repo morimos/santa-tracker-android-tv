@@ -25,7 +25,9 @@ flowchart TD
     Workshop --> Express["ExpressActivity"]
     Workshop --> Snow["SnowActivity"]
     Entry --> Kitchen["Christmas kitchen cards"]
-    Kitchen --> Preview["Local preview dialog"]
+    Kitchen --> Traditions["TraditionsActivity"]
+    Traditions --> Atlas["TraditionsAtlas · offline map"]
+    Kitchen --> Preview["Translations and Build & Bolt previews"]
     Entry --> Lab["Science Lab cards"]
     Lab --> Code["CodeLabActivity"]
     Lab --> Gumball["GumballActivity"]
@@ -93,7 +95,17 @@ The scroll position determines the frame of the 178-frame scene. The snowman and
 
 Selecting the workshop or jumping farther down the village starts loading the kitchen. Its desktop composition draws layer 0, the 168-frame loop, layer 2, the three cards and the static foreground in that order. The kitchen clock runs at 24 fps while the room is visible. Crossing frame 20 triggers the fire cue. The Web module uses `4.png` for the foreground, so the unused animation `4.json` and its pancake cue stay outside the APK.
 
-The kitchen uses the shared focus grid. Long titles can wrap to two lines. [KitchenPreview](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/KitchenPreview.kt) opens a bundled illustration above a single return button. Closing the dialog leaves the same card focused. No mapping, speech or game service is involved. The return row sits below the kitchen divider and remembers the column. [KitchenTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/KitchenTest.kt) covers this path, layer clearance, animation timing and sound transitions.
+The kitchen uses the shared focus grid. Long titles can wrap to two lines. The left card opens Holiday Traditions. [KitchenPreview](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/KitchenPreview.kt) opens a bundled illustration for Translations or Build & Bolt. Closing the dialog leaves the same card focused. The return row sits below the kitchen divider and remembers the column. [KitchenTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/KitchenTest.kt) covers this path, layer clearance, animation timing and sound transitions.
+
+### Holiday Traditions
+
+[TraditionsActivity](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/TraditionsActivity.kt) restores the country ID, view and first visible line. It inherits the village mute setting, reuses the scene music and tap recording and releases audio focus when the screen loses focus.
+
+[TraditionsModel](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/TraditionsModel.kt) has two navigation modes. On the map, each arrow chooses a nearby pin in the requested direction, penalizing sideways travel. In a story, Left and Right use the HTML reading order. The JavaScript marker table has a different order, so the importer records the sprite index separately. [TraditionsTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/TraditionsTest.kt) checks reachability from every pin, both wrap directions, the atlas and marker clearance.
+
+[TraditionsAtlas](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/TraditionsAtlas.kt) reads public-domain Natural Earth polygons projected into Web Mercator at import time. A worker draws the visible outlines, wraps the map at the date line and discards outdated requests when the viewer pages quickly. The overview stays cached. The detail camera fits Google's viewports to the space between the story and illustration. Country outlines, framing and highlights can differ from the Web map. No map SDK, API key, location permission or network connection is required.
+
+[TraditionsView](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/TraditionsView.kt) draws the original pin strips, country art and a localized reading panel. Android's `StaticLayout` measures each line, including fallback fonts. Scrolling uses whole lines. Returning to the map preserves the selected country.
 
 ### Schneeballsturm (Snowball Storm)
 

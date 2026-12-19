@@ -49,6 +49,7 @@ internal val stationCards = listOf(Stop.SELFIE, Stop.ELF, Stop.BOOK)
 internal val scienceCards = listOf(Stop.CODE, Stop.GUMBALL, Stop.RAILROAD)
 internal val workshopCards = listOf(Stop.PRESENT, Stop.EXPRESS, Stop.SNOWBALL)
 internal val kitchenCards = listOf(Stop.TRADITIONS, Stop.TRANSLATIONS, Stop.BUILD)
+internal val kitchenPreviews = setOf(Stop.TRANSLATIONS, Stop.BUILD)
 internal val animatedCards = listOf(Stop.SELFIE, Stop.ELF) + scienceCards + workshopCards + kitchenCards
 
 internal const val CARD_WIDTH = 416

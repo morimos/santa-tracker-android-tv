@@ -57,6 +57,9 @@ npm install --prefix "$TOOLS" --no-audit --no-fund --ignore-scripts \
 export NODE_PATH="$TOOLS/node_modules"
 "$TOOLS/node_modules/.bin/playwright" install chromium
 node tools/import-village.cjs "$WEB"
+curl -fL 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/geojson/ne_50m_admin_0_countries.geojson' \
+  -o "$TOOLS/ne_50m_admin_0_countries.geojson"
+node tools/import-traditions.cjs "$WEB" "$TOOLS/ne_50m_admin_0_countries.geojson"
 node tools/import-codelab.cjs "$WEB"
 node tools/import-gumball.cjs "$WEB"
 node tools/import-presentbounce.cjs "$WEB"
@@ -73,6 +76,8 @@ git diff --stat
 
 `CHROMIUM` can point to an existing compatible executable for the village, Gumball and Present Bounce importers. Run only the script for the activity you are changing.
 
+Only a map regeneration needs the Natural Earth download above. An existing copy of the exact 5.1.2 file works offline. The importer checks its SHA-256 before writing any output. The [manifest](../santa-tracker/src/main/assets/legal/traditions-sources.json) records this source separately from the approved Web revision. Changing the map source requires reviewing boundaries and credits, updating the pinned URL and digest, regenerating the atlas and checking every marker. Gradle builds use only the bundled files.
+
 | Importer | Inputs and outputs |
 | --- | --- |
 | [Languages](../tools/import_languages.py) | Extracts messages and the order of the 22 story pages, then combines them with the TV dictionaries. The German files produced by the village, Code Lab and storybook importers remain regression references. |
@@ -80,6 +85,7 @@ git diff --stat
 | [Science Lab](../tools/import-village.cjs) | The same village import rasterizes the lab and divider SVGs. It copies two Lottie layers, three card animations, two preview images and the drop and ambience clips unchanged. The verifier compares those nine files with their source digests. |
 | [Toy Workshop](../tools/import-village.cjs) | Combines layers 0 and 1, keeps scroll layer 2 and draws layer 4 above the cards. The importer checks that the cropped foreground rows are transparent. The verifier checks the unmodified scroll animation, three card animations, three preview images and five MP3 clips against their originals. |
 | [Christmas kitchen](../tools/import-village.cjs) | Scales desktop layers 0, 2 and 4 and verifies that the rows omitted from layers 2 and 4 are transparent. Checks the desktop layer order, card order and title mapping. The verifier compares the room loop, three card animations, three preview images and two MP3 clips against the pinned source. |
+| [Holiday Traditions](../tools/import-traditions.cjs) | Extracts Google's 20 markers, viewports, sprite indices and reading order. Copies the 20 illustrations and two pin strips, rasterizes four SVGs and checks both shared audio files. Encodes Natural Earth polygons as projected rings in `land.bin`. Regenerate country names, stories and controls with the language importer. |
 | [Code-Labor](../tools/import-codelab.cjs) | Parses the pinned scene, level definitions and map as data. Extracts twelve boards, toolbox rules and German messages. Rasterizes SVG artwork, block icons and animation strips. Copies two puzzle PNGs and eight MP3 clips unchanged. |
 | [Snowball Storm](../tools/import-snowball.cjs) | Extracts the two local mode definitions, copies eight PNGs and ten Ogg files, rasterizes three SVG images and samples nine animations from the original glTF rig with Three.js. The [manifest](../santa-tracker/src/main/assets/legal/snowball-sources.json) records the source model, Web scene, artwork and audio. |
 | [Elf Express](../tools/import-elfexpress.cjs) | Reads eight numeric wave definitions without executing scene scripts, rasterizes 81 SVG layers to lossless WebP and copies six Ogg clips. The [manifest](../santa-tracker/src/main/assets/legal/elfexpress-sources.json) also records the Web logic, CSS and Klang configuration used as references. |

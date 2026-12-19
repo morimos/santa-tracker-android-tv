@@ -21,7 +21,7 @@ import kotlin.math.roundToInt
 
 /** Leave the kitchen card selected while its local illustration is open. */
 internal fun VillageScreen.kitchenPreview(card: Stop) {
-    require(card in kitchenCards)
+    require(card in kitchenPreviews)
     val bounds = windowManager.currentWindowMetrics.bounds
     val scale = minOf(bounds.width().toFloat() / VW, bounds.height().toFloat() / VH)
     fun px(size: Int) = (scale * size).roundToInt()

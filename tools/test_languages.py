@@ -16,7 +16,8 @@ class LanguagePacksTest(unittest.TestCase):
             self.assertEqual(path.read_bytes(), data, path.name)
         self.assertEqual(46, len(self.packs))
         google_files = {f"_messages/{tag}.json" for tag in self.packs}
-        self.assertEqual(google_files | {"static/scenes/storybook/js/model.js", "en_src_messages.json"}, set(read(MANIFEST)["sha256"]))
+        self.assertEqual(google_files | {"static/scenes/storybook/js/model.js", "static/scenes/traditions/index.html",
+                                        "en_src_messages.json"}, set(read(MANIFEST)["sha256"]))
 
     def test_tv_copy_and_activity_words_are_complete(self):
         english = self.packs["en"]
@@ -52,6 +53,20 @@ class LanguagePacksTest(unittest.TestCase):
                 self.assertIn(tv["kitchen"], tv["back_kitchen"])
         self.assertEqual("Weihnachtsküche", self.packs["de"]["tv"]["kitchen"])
         self.assertEqual("Build & Bolt", self.packs["en"]["google"]["scene_build"])
+
+    def test_traditions_text_and_controls(self):
+        codes = [row.split()[0] for row in (MAIN / "assets/traditions/countries.txt").read_text().splitlines()]
+        self.assertEqual(20, len(set(codes)))
+        for tag, pack in self.packs.items():
+            with self.subTest(tag=tag):
+                for code in codes:
+                    self.assertTrue(pack["google"][code + "_country_name"].strip())
+                    self.assertTrue(pack["google"][code + "_tradition"].strip())
+                for key in ("traditions-world", "traditions-prev", "traditions-next"):
+                    self.assertTrue(pack["google"][key].strip())
+                self.assertIn(pack["google"]["scene_traditions"], pack["tv"]["guide"])
+                self.assertIn("OK", pack["tv"]["traditions_map"])
+                self.assertIn(pack["google"]["traditions-world"], pack["tv"]["traditions_detail"])
 
     def test_express_messages_and_remote_controls(self):
         for tag, pack in self.packs.items():

@@ -2,7 +2,7 @@
 
 [Overview](../README.md) · [Remote controls](remote.md) · [Architecture](architecture.md) · [Source and license notes](../LICENSES.md)
 
-The village and its nine activities, including the illustrated story and Snowball Storm, work offline along with the countdown. The TV's first language is used by default. From *Play*, press **Up**, **OK**, then **OK** on the first menu entry to pick a language. The first row restores automatic selection. See [Change the language](remote.md#change-the-language) for the controls.
+The village and its ten activities, including the storybook and Holiday Traditions, work offline along with the countdown. The TV's first language is used by default. From *Play*, press **Up**, **OK**, then **OK** on the first menu entry to pick a language. The first row restores automatic selection. See [Change the language](remote.md#change-the-language) for the controls.
 
 ## Choose the right source
 
@@ -17,6 +17,8 @@ Elf Express keeps all 27 original `elfexpress_` messages in each pack. The TV us
 The German launcher name, TV banner and the original language of the legal notices stay fixed. Artwork and sound are shared across languages.
 
 The Christmas kitchen uses Google's `scene_traditions`, `scene_translations` and `scene_build` titles. The last key labels the `buildandbolt` card. Translate `kitchen` and `preview` in the TV dictionaries. Override `back_kitchen` if the language needs a different word order. Check that the longest title fits the two-line card and the preview dialog.
+
+Holiday Traditions imports 20 pairs of country names and stories (for example `de_country_name` and `de_tradition`) plus `traditions-prev`, `traditions-next` and `traditions-world` from Google's catalogs. The TV keys `traditions_map`, `traditions_detail` and `traditions_scroll` supply the map instructions, spoken control summary and scroll hint. Check a long country name on the map and scroll a long story to its last line. Verify that changing countries starts the next story at the top.
 
 ## Supported variants
 

@@ -56,8 +56,12 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
     private var greenhouseReady = false
     private var greenhouseTime = 0L
     private val greenhouseSwing = GreenhouseSwing()
+    private var wrappingRequested = false
+    private var wrappingReady = false
+    private var wrappingTime = 0L
+    private val wrappingCues = WrappingCues()
     private val longTitles by lazy {
-        (kitchenCards + nurseryCards + greenhouseCards).associateWith { cardTitle(ui[it.labelKey]) }
+        (kitchenCards + nurseryCards + greenhouseCards + wrappingCards).associateWith { cardTitle(ui[it.labelKey]) }
     }
     private var camera = model.camera()
     private var animator:ValueAnimator? = null
@@ -180,6 +184,18 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         }
     }
 
+    private fun requestWrapping() {
+        if (wrappingRequested) return
+        wrappingRequested = true
+        loadAnimation("wrapping_1")
+        loadAnimation("wrapping_2")
+        wrappingCards.forEach { loadAnimation(it.asset) }
+        kotlin.concurrent.thread(name = "wrapping-art") {
+            art.prepareWrapping()
+            post { wrappingReady = true; invalidate() }
+        }
+    }
+
     private fun loadAnimation(name:String) {
         LottieCompositionFactory.fromAsset(context.applicationContext,"dorf/"+name+".json")
             .addFailureListener { android.util.Log.e("Dorf",name,it) }
@@ -255,6 +271,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         if (model.page >= Stop.PRESENT.row) requestKitchen()
         if (model.page >= Stop.TRADITIONS.row) requestNursery()
         if (model.page >= Stop.SKETCH.row) requestGreenhouse()
+        if (model.page >= Stop.JETPACK.row) requestWrapping()
         animator?.cancel()
         // Focus the new control before hiding the current row. This avoids Android
         // selecting an arbitrary visible button when the old view disappears.
@@ -333,6 +350,13 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
                 if ("greenhouse_1" in animations) greenhouseTime += delta
                 audio.greenhouse(scienceGain(greenhousePosition), swing)
             } else audio.greenhouse(0f, false)
+            val wrappingPosition = wrappingProgress(camera)
+            val visible = !lab && wrappingReady && camera + VH > WRAPPING && camera < WRAPPING_END
+            val previous = wrappingTime
+            if (visible && "wrapping_1" in animations) wrappingTime += delta
+            val sounds = wrappingCues.advance(previous, wrappingTime, wrappingPosition, time)
+            if (visible) audio.wrapping(scienceGain(wrappingPosition), sounds)
+            else audio.wrapping(0f, 0)
             invalidate()
             postOnAnimationDelayed(this,18)
         }
@@ -517,10 +541,10 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         a.setBounds(0,0,w.roundToInt(),h.roundToInt())
         val buffer=when(key) {
             "transithub_2" -> buffers.getOrPut(key){Texture(Rect(402,844,687,1250))}
-            "transithub_3","sciencelab_2","toymaking_2","greenhouse_2" -> if(lab || animator?.isRunning==true) null
+            "transithub_3","sciencelab_2","toymaking_2","greenhouse_2","wrapping_2" -> if(lab || animator?.isRunning==true) null
                 else buffers.getOrPut("scroll"){Texture(Rect(0,0,VW,MODULE_HEIGHT))}
             "elfmaker","santaselfie","codelab","gumball","railroad","presentbounce","elfexpress","snowball",
-            "traditions","translations","buildandbolt","jetpack","santasearch","penguindash" ->
+            "traditions","translations","buildandbolt","jetpack","santasearch","penguindash","elfski","seasonofgiving","racer" ->
                 buffers.getOrPut(key){Texture(Rect(0,0,w.roundToInt(),h.roundToInt()))}
             else -> null
         }
@@ -569,7 +593,8 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         if(camera+VH>KITCHEN && camera<KITCHEN_END) kitchen(c)
         if(camera+VH>NURSERY && camera<NURSERY_END) nursery(c)
         if(camera+VH>GREENHOUSE && camera<GREENHOUSE_END) greenhouse(c)
-        if(camera+VH>GREENHOUSE_END) returnButton(c)
+        if(camera+VH>WRAPPING && camera<WRAPPING_END) wrapping(c)
+        if(camera+VH>WRAPPING_END) returnButton(c)
     }
 
     private fun scienceLab(c: Canvas) {
@@ -654,6 +679,24 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         }
     }
 
+    private fun wrapping(c: Canvas) {
+        c.save()
+        c.translate(0f, WRAPPING.toFloat())
+        c.clipRect(0, 0, VW, MODULE_HEIGHT)
+        c.drawColor(0xff5203c0.toInt())
+        if (wrappingReady) {
+            art.image(c,"wrapping_0.webp",0f,0f,1600f,1440f)
+            animation(c,"wrapping_1",0f,0f,1600f,1440f,wrappingLoopProgress(wrappingTime))
+            animation(c,"wrapping_2",0f,0f,1600f,1440f,wrappingProgress(camera))
+            art.image(c,"wrapping_3.webp",0f,0f,1600f,1440f)
+            wrappingCards.forEach { card(c, it, WRAPPING) }
+        } else label(c, ui["wrapping"], 800f, camera - WRAPPING + 450f, 52f)
+        c.restore()
+        if (wrappingReady && camera + VH > WRAPPING_END - DIVIDER_HEIGHT) {
+            art.image(c,"wrapping_divider.webp",0f,(WRAPPING_END-DIVIDER_HEIGHT).toFloat(),1600f,72f)
+        }
+    }
+
     private fun returnButton(c: Canvas) {
         c.save()
         c.translate(0f,RETURN_Y.toFloat())
@@ -705,6 +748,9 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
                     Stop.JETPACK -> 0xff9d87f5
                     Stop.SEARCH -> 0xffe7ad03
                     Stop.DASH -> 0xff93dae4
+                    Stop.SKI -> 0xff1b69c1
+                    Stop.GIVING -> 0xff32a658
+                    Stop.RACER -> 0xff2a57ad
                     Stop.SELFIE -> 0xff6bb4fd
                     else -> 0xff3399ff
                 }

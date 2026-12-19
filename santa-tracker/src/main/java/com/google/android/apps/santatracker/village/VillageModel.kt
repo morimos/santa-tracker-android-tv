@@ -25,9 +25,11 @@ internal const val NURSERY_WALL = 208
 internal const val NURSERY_END = NURSERY + NURSERY_WALL + MODULE_HEIGHT + DIVIDER_HEIGHT
 internal const val GREENHOUSE = NURSERY_END
 internal const val GREENHOUSE_END = GREENHOUSE + MODULE_HEIGHT + DIVIDER_HEIGHT
+internal const val WRAPPING = GREENHOUSE_END
+internal const val WRAPPING_END = WRAPPING + MODULE_HEIGHT + DIVIDER_HEIGHT
 // Leave enough room to scroll the last card row completely above the return view.
 internal const val FOOTER_HEIGHT = 288
-internal const val RETURN_Y = GREENHOUSE_END + FOOTER_HEIGHT / 2
+internal const val RETURN_Y = WRAPPING_END + FOOTER_HEIGHT / 2
 
 internal enum class Way { LEFT, RIGHT, UP, DOWN }
 internal enum class Stop(val labelKey:String, val asset:String = "") {
@@ -54,6 +56,9 @@ internal enum class Stop(val labelKey:String, val asset:String = "") {
     JETPACK("scene_jetpack","jetpack"),
     SEARCH("scene_santasearch","santasearch"),
     DASH("scene_dash","penguindash"),
+    SKI("scene_elfski","elfski"),
+    GIVING("scene_seasonofgiving","seasonofgiving"),
+    RACER("scene_racer","racer"),
     TOP("top")
 }
 internal val films = listOf(Stop.LIGHT, Stop.LOG, Stop.PENGUIN)
@@ -63,7 +68,8 @@ internal val workshopCards = listOf(Stop.PRESENT, Stop.EXPRESS, Stop.SNOWBALL)
 internal val kitchenCards = listOf(Stop.TRADITIONS, Stop.TRANSLATIONS, Stop.BUILD)
 internal val nurseryCards = listOf(Stop.SKETCH, Stop.CANVAS, Stop.SNOWBOX)
 internal val greenhouseCards = listOf(Stop.JETPACK, Stop.SEARCH, Stop.DASH)
-internal val animatedCards = listOf(Stop.SELFIE, Stop.ELF) + scienceCards + workshopCards + kitchenCards + nurseryCards + greenhouseCards
+internal val wrappingCards = listOf(Stop.SKI, Stop.GIVING, Stop.RACER)
+internal val animatedCards = listOf(Stop.SELFIE, Stop.ELF) + scienceCards + workshopCards + kitchenCards + nurseryCards + greenhouseCards + wrappingCards
 
 internal const val CARD_WIDTH = 416
 internal const val CARD_HEIGHT = 312
@@ -91,7 +97,8 @@ internal val villageSections = listOf(
     VillageSection("kitchen", kitchenCards, KITCHEN - DIVIDER_HEIGHT, 308, -34),
     // Keep the teacher and the young reindeer in view under the middle card.
     VillageSection("nursery", nurseryCards, NURSERY - DIVIDER_HEIGHT, 304, -30),
-    VillageSection("greenhouse", greenhouseCards, GREENHOUSE + 110, 340, -38)
+    VillageSection("greenhouse", greenhouseCards, GREENHOUSE + 110, 340, -38),
+    VillageSection("wrapping", wrappingCards, WRAPPING + 302, 308, -24)
 )
 
 private val rows = buildMap {
@@ -156,7 +163,7 @@ internal class VillageModel(
 
     fun camera(): Float = when (page) {
         0 -> 0f
-        Stop.TOP.row -> (GREENHOUSE_END + FOOTER_HEIGHT - VH).toFloat()
+        Stop.TOP.row -> (WRAPPING_END + FOOTER_HEIGHT - VH).toFloat()
         else -> villageSections[page - 1].cameraY.toFloat()
     }
 }
@@ -240,6 +247,43 @@ internal class GreenhouseSwing {
         if ((before < 25f) == (frame < 25f)) return false
         lastSound = time
         return true
+    }
+}
+
+internal fun wrappingProgress(camera: Float) =
+    scrollProgress(camera, WRAPPING.toFloat(), (WRAPPING_END - WRAPPING).toFloat())
+
+internal fun wrappingLoopProgress(ms: Long) = (ms * 24 % 124000) / 124000f
+
+// Detect each animationSoundTriggers.js cue even when the TV skips frames.
+// Only the press follows the camera. The two belts and the slide follow the room clock.
+internal class WrappingCues {
+    private var previous = Float.NaN
+    private var lastPress = -1001L
+
+    fun advance(before: Long, now: Long, progress: Float, time: Long): Int {
+        fun crossed(frame: Int): Boolean {
+            val offset = (124 - frame) * 1000
+            return (now * 24 + offset) / 124000 > (before * 24 + offset) / 124000
+        }
+        var result = 0
+        if (crossed(35) || crossed(110)) result = result or SLIDE
+        if (crossed(25) || crossed(38) || crossed(95)) result = result or FIRST
+        if (crossed(53) || crossed(63) || crossed(68) || crossed(88)) result = result or SECOND
+        val frame = progress * 72f
+        if (!previous.isNaN() && (previous < 33.5f) != (frame < 33.5f) && time - lastPress > 1000L) {
+            result = result or PRESS
+            lastPress = time
+        }
+        previous = frame
+        return result
+    }
+
+    companion object {
+        const val SLIDE = 1
+        const val FIRST = 2
+        const val SECOND = 4
+        const val PRESS = 8
     }
 }
 

@@ -6,21 +6,6 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class GreenhouseTest {
-    @Test fun footerRemembersEveryColumnAndDoesNotOverlapTheLastRow() {
-        val row = villageSections.last()
-        assertEquals(greenhouseCards, row.cards)
-        for ((col, card) in greenhouseCards.withIndex()) {
-            val m = VillageModel().apply { select(card) }
-            m.select(m.move(Way.DOWN))
-            assertEquals(Stop.TOP, m.focus)
-            assertEquals(card, m.move(Way.UP))
-            assertEquals(card, m.back())
-            for (way in listOf(Way.LEFT, Way.RIGHT, Way.DOWN)) assertEquals(Stop.TOP, m.move(way))
-            assertEquals((GREENHOUSE_END + FOOTER_HEIGHT).toFloat(), m.camera() + VH, 0f)
-            assertTrue(row.centerY(col) + (CARD_HEIGHT / 2 + 12) * CARD_FOCUS_SCALE < m.camera())
-        }
-    }
-
     @Test fun sevenPressesReachSearchAndTheMenuRetainsEveryColumn() {
         val m = VillageModel()
         repeat(7) { m.select(m.move(Way.DOWN)) }
@@ -30,6 +15,7 @@ class GreenhouseTest {
         val art = File("src/main/assets/dorf")
         for ((column, card) in greenhouseCards.withIndex()) {
             m.select(card)
+            assertEquals(wrappingCards[column], m.move(Way.DOWN))
             assertEquals(nurseryCards[column], m.back())
             assertEquals(nurseryCards[column], m.move(Way.UP))
             m.select(Stop.MENU)
@@ -45,7 +31,7 @@ class GreenhouseTest {
     @Test fun swingFiresOnScrollCrossingsAndDebouncesRapidDirectionChanges() {
         val cue = GreenhouseSwing()
         val before = greenhouseProgress((GREENHOUSE - VH).toFloat())
-        val after = greenhouseProgress(villageSections.last().cameraY.toFloat())
+        val after = greenhouseProgress(villageSections[Stop.JETPACK.row - 1].cameraY.toFloat())
         assertFalse(cue.advance(before, 0))
         assertTrue(cue.advance(after, 500))
         assertFalse(cue.advance(after, 510))

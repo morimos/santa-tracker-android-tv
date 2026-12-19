@@ -26,6 +26,11 @@ internal class DorfAudio(context:Context) : AutoCloseable {
     private val kitchenLoop = RoomLoop(R.raw.kitchen_ambience)
     private val nurseryLoop = RoomLoop(R.raw.nursery_ambience)
     private val greenhouseLoop = RoomLoop(R.raw.greenhouse_ambience)
+    private val wrappingLoop = RoomLoop(R.raw.wrapping_ambience)
+    private val slide = pool.load(app, R.raw.wrapping_elfslide, 1)
+    private val package1 = pool.load(app, R.raw.wrapping_package1, 1)
+    private val package2 = pool.load(app, R.raw.wrapping_package2, 1)
+    private val press = pool.load(app, R.raw.wrapping_press, 1)
     private val swing = pool.load(app, R.raw.greenhouse_swing, 1)
     private val clap = pool.load(app, R.raw.nursery_clap, 1)
     private val fire = pool.load(app, R.raw.kitchen_fire, 1)
@@ -74,6 +79,7 @@ internal class DorfAudio(context:Context) : AutoCloseable {
             kitchen(0f, false)
             nursery(0f, false)
             greenhouse(0f, false)
+            wrapping(0f, 0)
             pool.autoPause()
         }
     }
@@ -109,6 +115,14 @@ internal class DorfAudio(context:Context) : AutoCloseable {
     fun greenhouse(gain: Float, swinging: Boolean) {
         if (swinging) play(swing, .45f * gain)
         greenhouseLoop.volume(gain)
+    }
+
+    fun wrapping(gain: Float, cues: Int) {
+        if (cues and WrappingCues.SLIDE != 0) play(slide, .45f * gain)
+        if (cues and WrappingCues.FIRST != 0) play(package1, .4f * gain)
+        if (cues and WrappingCues.SECOND != 0) play(package2, .4f * gain)
+        if (cues and WrappingCues.PRESS != 0) play(press, .45f * gain)
+        wrappingLoop.volume(gain)
     }
 
     // Adjacent rooms can both be audible while scrolling through the divider.
@@ -167,6 +181,7 @@ internal class DorfAudio(context:Context) : AutoCloseable {
         kitchenLoop.release()
         nurseryLoop.release()
         greenhouseLoop.release()
+        wrappingLoop.release()
         pool.release()
     }
 }

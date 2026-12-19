@@ -139,6 +139,9 @@ class VillageActivity : VillageScreen() {
             Stop.SKETCH -> startActivity(Intent(this,SketchActivity::class.java).putExtra("muted",audio.muted))
             Stop.CANVAS -> startActivity(Intent(this,CanvasActivity::class.java).putExtra("muted",audio.muted))
             Stop.SNOWBOX -> startActivity(Intent(this,SnowboxActivity::class.java).putExtra("muted",audio.muted))
+            Stop.SKI -> startActivity(Intent(this,SkiActivity::class.java).putExtra("muted",audio.muted))
+            Stop.GIVING -> startActivity(Intent(this,GivingActivity::class.java).putExtra("muted",audio.muted))
+            Stop.RACER -> startActivity(Intent(this,RacerActivity::class.java).putExtra("muted",audio.muted))
             Stop.JETPACK -> startActivity(Intent(this,JetpackActivity::class.java).putExtra("muted",audio.muted))
             Stop.SEARCH -> startActivity(Intent(this,SearchActivity::class.java).putExtra("muted",audio.muted))
             Stop.DASH -> startActivity(Intent(this,PenguinActivity::class.java).putExtra("muted",audio.muted))
@@ -165,7 +168,7 @@ class VillageActivity : VillageScreen() {
         val sections = listOf(ui["home"]) + villageSections.map { ui[it.titleKey] }
         val actions = listOf(ui["scene_family"], ui["technical"], ui["credits"],
             ui["scene_railroad"], ui["scene_santaselfie"], ui["scene_ollieundersea"], ui["scene_codelab"], ui["scene_gumball"], ui["scene_presentbounce"], ui["scene_elfexpress"], ui["scene_snowball"]) +
-            (kitchenCards + nurseryCards + greenhouseCards).map { ui[it.labelKey] }
+            (kitchenCards + nurseryCards + greenhouseCards + wrappingCards).map { ui[it.labelKey] }
         val language = if (ui.locale.language == "en") ui["language"] else ui["select_language"]
         choices(ui["village"], listOf(language) + sections + actions) { selected ->
             if (selected == 0) {
@@ -198,6 +201,9 @@ class VillageActivity : VillageScreen() {
                 17 -> village.choose(Stop.JETPACK)
                 18 -> village.choose(Stop.SEARCH)
                 19 -> village.choose(Stop.DASH)
+                20 -> village.choose(Stop.SKI)
+                21 -> village.choose(Stop.GIVING)
+                22 -> village.choose(Stop.RACER)
             }
         }
     }
@@ -213,13 +219,15 @@ class VillageActivity : VillageScreen() {
             "gumball-sources.json","presentbounce-sources.json","elfexpress-sources.json","snowball-sources.json","jbox2d-LICENSE.txt","languages-sources.json",
             "traditions-sources.json","translations-sources.json","buildandbolt-sources.json",
             "nursery-sources.json","speedsketch-sources.json","santascanvas-sources.json","snowbox-sources.json",
-            "greenhouse-sources.json","jetpack-sources.json","santasearch-sources.json","penguindash-sources.json")
+            "greenhouse-sources.json","jetpack-sources.json","santasearch-sources.json","penguindash-sources.json",
+            "wrapping-sources.json","elfski-sources.json","seasonofgiving-sources.json","racer-sources.json")
         choices(ui["credits"],listOf(ui["notices"],"Google Santa Tracker Web",
             "Google Santa Tracker Android","Lobster","Google Sans",ui["trademarks"],
             ui["libraries"],ui["boost"],ui["files"],ui["scene_railroad"],ui["scene_elfmaker"],ui["scene_santaselfie"],ui["scene_ollieundersea"],ui["scene_codelab"],
             ui["scene_gumball"],ui["scene_presentbounce"],ui["scene_elfexpress"],ui["scene_snowball"],ui["jbox"],ui["language"],ui["scene_traditions"],ui["scene_translations"],ui["scene_build"],
             ui["nursery"],ui["scene_quickdraw"],ui["scene_canvas"],ui["scene_snowbox"],
-            ui["greenhouse"],ui["scene_jetpack"],ui["scene_santasearch"],ui["scene_dash"])){i->
+            ui["greenhouse"],ui["scene_jetpack"],ui["scene_santasearch"],ui["scene_dash"],
+            ui["wrapping"],ui["scene_elfski"],ui["scene_seasonofgiving"],ui["scene_racer"])){i->
             val content=assets.open("legal/"+sources[i]).bufferedReader().use {it.readText()}
             AlertDialog.Builder(this).setTitle(sources[i]).setMessage(content).setPositiveButton(ui["back"],null).show()
         }

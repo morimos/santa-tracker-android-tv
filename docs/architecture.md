@@ -39,6 +39,10 @@ flowchart TD
     Greenhouse --> Jetpack["JetpackActivity · timed flight"]
     Greenhouse --> Search["SearchActivity · tiled hidden pictures"]
     Greenhouse --> Penguin["PenguinActivity · ice courses"]
+    Entry --> Wrapping["Gift Wrapping cards"]
+    Wrapping --> Ski["SkiActivity · downhill skiing"]
+    Wrapping --> Giving["GivingActivity · coloring and PNG export"]
+    Wrapping --> Racer["RacerActivity · timed sleigh racing"]
     Entry --> Lab["Science Lab cards"]
     Lab --> Code["CodeLabActivity"]
     Lab --> Gumball["GumballActivity"]
@@ -122,13 +126,23 @@ Both editors write to the TV's `Pictures/Weihnachtsdorf` collection only on expl
 
 ### Greenhouse and its three games
 
-The seventh room shares its four artwork layers with the existing scene preview. The room has its own camera position, a 120-frame loop and a 73-frame scroll track. Crossing frame 25 triggers the swing sound with a one-second cooldown. The ambience follows the camera. [GreenhouseTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/GreenhouseTest.kt) covers the menu, moving between rooms in the same column and returning from the button below the divider.
+The seventh room shares its four artwork layers with the existing scene preview. The room has its own camera position, a 120-frame loop and a 73-frame scroll track. Crossing frame 25 triggers the swing sound with a one-second cooldown. The ambience follows the camera. [GreenhouseTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/GreenhouseTest.kt) covers the menu and moving between rooms in the same column.
 
 **Elf Jetpack.** [JetpackGame](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/JetpackGame.kt) simulates acceleration, collisions, time bonuses and hazards in a fixed 1200 × 675 play area. A minimum press duration makes short D-pad inputs useful. The flight starts with 60 seconds and runs for up to ten stages of 21 seconds. The game saves its random state, active items and clock across recreation.
 
 **Santa Search.** [SearchGame](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/SearchGame.kt) selects one hiding place per character and keeps cursor and camera coordinates in the 5120 × 2880 map space. [SearchArt](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/SearchArt.kt) shows an overview while a single worker decodes visible tiles. A bounded cache and overlapping tile edges keep zooming practical on a TV. The same tools are available through Back on remotes without a menu key or long presses.
 
 **Penguin Dash.** [PenguinGame](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/PenguinGame.kt) advances at 60 ticks per second. Course data describes land, ice, obstacles, gifts and moving platforms. The renderer draws the water and animates the original wave strips. [PenguinReplayTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/PenguinReplayTest.kt) completes all ten courses using only single-direction inputs and coasting with three gift distributions.
+
+### Gift Wrapping and its three activities
+
+The eighth room starts loading as the camera reaches the Greenhouse. Two raster layers surround a 124-frame loop and a 72-frame animation driven by camera position. Crossing the press cue in either direction plays a short sound with a cooldown. [WrappingTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/WrappingTest.kt) checks navigation between rooms, the footer and the menu.
+
+**Elf Ski.** [SkiGame](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/SkiGame.kt) advances the skier at 60 ticks per second and generates trees and gifts near the camera from a seeded noise field. [SkiRenderer](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/SkiRenderer.kt) renders the imported geometry and textures with OpenGL ES 2.0. The score and remote menus live in a separate Android view.
+
+**Season of Giving.** [GivingBoard](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/GivingBoard.kt) composes the strokes and outlines for each ornament. The gallery and editor share a [GivingSession](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/GivingActivity.kt) view model for the duration of a visit. Only the explicit save action writes a PNG to the TV's local image collection. The information panel reads the bundled translations.
+
+**Reindeer Racer.** [RacerGame](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/RacerGame.kt) updates the reindeer, reins and sleigh at 60 ticks per second. [RacerTrack](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/RacerTrack.kt) generates the course. The Canvas view draws the cabinet in the center and puts the clock, score and controls on the sides. A tap on Up keeps the throttle engaged so a remote can steer without holding two buttons.
 
 ### Holiday Traditions
 

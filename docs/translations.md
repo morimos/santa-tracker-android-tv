@@ -2,7 +2,7 @@
 
 [Overview](../README.md) · [Remote controls](remote.md) · [Architecture](architecture.md) · [Source and license notes](../LICENSES.md)
 
-The village and its eighteen activities, including the storybook and Greenhouse games, work offline along with the countdown. The TV's first language is used by default. From *Play*, press **Up**, **OK**, then **OK** on the first menu entry to pick a language. The first row restores automatic selection. See [Change the language](remote.md#change-the-language) for the controls.
+The village and its 21 activities, including the storybook and Gift Wrapping games, work offline along with the countdown. The TV's first language is used by default. From *Play*, press **Up**, **OK**, then **OK** on the first menu entry to pick a language. The first row restores automatic selection. See [Change the language](remote.md#change-the-language) for the controls.
 
 ## Choose the right source
 
@@ -15,6 +15,8 @@ Snowball Storm keeps five original `snowball_` messages from each language catal
 Elf Express keeps all 27 original `elfexpress_` messages in each pack. The TV uses `express_nav`, `express_sort` and `express_ten` for controller instructions and the recycling limit. The shared templates combine localized button names with arrows and icons. To change the wording for a language, override those keys in its TV dictionary. Keep the two named fields in the original sleigh counter intact.
 
 The German launcher name, TV banner and the original language of the legal notices stay fixed. Artwork and sound are shared across languages.
+
+Gift Wrapping uses three original titles (`scene_elfski`, `scene_seasonofgiving` and `scene_racer`) and eleven Google messages for the gallery. Preserve the `nonprofit-` topic and description pairs for the five organizations. The TV dictionaries supply the room name, controls and gallery actions. Keep the three control lines short enough for the start screens. In particular, Up in Reindeer Racer turns on continuous acceleration and Down brakes. In Elf Ski, Down points the skier downhill.
 
 The Greenhouse uses Google's `scene_jetpack`, `scene_santasearch` and `scene_dash` titles. The `santasearch_` messages include the four scenes and six character names. Preserve the `reindeer` key. The TV dictionary shares `greenhouse` with the animation demo. Check `back_greenhouse`, `jetpack_controls`, `penguin_controls` and the `search_` labels on the controller. Make the difference between pressing OK to check a location and holding OK to zoom clear.
 

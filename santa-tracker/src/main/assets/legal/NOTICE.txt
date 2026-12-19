@@ -1,4 +1,4 @@
-Weihnachtsdorf TV · Test 0.19.0
+Weihnachtsdorf TV · Test 0.20.0
 Unabhängiges Open-Source-Projekt ohne kommerzielles Ziel.
 Kein offizielles Angebot von Google. Android is a trademark of Google LLC.
 Google, Google Home, Google Sans und Android TV sind Marken von Google LLC.
@@ -62,6 +62,40 @@ Küchenanimation, drei Kartenanimationen, drei Vorschaubilder und die Töne
 und Vorschau für die TV-Fernbedienung angepasst. Quellen und Prüfsummen
 in village-sources.json und languages-sources.json. Es gelten die oben
 genannten Lizenzen des Weihnachtsdorfs.
+
+Geschenkepackerei · Google Santa Tracker Web, © 2020 Google LLC.
+static/scenes/modvil/img/modules/wrapping, static/img/card, static/img/scenes,
+static/src, _messages und static/audio. Zwei SVG-Ebenen und Trenner gerastert.
+Zwei Raumanimationen, drei animierte Karten mit Vorschaubildern und Aufnahmen
+14817 bis 14821 übernommen. Kamerafahrt, Auswahl und Ton auf TV abgestimmt.
+Prüfsummen in wrapping-sources.json.
+
+Wichtel auf der Piste · Google Santa Tracker Web
+Copyright 2017, 2018 Google Inc. All rights reserved. © 2020 Google LLC.
+static/scenes/elfski, static/src und static/audio. Modell und Geschenke für
+OpenGL ES konvertiert, drei SVGs gerastert, Texturen und Skigeräusch übernommen.
+Piste und Steuerung für die Fernbedienung angepasst. Die Permutation aus
+static/third_party/lib/noise/noise.js (2012-03-09) beruht auf der gemeinfreien
+Arbeit von Stefan Gustavson, optimiert von Peter Eastman und von Joseph Gentle
+in JavaScript übertragen. Prüfsummen in elfski-sources.json.
+
+Zeit des Gebens · Google Santa Tracker Web
+Copyright 2015 Google Inc. All rights reserved. © 2020 Google LLC.
+static/scenes/seasonofgiving, _messages und static/audio. 36 Grafiken in einen
+WebP-Atlas umgewandelt, drei Tonaufnahmen übernommen. Galerie, Malen und
+Speichern für TV angepasst. Die Namen Khan Academy, Libraries Without Borders,
+Code.org®, DonorsChoose und Pratham Books gehören den jeweiligen Inhabern.
+Es besteht keine Verbindung zu diesen Organisationen.
+Prüfsummen in seasonofgiving-sources.json.
+
+Rentierrennen · Google Santa Tracker Web
+Copyright 2015 Google Inc. All rights reserved. © 2020 Google LLC.
+static/scenes/racer, static/scenes/_shared und static/audio. Fünf PNG-Dateien
+und elf Tonaufnahmen übernommen, Ladebild gerastert. Strecke, Schlittenphysik
+und Steuerung für TV angepasst. Prüfsummen in racer-sources.json.
+
+Für diese vier Bereiche gelten CC BY 4.0 für Bilder und Ton sowie Apache 2.0
+für die übrigen Google-Dateien.
 
 Gewächshaus · Google Santa Tracker Web, © 2020 Google LLC.
 static/scenes/modvil/img/modules/greenhouse, static/img/card, static/img/scenes,

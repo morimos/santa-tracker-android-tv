@@ -62,6 +62,10 @@ node tools/import-greenhouse.cjs "$WEB"
 node tools/import-jetpack.cjs "$WEB"
 node tools/import-santasearch.cjs "$WEB"
 node tools/import-penguindash.cjs "$WEB"
+node tools/import-wrapping.cjs "$WEB"
+node tools/import-elfski.cjs "$WEB"
+node tools/import-seasonofgiving.cjs "$WEB"
+node tools/import-racer.cjs "$WEB"
 node tools/import-speedsketch.cjs "$WEB"
 node tools/import-santascanvas.cjs "$WEB"
 node tools/import-snowbox.cjs "$WEB"
@@ -100,6 +104,10 @@ Only a map regeneration needs the Natural Earth download above. An existing copy
 | [Elf Jetpack](../tools/import-jetpack.cjs) | Copies eight PNGs and nine Ogg files. Rasterizes four SVGs for the native renderer. |
 | [Santa Search](../tools/import-santasearch.cjs) | Uses a local Chromium canvas to render four SVGs. Packages a small overview and 60 overlapping tiles per map. Extracts 140 visible character positions by comparing each layer with its background, correcting two groups in the mountains and one on the beach. Includes 25 interface graphics and eight recordings. |
 | [Penguin Dash](../tools/import-penguindash.cjs) | Checks and exports ten courses, 41 original PNGs, seven losslessly repacked strips and ten recordings. The TV draws water behind the wave sprites. The Web video is excluded. |
+| [Gift Wrapping](../tools/import-wrapping.cjs) | Checks card order, animation timing, colors and audio cues. Rasterizes two SVG layers and the divider. Preserves two room animations, three card animations, three previews and recordings 14817–14821. |
+| [Elf Ski](../tools/import-elfski.cjs) | Converts the glTF skier and gift geometry to vertex buffers. Extracts the noise permutation, keeps two texture files and one skiing loop, and rasterizes three interface images. No video or JavaScript runtime is needed. |
+| [Season of Giving](../tools/import-seasonofgiving.cjs) | Packs 36 graphics into a WebP atlas and byte index. Includes five line drawings, their colored previews and the art tools. Uses three original effects and two shared recordings. |
+| [Reindeer Racer](../tools/import-racer.cjs) | Copies five PNGs, including the frame, sleigh and combined obstacle strip. Rasterizes the loading art, copies eleven recordings and checks four shared tracks. |
 | [Quick Draw](../tools/import-speedsketch.cjs) | Verifies four rounds, 30 seconds and 31 distinct prompts. Rasterizes reference SVGs and scene sprites and extracts the marker sound. The language importer reads the same prompts. No recognition endpoint or service credentials are bundled. |
 | [Santa’s Canvas](../tools/import-santascanvas.cjs) | Packs 755 WebP frames, a byte-offset index, 20 colors, 258 tool entries and the spray settings. Copies 32 Ogg recordings. Regenerate the binary and both TSV files together. |
 | [Snowbox](../tools/import-snowbox.cjs) | Converts 13 OBJ models to triangle buffers for OpenGL ES and copies 17 images and 11 recordings. The importer runs without a browser. |

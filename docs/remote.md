@@ -26,11 +26,12 @@ Start on *Spielen*. The focus outline tells you what OK will open. On a fresh la
 | Weihnachtsküche | Weihnachtstraditionen aus aller Welt | Übersetzungen | In der Weihnachtswerkstatt |
 | Rentierkindergarten | Flugs gezeichnet | Die Leinwand des Weihnachtsmanns | Schneebox |
 | Gewächshaus | Wichtel-Jetpack | Such den Weihnachtsmann | Pinguin gib Acht |
+| Geschenkepackerei | Wichtel auf der Piste | Zeit des Gebens | Rentierrennen |
 
 | Button | Action |
 | --- | --- |
 | OK on *Spielen* | Start Bimmelbahnfahrt. |
-| Down | Move through the cinema, station, science lab, toy workshop, Christmas kitchen, Reindeer Daycare and Greenhouse. The return button is below the Greenhouse. |
+| Down | Move through the cinema, station, science lab, toy workshop, Christmas kitchen, Reindeer Daycare, Greenhouse and Gift Wrapping. The return button is below Gift Wrapping. |
 | Up | Move to the previous section in the selected column. From *Spielen*, go up to *Menü*. Right selects sound and then the countdown. |
 | Left or Right | Move between adjacent cards. The focus stops at the outer edges. At the entrance, Left reaches *Leitfaden für Familien* and Right reaches the featured card. |
 | OK on the speaker | Toggle village sound. Sound starts muted and the app remembers the choice locally. |
@@ -118,7 +119,7 @@ Save writes a JPEG to `Pictures/Weihnachtsdorf` on the TV. This is a flattened p
 
 ## Gewächshaus (Greenhouse)
 
-From *Spielen*, press Down seven times. The centre card opens Santa Search. Choose Left for Elf Jetpack or Right for Penguin Dash. The village menu also lists the Greenhouse and each activity. From any card, Up or Back returns to Reindeer Daycare in the same column. Down selects *Zum Dorfanfang*. OK there returns to *Spielen*. Up or Back restores the last Greenhouse card.
+From *Spielen*, press Down seven times. The centre card opens Santa Search. Choose Left for Elf Jetpack or Right for Penguin Dash. The village menu also lists the Greenhouse and each activity. From any card, Up or Back returns to Reindeer Daycare in the same column. Down moves to Gift Wrapping in the same column.
 
 ## Elf Jetpack
 
@@ -155,6 +156,35 @@ Press OK to start. The clock counts up. Each gift earns 10 points and each move 
 | OK or Back while skating | Pause. Use Up / Down and OK to resume, restart, change sound or return to the Greenhouse. |
 | Back on the start screen | Return to the right card. |
 | Results | Play again or return to the Greenhouse. |
+
+## Geschenkepackerei (Gift Wrapping)
+
+From *Spielen*, press Down eight times to reach Season of Giving. Choose Left for Elf Ski or Right for Reindeer Racer. The menu also offers shortcuts to this room and its three cards. Up or Back goes to the Greenhouse in the same column. Down selects *Zum Dorfanfang*. OK there returns to *Spielen*. Up or Back restores the last Gift Wrapping card.
+
+## Elf Ski
+
+Press OK or Down to start. Tap Left or Right to change direction slightly. Hold to turn across the slope and slow down. Release to keep the current heading. Hold Down to face downhill again. Presents add 25 points each. Distance also scores. Hitting a tree above half speed ends the run after the snowball animation.
+
+OK or Back during a run opens the pause menu. Use the arrows and OK to resume, restart, change sound or return to Gift Wrapping. After a crash, choose another run or return. Back from the title or results goes straight to the village.
+
+## Season of Giving
+
+| Where | Controls |
+| --- | --- |
+| Gallery | Left and Right cycle through five ornaments. OK opens the selected design. Back leaves. Confirm before discarding unsaved drawings. |
+| Drawing | Arrows move the crayon. OK starts or ends a stroke. Back stops drawing and opens the crayon tray. |
+| Crayons | Choose one of ten colors, a random rainbow color per stroke or the eraser. OK returns to drawing. Move above or below the tray for four widths, then choose with Left, Right and OK. |
+| Actions | Move past either side of the crayon tray or press Menu while drawing. Up and Down select an action. On the first row, Left and Right change the ornament. OK resumes drawing. |
+| Information | Scroll with the arrows. OK or Back closes the text. |
+| Save | Select Save and press OK to store the current ornament as a PNG in `Pictures/Weihnachtsdorf`. Save each ornament separately. |
+| Reset | Confirm to clear only the current ornament. Back cancels. |
+| Return | Back from the crayons or actions shows the gallery. The drawings remain available during this visit. |
+
+## Reindeer Racer
+
+Press OK, then tap Up once to keep accelerating. Left and Right turn the reindeer. The sleigh follows on flexible reins. Down disengages acceleration and brakes. Press Up to accelerate again. Watch the green arrow for the throttle state and the side bar for speed.
+
+The countdown starts when the sleigh crosses the starting line. Collect gifts and reach all ten checkpoints before time runs out. OK or Back opens the pause menu for resume, restart, sound and return. Back from the title or result returns to Gift Wrapping.
 
 ## Holiday Traditions
 

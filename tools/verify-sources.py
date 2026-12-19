@@ -118,6 +118,34 @@ def verify(web):
         clips = [s for s in sources if s.startswith(f"static/audio/{prefix}_") and s.endswith(".mp3")]
         require(len(clips) == 1, f"Expected one greenhouse clip for {label}")
         unchanged[f"res/raw/greenhouse_{label}.mp3"] = clips[0]
+    wrapping = "static/scenes/modvil/img/modules/wrapping"
+    for layer in ("1", "2"):
+        unchanged[f"assets/dorf/wrapping_{layer}.json"] = f"{wrapping}/{layer}.json"
+    for layer in ("0", "3", "divider"):
+        require(f"{wrapping}/{layer}.svg" in sources and f"assets/dorf/wrapping_{layer}.webp" in outputs,
+                f"Missing Gift Wrapping layer {layer}")
+    for key in ("elfski", "seasonofgiving", "racer"):
+        unchanged[f"assets/dorf/{key}.json"] = f"static/img/card/{key}.json"
+        unchanged[f"assets/dorf/{key}_preview.png"] = f"static/img/scenes/{key}_2x.png"
+    for label, prefix in (("ambience", 14817), ("elfslide", 14818), ("package2", 14819),
+                          ("package1", 14820), ("press", 14821)):
+        clips = [s for s in sources if s.startswith(f"static/audio/{prefix}_") and s.endswith(".mp3")]
+        require(len(clips) == 1, f"Expected one Gift Wrapping clip for {label}")
+        unchanged[f"res/raw/wrapping_{label}.mp3"] = clips[0]
+    ski = "static/scenes/elfski"
+    unchanged["assets/ski/elf.png"] = f"{ski}/models/elf-tidy.png"
+    unchanged["assets/ski/tiles.png"] = f"{ski}/img/tiles.png"
+    require(all(f"{ski}/models/elf-ski.{ext}" in sources for ext in ("gltf", "bin"))
+            and "static/third_party/lib/noise/noise.js" in sources
+            and all(f"assets/ski/{name}.bin" in outputs for name in ("elf", "present", "noise")),
+            "Missing Elf Ski model or terrain data")
+    for motif in ("khan-academy", "libraries-without-borders", "code", "donors-choose", "pratham-books"):
+        require(f"static/scenes/seasonofgiving/img/color-guide--{motif}.svg" in sources,
+                f"Missing ornament for {motif}")
+    require("assets/giving/art.bin" in outputs and "assets/giving/catalog.tsv" in outputs,
+            "Missing Season of Giving artwork")
+    for name in ("reindeer", "santa-sleigh", "surround", "tree", "present"):
+        unchanged[f"assets/racer/{name}.png"] = f"static/scenes/racer/img/{name}.png"
     for name in ("birds", "clock", "clouds", "danger", "fire", "goal", "items", "player"):
         unchanged[f"assets/jetpack/{name}.png"] = f"static/scenes/jetpack/img/{name}.png"
     for name in ("museum", "secretlab", "mountains", "beach"):
@@ -127,7 +155,8 @@ def verify(web):
     require("static/scenes/penguindash/js/config/levels.js" in sources and "assets/penguin/levels.txt" in outputs,
             "Missing Penguin Dash tracks")
     originals = {digest for name, digest in sources.items() if name.startswith("static/audio/")}
-    for label, count in (("jetpack", 9), ("search", 8), ("penguin", 10)):
+    for label, count in (("jetpack", 9), ("search", 8), ("penguin", 10),
+                         ("ski", 1), ("giving", 3), ("racer", 11)):
         clips = [v for k, v in outputs.items() if k.startswith(f"res/raw/{label}_") and k.endswith(".ogg")]
         require(len(clips) == count and all(c in originals for c in clips), f"Unexpected {label} recordings")
     translations = "static/scenes/translations/"

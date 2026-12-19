@@ -8,11 +8,12 @@ import json
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
+from web_reference import PIN as WEB_REV, validate_source
+
 
 ROOT = Path(__file__).resolve().parents[1]
 MAIN = ROOT / "santa-tracker/src/main"
 LEGAL = MAIN / "assets/legal"
-WEB_REV = "2b5ecb5a7d11615a5bfcb6decbcccc38d9e98bc5"
 
 
 def require(condition, message):
@@ -119,7 +120,10 @@ def verify(web):
     require((ROOT / "LICENSE").read_bytes() == (LEGAL / "Google-Santa-Tracker.txt").read_bytes(),
             "Bundled Android license differs from the original.")
     if web is not None:
-        web = web.resolve()
+        try:
+            web = validate_source(web)
+        except ValueError as exc:
+            raise SystemExit(str(exc)) from exc
         for name, digest in sources.items():
             verify_file(web, name, digest)
         require((web / "LICENSE").read_bytes() == (LEGAL / "Google-Santa-Tracker-Web.txt").read_bytes(),

@@ -2,18 +2,14 @@
 // Optional offline asset compiler for the German TV village. Node + Playwright, Sass and Sharp.
 // Input is a clean Google Santa Tracker Web checkout. No browser is shipped in the APK.
 // SCSS and artwork © Google LLC. See assets/legal for licenses and change notices.
-const fs = require('node:fs'), path = require('node:path'), cp = require('node:child_process');
+const fs = require('node:fs'), path = require('node:path');
 const crypto = require('node:crypto'), assert = require('node:assert/strict');
 const sass = require('sass'), sharp = require('sharp'), {chromium} = require('playwright');
-const web = fs.realpathSync(process.argv[2]), rev = '2b5ecb5a7d11615a5bfcb6decbcccc38d9e98bc5';
+const {path: web, revision: rev} = require('./web-source.cjs')(process.argv[2]);
 const main = path.resolve(__dirname, '../santa-tracker/src/main');
 const scene = 'static/scenes/modvil/', files = {}, output = {};
-// A GitHub source archive has no .git directory and may be inside the Android checkout.
 const pinned = JSON.parse(fs.readFileSync(path.join(main,'assets/legal/village-sources.json'),'utf8'));
 assert.equal(pinned.rev, rev);
-if (fs.existsSync(path.join(web,'.git'))) {
-  assert.equal(cp.execFileSync('git',['-C',web,'rev-parse','HEAD'],{encoding:'utf8'}).trim(),rev);
-}
 for (const [file, digest] of Object.entries(pinned.sourceSHA256)) {
   assert.equal(hashFile(file), digest, 'Unexpected source: '+file);
 }

@@ -1,8 +1,9 @@
 // Apache-2.0. Santa Tracker Web, © Google LLC. Offline conversion for Android Canvas.
-// node tools/import-selfie.cjs /path/to/santa-tracker-web-main (Node 24, sharp 0.35.6)
+// node tools/import-selfie.cjs (Node 24, sharp 0.35.6)
 const fs = require('node:fs'), path = require('node:path')
 const sharp = require('sharp'), crypto = require('node:crypto')
-const web = path.resolve(process.argv[2]), scene = 'static/scenes/santaselfie/'
+const {path: web, revision} = require('./web-source.cjs')(process.argv[2])
+const scene = 'static/scenes/santaselfie/'
 const main = path.resolve(__dirname, '../santa-tracker/src/main')
 const sha256 = {}, generated = {}
 const hash = b => crypto.createHash('sha256').update(b).digest('hex')
@@ -52,7 +53,7 @@ async function convert() {
     if (hash(original) !== hash(fs.readFileSync(path.join(main,'res/raw/'+key+'.ogg')))) throw Error(key)
   }
   fs.writeFileSync(path.join(main,'assets/legal/selfie-sources.json'),JSON.stringify({
-    web:'2b5ecb5a7d11615a5bfcb6decbcccc38d9e98bc5',sha256,generated},null,2)+'\n')
+    web:revision,sha256,generated},null,2)+'\n')
   console.log(Object.keys(sha256).length,'sources,',Object.keys(generated).length,'generated files')
 }
 convert().catch(e=>{console.error(e);process.exitCode=1})

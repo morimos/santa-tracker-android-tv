@@ -8,10 +8,9 @@ const assert = require('node:assert/strict')
 const sharp = require('sharp')
 const sass = require('sass')
 const { chromium } = require('playwright')
-const root = fs.realpathSync(process.argv[2])
+const {path: root, revision: web} = require('./web-source.cjs')(process.argv[2])
 const main = path.resolve(__dirname, '../santa-tracker/src/main')
 const scene = 'static/scenes/gumball/'
-const web = '2b5ecb5a7d11615a5bfcb6decbcccc38d9e98bc5'
 const manifest = 'assets/legal/gumball-sources.json'
 const sha256 = {}, generated = {}
 const hash = data => crypto.createHash('sha256').update(data).digest('hex')

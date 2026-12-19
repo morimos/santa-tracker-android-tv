@@ -14,14 +14,36 @@ python3 tools/verify-sources.py
 
 The check compares SHA-256 digests for generated assets, raw audio, fonts and the TV banner. It checks the source manifest's permission declarations and verifies that the three posters match the credited images. The tree icon is project-authored vector art. Its attribution is in [the XML](../santa-tracker/src/main/res/drawable/app_icon.xml) and [NOTICE](../NOTICE).
 
-To verify the original files too, obtain the [pinned Web revision](https://github.com/google/santa-tracker-web/tree/2b5ecb5a7d11615a5bfcb6decbcccc38d9e98bc5) as a separate clean checkout or extracted source archive. Set `WEB` to that directory. This example assumes that the two repositories are in the same parent directory.
+## Compare the official Web history
+
+The [approved revision](../tools/web-revision.txt) records the full Git SHA used by the [source manifests](../santa-tracker/src/main/assets/legal). Use Python 3.9+ and Git with partial clone support. These maintenance commands are separate from Gradle and the app.
 
 ```sh
-WEB=../santa-tracker-web
+python3 tools/web_reference.py check
+WEB=./santa-tracker-web-reference
+python3 tools/web_reference.py check --offline --json
 python3 tools/verify-sources.py --web "$WEB"
 ```
 
-The verifier compares the files listed in the manifests. Matching digests establish byte identity with the recorded inputs. They do not establish publication rights. Preserve the upstream license files, source revision and modification notes whenever changing a resource.
+The first online check creates a separate, ignored clone of [google/santa-tracker-web](https://github.com/google/santa-tracker-web) with complete commit history for `main`. Git downloads file contents as needed. The checkout stays detached at the approved SHA and its push URL is disabled. Subsequent checks query the official default branch, fetch a new tip by exact SHA and advance the clone's `origin/main` only after a successful comparison and ancestry checks. The Android remotes and approved revision stay unchanged.
+
+`check --json` performs a live check with the full report. `check --offline` uses only the locally cached tip and objects. It cannot confirm freshness. A missing object, changed origin, dirty checkout or divergent history calls for inspection. Keep local work intact. If necessary, move the dedicated clone aside and repeat the online check in a clean location. Never substitute a downloaded archive or silently treat a failed check as up to date.
+
+The report lists commit subjects, direct consumers of each recorded input, paths in implemented and preview scenes, shared code, artwork, sound, translations, German key changes and possible license changes. It counts moves on both sides and includes paths changed only in intermediate commits. The license scan checks file names, commit subjects and selected text diffs. Review actual content and original notices before adopting anything, including changes outside the known manifests.
+
+```sh
+base=$(cat tools/web-revision.txt)
+tip=$(git -C "$WEB" rev-parse refs/remotes/origin/main)
+git -C "$WEB" log --oneline "$base..$tip"
+git -C "$WEB" diff --no-ext-diff --no-textconv --stat "$base" "$tip"
+git -C "$WEB" diff --no-ext-diff --no-textconv "$base" "$tip" -- static/scenes/modvil _messages/de.json
+```
+
+Inspect the relevant game and shared paths in the same way. A manual Git diff may download uncached blobs in the partial clone. For a strictly offline review, use the tool's `--offline` mode. Report relevant changes and obtain explicit approval before adopting them, as described in [AGENTS.md](../AGENTS.md).
+
+The verifier checks the clean Git checkout and compares every recorded Web input and the original Web license. Matching digests establish byte identity. Publication rights require a separate review. Preserve the upstream license files, source revision and modification notes whenever changing a resource.
+
+To test the comparison logic with temporary local Git repositories, run `python3 -m unittest discover -s tools -p 'test_web_reference.py'`.
 
 ## Optional regeneration
 
@@ -70,7 +92,7 @@ The fixed background was generated with Playwright's Chromium and a 1600 × 900 
 
 Use the three files named `likealight.png`, `yulelog.png` and `penguinproof.png` from `prod/images/og`. These originals contain the artwork without an embedded player control. Keep the filenames under `assets/dorf`. Android draws the indicator separately. The importer records the village card definitions and the calendar reference for provenance without running the Web application.
 
-The village importer checks the Git revision when present and verifies the recorded Web input digests before writing. A source archive works even if extracted inside another Git project. Keep the copy outside the checkout when practical.
+Every importer uses the [same offline source check](../tools/web-source.cjs) before writing. Without a path argument it uses the managed checkout. An explicit path must also be a clean checkout of the official HTTPS repository at the approved SHA. The village importer additionally verifies its recorded input digests.
 
 ### Checking an Elf Maker re-import
 
@@ -78,7 +100,7 @@ The importer encodes color variants concurrently. Finished layers may arrive in 
 
 ## Reviewing changes
 
-1. Examine the upstream diff before changing any revision or expected hash. Treat external code and artwork as third-party material. Keep import inputs and generated outputs together in the review.
+1. After approval of an exact SHA, work in a disposable Android checkout and a separate clean Web checkout at that SHA. Review every changed input before adjusting the central revision, manifest revisions, source hashes and importer safeguards together. The project uses one Web revision across all manifests. Defer the upgrade if any changed inputs still need review. Regenerate affected outputs only, then run both verifier commands and the Git comparison. Preserve the old reference for older Android revisions.
 2. Check both the source and output entries in the JSON manifests. Review the actual resource diff too. The importer writes a new set of expected digests, so running the verifier after an import alone cannot detect an unintended visual change.
 3. Review [the licensing overview](../LICENSES.md), [in-app credits](../santa-tracker/src/main/assets/legal/NOTICE.txt) and the [library inventory](../santa-tracker/src/main/assets/legal/libraries.txt). After dependency changes, compare the inventory against `santa-tracker/build/outputs/sdk-dependencies/release/sdkDependencies.txt` from a local `:santa-tracker:assembleRelease` build. Check the original notices for bundled third-party code as well as the Maven license fields.
 4. Run both test variants and release lint. Inspect permissions of the merged debug build with the Build Tools command below. No network permissions are expected. Open the affected screens with the remote and compare layout, focus, sound and Back behavior.

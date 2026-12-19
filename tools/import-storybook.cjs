@@ -2,7 +2,8 @@
 // Node 24 and sharp 0.35.6. Read only the local copy. No JS from the source is executed.
 const fs=require('node:fs'),path=require('node:path')
 const sharp=require('sharp'),crypto=require('node:crypto')
-const root=path.resolve(process.argv[2]), scene='static/scenes/storybook/'
+const {path: root, revision} = require('./web-source.cjs')(process.argv[2])
+const scene='static/scenes/storybook/'
 const main=path.resolve(__dirname,'../santa-tracker/src/main')
 const sha256={},generated={}
 const hash=data=>crypto.createHash('sha256').update(data).digest('hex')
@@ -56,7 +57,7 @@ async function run(){
     write('res/raw/ollie_'+title+'.ogg',read('static/audio/'+f))
   }
   fs.writeFileSync(path.join(main,'assets/legal/storybook-sources.json'),JSON.stringify({
-    web:'2b5ecb5a7d11615a5bfcb6decbcccc38d9e98bc5',sha256,generated},null,2)+'\n')
+    web:revision,sha256,generated},null,2)+'\n')
   console.log(pages.length,'pages,',pages.flat().length,'texts,',Object.keys(sha256).length,'sources,',Object.keys(generated).length,'outputs')
 }
 run().catch(e=>{console.error(e);process.exitCode=1})

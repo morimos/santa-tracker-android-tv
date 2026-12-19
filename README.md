@@ -70,6 +70,8 @@ The application ID is `io.github.morimos.santatrackertv`. Debug builds add `.deb
 
 Android views, Canvas and Lottie render the village without a WebView. See the [architecture](docs/architecture.md) for focus, lifecycle and seasonal tests. The [asset guide](docs/assets.md) explains how to verify sources with `python3 tools/verify-sources.py`.
 
+Before changing a port, run `python3 tools/web_reference.py check` to compare the [approved Web revision](tools/web-revision.txt) with Google's current `main`. Follow the [review workflow](AGENTS.md) before adopting changes. This optional development tool leaves the bundled content unchanged.
+
 Base contributions on `develop`. Describe the D-pad path and test results for each change. Check focus, Back, sound and resume behavior on an offline TV emulator.
 
 ## Licenses and credits

@@ -7,10 +7,9 @@ const crypto = require('node:crypto')
 const fs = require('node:fs')
 const path = require('node:path')
 const sharp = require('sharp')
-const root = fs.realpathSync(process.argv[2])
+const {path: root, revision: web} = require('./web-source.cjs')(process.argv[2])
 const main = path.resolve(__dirname, '../santa-tracker/src/main')
 const scene = 'static/scenes/codelab/'
-const web = '2b5ecb5a7d11615a5bfcb6decbcccc38d9e98bc5'
 const sha256 = {}, generated = {}
 const hash = data => crypto.createHash('sha256').update(data).digest('hex')
 function read(name) {

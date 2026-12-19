@@ -5,7 +5,8 @@ const T = require('three')
 const {GLTFLoader} = require('three/examples/jsm/loaders/GLTFLoader.js')
 const {OBJLoader} = require('three/examples/jsm/loaders/OBJLoader.js')
 const {MeshBVH} = require('three-mesh-bvh')
-const web = path.resolve(process.argv[2]), scene = 'static/scenes/railroad/'
+const {path: web, revision} = require('./web-source.cjs')(process.argv[2])
+const scene = 'static/scenes/railroad/'
 const main = path.resolve(__dirname, '../santa-tracker/src/main')
 const outputDir = path.join(main,'assets/railroad')
 const sources = {}
@@ -224,7 +225,7 @@ async function convert() {
     generated[key] = crypto.createHash('sha256').update(fs.readFileSync(path.join(main,key))).digest('hex')
   }
   fs.writeFileSync(path.join(main,'assets/legal/railroad-sources.json'),JSON.stringify({
-    web:'2b5ecb5a7d11615a5bfcb6decbcccc38d9e98bc5',sha256:sources,
+    web:revision,sha256:sources,
     generated},null,2)+'\n')
 }
 convert().catch(e=>{console.error(e);process.exitCode=1})

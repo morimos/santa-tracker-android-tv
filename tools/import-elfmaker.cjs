@@ -2,7 +2,8 @@
 // Node 24, sharp 0.35.6. Source input is read only and pinned before evaluation.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm')
 const crypto=require('node:crypto'),sharp=require('sharp')
-const root=path.resolve(process.argv[2]), scene='static/scenes/elfmaker/'
+const {path: root, revision} = require('./web-source.cjs')(process.argv[2])
+const scene='static/scenes/elfmaker/'
 const main=path.resolve(__dirname,'../santa-tracker/src/main')
 const dir=path.join(main,'assets/maker')
 const sha256={}, generated={}
@@ -94,7 +95,7 @@ async function convert() {
   write(path.join(dir,'layers.bin'),Buffer.concat(chunks))
   write(path.join(dir,'catalog.json'),JSON.stringify(config))
   fs.writeFileSync(path.join(main,'assets/legal/elfmaker-sources.json'),JSON.stringify({
-    web:'2b5ecb5a7d11615a5bfcb6decbcccc38d9e98bc5',sha256,generated},null,2)+'\n')
+    web:revision,sha256,generated},null,2)+'\n')
   console.log(chunks.length,'layers',size,'bytes')
 }
 convert().catch(e=>{console.error(e);process.exitCode=1})

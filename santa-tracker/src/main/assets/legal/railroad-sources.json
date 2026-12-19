@@ -1,5 +1,5 @@
 {
-  "web": "19b1dfc9be41f7926292d6aca0464db0bd80feb9",
+  "web": "569b9e8837739e4e230c7afdd753fae9d7f60674",
   "sha256": {
     "static/scenes/railroad/models/toy-shop.glb": "cc6edea15a7818de1ca8dc592de08aa778842cb0130d74983aa8d1b7c8c1aa70",
     "static/scenes/railroad/models/gift.obj": "e695b34cb0f478b465d486d2c106f91c47ea88af20cd429bbdf41dd360738703",
@@ -31,7 +31,7 @@
     "static/scenes/railroad/js/present.js": "f232c3cebe6473cec76a8c0a5aadb77d19b9a89752729b75fa8351f0c0f7a9e2",
     "static/scenes/railroad/js/systems/present-system.js": "8a6186f40b5fbfe258a769b4699e65fedfc54d9f270d658c4e24213c4249b4de",
     "static/scenes/_shared/js/scoreboard.js": "c8ca5700268a9f8ea4ae8065720027709d7432ab64b465f279cb3e3c7c5c7323",
-    "static/third_party/lib/klang/config.js": "42f22aadadf1aaf2ff3ea97c7011575b7beede10a76ad6587a50427d0d2973c6"
+    "static/third_party/lib/klang/config.js": "c96e9754094e25c489cdeda77f8d0a6fe9e0b3c17937bf0f4734253862b49fce"
   },
   "generated": {
     "assets/railroad/Elf1@2x.png": "6eec0ec5b7f6bc516981e97cfa71cf2796025d2dbefcb5f63c9a5bd290461b6b",

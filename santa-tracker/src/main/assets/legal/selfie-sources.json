@@ -1,5 +1,5 @@
 {
-  "web": "19b1dfc9be41f7926292d6aca0464db0bd80feb9",
+  "web": "569b9e8837739e4e230c7afdd753fae9d7f60674",
   "sha256": {
     "static/scenes/santaselfie/js/tools.js": "61e5e2aed9b6bf96dec780d25f5a807551ee3ce3f17fd7f0afb19424343ae7fa",
     "static/scenes/santaselfie/js/cloth.js": "808c66271ab927266ee505d6351bba703c2ca6d3f1375043e7b6e3bcd3d21186",
@@ -81,7 +81,7 @@
     "static/scenes/santaselfie/sass/_responsive.scss": "5e837499025d71be8453cf2c476319f51738042c7a7cf87e05cc758061424432",
     "static/scenes/santaselfie/sass/_santa.scss": "e31e362f7bf49eeb680830ea051626ff1a66f6a3c1a67a3f64864b2c3a6879ef",
     "static/scenes/santaselfie/sass/_tools.scss": "0f18e396f490f1ad07428237af8306735fe4900a8b57a59eecc01d54640cb0a3",
-    "static/third_party/lib/klang/config.js": "42f22aadadf1aaf2ff3ea97c7011575b7beede10a76ad6587a50427d0d2973c6",
+    "static/third_party/lib/klang/config.js": "c96e9754094e25c489cdeda77f8d0a6fe9e0b3c17937bf0f4734253862b49fce",
     "static/audio/5706_7413daa34bedf3cb6fcd916748a78839_sfx_selfie_nose_off.ogg": "0448bf3b0066bceaa4967bb871726e8b20f1e138993d024c328f7cbc945980b9",
     "static/audio/5707_7b2ce515310905ab62fb61fed3064960_sfx_selfie_nose_on.ogg": "5e179cff9b264dd2ebc6d0883359333c9ef73029c43ea92a0d2eb91da7571118",
     "static/audio/5708_9fd8f887dc0f033837996825d802b97d_sfx_selfie_concerned_7.ogg": "7dfc9076897cf6fd5a8c393e303f77228b81294b34096e998bd80418cb95950a",

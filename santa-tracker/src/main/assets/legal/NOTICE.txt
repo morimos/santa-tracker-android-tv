@@ -19,7 +19,7 @@ keine Filme und ruft sie nicht ab. Es zeigt nur die Plakate.
 
 Google Santa Tracker Web, © 2020 Google LLC. Bilder und Ton unter CC BY 4.0
 https://creativecommons.org/licenses/by/4.0/
-https://github.com/google/santa-tracker-web/tree/19b1dfc9be41f7926292d6aca0464db0bd80feb9
+https://github.com/google/santa-tracker-web/tree/569b9e8837739e4e230c7afdd753fae9d7f60674
 Modvil-Vektorgrafiken wurden für die TV-Anzeige gerastert, gruppiert,
 beschnitten und skaliert. Das TV-Banner nutzt diese Ebenen mit neuem Text.
 Die MP3-Ausschnitte und Vorschauillustrationen stammen aus static/audio
@@ -209,7 +209,7 @@ Lobster © 2010 The Lobster Project Authors. Reserved Font Name "Lobster".
 Klang · static/third_party/lib/klang/config.js
 Die Zuordnung der Tondateien wurde für Android angepasst.
 Die Klang-Engine ist nicht Bestandteil der App.
-https://github.com/google/santa-tracker-web/tree/19b1dfc9be41f7926292d6aca0464db0bd80feb9/static/third_party/lib/klang
+https://github.com/google/santa-tracker-web/tree/569b9e8837739e4e230c7afdd753fae9d7f60674/static/third_party/lib/klang
 
 The MIT License (MIT)
 

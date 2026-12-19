@@ -1,5 +1,5 @@
 {
-  "web": "19b1dfc9be41f7926292d6aca0464db0bd80feb9",
+  "web": "569b9e8837739e4e230c7afdd753fae9d7f60674",
   "sha256": {
     "static/scenes/presentbounce/index.html": "a63a671977d575003f29fd4c090ec8e79ed859322d71e49fad75b70f82cfd653",
     "static/scenes/presentbounce/js/config/styles.js": "714e17bcd638b125c1e603a9cb761cf3bf81443047b5d76d8f995570e73c4b79",
@@ -40,7 +40,7 @@
     "static/scenes/_shared/js/scoreboard.js": "c8ca5700268a9f8ea4ae8065720027709d7432ab64b465f279cb3e3c7c5c7323",
     "static/scenes/_shared/js/levelup.js": "7f3d7892dfa5a7980cc8a483f8927117732fe4a9792ee183420377075006ec14",
     "static/scenes/_shared/sass/_levelup.scss": "573b6ece76d0ea55cfc9665b878576e4622a655b24d3593534cd900074547af0",
-    "static/third_party/lib/klang/config.js": "42f22aadadf1aaf2ff3ea97c7011575b7beede10a76ad6587a50427d0d2973c6",
+    "static/third_party/lib/klang/config.js": "c96e9754094e25c489cdeda77f8d0a6fe9e0b3c17937bf0f4734253862b49fce",
     "static/audio/8054_8637038f8e4b827d8e93df0264926835_Hit_4.ogg": "665171a35fa2441655fb8e654a26d96f95e5c34140f91144771bd3d0612fb623",
     "static/audio/8055_465d84bf6899fe336c79525f21d13597_Hit_3.ogg": "8ce7cae485891a022afdbd4d88583399a6c9997777d1b5746f55a59f916df5ca",
     "static/audio/8056_85e943d8b34e49e1e33df161ca942505_Hit_2.ogg": "ffd729323a0ee07a839e29c301fe2b4306feecebf5150325e68eed479c554b80",

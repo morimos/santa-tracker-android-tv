@@ -1,5 +1,5 @@
 {
-  "web": "19b1dfc9be41f7926292d6aca0464db0bd80feb9",
+  "web": "569b9e8837739e4e230c7afdd753fae9d7f60674",
   "sha256": {
     "static/scenes/snowball/index.html": "81848041add5d7181c4c8c3e1186b97a280e52f3a57335551055f2c41b65fbe9",
     "static/scenes/snowball/index.scss": "838feb414485c201442f5550f738d5ba3d30855c31742c4436e9f43fb15f07ec",
@@ -83,7 +83,7 @@
     "static/scenes/snowball/js/snowball/utils/scene-strings.js": "2c8e48254cee52c149ce2dc65255475bbd586e645f0b3ec50fcc9c1a292d88c0",
     "static/scenes/snowball/js/snowball/utils/seed-random.js": "7da1a70134a36731ed08478f6bcae64f6d24ca68835ef1119bd0412c9b3a002f",
     "static/scenes/snowball/js/third_party/priorityqueue.js": "ed022abe889bc674bdc04d6bb3bf1f6e3c8b04085fc95d7fbae7f6a267aca56b",
-    "static/scenes/snowball/img/sleigh.png": "9cc82e0a5091b7fd65d7f9f3411487546a8566e78fea572e1c9a7919ba4b40de",
+    "static/scenes/snowball/img/sleigh.png": "24370a34ae406257b837f04c4e50164ae25134a295106bc687027b48e0463ca2",
     "static/scenes/snowball/img/parachute-button.png": "32964043a0755ace5f80e9b58701d91e89d3b9bcbca9a61d59999de9a0a94d91",
     "static/scenes/snowball/img/parachute.png": "fa15863824ca57ff48feed85227a495ba807364e135dec2ace48a01d986ce66f",
     "static/scenes/snowball/img/powerup-1.png": "8091920a18e8d4d59c8bc2a454e1fe9a59ce99e4fdd122f42a9ae8bd4e0eb7cf",
@@ -97,7 +97,7 @@
     "static/scenes/snowball/models/elf-tidy.png": "3fb37730803a2797da8e62c2996f1de71aa6466ebba3b8a29aa9276b236f26f2",
     "static/src/elements/santa-overlay.scss": "41349ed0d389da3595cc3f5ee429e8bf790980fe4bfbcb4ac4ed9347e6920c61",
     "static/img/overlay/gameover-lose.svg": "f8fb3ea1320ca33aa9cdf78c01249a7e298ceeb7823aa1c9bba2dea3dd081638",
-    "static/third_party/lib/klang/config.js": "42f22aadadf1aaf2ff3ea97c7011575b7beede10a76ad6587a50427d0d2973c6",
+    "static/third_party/lib/klang/config.js": "c96e9754094e25c489cdeda77f8d0a6fe9e0b3c17937bf0f4734253862b49fce",
     "static/audio/12885_ccf3661e43f94116cb33f55d725a2a04_frozen_ice_7.ogg": "479549a7ea927b4c7318bfb16fb8b1683f1252cf0989ca1e886a3f093415a124",
     "static/audio/12884_b1430019c2c512359bbb351a972316a1_frozen_ice_8.ogg": "19acb196a774b3b2853f6ddde0812d23932c82425a4081aee36c85697987f907",
     "static/audio/12883_b11766fa88e74976c9362997abbdb03b_frozen_ice_9.ogg": "2d97745e301b2f69e28f06d6480e8baa6b8745effbb4b992c58b9cb58e75a414",
@@ -111,7 +111,7 @@
   },
   "generated": {
     "assets/snowball/modes.txt": "bd3cc8eb816384b6ed07867a8019021656d9557b59d49836e773f29cf068af48",
-    "assets/snowball/sleigh.png": "9cc82e0a5091b7fd65d7f9f3411487546a8566e78fea572e1c9a7919ba4b40de",
+    "assets/snowball/sleigh.png": "24370a34ae406257b837f04c4e50164ae25134a295106bc687027b48e0463ca2",
     "assets/snowball/parachute-button.png": "32964043a0755ace5f80e9b58701d91e89d3b9bcbca9a61d59999de9a0a94d91",
     "assets/snowball/parachute.png": "fa15863824ca57ff48feed85227a495ba807364e135dec2ace48a01d986ce66f",
     "assets/snowball/powerup-1.png": "8091920a18e8d4d59c8bc2a454e1fe9a59ce99e4fdd122f42a9ae8bd4e0eb7cf",

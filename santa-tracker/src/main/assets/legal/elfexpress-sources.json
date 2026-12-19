@@ -1,5 +1,5 @@
 {
-  "web": "19b1dfc9be41f7926292d6aca0464db0bd80feb9",
+  "web": "569b9e8837739e4e230c7afdd753fae9d7f60674",
   "sha256": {
     "static/scenes/elfexpress/constants.js": "b103512994279e987e6dfc54a1c2b359f6ede5a949f9d836f7f16820d1a87bf7",
     "static/scenes/elfexpress/index.html": "c4535ea4901686047de429c4de0f6a9c22451e907a8b7c6cb17a222d12da35b8",
@@ -88,7 +88,7 @@
     "static/scenes/elfexpress/img/snowman-side-yellow.svg": "be071d5492ee9e6ee7f7e3dee0cd7a918b6d91ca696e1e3310a7668aedbec247",
     "static/scenes/elfexpress/img/takeoff-bg.svg": "59ae9ea61a929c76f6cba2610ae4667be1954f1bc2a3a66572102c0ec3b5c0db",
     "static/scenes/elfexpress/img/workshop-bg.svg": "4800222e33b2cf9cbb5ba93273375ab5a091f0a82606ebefb6234b967b29d1af",
-    "static/third_party/lib/klang/config.js": "42f22aadadf1aaf2ff3ea97c7011575b7beede10a76ad6587a50427d0d2973c6",
+    "static/third_party/lib/klang/config.js": "c96e9754094e25c489cdeda77f8d0a6fe9e0b3c17937bf0f4734253862b49fce",
     "static/audio/694_fd4873070d9a5f0d8cf2496e80096bb5_FX_Miss_1.ogg": "3d8e78f9c4c4ccddd57aece01ea3a7cf72b7ce3576e0731be3dfc3c8b92505f1",
     "static/audio/695_86fde4dcd0ef9b3992b17052baf0b4d3_FX_Miss_2.ogg": "1bb15efac8510b4ad6cf138979aa1cfead190009050819864ae05d591b454680",
     "static/audio/697_25dde8a80aca27324c4198293b14fc93_FX_playerScore_1.ogg": "26680ddfcce48662a2e73ce97950731b043207da850bc376b53922e28915213c",

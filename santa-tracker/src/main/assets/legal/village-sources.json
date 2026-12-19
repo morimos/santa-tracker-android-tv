@@ -1,5 +1,5 @@
 {
-  "rev": "19b1dfc9be41f7926292d6aca0464db0bd80feb9",
+  "rev": "569b9e8837739e4e230c7afdd753fae9d7f60674",
   "sourceSHA256": {
     "static/scenes/modvil/sass/layer2.scss": "742232cf76a80c461d13cdee846b96c33d8472d21995ae3b3bb5b0b778366b3a",
     "static/scenes/modvil/sass/layer3.scss": "0fc9618d6c08a52b574928a589396b20ae879fb5eb55edabbaf2e2b95a4562a8",
@@ -36,7 +36,7 @@
     "static/scenes/modvil/img/modules/kitchen/divider.svg": "861a2d844fbcba7876ce3d097b16b05f9f1a47819a907e8812c37d1fa45511aa",
     "static/scenes/modvil/img/ornament.svg": "1c535294b20824e0e2ec1e05eeb77992cb741257b8dd2dfde1f1f359b608880f",
     "static/scenes/modvil/img/family-icon.png": "786c1f474bf1a13b7a6a8d84acd8359ac9ea2f3db0394dd96a26eb9ec9b3f014",
-    "static/scenes/modvil/index.html": "36b19e228d50b5722360b887bade3fab0962ec52132d16e0db317a4063799575",
+    "static/scenes/modvil/index.html": "011b7f2f7730fc3d191cf2eb933a3c5af446b963ff355e9a7ddd4f6aa2147164",
     "static/scenes/modvil/elements/maputils.js": "6058444938cfa9435120ccce57d2e439add1a225ff93286b3fb7e00969177ab6",
     "static/src/strings/scenes.js": "091215d2f4715fef8e56bdc859ba82e5ae9a3ca395f001aba74c5a39f279f64b",
     "static/scenes/modvil/index.scss": "879c4b421a2c73fb3bfba8e44176eebabe793e9381bd5c5879a09c1c2f49bede",
@@ -46,7 +46,7 @@
     "static/src/elements/santa-card.js": "bc10ed9d6150de0eebd54cfd787eb0033de5cdf444d9511b51c02c345d90377c",
     "static/src/elements/santa-card.scss": "9b20acd68a6f6bc051d76cb3ac6f1f539fddc0abf397f92056b395cc8268c1d9",
     "static/src/elements/santa-card-player.js": "5dc9e47511e65b56df464f0a9a8767a30fd81187ba69af30ca2282cac1abff94",
-    "static/third_party/lib/klang/config.js": "42f22aadadf1aaf2ff3ea97c7011575b7beede10a76ad6587a50427d0d2973c6",
+    "static/third_party/lib/klang/config.js": "c96e9754094e25c489cdeda77f8d0a6fe9e0b3c17937bf0f4734253862b49fce",
     "static/scenes/modvil/img/modules/sciencelab/0.svg": "121429e5e1fdbdb513d7ace38c8a5fe2489ff96c640795c32bfcdb49edac8e32",
     "static/scenes/modvil/img/modules/sciencelab/1.json": "e85df79e859c0405057ab5f16d4fa7a958a71293dc370dd31b1b6518aecc15c4",
     "static/scenes/modvil/img/modules/sciencelab/2.json": "b0515dad1a636c0d751183a928f858e94d515f4a39f20d8f1010cd13bd0d9aca",
@@ -105,7 +105,7 @@
     "static/audio/14826_6c1746aba3159950a0b0683ddd567efb_village_toy_making_snowman_r1.mp3": "273b71af036e77533b735a32abfff0d9ad881067f168e8d75c899dcbbfb47722",
     "static/audio/14810_a4f25be0c2869afdda3c755facedaecd_village_the_kitchen_amb_r2.mp3": "156a6755607b7f50458a89a8a9c965c4fdffd4d8991e5d87433594a0b40424da",
     "static/audio/14815_53f3459a4d6d97afdb2488d1ec5ab216_village_kitchen_fire.mp3": "11b845bdaccf404a8b706bebb47b33263f2e755724ffc255d614e96941beeba0",
-    "_messages/de.json": "76229dcc5fc5373ba5f9af9701f39fac99fbbd4a65709e9f6851e1a7ec5aa4cd"
+    "_messages/de.json": "75a0b169890af3bd3183beed1d37b18dcae4a224486b54640418e7d73518e533"
   },
   "androidSHA256": {
     "assets/dorf/motion.json": "cd35720953a2ead75f4ab77efbef182e3ee5b543bae08ce5a4f7690467d2e393",

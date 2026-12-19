@@ -1,5 +1,5 @@
 {
-  "web": "19b1dfc9be41f7926292d6aca0464db0bd80feb9",
+  "web": "569b9e8837739e4e230c7afdd753fae9d7f60674",
   "sha256": {
     "static/scenes/codelab/index.html": "fc788ad5d0a0a4310fb3da5ddaa4d393aa240f8885c55fad1942f8d1c5ff293b",
     "static/scenes/codelab/js/levels.js": "cf4d3124e9b1ea6b7b49c008e66dad724ff004d047db909b4404ad4b9ea2fcc2",
@@ -30,8 +30,8 @@
     "static/scenes/codelab/sass/_result.scss": "56eb4749ecd70df067f3aaea99ab5e3fece31e5574610b2369f0e0f0997a9682",
     "static/scenes/codelab/sass/_scene.scss": "d5b977bbbfef330a21f367b61a386c031a1ac830c688e60f5d0446924880eb9c",
     "static/scenes/codelab/sass/_square.scss": "282ad89790f640d21ed71c07fae3024135fb0405c3bcdf91c97a3b19d8747968",
-    "static/third_party/lib/klang/config.js": "42f22aadadf1aaf2ff3ea97c7011575b7beede10a76ad6587a50427d0d2973c6",
-    "_messages/de.json": "76229dcc5fc5373ba5f9af9701f39fac99fbbd4a65709e9f6851e1a7ec5aa4cd",
+    "static/third_party/lib/klang/config.js": "c96e9754094e25c489cdeda77f8d0a6fe9e0b3c17937bf0f4734253862b49fce",
+    "_messages/de.json": "75a0b169890af3bd3183beed1d37b18dcae4a224486b54640418e7d73518e533",
     "static/audio/5764_af7dfc0b0c689e1feed332bf3c359efa_sfx_computer_fail.mp3": "82ac149a03b2cee1bceda045038b603dba1cd0c676efd362828bead3d5184869",
     "static/audio/5765_aa63f733999c1982f1a53c0b5b6fe729_sfx_computer_huh.mp3": "e90c1783ac0e523787904af00933f656ca257c54b219424761802cfcab2ea0a1",
     "static/audio/5766_f2d36f7b752580c72ac2c857e02624ad_sfx_computer_walking_loop.mp3": "5af9f11fb07c584a3294b20726743428101c8a9916d752e814a3312dd1699023",

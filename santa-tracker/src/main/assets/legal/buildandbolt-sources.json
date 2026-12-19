@@ -1,5 +1,5 @@
 {
-  "web": "19b1dfc9be41f7926292d6aca0464db0bd80feb9",
+  "web": "569b9e8837739e4e230c7afdd753fae9d7f60674",
   "sha256": {
     "static/scenes/buildandbolt/img/fences/fence_front_left.svg": "7fb1d7b743db2b9559acd7613dd2fc1b945a0715a1fd17e3c1f1f8e9574d1b26",
     "static/scenes/buildandbolt/img/fences/fence_front_middle.svg": "1b8eccc9721331a5f5261c7a4785e235d57e59a2a28b38b6d7ad230eb3341d4c",
@@ -169,7 +169,7 @@
     "static/scenes/buildandbolt/sass/components/_toys-board.scss": "346c85586d1d81487a3c67e034daa5fe76242350e69d4d58a63fbc96ed15a751",
     "static/scenes/buildandbolt/sass/components/_walkthrough.scss": "5c775e8cc6cde83db39406de18fd0974dcc8374d024d68ef2f61a26d632e838b",
     "static/scenes/buildandbolt/sass/components/_wall.scss": "9171d1d29d131557afa006f4cae94b5d450cf7e9d9aa6a361fd744644fe72f85",
-    "static/third_party/lib/klang/config.js": "42f22aadadf1aaf2ff3ea97c7011575b7beede10a76ad6587a50427d0d2973c6",
+    "static/third_party/lib/klang/config.js": "c96e9754094e25c489cdeda77f8d0a6fe9e0b3c17937bf0f4734253862b49fce",
     "static/audio/14858_1410dcdf90601f23172295a901ed0c51_buildandbolt_music_r6.ogg": "46b7bd21fefba1e2b3ec79787ce0a1596d50c2fbb7bc669bd3796fa923a7196d",
     "static/audio/14863_a571bbe2c5a6cde1870d5cafa3ee8bdc_buildandbolt_tutorial_loop.ogg": "3f7993accd5669491df0d818c842d1756e18078d242650b3a68a86099d9d6189",
     "static/audio/14939_7d4b808ae3492135b903589c3e7adecf_buildandbolt_music_hurryup_2.ogg": "e709898db6d51095f8229385b079617a1a5d1058e624529bca44eb4181078883",

@@ -1,5 +1,5 @@
 {
-  "web": "19b1dfc9be41f7926292d6aca0464db0bd80feb9",
+  "web": "569b9e8837739e4e230c7afdd753fae9d7f60674",
   "sha256": {
     "static/scenes/storybook/js/model.js": "bed262a7de0c702c6b1133203575efa15b1ab992a7b59b85ea258a9a94442af7",
     "static/scenes/storybook/index.html": "d87805fc770592c076420a3d37b741fb29bd0d40a403b2ae64d575d2a20fd0b5",
@@ -21,7 +21,7 @@
     "static/scenes/storybook/scss/components/scene.scss": "941eb8f7950e6b392bae6bbdbeb70256a09894d080ef05b9493544a2cdcbf403",
     "static/scenes/storybook/scss/components/slider.scss": "8579b3e85bfa1d103e677a865bc0f094e088c29825bbeffa4377bc8caa407087",
     "static/scenes/storybook/scss/components/transition.scss": "ca558cf8efef4df4a56a6317d9f66fbaf5ab7c6933d717781361524f8be9338f",
-    "_messages/de.json": "76229dcc5fc5373ba5f9af9701f39fac99fbbd4a65709e9f6851e1a7ec5aa4cd",
+    "_messages/de.json": "75a0b169890af3bd3183beed1d37b18dcae4a224486b54640418e7d73518e533",
     "static/scenes/storybook/img/desktop/chapter-1.jpg": "52faef061050df2871d3ba035912a10a9a458f1bd9707d34e9fe82646ce3b9e8",
     "static/scenes/storybook/img/desktop/chapter-2.jpg": "7d05a257f49e709629e6bc38bf83f2b8efe3fe143eaa53409122097ec40ebbf1",
     "static/scenes/storybook/img/desktop/chapter-3.jpg": "285496980fe18043f713c10c8c1cf45cf94dd69b86b525f61727b850bbd883ef",
@@ -45,7 +45,7 @@
     "static/scenes/storybook/img/desktop/chapter-21.jpg": "903228472717ff37963a57253e23b3023b3b8ee2573cd5c916d38d15da4a3908",
     "static/scenes/storybook/img/desktop/chapter-22.jpg": "727785824ee2e746a32cd15f7d353d902a4c0ab2b13a84f58f05aba94be124bb",
     "static/scenes/storybook/img/transition.json": "2bee2d52269db250056ec05c5834aa389d9bbffd3203b6d0c3ed9f253bc765c9",
-    "static/third_party/lib/klang/config.js": "42f22aadadf1aaf2ff3ea97c7011575b7beede10a76ad6587a50427d0d2973c6",
+    "static/third_party/lib/klang/config.js": "c96e9754094e25c489cdeda77f8d0a6fe9e0b3c17937bf0f4734253862b49fce",
     "static/audio/14971_4a1d1e40a53512cd1fdaf7fef700fb19_storybook_lullabye_1.ogg": "f5454153ccaad4a83429a827670c09c7d0b9f03472127733a402a8544c201b52",
     "static/audio/14972_397c83cf2961aeaaec36a948d793e565_storybook_r3.ogg": "18474895bdcdbb08e981b9ef0b3347d9ffd1b69125bfb301ec834926340ebb64",
     "static/audio/14973_53de3696f30f9c6a76c6990c84dbe989_storybook_transition_1.ogg": "baee1c92abf3c8f0e145b7a30fc5d2cceb6802ce0625a506d5b0bb24de42a450"

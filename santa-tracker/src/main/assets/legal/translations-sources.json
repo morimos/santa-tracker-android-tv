@@ -1,9 +1,9 @@
 {
-  "web": "19b1dfc9be41f7926292d6aca0464db0bd80feb9",
+  "web": "569b9e8837739e4e230c7afdd753fae9d7f60674",
   "sha256": {
     "static/scenes/translations/index.html": "db08a5acf93d050fc78d90583f853142d114934f14e947ce8b2325eacdf17743",
     "static/scenes/translations/js/constants.js": "54215d5aa7571dae9c845f131fba750b76d9d9b4ac5d5feff802608f77518cd5",
-    "static/third_party/lib/klang/config.js": "42f22aadadf1aaf2ff3ea97c7011575b7beede10a76ad6587a50427d0d2973c6",
+    "static/third_party/lib/klang/config.js": "c96e9754094e25c489cdeda77f8d0a6fe9e0b3c17937bf0f4734253862b49fce",
     "static/scenes/translations/js/scene.js": "464678ebe8aa8cfb9b751a19d4ba0ffd1cd6f2b8d48ee0b1e489fb00b0f2f1e5",
     "static/scenes/translations/translations-scene.scss": "2a4590d41dcab4892783cb2b61461c24bf9a8c0627c12152567c434530ab16ad",
     "static/scenes/translations/sass/_elves.scss": "548a1a6890e1a0cb0dec70d75f08cac2555730b11c0c4711789acefc69b968ef",

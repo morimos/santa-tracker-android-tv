@@ -1,5 +1,5 @@
 {
-  "web": "19b1dfc9be41f7926292d6aca0464db0bd80feb9",
+  "web": "569b9e8837739e4e230c7afdd753fae9d7f60674",
   "sha256": {
     "static/scenes/elfmaker/defs.js": "50468465b67b867ac08a101b3b302dd326b13f9f424d6c5a542dc8acf511af11",
     "static/scenes/elfmaker/index.js": "16214bd7c375170fd3d6609e2f6050c484ec51b66e2340c95ef1433b95e156c4",
@@ -31,7 +31,7 @@
     "static/scenes/elfmaker/elements/maker-photo.js": "fd44bc2b947cbe30951368f7c1677c5193a9fe80276be1f41356adb5db479ef9",
     "static/scenes/elfmaker/elements/maker-photo.scss": "93248bab95956c47a730f7a13c7f71df2547c1fd30ec8d788c612b882a08efa4",
     "static/scenes/elfmaker/elements/maker-elf.js": "78351d33bb813d32970c142c1379efc1b26c9780b00227f9602668e59424b72d",
-    "static/third_party/lib/klang/config.js": "42f22aadadf1aaf2ff3ea97c7011575b7beede10a76ad6587a50427d0d2973c6",
+    "static/third_party/lib/klang/config.js": "c96e9754094e25c489cdeda77f8d0a6fe9e0b3c17937bf0f4734253862b49fce",
     "static/audio/13622_ef4150253f4a07622dc8cb79b83d10b4_music_game_lounge_r6.ogg": "9a667f57fa886ff4a9634cacdbd85f4582da23f9ae86a53e30e3d822df3e9b9c",
     "static/audio/13655_842928e92c8c82585d8f686c16dce722_elfmaker_switch3.ogg": "abb019dea5edb6cc56ba17afba240a0c810d4ca884e57279b38a23d3ec568603",
     "static/audio/13656_33de8d3a29ff4e4ce5e9eaaf82020743_elfmaker_switch2.ogg": "5d7afdf5b102e214f070580454b4d55f1b1f674b2ba2b9d2f978df94c9157a61",

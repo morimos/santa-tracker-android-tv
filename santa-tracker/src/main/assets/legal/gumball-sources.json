@@ -1,5 +1,5 @@
 {
-  "web": "19b1dfc9be41f7926292d6aca0464db0bd80feb9",
+  "web": "569b9e8837739e4e230c7afdd753fae9d7f60674",
   "sha256": {
     "static/scenes/gumball/index.html": "0ccfcfeb169edff0966222b93c41fe9c1b76c816d21e0ba08f405d8397d5cabf",
     "static/scenes/gumball/js/constants.js": "50f7a36f68a556c67c0c83db23f10992d3a04fc7dcc0ac82b1b56f36fef813ff",
@@ -13,7 +13,7 @@
     "static/scenes/_shared/js/scoreboard.js": "c8ca5700268a9f8ea4ae8065720027709d7432ab64b465f279cb3e3c7c5c7323",
     "static/scenes/_shared/js/levelup.js": "7f3d7892dfa5a7980cc8a483f8927117732fe4a9792ee183420377075006ec14",
     "static/scenes/_shared/sass/_levelup.scss": "573b6ece76d0ea55cfc9665b878576e4622a655b24d3593534cd900074547af0",
-    "static/third_party/lib/klang/config.js": "42f22aadadf1aaf2ff3ea97c7011575b7beede10a76ad6587a50427d0d2973c6",
+    "static/third_party/lib/klang/config.js": "c96e9754094e25c489cdeda77f8d0a6fe9e0b3c17937bf0f4734253862b49fce",
     "static/audio/511_886e736df33e2d53a702dc3e10f1f142_Gumballs_FX_BallIntoMachine.ogg": "e31f617b91d98efd13122622a5623ae06bbf35bb8c055a49ccbf6a6f1081c4d5",
     "static/audio/512_d4a68b3f895680cf4b1f0eb563965782_Gumballs_FX_BallBounce_3.ogg": "1460633c704f621a46fe32e5a6c55745451031c7fcff7afa448c4b76cd81bfb4",
     "static/audio/513_cd1f0268d332ad460dbf87601a516844_Gumballs_FX_BallBounce_2.ogg": "7f2386926ccb7f16f7176e0229f477c6a2f62660bfee1640156c8b847e40c45e",

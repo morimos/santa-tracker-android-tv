@@ -1,5 +1,5 @@
 {
-  "web": "19b1dfc9be41f7926292d6aca0464db0bd80feb9",
+  "web": "569b9e8837739e4e230c7afdd753fae9d7f60674",
   "naturalEarth": {
     "source": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/geojson/ne_50m_admin_0_countries.geojson",
     "version": "5.1.2",
@@ -33,7 +33,7 @@
     "static/scenes/traditions/traditions-scene.scss": "59d94c6d14447acf64221211b9c6a2bffe7c8a168574a9d3c3962dc96d77d733",
     "static/src/deps/mapstyles.json": "a686871b778011e4eb028d73d0c2f1109527a50d2c4343d3e9c5d8bbca0edea3",
     "static/scenes/_shared/sass/_button.scss": "55c903e30b96c40909aaa80344bfb298a6801cbcd9b30d61d9d7d8db74141322",
-    "static/third_party/lib/klang/config.js": "42f22aadadf1aaf2ff3ea97c7011575b7beede10a76ad6587a50427d0d2973c6",
+    "static/third_party/lib/klang/config.js": "c96e9754094e25c489cdeda77f8d0a6fe9e0b3c17937bf0f4734253862b49fce",
     "static/scenes/traditions/img/pins_small_2x.png": "1dd2478bb6278a10677876aa94a8ee68579b79ae73d9527db8158536b3edcd6f",
     "static/scenes/traditions/img/pins_large_2x.png": "988097a0a42bf76584e2dc4904b054d5e1fc0c2d539e893741b1c61780e2e9a8",
     "static/scenes/traditions/img/traditions_icon.svg": "757f7a70dc802552a44419c4c0ef66c8fcf2e858a11fed6e675c8beabbe2f534",

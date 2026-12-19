@@ -27,6 +27,7 @@ countdown_days countdown_hours countdown_minutes countdown_seconds countdown_unt
 holiday_message_0 language select-language back_to_previous_page close next
 gameover pause playagain score time level gotovillage railroad_throw
 scene_codeboogie scene_jamband scene_wrap error-try-again
+scene_mercator scene_glider scene_runner
 """.split()
 REFERENCE = re.compile(r"(?<!\{)\{([a-z][a-zA-Z0-9_-]*)\}(?!\})")
 
@@ -80,6 +81,12 @@ def web_inputs(repo):
     drawing = ["speedsketch_item~" + ("santa claus" if w == "santa" else w) for w in words]
     keys = KEYS + traditions + translations + drawing + [
         k for k in english if k.startswith(("codelab-", "elfexpress_", "snowball_", "buildandbolt-", "quickdraw-", "santasearch_")) and "mwc-promo" not in k]
+    # The final map also includes Mongolia and South Africa. Their names
+    # appear in the same catalogs as quiz answers, outside the HTML list.
+    countries = re.findall(r'msgid="([a-z]+_country_name)"', load("static/scenes/mercator/index.html"))
+    if len(set(countries)) != 117:
+        raise ValueError("Review the Map Quiz country labels")
+    keys.extend(countries + ["trivia_hard_009_answer2", "trivia_beginner_095_answer1"])
     # The TV editor supports both dance modes but does not publish dances online.
     keys.extend(k for k in english if k.startswith(("codeboogie-", "wrapbattle_"))
                 and k not in ("codeboogie-share-moves", "codeboogie-mode-freestyle-description"))

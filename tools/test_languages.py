@@ -18,7 +18,7 @@ class LanguagePacksTest(unittest.TestCase):
         google_files = {f"_messages/{tag}.json" for tag in self.packs}
         self.assertEqual(google_files | {"static/scenes/storybook/js/model.js", "static/scenes/traditions/index.html",
                                         "static/scenes/translations/index.html", "static/scenes/speedsketch/js/constants.js",
-                                        "en_src_messages.json"},
+                                        "static/scenes/mercator/index.html", "en_src_messages.json"},
                          set(read(MANIFEST)["sha256"]))
 
     def test_tv_copy_and_activity_words_are_complete(self):
@@ -45,6 +45,19 @@ class LanguagePacksTest(unittest.TestCase):
                 self.assertTrue(all(s.strip() for page in pages for s in page))
                 for key in ("codelab-result-too-many-blocks-success", "codelab-result-missing-block-success"):
                     self.assertIn("{{ideal}}", pack["google"][key])
+
+    def test_gym_controls_and_country_labels(self):
+        for tag, pack in self.packs.items():
+            with self.subTest(tag=tag):
+                tv, google = pack["tv"], pack["google"]
+                for key in ("scene_mercator", "scene_glider", "scene_runner",
+                            "trivia_hard_009_answer2", "trivia_beginner_095_answer1"):
+                    self.assertTrue(google[key].strip())
+                for key in ("mercator_controls", "mercator_move", "glider_controls", "runner_controls"):
+                    self.assertIn("OK", tv[key])
+                    self.assertIn(tv[key], tv["guide"])
+                self.assertIn(tv["gym"], tv["back_gym"])
+        self.assertEqual("Rentier-Turnhalle", self.packs["de"]["tv"]["gym"])
 
     def test_disco_activities_and_remote_controls(self):
         titles = ("scene_codeboogie", "scene_jamband", "scene_wrap")

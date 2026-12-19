@@ -1,0 +1,41 @@
+{
+  "web": "569b9e8837739e4e230c7afdd753fae9d7f60674",
+  "sha256": {
+    "static/scenes/mercator/js/constants.js": "557dba6a9b3225f4ea43ed8aaf156547f3d8975afaa0fa16bbc96f091628cb7f",
+    "static/scenes/mercator/js/game.js": "89f95e4ce58382225b2474808d9a121a16705c6404058f71d76484dee238d20d",
+    "static/scenes/mercator/js/country.js": "133a64ac9fda10ddb2905e3a9d98139713d8a1d8c66be01359a6bbf3453031fb",
+    "static/scenes/mercator/js/utils.js": "005cf62b245295b960896a043fd6da45d035d352eec0a7247c063152dc87bd4e",
+    "static/scenes/mercator/mercator-scene.scss": "f41c358a1781907e41a15b25b392ad65dadf6a439c12db3fc4319327defbb5f8",
+    "static/scenes/mercator/sass/_map.scss": "dbe238c4817f69a88eb0d6f0e65d047f9d19cbbe884890c66d6e531b1bf32720",
+    "static/scenes/mercator/sass/_country.scss": "50de6ad2235433882d4403cda1e58a14a13b02f1251f589aca3cc710386ff18d",
+    "static/scenes/_shared/js/scoreboard.js": "c8ca5700268a9f8ea4ae8065720027709d7432ab64b465f279cb3e3c7c5c7323",
+    "static/scenes/_shared/js/levelup.js": "7f3d7892dfa5a7980cc8a483f8927117732fe4a9792ee183420377075006ec14",
+    "static/scenes/_shared/sass/_levelup.scss": "573b6ece76d0ea55cfc9665b878576e4622a655b24d3593534cd900074547af0",
+    "static/scenes/mercator/index.html": "0a0c1514d8251fb9bcf4fabe8fcf31f4626cb3868dd050e729b773e898b6fdf3",
+    "static/scenes/mercator/js/levels.js": "bd9196f90a71d37e4c0312153bfd0b1cd73f578bd1b6030f42d570e3433ddc3c",
+    "static/scenes/mercator/img/bg.svg": "4562b863c444ff44ddfd251cb7e772fffb208b94b4664dbd2f762fc301dba3ca",
+    "static/scenes/mercator/img/pausescreen.svg": "d95d5d076fa736a0919852552cd24ea516833963c4f0fb804cac3733f991c35a",
+    "static/scenes/mercator/img/loading.svg": "6981cb19b4f1fb555142fc45479251ac6db0574284a83057976a8adfb4314308",
+    "static/third_party/lib/klang/config.js": "c96e9754094e25c489cdeda77f8d0a6fe9e0b3c17937bf0f4734253862b49fce",
+    "static/audio/726_639da7eea949dac584c372619545cc67_transition_close.ogg": "1498c759f871ff36796fce06f48e879d4185b226d462f0a39f2977e032f5ecb0",
+    "static/audio/843_1fab1cacecb645fc85342cf2f59f2320_transition_open_1_2.ogg": "3e83b5bb608c0c1c1144da254512788f48ad0ee56f8136f5ae357c32fc92c0e8",
+    "static/audio/5745_17951b15b86f9dda0066816175831ba8_sfx_mercator_success.ogg": "09e7a1760cefc17a4b710cea1dcb5fc559043811b0741552d57eaf2f75ea8dc5",
+    "static/audio/5746_355935abec24e1f96159bcff62db62cf_sfx_mercator_place.ogg": "c23d68a82ea7508fc3c6761d505e57f8973e9b7a8b9947ce1549729f62f80aad",
+    "static/audio/5747_9ec5fda4be7de17dcff2101c716cae16_sfx_mercator_pickup.ogg": "246bea833218540c050ea7a92e5bfdcba8d48728da6e5d6796797f28a9fbb26e",
+    "static/audio/5748_0a24d094d9fae52e6ea6dcd4f996652f_sfx_mercator_nextlevel.ogg": "29098e44452e01ceb55beabd555ac7fc54425a6d1899251d24588fb283a65e76",
+    "static/audio/13612_f56cb5a3cdda76eb2e7cf4d786d3a94a_music_game.ogg": "12e60591fec84b7da4386675be6eefd62b17dd2ac06a82ddd264a7b554cb3422",
+    "static/audio/13613_925aa28b6ef7926a72cc1191228e4016_music_game_over.ogg": "f033d9ac4b8de704c04dc470d6dddef3bc1f5b9f33d929d7c0adb00de34113e0",
+    "static/audio/13622_ef4150253f4a07622dc8cb79b83d10b4_music_game_lounge_r6.ogg": "9a667f57fa886ff4a9634cacdbd85f4582da23f9ae86a53e30e3d822df3e9b9c",
+    "static/audio/13628_f0db4b8dd9272a0a98f1a414cb6f5e9b_music_game_hurryup_r2.ogg": "b76fe89d483eea549341d43dd23dbbac79d8643102be8bf01acdae34a49c259b"
+  },
+  "generated": {
+    "assets/mercator/levels.bin": "34b5116df631e60fd0de815729b1f4d414a5a79f3e02a2913e4d87bb485b1a90",
+    "assets/mercator/bg.webp": "0cbf9a24a8b2f9a13f5d1f355b7f91499fc437699cd6b6864d7dcbb842c59816",
+    "assets/mercator/pausescreen.webp": "287198da46923f8ecd472820832fc43bf9063a6a7e62a7989feaa2fa0e41c8ac",
+    "assets/mercator/loading.webp": "4fe2af204ddbf4851bd99a8eab72d1951fde5756f816d876759286c8265c8c97",
+    "res/raw/mercator_success.ogg": "09e7a1760cefc17a4b710cea1dcb5fc559043811b0741552d57eaf2f75ea8dc5",
+    "res/raw/mercator_place.ogg": "c23d68a82ea7508fc3c6761d505e57f8973e9b7a8b9947ce1549729f62f80aad",
+    "res/raw/mercator_pickup.ogg": "246bea833218540c050ea7a92e5bfdcba8d48728da6e5d6796797f28a9fbb26e",
+    "res/raw/mercator_nextlevel.ogg": "29098e44452e01ceb55beabd555ac7fc54425a6d1899251d24588fb283a65e76"
+  }
+}

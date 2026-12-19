@@ -22,6 +22,7 @@ flowchart TD
     Entry --> Railroad["RailroadActivity"]
     Station --> Maker["MakerActivity"]
     Station --> Selfie["SelfieActivity"]
+    Station --> Book["BookActivity"]
 ```
 
 ## How input reaches a scene
@@ -65,6 +66,12 @@ The camera control renders the character into a bitmap. It never requests the de
 [SelfieActivity](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/SelfieActivity.kt) routes button presses and releases to the tool state in `SelfieGame`. A direction tap moves the tip, holding a direction continues movement. OK latches a tool on or off. Decorations apply once. Back first drops the tool. A focus change must not leave the clippers running.
 
 `SelfieBeard` handles the strand simulation. `SelfieView` draws the face, hair and controls. The draft stays local. The preview and explicit MediaStore export follow the same boundaries as the elf portrait.
+
+### Ollie im Meer
+
+[BookActivity](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/BookActivity.kt) maps input to reading, page selection, help and water interaction. `BookModel` determines which action OK performs. Back leaves an interaction before it closes the book. Activity recreation restores the page, mute setting and lullaby state.
+
+`BookView` decodes regions of the original illustrations on a worker and renders the page, text, page-turn animation and water grid. `BookSound` follows both activity visibility and window focus. Release the decoder and sound resources when the activity is destroyed.
 ### Diagnostics
 
 `Techniktests` includes a greenhouse scene and an isolated 3D test. The greenhouse lazily loads its Lottie compositions and lets the remote step the camera. The 3D test reports input-to-render-start latency. It cannot measure wireless remote latency or the display panel's response time.

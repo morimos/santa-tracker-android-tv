@@ -1,4 +1,4 @@
-Weihnachtsdorf TV · Test 0.4.0-dev
+Weihnachtsdorf TV · Test 0.5.1-dev
 Unabhängiges Open-Source-Projekt ohne kommerzielles Ziel.
 Kein offizielles Angebot von Google. Android is a trademark of Google LLC.
 Google, Google Sans und Android TV sind Marken von Google LLC.
@@ -37,6 +37,13 @@ Geschenk wurden für OpenGL ES umgewandelt und die Bewegungen abgetastet.
 Wichtel und Töne sind unverändert, Spielende und Pause wurden gerastert.
 Zielwahl, Fokus, Bedienhinweise und 16:9-Darstellung für TV angepasst.
 Dateien und Prüfsummen stehen in railroad-sources.json.
+
+Ollie im Meer · Google Santa Tracker Web, © 2020 Google LLC.
+static/scenes/storybook, _messages/de.json, static/audio und Klang-Konfiguration.
+22 Originalbilder, Übergangsanimation und drei OGG-Dateien unverändert übernommen.
+Deutsche Texte gemäß model.js zusammengestellt. Pfeile und Schieber aus den
+eingebetteten SVGs gerastert. Textlayout, Wasserbewegung, Musikwechsel und
+Fernbedienung für Android angepasst. Dateien und Prüfsummen in storybook-sources.json.
 
 Weihnachtsmann-Selfie · Google Santa Tracker Web, © 2015 Google Inc. und © 2020 Google LLC.
 colorpicker.js © 2026 Google Inc. All rights reserved.

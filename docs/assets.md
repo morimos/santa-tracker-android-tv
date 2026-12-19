@@ -37,6 +37,7 @@ node tools/import-village.cjs "$WEB"
 node tools/import-railroad.cjs "$WEB"
 node tools/import-elfmaker.cjs "$WEB"
 node tools/import-selfie.cjs "$WEB"
+node tools/import-storybook.cjs "$WEB"
 python3 tools/verify-sources.py --web "$WEB"
 git diff --stat
 ```
@@ -49,6 +50,7 @@ git diff --stat
 | [Bimmelbahnfahrt](../tools/import-railroad.cjs) | Converts the workshop, camera tracks, target visibility and gift geometry to a binary scene. Copies sprite and sound files and rasterizes overlay artwork. |
 | [Wichtelkiste](../tools/import-elfmaker.cjs) | Builds the sprite catalog, lossless layer archive, background files and sounds. It verifies the hashes of two local JavaScript templates before evaluating them. |
 | [Weihnachtsmann-Selfie](../tools/import-selfie.cjs) | Rasterizes tools and face components and copies animation strips, masks, decorations and sound effects. |
+| [Ollie im Meer](../tools/import-storybook.cjs) | Copies 22 illustrations and the page-turn animation, assembles German chapter text and prepares controls and sound. |
 
 ### Poster provenance
 

@@ -132,8 +132,8 @@ class VillageActivity : ComponentActivity() {
             Stop.ELF -> startActivity(Intent(this,MakerActivity::class.java).putExtra("muted",audio.muted))
             Stop.FAMILY -> guide()
             Stop.TOP -> village.choose(Stop.PLAY)
-            in films -> film(stop)
-            else -> showPreview(stop)
+            Stop.BOOK -> startActivity(Intent(this,BookActivity::class.java).putExtra("muted",audio.muted))
+            Stop.LIGHT,Stop.LOG,Stop.PENGUIN -> film(stop)
         }
     }
     private fun railroad() {
@@ -152,7 +152,7 @@ class VillageActivity : ComponentActivity() {
     }
     private fun menu() {
         choices("Weihnachtsdorf",listOf("Dorfanfang","Weihnachtskino","Wichtelbahnhof · Wichtelkiste",
-            "Leitfaden für Familien","Techniktests","Quellen und Lizenzen","Bimmelbahnfahrt","Weihnachtsmann-Selfie")) { i->
+            "Leitfaden für Familien","Techniktests","Quellen und Lizenzen","Bimmelbahnfahrt","Weihnachtsmann-Selfie","Ollie im Meer")) { i->
             when(i) {
                 0->village.choose(Stop.PLAY)
                 1->village.choose(films[model.column])
@@ -164,28 +164,22 @@ class VillageActivity : ComponentActivity() {
                 5->credits()
                 6->railroad()
                 7->village.choose(Stop.SELFIE)
+                8->village.choose(Stop.BOOK)
             }
         }
     }
-    private fun showPreview(stop:Stop) {
-        val description="Ollie im Meer ist ein illustriertes Bilderbuch."
-        AlertDialog.Builder(this).setTitle(stop.label+" · Vorschau")
-            .setMessage(description+"\n\nIn dieser Testfassung ist die Vorschaukarte enthalten. Die Aktivität selbst kommt später.")
-            .setPositiveButton("Zurück zum Bahnhof",null)
-            .setNegativeButton("Zum Kino"){_,_->village.choose(films[model.column])}.show()
-    }
     private fun guide() {
         AlertDialog.Builder(this).setTitle("Leitfaden für Familien")
-            .setMessage("Mit „Bimmelbahnfahrt“ startet ihr die Fahrt. OK wirft zum nächsten Wichtel ohne Geschenk. Mit den Pfeilen wechselt ihr das Ziel, mit Zurück pausiert ihr.\n\nMit ↑ und ↓ geht es vom Dorf ins Kino und weiter zum Bahnhof. Mit ← und → wählt ihr eine Karte. OK öffnet sie. Zurück führt zum vorigen Abschnitt.\n\nMit OK auf dem Countdown seht ihr die Abflugzeit in eurer Zeitzone. Im Kino könnt ihr die Filmplakate ansehen. Die Wiedergabe ist deaktiviert. Die Bimmelbahnfahrt ist auch über das Menü erreichbar. Am Bahnhof öffnet die mittlere Karte die Wichtelkiste. Die Pfeile ändern das Aussehen. Mit OK wechselt ihr zwischen Kategorien, Farben und Varianten. ↑ oder Menü führt zur Kamera. Ein Foto wird erst nach Bestätigung auf dem TV gespeichert.\n\nDie linke Bahnhofskarte öffnet das Weihnachtsmann-Selfie. OK nimmt ein Werkzeug auf und schaltet es danach ein und aus. Die Pfeile bewegen es. Deko setzt ihr mit OK. Zurück legt das Werkzeug ab. Über Menü kommt ihr zum Foto.\n\nDer Lautsprecher schaltet den Dorfton ein und aus.")
+            .setMessage("Mit „Bimmelbahnfahrt“ startet ihr die Fahrt. OK wirft zum nächsten Wichtel ohne Geschenk. Mit den Pfeilen wechselt ihr das Ziel, mit Zurück pausiert ihr.\n\nMit ↑ und ↓ geht es vom Dorf ins Kino und weiter zum Bahnhof. Mit ← und → wählt ihr eine Karte. OK öffnet sie. Zurück führt zum vorigen Abschnitt.\n\nMit OK auf dem Countdown seht ihr die Abflugzeit in eurer Zeitzone. Im Kino könnt ihr die Filmplakate ansehen. Die Wiedergabe ist deaktiviert. Die Bimmelbahnfahrt ist auch über das Menü erreichbar. Am Bahnhof öffnet die mittlere Karte die Wichtelkiste. Die Pfeile ändern das Aussehen. Mit OK wechselt ihr zwischen Kategorien, Farben und Varianten. ↑ oder Menü führt zur Kamera. Ein Foto wird erst nach Bestätigung auf dem TV gespeichert.\n\nDie linke Bahnhofskarte öffnet das Weihnachtsmann-Selfie. OK nimmt ein Werkzeug auf und schaltet es danach ein und aus. Die Pfeile bewegen es. Deko setzt ihr mit OK. Zurück legt das Werkzeug ab. Über Menü kommt ihr zum Foto.\n\nAuf der rechten Bahnhofskarte findet ihr „Ollie im Meer“. Mit ← und → blättert ihr. ↓ öffnet die Seitenwahl, ↑ schaltet den Ton um. Im Wasser schaltet OK zwischen Blättern und Wellen um. Menü zeigt die Hilfe.\n\nDer Lautsprecher schaltet den Dorfton ein und aus.")
             .setPositiveButton("Verstanden",null).show()
     }
     private fun credits() {
         val sources=listOf("NOTICE.txt","Google-Santa-Tracker-Web.txt","Google-Santa-Tracker.txt",
             "lobster-OFL.txt","googlesans-OFL.txt","googlesans-TRADEMARKS.md",
-            "libraries.txt","boost-LICENSE.txt","village-sources.json","railroad-sources.json","elfmaker-sources.json","selfie-sources.json")
+            "libraries.txt","boost-LICENSE.txt","village-sources.json","railroad-sources.json","elfmaker-sources.json","selfie-sources.json","storybook-sources.json")
         choices("Quellen und Lizenzen",listOf("Herkunft und Änderungen","Google Santa Tracker Web",
             "Google Santa Tracker Android","Lobster","Google Sans","Google Sans · Marken",
-            "Bibliotheken","Boost-Lizenz","Dorfdateien","Bimmelbahnfahrt","Wichtelkiste","Weihnachtsmann-Selfie")){i->
+            "Bibliotheken","Boost-Lizenz","Dorfdateien","Bimmelbahnfahrt","Wichtelkiste","Weihnachtsmann-Selfie","Ollie im Meer")){i->
             val content=assets.open("legal/"+sources[i]).bufferedReader().use {it.readText()}
             AlertDialog.Builder(this).setTitle(sources[i]).setMessage(content).setPositiveButton("Zurück",null).show()
         }

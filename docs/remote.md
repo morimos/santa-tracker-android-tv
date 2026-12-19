@@ -21,7 +21,7 @@ Start on *Spielen*. The focus outline tells you what OK will open. On a fresh la
 | Back | Dismiss a dialog or move up one section. Back from *Spielen* exits the village. |
 | Home | Return to Android. The village pauses audio and animation in the background. |
 
-The left card opens the salon and the middle card opens the elf editor. The book is a preview.
+The left station card opens the salon, the middle card opens the elf editor and the right card opens the book.
 
 ## Bimmelbahnfahrt (Railroad)
 
@@ -66,3 +66,18 @@ Go down twice from *Spielen*, select the left station card and press OK.
 | OK on *Zurücksetzen* | Right and OK confirm the reset. |
 
 Losing focus pauses the editor and turns the tool off. Sound starts with the village setting and can be changed independently. Drafts are local. Export renders the portrait without controls, camera access or an upload. Web sharing links are unsupported.
+
+## Ollie im Meer (Ollie Under the Sea)
+
+Go down twice from *Spielen*, select the right station card and press OK. Each visit opens the cover.
+
+| Button | Action |
+| --- | --- |
+| Left or Right | Turn a page. Left stops at the cover. Right after *Ende* returns to the cover. |
+| Down | Open page selection. Use Left or Right to choose one of 22 pages, OK to open or Back to cancel. |
+| Up | Toggle music for this visit. The initial setting comes from the village. |
+| OK on the cover, pages 7–19 or the ending | Start water play. Move the ring with the D-pad to make ripples. OK or Back returns to reading. On other pages OK advances the story. |
+| Menu | Show help and the current page number. Press any key to dismiss. |
+| Back while reading | Return to the right station card. |
+
+The story uses all 22 desktop illustrations. Text appears one paragraph at a time. Page 20 introduces the lullaby. Turning back to page 18 restores the first track. Page 19 keeps the previous music. Text wrapping, ripples and transition timing may differ from the browser version.

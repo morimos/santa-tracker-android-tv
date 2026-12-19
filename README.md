@@ -6,7 +6,7 @@ Weihnachtsdorf TV is an independent, unofficial, non-commercial open-source proj
 
 ## Explore the village
 
-The `develop` branch currently contains `0.4.0-dev`. The interface is in German. On first launch, **Spielen** has focus. Use the D-pad to move, **OK** to select and **Back** to return. **Home** remains a system action.
+The `develop` branch currently contains `0.5.1-dev`. The interface is in German. On first launch, **Spielen** has focus. Use the D-pad to move, **OK** to select and **Back** to return. **Home** remains a system action.
 
 | Destination | From Spielen | What you can do |
 | --- | --- | --- |
@@ -15,7 +15,7 @@ The `develop` branch currently contains `0.4.0-dev`. The interface is in German.
 | Bimmelbahnfahrt | OK | Aim with the D-pad and deliver presents in a 60-second train ride. |
 | Weihnachtsmann-Selfie | Down twice, left card | Style the beard, place decorations and save a local portrait. |
 | Wichtelkiste | Down twice, middle card | Dress an elf and optionally save a portrait on the TV. |
-| Station previews | Down twice | Explore the remaining preview cards at the station. |
+| Ollie im Meer | Down twice, right card | Read 22 illustrated pages and make ripples on selected pages. |
 
 Sound is muted on first launch. Press Up, Right and OK from *Spielen* to toggle it. The [remote guide](docs/remote.md) covers every activity and uses the labels shown on the TV.
 

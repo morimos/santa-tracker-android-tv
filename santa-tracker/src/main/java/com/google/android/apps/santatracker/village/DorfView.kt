@@ -475,10 +475,6 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
         if(k==Stop.PENGUIN) {
             label(c,"Pinguin-",0f,h-39f,29f);label(c,"Passwortschutz",0f,h-12f,28f)
         } else label(c,k.label,0f,h-33f,32f,lobster,2*w-17)
-        if(k==Stop.BOOK) {
-            shape(c,RectF(-w+16f,-h+15f,-w+125f,-h+44f),15f,0xb50a3757)
-            label(c,"VORSCHAU",-w+70f,-h+35f,14f,bold)
-        }
         ring(c,k,r,20f)
         c.restore()
     }

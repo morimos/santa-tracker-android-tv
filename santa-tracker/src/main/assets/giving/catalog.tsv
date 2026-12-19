@@ -1,0 +1,39 @@
+guides	khan-academy	libraries-without-borders	code	donors-choose	pratham-books
+pens	red	orange	yellow	light-green	green	light-blue	blue	violet	purple	brown	rainbow	eraser
+colors	#e53935	#fb8c00	#f9ce1d	#7cb342	#388e3c	#039be5	#1976d2	#5e35b1	#8e24aa	#5d4037	rainbow	#fff
+khan-academy	0	26012	960	960
+hover-khan-academy	26012	10668	271	330
+libraries-without-borders	36680	39860	960	960
+hover-libraries-without-borders	76540	12724	271	330
+code	89264	34048	960	960
+hover-code	123312	17952	271	330
+donors-choose	141264	41104	960	960
+hover-donors-choose	182368	18362	271	330
+pratham-books	200730	25812	960	960
+hover-pratham-books	226542	13074	271	330
+red	239616	1652	126	126
+orange	241268	1734	126	126
+yellow	243002	1898	126	126
+light-green	244900	1926	126	126
+green	246826	1904	126	126
+light-blue	248730	1898	126	126
+blue	250628	1782	126	126
+violet	252410	1832	126	126
+purple	254242	1856	126	126
+brown	256098	1708	126	126
+rainbow	257806	2576	126	126
+eraser	260382	686	126	126
+season-of-giving-bg	261068	10724	1600	903
+ornament-hook	271792	3498	189	320
+intro-ornament	275290	69834	950	612
+intro-elf-left	345124	25632	440	304
+intro-elf-right	370756	13498	184	330
+footer-elf	384254	55016	585	491
+download-ornament	439270	18040	696	1000
+tools/header	457310	5504	278	400
+tools/slider-size-bg	462814	1770	310	41
+icons/show-all	464584	1392	70	70
+icons/download	465976	198	70	69
+icons/reset	466174	926	70	70
+icons/prev	467100	154	70	70
+icons/next	467254	142	70	70

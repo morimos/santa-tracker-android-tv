@@ -128,6 +128,7 @@ class VillageActivity : ComponentActivity() {
             Stop.SOUND -> {audio.toggle(); village.syncLabels()}
             Stop.PLAY -> railroad()
             Stop.PICK -> railroad()
+            Stop.ELF -> startActivity(Intent(this,MakerActivity::class.java).putExtra("muted",audio.muted))
             Stop.FAMILY -> guide()
             Stop.TOP -> village.choose(Stop.PLAY)
             in films -> film(stop)
@@ -149,12 +150,12 @@ class VillageActivity : ComponentActivity() {
             .setNegativeButton("Zurück",null).show()
     }
     private fun menu() {
-        choices("Weihnachtsdorf",listOf("Dorfanfang","Weihnachtskino","Wichtelbahnhof · Vorschauen",
+        choices("Weihnachtsdorf",listOf("Dorfanfang","Weihnachtskino","Wichtelbahnhof · Wichtelkiste",
             "Leitfaden für Familien","Techniktests","Quellen und Lizenzen","Bimmelbahnfahrt")) { i->
             when(i) {
                 0->village.choose(Stop.PLAY)
                 1->village.choose(films[model.column])
-                2->village.choose(previews[model.column])
+                2->village.choose(Stop.ELF)
                 3->guide()
                 4->choices("Techniktests",listOf("Gewächshaus · Animationen","3D und Fernbedienung")) {
                     if(it==0)village.enterLab() else startActivity(Intent(this,GraphicsActivity::class.java))
@@ -166,7 +167,6 @@ class VillageActivity : ComponentActivity() {
     }
     private fun showPreview(stop:Stop) {
         val description=when(stop) {
-            Stop.ELF -> "In der Wichtelkiste lässt sich ein eigener Wichtel gestalten."
             Stop.SELFIE -> "Beim Weihnachtsmann-Selfie geht es um Bärte und Frisuren."
             else -> "Ollie im Meer ist ein illustriertes Bilderbuch."
         }
@@ -177,16 +177,16 @@ class VillageActivity : ComponentActivity() {
     }
     private fun guide() {
         AlertDialog.Builder(this).setTitle("Leitfaden für Familien")
-            .setMessage("Mit „Bimmelbahnfahrt“ startet ihr die Fahrt. OK wirft zum nächsten Wichtel ohne Geschenk. Mit den Pfeilen wechselt ihr das Ziel, mit Zurück pausiert ihr.\n\nMit ↑ und ↓ geht es vom Dorf ins Kino und weiter zum Bahnhof. Mit ← und → wählt ihr eine Karte. OK öffnet sie. Zurück führt zum vorigen Abschnitt.\n\nMit OK auf dem Countdown seht ihr die Abflugzeit in eurer Zeitzone. Im Kino könnt ihr die Filmplakate ansehen. Die Wiedergabe ist deaktiviert. Die Bimmelbahnfahrt ist auch über das Menü erreichbar. Am Bahnhof warten drei Vorschauen.\n\nDer Lautsprecher schaltet den Dorfton ein und aus.")
+            .setMessage("Mit „Bimmelbahnfahrt“ startet ihr die Fahrt. OK wirft zum nächsten Wichtel ohne Geschenk. Mit den Pfeilen wechselt ihr das Ziel, mit Zurück pausiert ihr.\n\nMit ↑ und ↓ geht es vom Dorf ins Kino und weiter zum Bahnhof. Mit ← und → wählt ihr eine Karte. OK öffnet sie. Zurück führt zum vorigen Abschnitt.\n\nMit OK auf dem Countdown seht ihr die Abflugzeit in eurer Zeitzone. Im Kino könnt ihr die Filmplakate ansehen. Die Wiedergabe ist deaktiviert. Die Bimmelbahnfahrt ist auch über das Menü erreichbar. Am Bahnhof öffnet die mittlere Karte die Wichtelkiste. Die Pfeile ändern das Aussehen. Mit OK wechselt ihr zwischen Kategorien, Farben und Varianten. ↑ oder Menü führt zur Kamera. Ein Foto wird erst nach Bestätigung auf dem TV gespeichert.\n\nDer Lautsprecher schaltet den Dorfton ein und aus.")
             .setPositiveButton("Verstanden",null).show()
     }
     private fun credits() {
         val sources=listOf("NOTICE.txt","Google-Santa-Tracker-Web.txt","Google-Santa-Tracker.txt",
             "lobster-OFL.txt","googlesans-OFL.txt","googlesans-TRADEMARKS.md",
-            "libraries.txt","boost-LICENSE.txt","village-sources.json","railroad-sources.json")
+            "libraries.txt","boost-LICENSE.txt","village-sources.json","railroad-sources.json","elfmaker-sources.json")
         choices("Quellen und Lizenzen",listOf("Herkunft und Änderungen","Google Santa Tracker Web",
             "Google Santa Tracker Android","Lobster","Google Sans","Google Sans · Marken",
-            "Bibliotheken","Boost-Lizenz","Dorfdateien","Bimmelbahnfahrt")){i->
+            "Bibliotheken","Boost-Lizenz","Dorfdateien","Bimmelbahnfahrt","Wichtelkiste")){i->
             val content=assets.open("legal/"+sources[i]).bufferedReader().use {it.readText()}
             AlertDialog.Builder(this).setTitle(sources[i]).setMessage(content).setPositiveButton("Zurück",null).show()
         }

@@ -35,6 +35,7 @@ export NODE_PATH="$TOOLS/node_modules"
 "$TOOLS/node_modules/.bin/playwright" install chromium
 node tools/import-village.cjs "$WEB"
 node tools/import-railroad.cjs "$WEB"
+node tools/import-elfmaker.cjs "$WEB"
 python3 tools/verify-sources.py --web "$WEB"
 git diff --stat
 ```
@@ -45,12 +46,17 @@ git diff --stat
 | --- | --- |
 | [Village](../tools/import-village.cjs) | Rasterizes SVG and SCSS layers, extracts motion tracks, copies audio and social preview PNGs, and composes the TV banner. The two font files are local inputs. |
 | [Bimmelbahnfahrt](../tools/import-railroad.cjs) | Converts the workshop, camera tracks, target visibility and gift geometry to a binary scene. Copies sprite and sound files and rasterizes overlay artwork. |
+| [Wichtelkiste](../tools/import-elfmaker.cjs) | Builds the sprite catalog, lossless layer archive, background files and sounds. It verifies the hashes of two local JavaScript templates before evaluating them. |
 
 ### Poster provenance
 
 Use the three files named `likealight.png`, `yulelog.png` and `penguinproof.png` from `prod/images/og`. These originals contain the artwork without an embedded player control. Keep the filenames under `assets/dorf`. Android draws the indicator separately. The importer records the village card definitions and the calendar reference for provenance without running the Web application.
 
 The village importer checks the Git revision when present and verifies the recorded Web input digests before writing. A source archive works even if extracted inside another Git project. Keep the copy outside the checkout when practical.
+
+### Checking an Elf Maker re-import
+
+The importer encodes color variants concurrently. Finished layers may arrive in a different order. This can change the bytes in `layers.bin`, offsets in `catalog.json` and the corresponding output hashes. Compare the entries by **layer key**. For each catalog entry `[offset, length, x, y, scale]`, compare the byte slice at that offset of the stated length and the three placement values. Also compare the rest of the catalog. Keep the original three files together if the only change is ordering.
 
 ## Reviewing changes
 

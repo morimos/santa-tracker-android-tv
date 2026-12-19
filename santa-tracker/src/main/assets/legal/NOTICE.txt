@@ -1,4 +1,4 @@
-Weihnachtsdorf TV · Test 0.2.0-dev
+Weihnachtsdorf TV · Test 0.3.0-dev
 Unabhängiges Open-Source-Projekt ohne kommerzielles Ziel.
 Kein offizielles Angebot von Google. Android is a trademark of Google LLC.
 Google, Google Sans und Android TV sind Marken von Google LLC.
@@ -37,6 +37,13 @@ Geschenk wurden für OpenGL ES umgewandelt und die Bewegungen abgetastet.
 Wichtel und Töne sind unverändert, Spielende und Pause wurden gerastert.
 Zielwahl, Fokus, Bedienhinweise und 16:9-Darstellung für TV angepasst.
 Dateien und Prüfsummen stehen in railroad-sources.json.
+
+Wichtelkiste · Google Santa Tracker Web, © 2020 Google LLC.
+static/scenes/elfmaker und static/audio. SVG-Teile, Menüicons und Varianten
+aus den Originalvorlagen wurden für Android als getrennte Ebenen gerastert.
+Hintergründe und Tondateien wurden unverändert übernommen. Bewegungsabläufe,
+Farbwahl und Fotovorschau wurden auf Canvas und die Fernbedienung übertragen.
+Dateien und Prüfsummen stehen in elfmaker-sources.json.
 
 Google Sans und Lobster unter SIL Open Font License 1.1.
 Unveränderte Originaldateien aus https://github.com/google/fonts/tree/main/ofl

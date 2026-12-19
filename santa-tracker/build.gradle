@@ -12,8 +12,8 @@ android {
         applicationId 'io.github.morimos.santatrackertv'
         minSdk 30
         targetSdk 34
-        versionCode 4
-        versionName '0.2.0-dev'
+        versionCode 5
+        versionName '0.3.0-dev'
         resourceConfigurations += ['de', 'en']
     }
     buildTypes {

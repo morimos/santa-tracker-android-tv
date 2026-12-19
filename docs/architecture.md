@@ -1,0 +1,73 @@
+# Architecture and remote navigation
+
+[Project overview](../README.md) · [Kotlin sources](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village) · [Remote controls](remote.md) · [Artwork and sound](assets.md)
+
+## Runtime boundary
+
+The Gradle settings include one application module, [`:santa-tracker`](../santa-tracker/build.gradle). The source namespace, `com.google.android.apps.santatracker`, follows the original Android project. It determines the package for generated resources and the fully qualified activity names. Android uses the application ID to identify an installation and its data. The installable ID is `io.github.morimos.santatrackertv`, with a `.debug` suffix for local debug builds. The [manifest](../santa-tracker/src/main/AndroidManifest.xml) targets Leanback devices, makes touch optional and exposes `VillageActivity` as the launcher. Android owns Home. Other activities are internal.
+
+All game logic, rendering and input handling run in the Android process. Artwork and audio ship in the module. Optional Node scripts run on a developer machine during asset preparation. A standard build uses a JDK, the Gradle wrapper and the Android SDK.
+
+```mermaid
+flowchart TD
+    Remote["D-pad / OK / Back"] --> Entry["VillageActivity"]
+    Entry --> State["VillageModel · focus, page, column"]
+    State --> View["DorfView · controls, scroll, Canvas"]
+    Art["DorfArt · bundled layers"] --> View
+    Clock["VillageCountdown · UTC schedule"] --> View
+    Entry --> Audio["DorfAudio"]
+    Entry --> Posters["Local poster dialog"]
+    Entry --> Station["Station cards"]
+    Entry --> Tools["Diagnostics"]
+
+```
+
+## How input reaches a scene
+
+1. [VillageActivity](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/VillageActivity.kt) translates D-pad directions to `Way` values. Holding a direction repeats at a reduced rate. OK, Enter and the primary gamepad button activate the selection once per press. The menu is also reachable through the visible menu button.
+2. [VillageModel](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/VillageModel.kt) owns the navigation graph. `move` computes the next `Stop`. `select` updates focus, page and the remembered column. The header has its own row, so entering it does not erase the previous page. `back` supplies the next focus target or returns `null` to exit.
+3. [DorfView](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/DorfView.kt) places transparent Android buttons over the illustrated controls. The buttons carry accessibility descriptions. `choose` focuses the destination **before** hiding the previous row. Reversing this order can send Android focus to an unrelated control. `position` keeps visibility, accessibility, input and scrolling aligned.
+4. `activate` opens a dialog or starts an internal activity. A dialog leaves the selected card in place. A returning activity reveals the same village instance when possible. The village restores the page, column and `Stop` name from the saved instance state on recreation.
+
+**Example.** From the initial Play button press Down to select the middle poster. Move Right and then Down to reach the right station card. Back from that row selects the right poster. Another Back returns to Play. This path is covered in [VillageModelTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/VillageModelTest.kt).
+
+Keep the three posters and three station entries in matching column order. The graph uses the order of `Way` values to index its directional choices. Adding a fourth column requires updating the model, geometry, animation indices and tests together.
+
+## Drawing and lifetime
+
+- The activity centers a 16∶9 village viewport. `VW` and `VH` define its 1600 × 900 logical coordinates. A single scale maps artwork and focusable controls to physical pixels. Scene cards use the camera translation, while the top controls remain fixed.
+- [DorfArt](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/DorfArt.kt) caches bitmaps and evaluates the imported motion tracks. The village prepares the entrance before the lower sections. Lottie supplies selected animations. Keep disk reads and decoding off the drawing path. Reuse buffers for expensive layers.
+- The village updates animations using elapsed uptime. It stops posting frames and silences sound on loss of foreground or window focus. [DorfAudio](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/DorfAudio.kt) remembers the local mute choice. The app starts muted and never changes the TV's system volume.
+- [VillageCountdown](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/VillageCountdown.kt) is a pure calculation from an `Instant`. Departure is 24 December, 10:00 UTC. The greeting changes at departure and after 25 hours. A new UTC year selects a new departure. The dialog formats the instant using the device's time zone. Clock callbacks start in `onStart` and are removed in `onStop`. Test this with fixed instants instead of changing the clock on a physical TV.
+
+## Scene implementation
+
+### Cinema
+
+`DorfArt` preloads three local PNG posters. The TV layer draws a white triangle inside a dark circle. OK opens an explanation in the same activity. There is no playback service, remote configuration switch, hidden URL or player dependency. Keep the posters independent of any later decision on film rights. A new dependency can add permissions via manifest merging. Verify the built manifest as well as the source manifest.
+
+### Diagnostics
+
+`Techniktests` includes a greenhouse scene and an isolated 3D test. The greenhouse lazily loads its Lottie compositions and lets the remote step the camera. The 3D test reports input-to-render-start latency. It cannot measure wireless remote latency or the display panel's response time.
+
+## Extending the village
+
+- Add each new selectable target to the graph and define both its entry and exit paths. For a vertically stacked section, update the camera offsets, section drawing and visibility rules. Avoid relying on touch events or automatic focus search.
+- Keep scene state and key decisions in a model that can be unit tested without a device. Connect the activity to its renderer, sound, pause behavior and Back handling. Register the activity as internal.
+- Store imported resources with a source revision, hashes, credits and a description of adjustments. Update the remote guide, menu labels, credits and tests. See [asset maintenance](assets.md).
+- Walk every edge of the new focus graph on a TV emulator. Test key repeats, returning from a dialog, backgrounding with Home, resuming, muted startup and loss of connectivity. Check for duplicate audio, stale selections and callbacks that outlive their activity.
+
+## Preparing a new season
+
+Keep the calendar independent of rendering and focus. To review a change before December, use these steps.
+
+1. Compare the upstream departure instant, duration and year boundary with the current values in [VillageCountdown](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/VillageCountdown.kt). If they change, update the local calculation and the [boundary tests](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/VillageCountdownTest.kt) together.
+2. Test fixed instants just before and at departure, at the end of the journey and on either side of the UTC year change. Check the displayed departure in multiple time zones and confirm the clock refreshes after resuming the app. Keep the device clock untouched.
+3. Review any new artwork, text and sounds against their pinned sources. Regenerate the relevant files and update the [manifests and credits](assets.md). Retest all affected remote paths and verify the merged application permissions.
+4. Update the seasonal description and current limitations in the [README](../README.md). Keep planned changes separate from the behavior available in this checkout.
+
+## Future journey
+
+The current app has no tracker module or route client. Use the [original Google Android tracker at the shared base](https://github.com/google/santa-tracker-android/tree/ee84db8e0f58f5777bb10e4d576c73f9cbcba5c9/tracker) as the sole starting point for the native journey. It can be inspected locally with `git ls-tree -r ee84db8e -- tracker`.
+
+The intended behavior is to open the village before departure, switch to the tracker as the trip begins and offer a deliberate way back to the village during the trip. A clock refresh must respect that choice. On landing return to the village. Review service access, map licensing, offline behavior and data handling before integrating the module.

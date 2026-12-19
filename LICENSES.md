@@ -1,0 +1,51 @@
+# Licenses, attribution and changes
+
+Weihnachtsdorf TV is an independent, unofficial, non-commercial open-source project. Google does not publish, sponsor or endorse it. The project goal does not change any license terms. The [original Android license](LICENSE) is preserved. The app includes [license texts and source manifests](santa-tracker/src/main/assets/legal) and a [German summary of modifications](santa-tracker/src/main/assets/legal/NOTICE.txt) under *Quellen und Lizenzen*.
+
+## Upstream projects
+
+| Source | Use in this project | Copyright and terms |
+| --- | --- | --- |
+| [Google Santa Tracker Android, ee84db8](https://github.com/google/santa-tracker-android/tree/ee84db8e0f58f5777bb10e4d576c73f9cbcba5c9) | Modernized the `santa-tracker` module, build and manifest for Android TV. The native village is the entry point. | © 2019 Google LLC. [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). |
+| [Google Santa Tracker Web, 2b5ecb5](https://github.com/google/santa-tracker-web/tree/2b5ecb5a7d11615a5bfcb6decbcccc38d9e98bc5) | Adapted the village and its activities for TV. Implemented the schedule from `static/scenes/modvil/elements/maputils.js` as a local calendar. | © Google LLC. [Web license](santa-tracker/src/main/assets/legal/Google-Santa-Tracker-Web.txt). |
+
+## Artwork, sound and activities
+
+The [upstream web license](santa-tracker/src/main/assets/legal/Google-Santa-Tracker-Web.txt) covers images and audio under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It covers other files, including code, text, animation data and 3D models, under Apache 2.0 unless separate terms apply. The linked manifests record source paths and SHA-256 digests.
+
+| Area | Credit and changes | Manifest |
+| --- | --- | --- |
+| Village and cinema | © 2020 Google LLC. Rasterized, grouped and cropped layers for Canvas. Adapted motion, sound and cards to the remote. Combined village layers with a new title for the TV banner. | [Village](santa-tracker/src/main/assets/legal/village-sources.json) |
+
+### Posters and calendar
+
+The three unmodified poster images (`likealight.png`, `yulelog.png` and `penguinproof.png`) are © Google LLC, CC BY 4.0, from [prod/images/og](https://github.com/google/santa-tracker-web/tree/2b5ecb5a7d11615a5bfcb6decbcccc38d9e98bc5/prod/images/og). The TV view draws its own controls, labels and focus frames. The ordering follows the [original village cards](https://github.com/google/santa-tracker-web/blob/2b5ecb5a7d11615a5bfcb6decbcccc38d9e98bc5/static/scenes/modvil/index.html#L434-L436). The season follows [maputils.js](https://github.com/google/santa-tracker-web/blob/2b5ecb5a7d11615a5bfcb6decbcccc38d9e98bc5/static/scenes/modvil/elements/maputils.js#L36-L68). The [village manifest](santa-tracker/src/main/assets/legal/village-sources.json) records these inputs.
+
+The poster credits apply only to the images. Rights to play the films and use external streaming infrastructure remain unresolved. The app includes no movies, playback endpoints or streaming client.
+
+## Fonts
+
+Both fonts are unmodified. The SIL Open Font License 1.1 and original notices accompany the app.
+
+- [Google Sans](https://github.com/google/fonts/tree/main/ofl/googlesans) © 2025 The Google Sans Project Authors. See the [OFL](santa-tracker/src/main/assets/legal/googlesans-OFL.txt) and [trademark notice](santa-tracker/src/main/assets/legal/googlesans-TRADEMARKS.md).
+- [Lobster](https://github.com/google/fonts/tree/main/ofl/lobster) © 2010 The Lobster Project Authors. “Lobster” is a Reserved Font Name. See the [OFL](santa-tracker/src/main/assets/legal/lobster-OFL.txt).
+
+## Libraries and build tools
+
+The [library inventory](santa-tracker/src/main/assets/legal/libraries.txt) lists the resolved components and versions. Their Maven metadata declares Apache 2.0. The [full text](santa-tracker/src/main/assets/legal/Google-Santa-Tracker.txt) is bundled with the app.
+
+- [AndroidX](https://android.googlesource.com/platform/frameworks/support/) by the Android Open Source Project. [Kotlin](https://github.com/JetBrains/kotlin), [kotlinx.coroutines](https://github.com/Kotlin/kotlinx.coroutines) and [Java annotations](https://github.com/JetBrains/java-annotations) by JetBrains and contributors.
+- [Guava](https://github.com/google/guava) and related components by Google and contributors.
+- [Lottie Android 6.4.1](https://github.com/airbnb/lottie-android) by Airbnb and [Okio 1.17.6](https://github.com/square/okio/tree/okio-parent-1.17.6) by Square and contributors.
+
+Kotlin's `MathJVM.kt` includes functions derived from work by Eric Ford and Hubert Holin, © 2001, under the [Boost Software License 1.0](santa-tracker/src/main/assets/legal/boost-LICENSE.txt). See the [Kotlin third-party inventory](https://github.com/JetBrains/kotlin/blob/v1.9.24/license/README.md).
+
+The Gradle 8.7 wrapper downloads a distribution with a pinned checksum. The [Gradle license](gradle/wrapper/LICENSE) and [notice](gradle/wrapper/NOTICE) cover that distribution. Gradle and the test tools stay outside the app. The optional [importers](tools) use separately installed tools. Their dependencies and the entire web checkout are external to this tree.
+
+## Project contributions and trademarks
+
+© 2026 Weihnachtsdorf TV contributors. Original Kotlin, tooling, tests and documentation are under [Apache 2.0](LICENSE). The project-authored [tree icon](santa-tracker/src/main/res/drawable/app_icon.xml) and image elements of the [TV banner](santa-tracker/src/main/res/drawable-xhdpi/tv_banner.png) use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The banner combines adapted Google artwork with a new title. Rights in the originals remain with their owners.
+
+Android is a trademark of Google LLC. Google, Google Sans and Android TV are trademarks of Google LLC. The upstream project names, German village heading and historical Java namespace identify the source material and platform. No endorsement or general trademark license is implied.
+
+When redistributing material, keep the applicable licenses, disclaimers, copyright, source and trademark notices, and identify modifications. See [NOTICE](NOTICE) and the [asset guide](docs/assets.md).

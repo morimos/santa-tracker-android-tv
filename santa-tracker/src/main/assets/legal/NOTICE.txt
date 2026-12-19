@@ -1,0 +1,52 @@
+Weihnachtsdorf TV · Test 0.1.1-dev
+Unabhängiges Open-Source-Projekt ohne kommerzielles Ziel.
+Kein offizielles Angebot von Google. Android is a trademark of Google LLC.
+Google, Google Sans und Android TV sind Marken von Google LLC.
+Markennamen dienen zur Angabe von Herkunft und Plattform.
+
+© 2026 Weihnachtsdorf TV contributors. Eigener Code, Dokumentation und
+Entwicklungswerkzeuge unter Apache 2.0. Eigene Weihnachtsbaum-Grafik
+und die Bildanteile des neu beschrifteten TV-Banners unter CC BY 4.0.
+Die Hinweise zu den Vorlagen, Lizenztexte und Haftungsausschlüsse gelten
+weiter. Bei Weitergabe die einschlägigen Hinweise beibehalten.
+
+Kino · Filmplakate von Google LLC unter CC BY 4.0
+prod/images/og/likealight.png, yulelog.png und penguinproof.png.
+Unveränderte Bilddateien mit eigenen Beschriftungen und Bedienelementen
+bei der Anzeige. Zuordnung aus static/scenes/modvil/index.html.
+Die Wiedergaberechte der Filme sind ungeklärt. Dieses Projekt enthält
+keine Filme und ruft sie nicht ab. Es zeigt nur die Plakate.
+
+Google Santa Tracker Web, © 2020 Google LLC. Bilder und Ton unter CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+https://github.com/google/santa-tracker-web/tree/2b5ecb5a7d11615a5bfcb6decbcccc38d9e98bc5
+Modvil-Vektorgrafiken wurden für die TV-Anzeige gerastert, gruppiert,
+beschnitten und skaliert. Das TV-Banner nutzt diese Ebenen mit neuem Text.
+Die MP3-Ausschnitte und Vorschauillustrationen stammen aus static/audio
+und static/img. Bewegungspfade wurden aus den SCSS-Stilen übertragen.
+Animationsdaten, Texte, Abläufe und Zuordnungen wurden für Android angepasst.
+Weitere Dateien unter Apache 2.0 gemäß Google-Santa-Tracker-Web.txt.
+Originale und Prüfsummen stehen in village-sources.json.
+
+Google Sans und Lobster unter SIL Open Font License 1.1.
+Unveränderte Originaldateien aus https://github.com/google/fonts/tree/main/ofl
+Siehe googlesans-OFL.txt und lobster-OFL.txt.
+Lottie Android © Airbnb und Mitwirkende. Apache 2.0.
+https://github.com/airbnb/lottie-android
+Versionen und Quellen siehe libraries.txt. Kotlin enthält mathematische
+Funktionen nach Eric Ford und Hubert Holin, © 2001, Boost Software
+License 1.0. Der vollständige Text liegt in boost-LICENSE.txt.
+
+Google Santa Tracker Android · Copyright 2019 Google LLC · Apache 2.0
+https://github.com/google/santa-tracker-android/tree/ee84db8e0f58f5777bb10e4d576c73f9cbcba5c9
+Build, Manifest und TV-Einstieg für eine eigenständige Dorf-App angepasst.
+Lizenztext in Google-Santa-Tracker.txt. Der lokale Kalender nutzt Abflugzeit
+und Dauer aus static/scenes/modvil/elements/maputils.js, © 2020 Google LLC.
+
+AndroidX © Android Open Source Project. Kotlin, kotlinx.coroutines und
+Java-Annotationen © JetBrains und Mitwirkende. Guava-Komponenten © Google
+und Mitwirkende. Okio 1.17.6 © Square, Inc. und Mitwirkende.
+Apache 2.0 · https://www.apache.org/licenses/LICENSE-2.0
+https://github.com/google/guava · https://github.com/square/okio
+Google Sans © 2025 The Google Sans Project Authors. Siehe googlesans-TRADEMARKS.md.
+Lobster © 2010 The Lobster Project Authors. Reserved Font Name "Lobster".

@@ -1,0 +1,190 @@
+/* Licensed under Apache-2.0.
+ * Native TV adaptation of Google Santa Tracker Web, Copyright 2020 Google LLC.
+ * Original sources, modifications and credits are listed in assets/legal. */
+package com.google.android.apps.santatracker.village
+
+import android.app.AlertDialog
+import android.content.Intent
+import android.graphics.Color
+import android.os.Bundle
+import android.view.Gravity
+import android.view.KeyEvent
+import android.widget.FrameLayout
+import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
+import java.time.Instant
+import java.time.ZoneId
+
+class VillageActivity : ComponentActivity() {
+    private lateinit var village:DorfView
+    private lateinit var audio:DorfAudio
+    private val model=VillageModel()
+    private var foreground=false
+    private val clockTick = object : Runnable {
+        override fun run() {
+            val now = Instant.now()
+            village.showCountdown(VillageCountdown.at(now))
+            village.postDelayed(this, 1_000L - Math.floorMod(now.toEpochMilli(), 1_000L))
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        clockTick.run()
+    }
+
+    override fun onStop() {
+        village.removeCallbacks(clockTick)
+        super.onStop()
+    }
+
+    private fun showDeparture() {
+        val clock = VillageCountdown.at(Instant.now())
+        val date = clock.departureDate(ZoneId.systemDefault())
+        val message = if (clock.greeting == null) {
+            "Der Weihnachtsmann startet am $date."
+        } else {
+            "Der Weihnachtsmann ist am $date gestartet."
+        }
+        AlertDialog.Builder(this).setTitle(clock.greeting ?: "Bis zum Abflug")
+            .setMessage(message).setPositiveButton("Zurück", null).show()
+    }
+
+    override fun onCreate(savedInstanceState:Bundle?) {
+        super.onCreate(savedInstanceState)
+        savedInstanceState?.let {
+            model.column=it.getInt("column",1)
+            model.page=it.getInt("page")
+            model.select(Stop.valueOf(it.getString("focus") ?: "PLAY"))
+        }
+        audio=DorfAudio(this)
+        village=DorfView(this,model,audio,::activate)
+        val stage=FrameLayout(this)
+        stage.setBackgroundColor(Color.BLACK)
+        val area=windowManager.currentWindowMetrics.bounds
+        val w=minOf(area.width(),area.height()*VW/VH)
+        stage.addView(village, FrameLayout.LayoutParams(w,w*VH/VW,Gravity.CENTER))
+        setContentView(stage)
+        village.choose(model.focus,false)
+        onBackPressedDispatcher.addCallback(this,object:OnBackPressedCallback(true){
+            override fun handleOnBackPressed() {
+                if(village.lab) village.exitLab()
+                else model.back()?.let { village.choose(it) } ?: finish()
+            }
+        })
+    }
+
+    override fun onSaveInstanceState(outState:Bundle) {
+        outState.putString("focus",model.focus.name)
+        outState.putInt("page",model.page)
+        outState.putInt("column",model.column)
+        super.onSaveInstanceState(outState)
+    }
+    override fun onResume() {super.onResume();foreground=true;refresh()}
+    override fun onPause() {foreground=false;refresh();super.onPause()}
+    override fun onDestroy() {audio.close();super.onDestroy()}
+    override fun onWindowFocusChanged(hasFocus:Boolean) {super.onWindowFocusChanged(hasFocus);refresh()}
+    private fun refresh() {
+        if(!::village.isInitialized)return
+        val show=foreground && hasWindowFocus()
+        village.playing(show)
+        audio.visible(show)
+    }
+    override fun onKeyDown(code:Int,event:KeyEvent):Boolean {
+        val way=when(code) {
+            KeyEvent.KEYCODE_DPAD_LEFT -> Way.LEFT
+            KeyEvent.KEYCODE_DPAD_RIGHT -> Way.RIGHT
+            KeyEvent.KEYCODE_DPAD_UP -> Way.UP
+            KeyEvent.KEYCODE_DPAD_DOWN -> Way.DOWN
+            else -> null
+        }
+        if (way!=null) {
+            if(village.lab) {
+                village.labStep(if(way==Way.UP||way==Way.LEFT) -.08f else .08f)
+            } else if(event.repeatCount==0 || event.repeatCount%4==0) {
+                val k=model.move(way)
+                if(k!=model.focus) {audio.click();village.choose(k)}
+            }
+            return true
+        }
+        if(code==KeyEvent.KEYCODE_MENU || code==KeyEvent.KEYCODE_BUTTON_START) {
+            if(event.repeatCount==0 && !village.lab)menu()
+            return true
+        }
+        if(code in listOf(KeyEvent.KEYCODE_BUTTON_A,KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
+                KeyEvent.KEYCODE_DPAD_CENTER,KeyEvent.KEYCODE_ENTER,KeyEvent.KEYCODE_NUMPAD_ENTER)){
+            if(event.repeatCount==0) {
+                if(village.lab)village.labRun() else activate(model.focus)
+            }
+            return true
+        }
+        return super.onKeyDown(code,event)
+    }
+    private fun activate(stop:Stop) {
+        audio.click()
+        when(stop) {
+            Stop.MENU -> menu()
+            Stop.CLOCK -> showDeparture()
+            Stop.SOUND -> {audio.toggle(); village.syncLabels()}
+            Stop.PLAY -> village.choose(village.pick)
+            Stop.PICK -> film(village.pick)
+            Stop.FAMILY -> guide()
+            Stop.TOP -> village.choose(Stop.PLAY)
+            in films -> film(stop)
+            else -> showPreview(stop)
+        }
+    }
+    private fun film(k: Stop) {
+        AlertDialog.Builder(this)
+            .setTitle(k.label)
+            .setMessage("Hier seht ihr das Filmplakat. Die Wiedergabe ist derzeit deaktiviert.")
+            .setPositiveButton("Zurück zum Kino", null)
+            .show()
+    }
+    private fun choices(title:String,items:List<String>,action:(Int)->Unit) {
+        AlertDialog.Builder(this).setTitle(title).setItems(items.toTypedArray()){_,pos->action(pos)}
+            .setNegativeButton("Zurück",null).show()
+    }
+    private fun menu() {
+        choices("Weihnachtsdorf",listOf("Dorfanfang","Weihnachtskino","Wichtelbahnhof · Vorschauen",
+            "Leitfaden für Familien","Techniktests","Quellen und Lizenzen")) { i->
+            when(i) {
+                0->village.choose(Stop.PLAY)
+                1->village.choose(films[model.column])
+                2->village.choose(previews[model.column])
+                3->guide()
+                4->choices("Techniktests",listOf("Gewächshaus · Animationen","3D und Fernbedienung")) {
+                    if(it==0)village.enterLab() else startActivity(Intent(this,GraphicsActivity::class.java))
+                }
+                5->credits()
+            }
+        }
+    }
+    private fun showPreview(stop:Stop) {
+        val description=when(stop) {
+            Stop.ELF -> "In der Wichtelkiste lässt sich ein eigener Wichtel gestalten."
+            Stop.SELFIE -> "Beim Weihnachtsmann-Selfie geht es um Bärte und Frisuren."
+            else -> "Ollie im Meer ist ein illustriertes Bilderbuch."
+        }
+        AlertDialog.Builder(this).setTitle(stop.label+" · Vorschau")
+            .setMessage(description+"\n\nIn dieser Testfassung ist die Vorschaukarte enthalten. Die Aktivität selbst kommt später.")
+            .setPositiveButton("Zurück zum Bahnhof",null)
+            .setNegativeButton("Zum Kino"){_,_->village.choose(films[model.column])}.show()
+    }
+    private fun guide() {
+        AlertDialog.Builder(this).setTitle("Leitfaden für Familien")
+            .setMessage("Mit ↑ und ↓ geht es vom Dorf ins Kino und weiter zum Bahnhof. Mit ← und → wählt ihr eine Karte. OK öffnet sie. Zurück führt zum vorigen Abschnitt.\n\nMit OK auf dem Countdown seht ihr die Abflugzeit in eurer Zeitzone. Im Kino könnt ihr die Filmplakate ansehen. Die Wiedergabe ist deaktiviert. Am Bahnhof warten drei Vorschauen.\n\nDer Lautsprecher schaltet den Dorfton ein und aus.")
+            .setPositiveButton("Verstanden",null).show()
+    }
+    private fun credits() {
+        val sources=listOf("NOTICE.txt","Google-Santa-Tracker-Web.txt","Google-Santa-Tracker.txt",
+            "lobster-OFL.txt","googlesans-OFL.txt","googlesans-TRADEMARKS.md",
+            "libraries.txt","boost-LICENSE.txt","village-sources.json")
+        choices("Quellen und Lizenzen",listOf("Herkunft und Änderungen","Google Santa Tracker Web",
+            "Google Santa Tracker Android","Lobster","Google Sans","Google Sans · Marken",
+            "Bibliotheken","Boost-Lizenz","Dateiverzeichnis")){i->
+            val content=assets.open("legal/"+sources[i]).bufferedReader().use {it.readText()}
+            AlertDialog.Builder(this).setTitle(sources[i]).setMessage(content).setPositiveButton("Zurück",null).show()
+        }
+    }
+}

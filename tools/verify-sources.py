@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+# Copyright 2026 Weihnachtsdorf TV contributors. SPDX-License-Identifier: Apache-2.0
+"""Check bundled resources and optionally compare the original Web checkout, offline."""
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import xml.etree.ElementTree as ET
+
+
+ROOT = Path(__file__).resolve().parents[1]
+MAIN = ROOT / "santa-tracker/src/main"
+LEGAL = MAIN / "assets/legal"
+WEB_REV = "2b5ecb5a7d11615a5bfcb6decbcccc38d9e98bc5"
+
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit(message)
+
+
+def verify_file(root, name, expected):
+    path = (root / name).resolve()
+    require(root in path.parents and path.is_file(), f"Missing or invalid path: {name}")
+    require(hashlib.sha256(path.read_bytes()).hexdigest() == expected, f"Hash mismatch: {name}")
+
+
+def merge(group, entries):
+    for name, digest in entries.items():
+        require(group.setdefault(name, digest) == digest, f"Conflicting hashes for {name}")
+
+
+def verify(web):
+    android = "{http://schemas.android.com/apk/res/android}"
+    manifest = ET.parse(MAIN / "AndroidManifest.xml")
+    for item in manifest.getroot():
+        if item.tag.startswith("uses-permission"):
+            name = item.get(android + "name")
+            require(name not in {"android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE"},
+                    f"Unexpected network permission: {name}")
+
+    sources, outputs = {}, {}
+    for file in sorted(LEGAL.glob("*-sources.json")):
+        data = json.loads(file.read_text(encoding="utf-8"))
+        require(data.get("web", data.get("rev")) == WEB_REV, f"Unexpected source revision in {file.name}")
+        # The village importer predates the shorter field names used by the activity importers.
+        merge(sources, data.get("sha256") or data["sourceSHA256"])
+        merge(outputs, data.get("generated") or data["androidSHA256"])
+
+    for title in ("likealight", "yulelog", "penguinproof"):
+        original = f"prod/images/og/{title}.png"
+        require(original in sources and outputs.get(f"assets/dorf/{title}.png") == sources[original],
+                f"Expected an unchanged poster for {title}")
+
+    for folder in ("assets", "res/raw", "res/font", "res/drawable-xhdpi"):
+        for file in (MAIN / folder).rglob("*"):
+            if file.is_file() and LEGAL not in file.parents and not file.name.startswith("."):
+                relative = file.relative_to(MAIN).as_posix()
+                require(relative in outputs, f"Missing provenance for {relative}")
+
+    for name, digest in outputs.items():
+        verify_file(MAIN, name, digest)
+    print(f"Verified {len(outputs)} bundled files and the offline manifest.")
+
+    require((ROOT / "LICENSE").read_bytes() == (LEGAL / "Google-Santa-Tracker.txt").read_bytes(),
+            "Bundled Android license differs from the original.")
+    if web is not None:
+        web = web.resolve()
+        for name, digest in sources.items():
+            verify_file(web, name, digest)
+        require((web / "LICENSE").read_bytes() == (LEGAL / "Google-Santa-Tracker-Web.txt").read_bytes(),
+                "Bundled Web license differs from the original.")
+        print(f"Verified {len(sources)} Web inputs at {WEB_REV[:12]}.")
+    else:
+        print("Web inputs were not compared. Supply --web PATH to include them.")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--web", type=Path, help="Local Google Santa Tracker Web tree at " + WEB_REV)
+    verify(parser.parse_args().web)

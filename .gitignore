@@ -1,37 +1,129 @@
-# built application files
-*.apk
-*.ap_
-
-# files for the dex VM
-*.dex
-
-# Java class files
-*.class
-
-# generated files
-bin/
-build/
-gen/
-out/
-
-# Local configuration file (sdk path, etc)
-local.properties
-
-# Eclipse project files
-.classpath
-.project
-
-# Windows thumbnail db
-.DS_Store
-
-# Idea project fileS
+# Android Studio, local Gradle caches and build products
+.gradle/
+.idea/
+.kotlin/
 *.iml
 *.ipr
 *.iws
-.idea/
+local.properties
+local.*.properties
+build/
+out/
+outputs/
+captures/
+.externalNativeBuild/
+.cxx/
+.navigation/
+*.apk
+*.apks
+*.aab
+*.idsig
+*.aar
+*.dex
+*.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+*.hprof
+*.log
 
-# Gradle config files
-.gradle/
+# Local downloads, exports and development tools
+/santa-tracker-web*/
+/santa-tracker-android/
+/santa-tracker-tv/
+node_modules/
+__pycache__/
+.venv/
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.bundle
+*.bak
+*.tmp
+.DS_Store
+._*
+*.icloud
+Thumbs.db
+.vscode/
+*.swp
+*~
 
-# Sandbox stuff
-_sandbox
+# Credentials, signing state and service configuration
+.env
+.env.*
+.envrc
+.netrc
+.npmrc
+*.p12
+*.pfx
+*.pem
+*.jks
+*.keystore
+*.key
+*.pkcs12
+*.der
+*.crt
+*.cer
+*.pass
+*.password
+id_rsa*
+id_ed25519*
+*signing*.properties
+*keystore*.properties
+key.properties
+private*.properties
+*.local.properties
+*.private.properties
+gradle-local.properties
+google-services*.json
+*serviceAccount*.json
+*-firebase-adminsdk-*.json
+client_secret*.json
+secrets*.json
+secrets/
+private/
+keys/
+signing/
+
+# Local devices, test captures and personal files
+.android/
+.adb/
+adbkey*
+adb*.properties
+device*.properties
+device*.json
+tv-serial*
+tv*.properties
+tv*.local.json
+*.serial
+*.logcat
+screenshots/
+recordings/
+backups/
+*.gitleaks.json
+
+# Other local overrides, ADB exports and credential formats
+*.env
+*.env.*
+*.p8
+*.ppk
+*.gpg
+*.kdbx
+*.keystore.*
+*.jks.*
+*.p12.*
+*.pass.*
+keys.properties
+auth.properties
+local.*.json
+*service-account*.json
+*credentials*.json
+*secret*.properties
+adb-*.txt
+adb-*.json
+tv-*.json
+tv-*.txt
+*.orig
+*.rej
+*.bak.*
+*.swo

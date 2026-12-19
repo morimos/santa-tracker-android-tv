@@ -1,0 +1,122 @@
+/* Licensed under Apache-2.0.
+ * Native TV adaptation of Google Santa Tracker Web, Copyright 2020 Google LLC.
+ * Original sources, modifications and credits are listed in assets/legal. */
+package com.google.android.apps.santatracker.village
+
+import android.content.Context
+import android.graphics.*
+import android.view.animation.PathInterpolator
+import org.json.JSONArray
+import org.json.JSONObject
+
+/** All artwork is loaded from the APK. Coordinates use a 1600 × 900 viewport. */
+internal class DorfArt(private val ctx: Context) {
+    private val cache = java.util.concurrent.ConcurrentHashMap<String, Bitmap>()
+    private val filter = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    private val target = RectF()
+    private val ease = PathInterpolator(.42f,0f,.58f,1f)
+    val words = JSONObject(text("de.json"))
+    private val blue = Paint().apply {
+        shader = LinearGradient(0f,0f,0f,1050f,intArrayOf(0xff00c1f2.toInt(),0xffb4e5e6.toInt(),0xfffff8bd.toInt()),
+            floatArrayOf(0f,.1771f,.4167f), Shader.TileMode.CLAMP)
+    }
+    private fun text(path:String) = ctx.assets.open("dorf/"+path).bufferedReader().use { it.readText() }
+    private fun load(file:String) = cache.getOrPut(file) {
+        ctx.assets.open("dorf/"+file).use { requireNotNull(BitmapFactory.decodeStream(it)) { file } }
+    }
+
+    private class Actor(o:JSONObject) {
+        val name = o.getString("name")
+        val layer = o.getInt("layer")
+        val x = o.getInt("x")
+        val y = o.getInt("y")
+        val w = o.getInt("w")
+        val h = o.getInt("h")
+        val duration = o.getInt("duration")
+        val delay = o.getInt("delay")
+        val eased = o.getBoolean("ease")
+        val frames = o.getJSONArray("frames").let { seq ->
+            Array(seq.length()) { i -> FloatArray(5) { seq.getJSONArray(i).getDouble(it).toFloat() } }
+        }
+        val file = name+".webp"
+    }
+    private val actors = JSONArray(text("motion.json")).let { a -> List(a.length()){Actor(a.getJSONObject(it))} }
+    val sections = listOf("movies_0.png","movies_divider.webp","transithub_0.png","hub_divider.webp")
+    fun prepare() {
+        listOf("sky.webp","layer3.webp","layer4.webp","elfchair-wheel.webp","ornament.webp",
+            "divider.webp","family.png").forEach { load(it) }
+        actors.forEach { load(it.file) }
+    }
+    fun prepareSections() {
+        sections.forEach { load(it) }
+        (films+Stop.BOOK).forEach { load(it.asset+".png") }
+    }
+
+    fun image(c:Canvas,key:String,x:Float,y:Float,w:Float,h:Float,cover:Boolean=false) {
+        val bmp = load(key)
+        target.set(x,y,x+w,y+h)
+        if(cover) {
+            val scale = maxOf(w/bmp.width,h/bmp.height)
+            target.inset((w-bmp.width*scale)*.5f,(h-bmp.height*scale)*.5f)
+        }
+        c.drawBitmap(bmp,null,target,filter)
+    }
+
+    private fun moving(c:Canvas, a:Actor, time:Long) {
+        c.save()
+        if(a.name.startsWith("waterspout")) c.clipRect(745,607,862,739)
+        c.translate(a.x+a.w/2f, a.y+a.h/2f)
+        if (a.duration>0 && time>=a.delay) {
+            val pos = ((time-a.delay)%a.duration).toFloat()/a.duration
+            var k=1
+            while(k<a.frames.lastIndex && a.frames[k][0]<pos) k++
+            val lo=a.frames[k-1]
+            val hi=a.frames[k]
+            val t=(pos-lo[0])/(hi[0]-lo[0])
+            val m=if(a.eased) ease.getInterpolation(t) else t
+            fun sample(i:Int)=lo[i]+(hi[i]-lo[i])*m
+            c.translate(sample(1),sample(2))
+            c.rotate(sample(3))
+            val scale = sample(4)
+            c.scale(scale,scale)
+        }
+        c.translate(-a.w/2f,-a.h/2f)
+        image(c,a.file,0f,0f,a.w.toFloat(),a.h.toFloat())
+        if(a.name=="elfchair") {
+            c.rotate((time%500)*.72f,35f,55f)
+            image(c,"elfchair-wheel.webp",20f,40f,30f,30f)
+        }
+        c.restore()
+    }
+
+    private val star = Paint(Paint.ANTI_ALIAS_FLAG).apply {color=Color.WHITE}
+    private val sparkle=Path().apply {
+        moveTo(0f,-1f)
+        lineTo(.11f,-.11f); lineTo(1f,0f); lineTo(.11f,.11f)
+        lineTo(0f,1f); lineTo(-.11f,.11f); lineTo(-1f,0f); lineTo(-.11f,-.11f)
+        close()
+    }
+    fun hero(c:Canvas, time:Long) {
+        c.drawRect(0f,0f,1600f,1050f,blue)
+        for(i in 0 until 36) {
+            val x=(i*149+33)%1600
+            val y=(i*i*73+21)%212
+            star.alpha=(135+90*kotlin.math.sin(time*.001+i)).toInt()
+            if(i%4==0) {
+                c.save()
+                c.translate(x.toFloat(),y.toFloat())
+                val r=8f+i%9
+                c.scale(r,r)
+                c.drawPath(sparkle,star)
+                c.restore()
+            } else c.drawCircle(x.toFloat(),y.toFloat(),(i%3+1).toFloat(),star)
+        }
+        image(c,"sky.webp",0f,0f,1600f,1050f)
+        for(layer in 2..4) {
+            if(layer==3) image(c,"layer3.webp",0f,0f,1600f,1050f)
+            if(layer==4) image(c,"layer4.webp",0f,0f,1600f,1050f)
+            for(actor in actors) if(actor.layer==layer) moving(c,actor,time)
+        }
+        image(c,"ornament.webp",575f,0f,450f,250f)
+    }
+}

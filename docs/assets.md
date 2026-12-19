@@ -1,0 +1,66 @@
+# Artwork, sound and source verification
+
+[Overview](../README.md) · [Architecture](architecture.md) · [Import scripts](../tools) · [Source manifests](../santa-tracker/src/main/assets/legal)
+
+The checked-in assets are ready for a normal build. Run the importers only when deliberately updating those files. They overwrite files under `santa-tracker/src/main`. Work in a clean, disposable checkout when comparing results.
+
+## Verify the packaged inputs
+
+Use Python 3.9 or later from the repository root. The verifier uses the standard library and runs offline.
+
+```sh
+python3 tools/verify-sources.py
+```
+
+The check compares SHA-256 digests for generated assets, raw audio, fonts and the TV banner. It checks the source manifest's permission declarations and verifies that the three posters match the credited images. The tree icon is project-authored vector art. Its attribution is in [the XML](../santa-tracker/src/main/res/drawable/app_icon.xml) and [NOTICE](../NOTICE).
+
+To verify the original files too, obtain the [pinned Web revision](https://github.com/google/santa-tracker-web/tree/2b5ecb5a7d11615a5bfcb6decbcccc38d9e98bc5) as a separate clean checkout or extracted source archive. Set `WEB` to that directory.
+
+```sh
+WEB=/path/to/santa-tracker-web
+python3 tools/verify-sources.py --web "$WEB"
+```
+
+The verifier compares the files listed in the manifests. Matching digests establish byte identity with the recorded inputs. They do not establish publication rights. Preserve the upstream license files, source revision and modification notes whenever changing a resource.
+
+## Optional regeneration
+
+These commands use Node.js 24 and the tool versions used for the import checks. The commands shown are for a POSIX shell. Install the tools outside the checkout. The package installation and initial browser download need network access. The importers read local files.
+
+```sh
+TOOLS="$(mktemp -d)"
+npm install --prefix "$TOOLS" --no-audit --no-fund --ignore-scripts \
+  sharp@0.35.6 sass@1.83.4 playwright@1.61.0
+export NODE_PATH="$TOOLS/node_modules"
+"$TOOLS/node_modules/.bin/playwright" install chromium
+node tools/import-village.cjs "$WEB"
+
+python3 tools/verify-sources.py --web "$WEB"
+git diff --stat
+```
+
+`CHROMIUM` can point to an existing compatible executable for the village importer. Run only the script for the activity you are changing.
+
+| Importer | Inputs and outputs |
+| --- | --- |
+| [Village](../tools/import-village.cjs) | Rasterizes SVG and SCSS layers, extracts motion tracks, copies audio and social preview PNGs, and composes the TV banner. The two font files are local inputs. |
+
+### Poster provenance
+
+Use the three files named `likealight.png`, `yulelog.png` and `penguinproof.png` from `prod/images/og`. These originals contain the artwork without an embedded player control. Keep the filenames under `assets/dorf`. Android draws the indicator separately. The importer records the village card definitions and the calendar reference for provenance without running the Web application.
+
+The village importer checks the Git revision when present and verifies the recorded Web input digests before writing. A source archive works even if extracted inside another Git project. Keep the copy outside the checkout when practical.
+
+## Reviewing changes
+
+1. Examine the upstream diff before changing any revision or expected hash. Treat external code and artwork as third-party material. Keep import inputs and generated outputs together in the review.
+2. Check both the source and output entries in the JSON manifests. Review the actual resource diff too. The importer writes a new set of expected digests, so running the verifier after an import alone cannot detect an unintended visual change.
+3. Review [the licensing overview](../LICENSES.md), [in-app credits](../santa-tracker/src/main/assets/legal/NOTICE.txt) and the [library inventory](../santa-tracker/src/main/assets/legal/libraries.txt). After dependency changes, compare the inventory against `santa-tracker/build/outputs/sdk-dependencies/release/sdkDependencies.txt` from a local `:santa-tracker:assembleRelease` build. Check the original notices for bundled third-party code as well as the Maven license fields.
+4. Run both test variants and release lint. Inspect permissions of the merged debug build with the Build Tools command below. No network permissions are expected. Open the affected screens with the remote and compare layout, focus, sound and Back behavior.
+
+```sh
+"$ANDROID_HOME/build-tools/34.0.0/aapt" dump permissions \
+  santa-tracker/build/outputs/apk/debug/santa-tracker-debug.apk
+```
+
+Do not commit generated packages, developer keystores, local device identifiers, SDK configuration or personal captures.

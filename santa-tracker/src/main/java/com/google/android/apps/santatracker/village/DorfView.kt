@@ -1,0 +1,493 @@
+/* Licensed under Apache-2.0.
+ * Native TV adaptation of Google Santa Tracker Web, Copyright 2020 Google LLC.
+ * Original sources, modifications and credits are listed in assets/legal. */
+package com.google.android.apps.santatracker.village
+
+import android.animation.ValueAnimator
+import android.content.Context
+import android.graphics.*
+import android.os.SystemClock
+import android.view.View
+import android.view.animation.AccelerateDecelerateInterpolator
+import android.widget.FrameLayout
+import com.airbnb.lottie.LottieCompositionFactory
+import com.airbnb.lottie.LottieDrawable
+import com.google.android.apps.santatracker.R
+import java.time.ZoneId
+import kotlin.math.roundToInt
+
+@android.annotation.SuppressLint("ViewConstructor") // Created by VillageActivity only, never inflated.
+internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio, val activate:(Stop)->Unit)
+    : FrameLayout(ctx) {
+    private val art = DorfArt(ctx.applicationContext)
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val lobster = resources.getFont(R.font.lobster)
+    private val sans = Typeface.create(resources.getFont(R.font.sans),600,false)
+    private val bold = Typeface.create(sans,790,false)
+    private val controls = mutableMapOf<Stop,View>()
+    private val animations = HashMap<String,LottieDrawable>()
+    // Some TV GPUs are slow at issuing hundreds of vector draws in the station.
+    // Keep a single texture per complex layer, repainting only a changed frame.
+    // The elevator's composition is only 252 × 360 of the 1440 × 1300 source.
+    private class Texture(val area:Rect) {
+        val bitmap=Bitmap.createBitmap(area.width(),area.height(),Bitmap.Config.ARGB_8888)
+        val buffer=Canvas(bitmap).apply { translate(-area.left.toFloat(),-area.top.toFloat()) }
+        var frame=Int.MIN_VALUE
+    }
+    private val buffers=mutableMapOf<String,Texture>()
+    private val texturePaint=Paint(Paint.FILTER_BITMAP_FLAG)
+    private val bounds = java.util.EnumMap<Stop,Rect>(Stop::class.java)
+    private var ready = false
+    private var sectionsReady = false
+    private var camera = model.camera()
+    private var animator:ValueAnimator? = null
+    private var active = false
+    private var last = 0L
+    private var time = 0L
+    private val poseStart=FloatArray(2)
+    private var focusTime=0L
+    private var remaining = countdown(0)
+    private var greeting: String? = null
+    var lab = false
+        private set
+    private var labScroll = 0f
+    private var labDir = 1
+    private val skyColor = 0xff27bdea.toInt()
+    private val clip = Path()
+    private val cardShadow = LinearGradient(0f,0f,0f,210f,intArrayOf(0,0x22000000,0x99000000.toInt()),floatArrayOf(.18f,.52f,1f),Shader.TileMode.CLAMP)
+    private val textLabels = art.words
+    private val lines=textLabels.getString("village_explore").replace(" ganzen "," ganzen\n")
+        .replace(" mit den "," mit den\n").lines()
+    private val names=arrayOf("TAGE","STD.","MIN.","SEK.")
+    private val chromeButtons=listOf(Stop.MENU,Stop.SOUND)
+    private val featured = films[Math.floorMod(java.time.LocalDate.now().dayOfYear,3)]
+    val pick get() = featured
+
+    init {
+        setWillNotDraw(false)
+        isFocusable=false
+        setBackgroundColor(skyColor)
+        place(Stop.MENU,100,49,60,60)
+        place(Stop.SOUND,162,49,60,60)
+        place(Stop.CLOCK,1417,51,208,74)
+        place(Stop.PLAY,800,342,148,148)
+        place(Stop.FAMILY,193,835,265,54)
+        place(Stop.PICK,1364,810,339,108)
+        films.forEachIndexed { i,k->place(k,468+i*332,MOVIES+434,280,210) }
+        place(Stop.SELFIE,296,TRANSIT+720,480,360)
+        place(Stop.ELF,800,TRANSIT+518,480,360)
+        place(Stop.BOOK,1304,TRANSIT+317,480,360)
+        place(Stop.TOP,800,TRANSIT+1356,244,56)
+        controls.getValue(Stop.PICK).contentDescription="Empfohlen · "+featured.label
+        syncLabels()
+        val loader = java.util.concurrent.Executors.newSingleThreadExecutor()
+        loader.execute {
+            art.prepare()
+            post {ready=true; invalidate()}
+            art.prepareSections()
+            post {
+                sectionsReady=true
+                listOf("movies_2","transithub_2","transithub_3","elfmaker","santaselfie").forEach(::loadAnimation)
+                invalidate()
+            }
+        }
+        loader.shutdown()
+    }
+    private fun loadAnimation(name:String) {
+        LottieCompositionFactory.fromAsset(context.applicationContext,"dorf/"+name+".json")
+            .addFailureListener { android.util.Log.e("Dorf",name,it) }
+            .addListener { composition ->
+                animations[name]=LottieDrawable().apply {
+                    enableMergePathsForKitKatAndAbove(true)
+                    setComposition(composition)
+                }
+                invalidate()
+            }
+    }
+    private fun place(k:Stop,x:Int,y:Int,w:Int,h:Int) {
+        bounds[k]=Rect(x-w/2,y-h/2,x+w/2,y+h/2)
+        val button=android.widget.Button(context).apply {
+            isAllCaps=false
+            background=null
+            stateListAnimator=null
+            text=""
+            contentDescription=if (k in films) k.label + " · Nur Filmplakat" else k.label
+            isFocusable=true
+            isSoundEffectsEnabled=false
+            importantForAccessibility=IMPORTANT_FOR_ACCESSIBILITY_YES
+            setOnClickListener { if(!lab) activate(k) }
+            onFocusChangeListener=OnFocusChangeListener { _,yes ->
+                if(yes && model.focus!=k && !lab) choose(k)
+            }
+        }
+        controls[k]=button
+        addView(button,LayoutParams(w,h))
+    }
+    fun syncLabels() {
+        controls.getValue(Stop.SOUND).contentDescription=if (audio.muted) "Ton einschalten" else "Ton ausschalten"
+        invalidate()
+    }
+    fun showCountdown(clock: VillageCountdown) {
+        remaining = countdown(clock.remainingMillis)
+        greeting = clock.greeting
+        val button = controls.getValue(Stop.CLOCK)
+        val label = clock.description(ZoneId.systemDefault())
+        if (button.contentDescription != label) button.contentDescription = label
+        invalidate()
+    }
+    private fun position() {
+        val scale = width.toFloat()/VW
+        for((stop,view) in controls) {
+            val h=if(stop.row>0)camera else 0f
+            val show= !lab && (stop.row<0 || stop.row==model.page)
+            view.importantForAccessibility=if (show) IMPORTANT_FOR_ACCESSIBILITY_YES else IMPORTANT_FOR_ACCESSIBILITY_NO
+            view.isClickable=show
+            if (show) view.isFocusable=true
+            view.translationY= -h*scale
+            view.visibility=if(show) VISIBLE else INVISIBLE
+        }
+    }
+    override fun onLayout(changed:Boolean,l:Int,t:Int,r:Int,b:Int) {
+        val s=width.toFloat()/VW
+        for((stop,v) in controls){
+            val a=bounds.getValue(stop)
+            v.layout((s*a.left).toInt(),(s*a.top).toInt(),(s*a.right).toInt(),(s*a.bottom).toInt())
+        }
+        position()
+    }
+    fun choose(k:Stop,animate:Boolean=true) {
+        if(model.focus!=k) {
+            for(i in 0..1) poseStart[i]=pose(i)
+            focusTime=time
+        }
+        model.select(k)
+        animator?.cancel()
+        // Focus the new control before hiding the current row. This avoids Android
+        // selecting an arbitrary visible button when the old view disappears.
+        controls.getValue(k).apply { visibility=VISIBLE; requestFocus() }
+        val goal=model.camera()
+        if(animate && camera!=goal) {
+            animator=ValueAnimator.ofFloat(camera,goal).apply {
+                duration=if(kotlin.math.abs(camera-goal)>500f) 540 else 325
+                interpolator=AccelerateDecelerateInterpolator()
+                addUpdateListener { camera=it.animatedValue as Float; position(); invalidate() }
+                start()
+            }
+        } else camera=goal
+        position()
+        invalidate()
+    }
+    fun enterLab() {
+        animator?.end()
+        lab=true
+        labScroll=0f
+        listOf("greenhouse_1","greenhouse_2").filterNot { it in animations }.forEach(::loadAnimation)
+        position()
+        invalidate()
+    }
+    fun exitLab() {
+        lab=false
+        choose(model.focus,false)
+    }
+    fun labStep(by:Float) {
+        labDir=0
+        labScroll=(labScroll+by).coerceIn(0f,1f)
+        invalidate()
+    }
+    fun labRun() { labDir=if(labDir!=0) 0 else if(labScroll>.5f) -1 else 1 }
+    private val frames = object:Runnable {
+        override fun run() {
+            if(!active)return
+            val now=SystemClock.uptimeMillis()
+            val delta=(now-last).coerceIn(0,100)
+            val before=time
+            time+=delta
+            last=now
+            if(lab) {
+                labScroll=(labScroll+labDir*delta/4500f).coerceIn(0f,1f)
+                if(labScroll==0f || labScroll==1f) labDir= -labDir
+            } else if(ready && camera<450f)audio.effects(before,time)
+            invalidate()
+            postOnAnimationDelayed(this,18)
+        }
+    }
+    fun playing(value:Boolean) {
+        if(value==active)return
+        active=value
+        removeCallbacks(frames)
+        if(value) {
+            last=SystemClock.uptimeMillis()
+            postOnAnimation(frames)
+        } else animator?.end()
+    }
+    override fun onDetachedFromWindow() {
+        playing(false)
+        super.onDetachedFromWindow()
+    }
+    override fun onDraw(c:Canvas) {
+        super.onDraw(c)
+        c.save()
+        val s=width.toFloat()/VW
+        c.scale(s,s)
+        if(!ready) {
+            label(c,"Weihnachtsdorf",800f,456f,65f)
+        } else if (lab) {
+            drawLab(c)
+        } else {
+            c.save()
+            c.translate(0f,-camera)
+            if(camera<1050) {
+                art.hero(c,time)
+                header(c)
+            }
+            if(camera+VH>1050f && sectionsReady) sections(c)
+            c.restore()
+            if(camera<190f) {
+                c.save()
+                c.translate(0f,-camera)
+                footer(c)
+                c.restore()
+            }
+            chrome(c)
+        }
+        c.restore()
+    }
+    private fun label(c:Canvas,t:String,x:Float,y:Float,size:Float,font:Typeface=lobster,limit:Float=1520f) {
+        paint.style=Paint.Style.FILL
+        paint.color=Color.WHITE
+        paint.typeface=font
+        paint.textAlign=Paint.Align.CENTER
+        paint.textSize=size
+        val w=paint.measureText(t)
+        if (w>limit) paint.textSize=size*limit/w
+        paint.setShadowLayer(2f,0f,2.4f,0x65002338)
+        c.drawText(t,x,y,paint)
+        paint.clearShadowLayer()
+    }
+    private fun shape(c:Canvas,r:RectF,radius:Float,color:Long,stroke:Float=0f) {
+        paint.style=if(stroke>0)Paint.Style.STROKE else Paint.Style.FILL
+        paint.strokeWidth=stroke
+        paint.color=color.toInt()
+        c.drawRoundRect(r,radius,radius,paint)
+        paint.style=Paint.Style.FILL
+    }
+    private fun ring(c:Canvas,k:Stop,r:RectF,round:Float) {
+        if(model.focus!=k)return
+        val out=RectF(r)
+        out.inset(-6f,-6f)
+        shape(c,out,round+6f,0xAA073661,11f)
+        shape(c,out,round+6f,0xFFFFFFFF,6f)
+    }
+    private fun header(c:Canvas) {
+        label(c,"Weihnachtsdorf TV",800f,82f,20f,bold)
+        c.save()
+        c.rotate(-3f,800f,131f)
+        c.translate(800f,153f)
+        c.skew(-.07f,0f)
+        label(c,textLabels.getString("santatracker"),0f,0f,72f,lobster,1360f)
+        c.restore()
+        lines.forEachIndexed { i,line-> label(c,line,800f,205f+22f*i,22f,sans,408f) }
+        c.save()
+        c.translate(800f,342f)
+        if(model.focus==Stop.PLAY) c.scale(1.075f,1.075f)
+        paint.color=0x1D073A51
+        c.drawCircle(2f,1f,76f,paint)
+        paint.color=Color.WHITE
+        c.drawCircle(0f,0f,66f,paint)
+        paint.color=0xffDE0053.toInt()
+        c.drawCircle(0f,0f,62f,paint)
+        paint.color=0xffff0160.toInt()
+        c.drawCircle(-3f,-4f,60f,paint)
+        ring(c,Stop.PLAY,RectF(-65f,-65f,65f,65f),65f)
+        c.rotate(-5f)
+        label(c,textLabels.getString("play"),-3f,7f,30f)
+        c.restore()
+    }
+    private fun footer(c:Canvas) {
+        val family=RectF(64f,811f,322f,857f)
+        shape(c,RectF(65f,817f,323f,863f),25f,0xff3775b5)
+        shape(c,family,25f,0xff569ff4)
+        art.image(c,"family.png",70f,814f,40f,40f)
+        label(c,textLabels.getString("scene_family"),211f,841f,18f,sans,193f)
+        ring(c,Stop.FAMILY,family,25f)
+        val pick=RectF(1198f,778f,1536f,855f)
+        shape(c,RectF(1200f,788f,1538f,865f),22f,0xff5734ad)
+        shape(c,pick,22f,0xff8150fb)
+        shape(c,RectF(1217f,763f,1340f,791f),3f,0xffffbf1e)
+        label(c,textLabels.getString("featured").uppercase(java.util.Locale.GERMAN),1278f,783f,14f,bold)
+        iconPlay(c,1234f,820f,11f)
+        label(c,featured.label,1380f,830f,30f,lobster,268f)
+        ring(c,Stop.PICK,pick,22f)
+        paint.style=Paint.Style.STROKE
+        paint.strokeWidth=5f
+        paint.strokeCap=Paint.Cap.ROUND
+        paint.color=0x99003e63.toInt()
+        c.drawLine(790f,863f,800f,872f,paint)
+        c.drawLine(800f,872f,810f,863f,paint)
+        paint.strokeCap=Paint.Cap.BUTT
+        paint.style=Paint.Style.FILL
+    }
+    private fun iconPlay(c:Canvas,x:Float,y:Float,r:Float) {
+        paint.color=Color.WHITE
+        clip.rewind()
+        clip.moveTo(x-r*.64f,y-r);clip.lineTo(x+r,y);clip.lineTo(x-r*.64f,y+r);clip.close()
+        c.drawPath(clip,paint)
+    }
+    private fun chrome(c:Canvas) {
+        for(k in chromeButtons){
+            val x=if(k==Stop.MENU)100f else 162f
+            paint.color=0x4403263a
+            c.drawCircle(x+6,56f,27f,paint)
+            paint.color=if(k==Stop.MENU)0xffba2419.toInt() else 0xff770072.toInt()
+            c.drawCircle(x+2,53f,25f,paint)
+            paint.color=if(k==Stop.MENU)0xffff3636.toInt() else 0xffb000ae.toInt()
+            c.drawCircle(x,48f,24f,paint)
+            ring(c,k,RectF(x-24,24f,x+24,72f),24f)
+            paint.color=Color.WHITE
+            paint.strokeWidth=2.8f
+            if(k==Stop.MENU){
+                for(y in 43..55 step 6)c.drawLine(x-10,y.toFloat(),x+10,y.toFloat(),paint)
+            } else {
+                clip.rewind()
+                clip.moveTo(x-12,45f);clip.lineTo(x-7,45f);clip.lineTo(x,38f)
+                clip.lineTo(x,59f);clip.lineTo(x-7,53f);clip.lineTo(x-12,53f);clip.close()
+                c.drawPath(clip,paint)
+                paint.style=Paint.Style.STROKE
+                if(audio.muted) {
+                    c.drawLine(x-10,38f,x+12,60f,paint)
+                } else c.drawArc(x-4,42f,x+7,55f,-60f,120f,false,paint)
+                c.drawArc(x-11,37f,x+12,60f,-62f,if(audio.muted)76f else 124f,false,paint)
+                paint.style=Paint.Style.FILL
+            }
+        }
+        c.save()
+        c.translate(8f,-5f)
+        val r=RectF(1316f,19f,1518f,85f)
+        shape(c,RectF(1320f,26f,1522f,92f),13f,0x3505233a)
+        shape(c,r,11f,0xffff3937)
+        ring(c,Stop.CLOCK,r,11f)
+        val message = greeting
+        if (message == null) {
+            remaining.forEachIndexed { i,digits ->
+                val x=1341.25f+50.5f*i
+                if(i!=0){
+                    paint.color=0x45000000
+                    paint.strokeWidth=1f
+                    c.drawLine(x-25f,26f,x-25f,79f,paint)
+                }
+                label(c,digits,x,59f,31f,lobster,44f)
+                label(c,names[i],x,75f,10f,bold)
+            }
+        } else label(c,message,1417f,61f,27f)
+        c.restore()
+    }
+    private fun animation(c:Canvas,key:String,x:Float,y:Float,w:Float,h:Float,progress:Float?=null) {
+        val a=animations[key] ?: return
+        val duration=a.composition?.duration?.toLong()?.coerceAtLeast(1L) ?: return
+        a.progress=progress ?: (time%duration).toFloat()/duration
+        c.save()
+        c.translate(x,y)
+        a.setBounds(0,0,w.roundToInt(),h.roundToInt())
+        val buffer=when(key) {
+            "transithub_2" -> buffers.getOrPut(key){Texture(Rect(402,844,687,1250))}
+            "transithub_3" -> if(animator?.isRunning==true) null
+                else buffers.getOrPut(key){Texture(Rect(0,0,1600,1440))}
+            "elfmaker","santaselfie" -> buffers.getOrPut(key){Texture(Rect(0,0,w.roundToInt(),h.roundToInt()))}
+            else -> null
+        }
+        if(buffer==null) a.draw(c) else {
+            if(buffer.frame!=a.frame) {
+                buffer.bitmap.eraseColor(Color.TRANSPARENT)
+                a.draw(buffer.buffer)
+                buffer.frame=a.frame
+            }
+            c.drawBitmap(buffer.bitmap,null,buffer.area,texturePaint)
+        }
+        c.restore()
+    }
+    private fun sections(c:Canvas) {
+        if(camera<1122)art.image(c,"divider.webp",0f,1050f,1600f,72f)
+        if(camera<=2011){
+            c.save()
+            c.translate(0f,MOVIES.toFloat())
+            art.image(c,"movies_0.png",0f,0f,1600f,889f)
+            films.forEach {card(c,it,MOVIES)}
+            animation(c,"movies_2",0f,0f,1600f,889f)
+            c.restore()
+        }
+        if(camera+VH>2011) {
+            art.image(c,"movies_divider.webp",0f,2011f,1600f,72f)
+            c.save()
+            c.translate(0f,TRANSIT.toFloat())
+            art.image(c,"transithub_0.png",0f,0f,1600f,1440f)
+            previews.forEach {card(c,it,TRANSIT)}
+            animation(c,"transithub_2",0f,0f,1600f,1440f)
+            animation(c,"transithub_3",0f,0f,1600f,1440f,scrollProgress(camera,TRANSIT.toFloat(),1440f))
+            val top=RectF(678f,1328f,922f,1384f)
+            shape(c,top,29f,0xff00798e)
+            label(c,Stop.TOP.label,800f,1364f,20f,bold)
+            ring(c,Stop.TOP,top,29f)
+            c.restore()
+        }
+    }
+    private fun pose(i:Int) = cardPose(time-focusTime,poseStart[i],if(model.focus==previews[i])1f else 0f)
+
+    private fun card(c:Canvas,k:Stop,start:Int) {
+        val b=bounds.getValue(k)
+        c.save()
+        c.translate(b.exactCenterX(),b.exactCenterY()-start)
+        if(model.focus==k)c.scale(1.055f,1.055f)
+        val w=b.width()/2f
+        val h=b.height()/2f
+        val r=RectF(-w,-h,w,h)
+        shape(c,RectF(-w-1,-h+6,w+1,h+7),21f,0x55001a2a)
+        clip.rewind()
+        clip.addRoundRect(r,20f,20f,Path.Direction.CW)
+        c.save()
+        c.clipPath(clip)
+        when(k) {
+            Stop.SELFIE,Stop.ELF -> {
+                c.drawColor(if(k==Stop.SELFIE)0xff6bb4fd.toInt() else 0xff3399ff.toInt())
+                animation(c,k.asset,-w*.85f,-h*.7f,w*1.7f,h*1.2f,pose(previews.indexOf(k)))
+            }
+            else -> {
+                art.image(c,k.asset+".png",-w,-h,w*2,h*2,true)
+                c.save()
+                c.translate(0f,-h)
+                c.scale(1f,2*h/210f)
+                paint.shader=cardShadow
+                c.drawRect(-w,0f,w,210f,paint)
+                paint.shader=null
+                c.restore()
+                if(k in films) {
+                    // The artwork stays untouched. The circular glyph belongs to the TV layer.
+                    paint.style = Paint.Style.FILL
+                    paint.color = 0xe5163d53.toInt()
+                    c.drawCircle(-w + 35f, -h + 35f, 22f, paint)
+                    iconPlay(c, -w + 35f, -h + 35f, 10f)
+                }
+            }
+        }
+        c.restore()
+        if(k==Stop.PENGUIN) {
+            label(c,"Pinguin-",0f,h-39f,29f);label(c,"Passwortschutz",0f,h-12f,28f)
+        } else label(c,k.label,0f,h-33f,32f,lobster,2*w-17)
+        if(k in previews) {
+            shape(c,RectF(-w+16f,-h+15f,-w+125f,-h+44f),15f,0xb50a3757)
+            label(c,"VORSCHAU",-w+70f,-h+35f,14f,bold)
+        }
+        ring(c,k,r,20f)
+        c.restore()
+    }
+    private fun drawLab(c:Canvas) {
+        c.save()
+        c.translate(0f,-labScroll*540f)
+        art.image(c,"greenhouse_0.png",0f,0f,1600f,1440f)
+        animation(c,"greenhouse_1",0f,0f,1600f,1440f)
+        animation(c,"greenhouse_2",0f,0f,1600f,1440f,labScroll)
+        art.image(c,"greenhouse_3.png",0f,0f,1600f,1440f)
+        c.restore()
+        shape(c,RectF(376f,796f,1224f,862f),34f,0xdf052e4c)
+        label(c,"Gewächshaus     •     ↑ ↓ Bewegen     •     OK Automatik     •     Zurück",800f,837f,23f,sans)
+    }
+}

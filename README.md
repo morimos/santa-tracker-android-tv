@@ -1,73 +1,66 @@
-Status: Archived
-================
+# Weihnachtsdorf TV
 
-This repository has been archived and is no longer maintained.
+Weihnachtsdorf TV is an independent, unofficial, non-commercial open-source project. It brings the Christmas village from [Google Santa Tracker](https://github.com/google/santa-tracker-web) to Android TV as a native Kotlin app controlled with a standard remote. Google does not publish, sponsor or endorse this project.
 
+**Source code only.** This project provides no prebuilt APKs, GitHub Releases or store downloads.
 
-## Google Santa Tracker for Android 🎅🤶
+## Explore the village
 
-## About
+The `develop` branch currently contains `0.1.1-dev`. The interface is in German. On first launch, **Spielen** has focus. Use the D-pad to move, **OK** to select and **Back** to return. **Home** remains a system action.
 
-[Google Santa Tracker app for Android][play-store] is an educational and entertaining tradition
-that brings joy to millions of children (and children at heart) across the world over the December
-holiday period.
+| Destination | From Spielen | What you can do |
+| --- | --- | --- |
+| Countdown | Up, Right twice, OK | See the departure time in your time zone. |
+| Cinema | Down | Browse three posters. OK explains why playback is disabled. |
+| Featured poster | OK | Select the current cinema recommendation. |
+| Station previews | Down twice | Explore the remaining preview cards at the station. |
 
-The app is a companion to the [Google Santa Tracker][santa-web] website
-([repository here](https://github.com/google/santa-tracker-web)), showcasing unique platform
-capabilities like Android Wear watchfaces, device notifications and more.
+Sound is muted on first launch. Press Up, Right and OK from *Spielen* to toggle it. The [remote guide](docs/remote.md) covers every activity and uses the labels shown on the TV.
 
-![Village Screenshot](docs/village.png)
+## Current limits and seasonal plans
 
-## Features
+The village runs offline. It has no network permissions. Film streaming stays disabled until playback and hosting rights are clear. Some web activities and the full family guide remain unavailable.
 
-* A beautiful designed village
-* Exciting games like Penguin Swim and Rocket Sleigh
-* Use of Dynamic Feature Modules (each game is a separate module, fetched dynamically on first run)
-* Interactive Android Wear watchfaces (with sound!)
-* Videos, animations and more.
+The countdown uses the TV clock. On 24 December at 10:00 UTC, the greeting changes to *Gute Reise!* for 25 hours, then to *Frohes Fest!* until the new year in UTC. There is no live map or route service yet.
 
-## Building the app
+Our goal is a maintainable native TV app that can adapt to future seasons. Contributors can review the dates, test the seasonal transitions and update artwork independently of remote navigation. We plan to modernize the original [Google Android tracker](https://github.com/google/santa-tracker-android/tree/ee84db8e0f58f5777bb10e4d576c73f9cbcba5c9/tracker), open it at departure, keep the village accessible during the journey and return there after landing.
 
-First up, Santa Tracker is powered by [Firebase][firebase], so you'll need to enable it
-on your Google account over at the [Firebase console][fire-console]. Once you're in the
-console, follow these steps:
+## Build and test
 
- * Create a new project
- * Add Firebase to your Android app
- * Package name: `com.google.android.apps.santatracker.debug`
- * Debug signing certificate can be blank, or follow the instructions in the tooltip to find yours.
- * Save the `google-services.json` file to the `santa-tracker/` directory
+Use JDK 17 and set `ANDROID_HOME` to your Android SDK directory. The project includes the Gradle 8.7 wrapper and all runtime assets. It uses Android Gradle Plugin 8.5.2 and Kotlin 1.9.24.
 
-Now you should be able to plug your phone in (or fire up an emulator) and run:
+Once `develop` is public, use these commands for a fresh checkout with the Android SDK command-line tools installed.
 
-    ./gradlew santa-tracker:installDebug
+```sh
+git clone --single-branch --branch develop https://github.com/morimos/santa-tracker-android-tv.git
+cd santa-tracker-android-tv
+sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools"
+```
 
-Alternatively, import the source code into Android Studio (File, Import Project).
+Run the tests and build from the repository root. The first build downloads dependencies. On Windows use `gradlew.bat`.
 
-Note: You'll need Android SDK version 28. If you're unsure about this, use
-Android Studio and tick the appropriate boxes in the SDK Manager.
+```sh
+./gradlew :santa-tracker:testDebugUnitTest :santa-tracker:assembleDebug
+./gradlew :santa-tracker:testReleaseUnitTest :santa-tracker:lintRelease
+```
 
-## License
-All image and audio files (including *.png, *.jpg, *.svg, *.mp3, *.wav, *.ogg, *.m4a, *.webp) are
-licensed under the CC-BY license. All other files are licensed under the Apache 2 license.
-See the LICENSE file for details.
+Use an Android TV device or emulator running Android 11 (API 30) or later. With one authorized ADB target, install and launch your local debug build.
 
-    Copyright 2019 Google LLC
+```sh
+adb install -r santa-tracker/build/outputs/apk/debug/santa-tracker-debug.apk
+adb shell am start -n io.github.morimos.santatrackertv.debug/com.google.android.apps.santatracker.village.VillageActivity
+```
 
-    Licensed under the Apache License, Version 2.0 (the "License");
-    you may not use this file except in compliance with the License.
-    You may obtain a copy of the License at
+The application ID is `io.github.morimos.santatrackertv`. Debug builds add `.debug` and use separate app storage. No API keys, private signing setup or web checkout are required.
 
-        https://www.apache.org/licenses/LICENSE-2.0
+## Development
 
-    Unless required by applicable law or agreed to in writing, software
-    distributed under the License is distributed on an "AS IS" BASIS,
-    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-    See the License for the specific language governing permissions and
-    limitations under the License.
+Android views, Canvas and Lottie render the village without a WebView. See the [architecture](docs/architecture.md) for focus, lifecycle and seasonal tests. The [asset guide](docs/assets.md) explains how to verify sources with `python3 tools/verify-sources.py`.
 
+Base contributions on `develop`. Describe the D-pad path and test results for each change. Check focus, Back, sound and resume behavior on an offline TV emulator.
 
-[play-store]: https://play.google.com/store/apps/details?id=com.google.android.apps.santatracker
-[santa-web]: http://g.co/santatracker
-[firebase]: https://firebase.google.com/
-[fire-console]: https://firebase.google.com/console/
+## Licenses and credits
+
+The project builds on [Google Santa Tracker Android](https://github.com/google/santa-tracker-android) and adapts assets from the web project. Software uses [Apache 2.0](LICENSE), Google images and audio use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and the fonts use the SIL Open Font License 1.1. See [NOTICE](NOTICE) and [component licenses](LICENSES.md) for attribution, changes and additional terms.
+
+Android is a trademark of Google LLC. Google, Google Sans and Android TV are also trademarks of Google LLC.

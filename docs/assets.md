@@ -10,9 +10,10 @@ Use Python 3.9 or later from the repository root. The verifier uses the standard
 
 ```sh
 python3 tools/verify-sources.py
+python3 tools/import_languages.py --check
 ```
 
-The check compares SHA-256 digests for generated assets, raw audio, fonts and the TV banner. It checks the source manifest's permission declarations and verifies that the three posters match the credited images. The tree icon is project-authored vector art. Its attribution is in [the XML](../santa-tracker/src/main/res/drawable/app_icon.xml) and [NOTICE](../NOTICE).
+The verifier compares SHA-256 digests for generated assets, raw audio, fonts and the TV banner. The language check independently rebuilds each pack in memory using the [TV dictionaries](../translations) and the Google text recorded in the packs. See [Contributing translations](translations.md) for the offline edit cycle. It checks the source manifest's permission declarations and verifies that the three posters match the credited images. The tree icon is project-authored vector art. Its attribution is in [the XML](../santa-tracker/src/main/res/drawable/app_icon.xml) and [NOTICE](../NOTICE).
 
 ## Compare the official Web history
 
@@ -29,14 +30,14 @@ The first online check creates a separate, ignored clone of [google/santa-tracke
 
 `check --json` performs a live check with the full report. `check --offline` uses only the locally cached tip and objects. It cannot confirm freshness. A missing object, changed origin, dirty checkout or divergent history calls for inspection. Keep local work intact. If necessary, move the dedicated clone aside and repeat the online check in a clean location. Never substitute a downloaded archive or silently treat a failed check as up to date.
 
-The report lists commit subjects, direct consumers of each recorded input, paths in implemented and preview scenes, shared code, artwork, sound, translations, German key changes and possible license changes. It counts moves on both sides and includes paths changed only in intermediate commits. The license scan checks file names, commit subjects and selected text diffs. Review actual content and original notices before adopting anything, including changes outside the known manifests.
+The report lists commit subjects, direct consumers of each recorded input, paths in implemented and preview scenes, shared code, artwork, sound, translations, German key changes and possible license changes. It counts moves on both sides and includes paths changed only in intermediate commits. The license scan checks file names, commit subjects and selected text diffs. Review actual content and original notices before adopting anything, including changes outside the known manifests. Compare changed keys across all 46 message files with the keys and story model consumed by the [language importer](../tools/import_languages.py).
 
 ```sh
 base=$(cat tools/web-revision.txt)
 tip=$(git -C "$WEB" rev-parse refs/remotes/origin/main)
 git -C "$WEB" log --oneline "$base..$tip"
 git -C "$WEB" diff --no-ext-diff --no-textconv --stat "$base" "$tip"
-git -C "$WEB" diff --no-ext-diff --no-textconv "$base" "$tip" -- static/scenes/modvil _messages/de.json
+git -C "$WEB" diff --no-ext-diff --no-textconv "$base" "$tip" -- static/scenes/modvil _messages static/scenes/storybook/js/model.js
 ```
 
 Inspect the relevant game and shared paths in the same way. A manual Git diff may download uncached blobs in the partial clone. For a strictly offline review, use the tool's `--offline` mode. Report relevant changes and obtain explicit approval before adopting them, as described in [AGENTS.md](../AGENTS.md).
@@ -63,6 +64,7 @@ node tools/import-railroad.cjs "$WEB"
 node tools/import-elfmaker.cjs "$WEB"
 node tools/import-selfie.cjs "$WEB"
 node tools/import-storybook.cjs "$WEB"
+python3 tools/import_languages.py --web "$WEB"
 python3 tools/verify-sources.py --web "$WEB"
 git diff --stat
 ```
@@ -71,6 +73,7 @@ git diff --stat
 
 | Importer | Inputs and outputs |
 | --- | --- |
+| [Languages](../tools/import_languages.py) | Extracts messages and the order of the 22 story pages, then combines them with the TV dictionaries. The German files produced by the village, Code Lab and storybook importers remain regression references. |
 | [Village](../tools/import-village.cjs) | Rasterizes SVG and SCSS layers, extracts motion tracks, copies audio and social preview PNGs, and composes the TV banner. The two font files are local inputs. |
 | [Science Lab](../tools/import-village.cjs) | The same village import rasterizes the lab and divider SVGs. It copies two Lottie layers, three card animations, two preview images and the drop and ambience clips unchanged. The verifier compares those nine files with their source digests. |
 | [Toy Workshop](../tools/import-village.cjs) | Combines layers 0 and 1, keeps scroll layer 2 and draws layer 4 above the cards. The importer checks that the cropped foreground rows are transparent. The verifier checks the unmodified scroll animation, three card animations, three preview images and five MP3 clips against their originals. |
@@ -92,7 +95,7 @@ The fixed background was generated with Playwright's Chromium and a 1600 × 900 
 
 Use the three files named `likealight.png`, `yulelog.png` and `penguinproof.png` from `prod/images/og`. These originals contain the artwork without an embedded player control. Keep the filenames under `assets/dorf`. Android draws the indicator separately. The importer records the village card definitions and the calendar reference for provenance without running the Web application.
 
-Every importer uses the [same offline source check](../tools/web-source.cjs) before writing. Without a path argument it uses the managed checkout. An explicit path must also be a clean checkout of the official HTTPS repository at the approved SHA. The village importer additionally verifies its recorded input digests.
+The Node importers use an [offline source check](../tools/web-source.cjs). The [language importer](../tools/import_languages.py) calls the same [Python validation](../tools/web_reference.py) when given `--web`. Their Web input defaults to the managed checkout. Without `--web`, the language importer uses the bundled Google text and checks its recorded hashes. An explicit path must also be a clean checkout of the official HTTPS repository at the approved SHA. The village importer additionally verifies its recorded input digests.
 
 ### Checking an Elf Maker re-import
 

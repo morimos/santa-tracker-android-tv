@@ -32,6 +32,16 @@ flowchart TD
     Station --> Book["BookActivity"]
 ```
 
+## Language and screen state
+
+[Language.kt](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/Language.kt) resolves the saved language, the primary TV locale and finally English. The allowed tags come from the packaged JSON filenames. An unknown saved value is ignored. The resolver handles aliases such as `fil` and `tl`, Latin American Spanish, Portuguese regions and Chinese script subtags. A regional selection uses its own Google messages even when it shares most TV terms with a related variant.
+
+[VillageScreen and TvText](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/TvText.kt) attach an activity-local configuration and read one bundled language pack per screen. Dialogs, accessibility descriptions, countdown dates and Canvas views use that selection. The app leaves the system language and clock settings alone. The German launcher label and original legal materials are independent of this setting.
+
+The village menu opens a single-choice list. OK writes the chosen tag to the private `appearance` preferences or removes the override for automatic mode. A changed setting recreates the village. It restores the selected card, page and column through saved state. Back cancels without writing. Navigation and game models use identifiers that stay stable across translations.
+
+The [translation guide](translations.md) describes the two text sources and offline generation. [LanguageTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/LanguageTest.kt) covers system and manual selection and localized dates. [Pack tests](../tools/test_languages.py) check keys, story layout and retained German copy.
+
 ## How input reaches a scene
 
 1. [VillageActivity](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/VillageActivity.kt) translates D-pad directions to `Way` values. Holding a direction repeats at a reduced rate. OK, Enter and the primary gamepad button activate the selection once per press. The menu is also reachable through the visible menu button.
@@ -82,7 +92,7 @@ The scroll position determines the frame of the 178-frame scene. The snowman and
 
 [BounceWorld](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/BounceWorld.kt) maps 30 artwork pixels to one metre. The 60 Hz simulation applies a force of 150 to the gift, so the circle and square accelerate differently. The solver uses eight velocity and eight position iterations. The JBox2D contact tangent drives the belts. Only the inner floor of the sack awards points. The clock counts up per level. The score uses 1,500 divided by elapsed seconds plus 50 per initially supplied tool, rounded once as in the Web implementation.
 
-[BounceView](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/BounceView.kt) places the 1600 × 900 board on a 1920 × 1080 reference canvas. [BounceArt](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/BounceArt.kt) draws the individual Web layers. [BounceSound](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/BounceSound.kt) handles shared music, local effects and audio focus. The Web mouse tutorial is replaced by German key hints. Exact trajectories can differ from Box2DWeb. Rotated pieces are checked against the board at placement, with extra guards for the pipe and sack. [BounceTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/BounceTest.kt) runs a complete solution for each board through the key handler and physics engine.
+[BounceView](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/BounceView.kt) places the 1600 × 900 board on a 1920 × 1080 reference canvas. [BounceArt](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/BounceArt.kt) draws the individual Web layers. [BounceSound](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/BounceSound.kt) handles shared music, local effects and audio focus. Localized button hints teach the remote controls. Exact trajectories can differ from Box2DWeb. Rotated pieces are checked against the board at placement, with extra guards for the pipe and sack. [BounceTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/BounceTest.kt) runs a complete solution for each board through the key handler and physics engine.
 
 ### Lolli-Flipper
 
@@ -102,7 +112,7 @@ The scroll position determines the frame of the 178-frame scene. The snowman and
 
 [CodeLabGame](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/CodeLabGame.kt) handles the two picture puzzles and the block editor. Each editable list has an insertion point after its last block, even inside empty loops. Moving a loop moves its children together. The editor limits programs to 64 blocks and four nested loops. [CodeMaze](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/CodeMaze.kt) reads the twelve boards from [levels.txt](../santa-tracker/src/main/assets/codelab/levels.txt). It executes typed instructions locally, checking landing squares and stopping at the first obstacle or gift. A run that would exceed 256 movements returns an error before animation begins.
 
-[CodeLabView](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/CodeLabView.kt) draws a 1600 × 900 logical canvas. [CodeLabArt](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/CodeLabArt.kt) draws the board, sprites and motion between squares. The active instruction stays visible during playback. German D-pad hints and a native editor replace the web mouse tutorials and drag gestures. The app ships without Blockly or a JavaScript engine.
+[CodeLabView](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/CodeLabView.kt) draws a 1600 × 900 logical canvas. [CodeLabArt](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/CodeLabArt.kt) draws the board, sprites and motion between squares. The active instruction stays visible during playback. Localized D-pad hints and a native editor replace the web mouse tutorials and drag gestures. The app ships without Blockly or a JavaScript engine.
 
 [CodeLabTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/CodeLabTest.kt) solves all 14 tasks through the controller using arrows and OK. When updating the boards, check the solution sequences, locked starters, loop insertion points, jump distances, failure hints and optional shorter solutions.
 
@@ -128,7 +138,7 @@ The camera control renders the character into a bitmap. It never requests the de
 
 [BookActivity](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/BookActivity.kt) maps input to reading, page selection, help and water interaction. `BookModel` determines which action OK performs. Back leaves an interaction before it closes the book. Activity recreation restores the page, mute setting and lullaby state.
 
-`BookView` decodes regions of the original illustrations on a worker and renders the page, text, page-turn animation and water grid. `BookSound` follows both activity visibility and window focus. Release the decoder and sound resources when the activity is destroyed.
+`BookText` lays out each of the 22 translated pages in the text areas of the original illustrations, adjusting the type size to fit. `BookView` decodes regions of the original illustrations on a worker and renders the page, text, page-turn animation and water grid. `BookSound` follows both activity visibility and window focus. Release the decoder and sound resources when the activity is destroyed.
 ### Diagnostics
 
 `Techniktests` includes a greenhouse scene and an isolated 3D test. The greenhouse lazily loads its Lottie compositions and lets the remote step the camera. The 3D test reports input-to-render-start latency. It cannot measure wireless remote latency or the display panel's response time.

@@ -1,10 +1,13 @@
-Weihnachtsdorf TV
+Christmas Village TV
 Copyright 2026 Weihnachtsdorf TV contributors
 
 This community project is independent, non-commercial and unaffiliated with
 Google. The project goal does not change the terms of any license.
 
-Original software, tools and documentation are licensed under Apache 2.0.
+Original software, tools, TV translations and documentation are licensed
+under Apache 2.0. Language packs include selected Google Web messages
+and story text organized by page. See languages-sources.json in the
+legal assets for source paths and checksums.
 The tree icon and the image elements of the TV banner use CC BY 4.0.
 The banner incorporates adapted village artwork by Google LLC.
 

@@ -2,7 +2,16 @@
 
 [Project overview](../README.md) · [Architecture](architecture.md) · [Licenses](../LICENSES.md)
 
-The village title is *Auf den Spuren des Weihnachtsmanns*. The labels in italics match the German interface. You can reach the village menu with the D-pad even if your remote has no Menu button.
+Christmas Village TV works with a D-pad, OK and Back. The examples below use the German interface, where the title is *Auf den Spuren des Weihnachtsmanns* and *Spielen* means *Play*. The controls work the same way in [all 46 variants](translations.md).
+
+## Change the language
+
+1. From *Play*, press Up and OK on the menu icon. A dedicated Menu key also works in the village.
+2. Select the first entry, *Language* (*Sprache · Language* in German). Each language appears under its own name.
+3. Press Up or Down to move one row. Left and Right jump five rows. OK saves the selection locally and returns to the village. Back dismisses the picker without changing the saved setting.
+4. To follow the TV again, select the first row, *Use TV language* (*Fernsehsprache verwenden*). It shows which language will be used. An unsupported TV language selects English.
+
+If you selected an unfamiliar language, open the first menu entry and press Left repeatedly to reach the top. English and German are the next two rows.
 
 ## Village
 
@@ -24,7 +33,7 @@ Start on *Spielen*. The focus outline tells you what OK will open. On a fresh la
 | OK on the speaker | Toggle village sound. Sound starts muted and the app remembers the choice locally. |
 | OK on the countdown | Show the scheduled departure in the TV's time zone. |
 | OK on a poster | Open the local playback notice. Back returns to the selected poster. |
-| Menu | Open the village menu for navigation, help, *Techniktests* and *Quellen und Lizenzen*. |
+| Menu | Open the village menu for language, navigation, help, *Techniktests* and *Quellen und Lizenzen*. |
 | Back | Dismiss a dialog or move up one section. Back from *Spielen* exits the village. |
 | Home | Return to Android. The village pauses audio and animation in the background. |
 

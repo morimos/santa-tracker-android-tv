@@ -1,40 +1,46 @@
-# Weihnachtsdorf TV
+# Christmas Village TV
 
-Weihnachtsdorf TV is an independent, unofficial, non-commercial open-source project. It brings the Christmas village from [Google Santa Tracker](https://github.com/google/santa-tracker-web) to Android TV as a native Kotlin app controlled with a standard remote. Google does not publish, sponsor or endorse this project.
+Christmas Village TV is an independent, unofficial, non-commercial community fork of [Google Santa Tracker Android](https://github.com/google/santa-tracker-android). We modernize the original Android application module for Android TV and port the village and selected games from [Google Santa Tracker Web](https://github.com/google/santa-tracker-web) to native Kotlin. You can explore the village, play games and read the storybook offline with a standard TV remote. Google does not publish, sponsor or endorse this open-source project.
 
 **Source code only.** This project provides no prebuilt APKs, GitHub Releases or store downloads.
 
+## Choose a language
+
+Version `0.11.0` on `develop` includes **46 language variants**. On first launch the app follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
+
+From **Play**, press **Up** and **OK** to open the village menu. Choose the first item, **Language**. Use **Up / Down** to move one row or **Left / Right** to skip five. **OK** saves the choice on this TV. **Back** cancels. The first row, **Use TV language**, restores automatic selection. See [Contributing translations](docs/translations.md) to improve a label or remote hint.
+
 ## Explore the village
 
-The `develop` branch currently contains `0.10.0`. The interface is in German. On first launch, **Spielen** has focus. Use **Left and Right** to select a card. **Up and Down** move between sections in the same column. **OK** opens the selected card and **Back** returns. **Home** remains a system action.
+**Play** starts with focus. Use **Left / Right** to select a card. **Up / Down** move between sections in the same column. **OK** opens the selected card and **Back** returns. **Home** remains a system action.
 
-| Destination | From Spielen | What you can do |
+| Destination | From Play | What you can do |
 | --- | --- | --- |
 | Countdown | Up, Right twice, OK | See the departure time in your time zone. |
-| Cinema | Down | Browse three posters. OK explains why playback is disabled. |
-| Bimmelbahnfahrt | OK | Aim with the D-pad and deliver presents in a 60-second train ride. |
-| Weihnachtsmann-Selfie | Down twice, left card | Style the beard, place decorations and save a local portrait. |
-| Wichtelkiste | Down twice, middle card | Dress an elf and optionally save a portrait on the TV. |
-| Ollie im Meer | Down twice, right card | Read 22 illustrated pages and make ripples on selected pages. |
-| Forschungslabor | Down three times or choose it from the menu | Play Code-Labor on the left, Lolli-Flipper in the middle or Bimmelbahnfahrt on the right. |
-| Code-Labor | Down three times, left card, OK | Solve two picture puzzles and program an elf through twelve mazes using moves, loops and jumps. |
-| Lolli-Flipper | Down three times, middle card, OK | Tilt the board and guide 59 candies into the funnel across 17 levels. |
-| Spielzeugwerkstatt | Down four times or choose it from the menu | Play Geschenkeautomat on the left. Wichtel-Express in the middle and Schneeballsturm on the right have illustrated previews. |
-| [Geschenkeautomat](docs/remote.md#geschenkeautomat-present-bounce) | Down four times, Left, OK | Move and rotate conveyors and springs to guide round and square gifts into a sack across ten levels. |
+| Christmas cinema | Down | Browse three posters. OK explains why playback is disabled. |
+| Railroad Ride | OK | Aim with the D-pad and deliver presents in a 60-second train ride. |
+| Santa Selfie | Down twice, left card | Style the beard, place decorations and save a local portrait. |
+| Elf Maker | Down twice, middle card | Dress an elf and optionally save a portrait on the TV. |
+| Ollie Under The Sea | Down twice, right card | Read 22 illustrated pages and make ripples on selected pages. |
+| Science lab | Down three times or choose it from the menu | Play Code Lab on the left, Gumball Tilt in the middle or Railroad Ride on the right. |
+| Code Lab | Down three times, left card, OK | Solve two picture puzzles and program an elf through twelve mazes using moves, loops and jumps. |
+| Gumball Tilt | Down three times, middle card, OK | Tilt the board and guide 59 candies into the funnel across 17 levels. |
+| Toy workshop | Down four times or choose it from the menu | Play Present Bounce on the left. Elf Express in the middle and Snowball Storm on the right have illustrated previews. |
+| [Present Bounce](docs/remote.md#geschenkeautomat-present-bounce) | Down four times, Left, OK | Move and rotate conveyors and springs to guide round and square gifts into a sack across ten levels. |
 
-In *Code-Labor*, use OK to pick up and place puzzle pieces. In the first maze, add a block with OK, then press Right twice and OK to run the program. The [Code Lab controls](docs/remote.md#code-labor-code-lab) explain how to edit a loop or correct a jump. Leaving the game ends the session.
+In *Code Lab*, use OK to pick up and place puzzle pieces. In the first maze, add a block with OK, then press Right twice and OK to run the program. The [Code Lab controls](docs/remote.md#code-labor-code-lab) explain how to edit a loop or correct a jump. Leaving the game ends the session.
 
-In *Lolli-Flipper*, hold Left or Right to tilt the board. Release to level it. OK or Back opens the pause menu. The [Gumball controls](docs/remote.md#lolli-flipper-gumball) cover time bonuses, scoring and restarts.
+In *Gumball Tilt*, hold Left or Right to tilt the board. Release to level it. OK or Back opens the pause menu. The [Gumball controls](docs/remote.md#lolli-flipper-gumball) cover time bonuses, scoring and restarts.
 
-On a fresh start, press Down four times to follow the middle column through *Christklotz*, *Wichtelkiste*, *Lolli-Flipper* and *Wichtel-Express*. Move Right to *Schneeballsturm* and Up to reach *Bimmelbahnfahrt*. Leaving the ride restores the selected card. From any workshop card, press Down and then OK on *Zum Dorfanfang* to return to the entrance.
+On a fresh start, press Down four times to follow the middle column through *Yule Log*, *Elf Maker*, *Gumball Tilt* and *Elf Express*. Move Right to *Snowball Storm* and Up to reach *Railroad Ride*. Leaving the ride restores the selected card. From any workshop card, press Down and then OK on *Village entrance* to return to the entrance.
 
-Sound is muted on first launch. Press Up, Right and OK from *Spielen* to toggle it. The [remote guide](docs/remote.md) covers every activity and uses the labels shown on the TV.
+Sound is muted on first launch. Press Up, Right and OK from *Play* to toggle it. The [remote guide](docs/remote.md) covers every activity with German labels for reference.
 
 ## Current limits and seasonal plans
 
 The village runs offline. It has no network permissions. Film streaming stays disabled until playback and hosting rights are clear. Some web activities and the full family guide remain unavailable.
 
-The countdown uses the TV clock. On 24 December at 10:00 UTC, the greeting changes to *Gute Reise!* for 25 hours, then to *Frohes Fest!* until the new year in UTC. There is no live map or route service yet.
+The countdown uses the TV clock. On 24 December at 10:00 UTC, the English greeting changes to *Have a good trip!* for 25 hours, then to *Happy Holidays!* until the new year in UTC. There is no live map or route service yet.
 
 Our goal is a maintainable native TV app that can adapt to future seasons. Contributors can review the dates, test the seasonal transitions and update artwork independently of remote navigation. We plan to modernize the original [Google Android tracker](https://github.com/google/santa-tracker-android/tree/ee84db8e0f58f5777bb10e4d576c73f9cbcba5c9/tracker), open it at departure, keep the village accessible during the journey and return there after landing.
 
@@ -57,7 +63,7 @@ Run the tests and build from the repository root. The first build downloads depe
 ./gradlew :santa-tracker:testReleaseUnitTest :santa-tracker:lintRelease
 ```
 
-Use an Android TV device or emulator running Android 11 (API 30) or later. Bimmelbahnfahrt requires OpenGL ES 3.0. With one authorized ADB target, install and launch your local debug build.
+Use an Android TV device or emulator running Android 11 (API 30) or later. Railroad Ride requires OpenGL ES 3.0. With one authorized ADB target, install and launch your local debug build.
 
 ```sh
 adb install -r santa-tracker/build/outputs/apk/debug/santa-tracker-debug.apk
@@ -71,6 +77,8 @@ The application ID is `io.github.morimos.santatrackertv`. Debug builds add `.deb
 Android views, Canvas and Lottie render the village without a WebView. See the [architecture](docs/architecture.md) for focus, lifecycle and seasonal tests. The [asset guide](docs/assets.md) explains how to verify sources with `python3 tools/verify-sources.py`.
 
 Before changing a port, run `python3 tools/web_reference.py check` to compare the [approved Web revision](tools/web-revision.txt) with Google's current `main`. Follow the [review workflow](AGENTS.md) before adopting changes. This optional development tool leaves the bundled content unchanged.
+
+For a translation change, edit the [TV dictionaries](translations), regenerate the packs with `python3 tools/import_languages.py` and follow the [translation checks](docs/translations.md). The language packs are checked in, so an ordinary Android build needs no translation tools.
 
 Base contributions on `develop`. Describe the D-pad path and test results for each change. Check focus, Back, sound and resume behavior on an offline TV emulator.
 

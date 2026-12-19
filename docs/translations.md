@@ -1,0 +1,66 @@
+# Contributing translations to Christmas Village TV
+
+[Overview](../README.md) · [Remote controls](remote.md) · [Architecture](architecture.md) · [Source and license notes](../LICENSES.md)
+
+The village, seven playable activities, previews, countdown and illustrated story work offline. The TV's first language is used by default. From *Play*, press **Up**, **OK**, then **OK** on the first menu entry to pick a language. The first row restores automatic selection. See [Change the language](remote.md#change-the-language) for the controls.
+
+## Choose the right source
+
+- **Google text** includes village and game titles, original controls, Code Lab feedback and all 22 pages of *Ollie Under The Sea*. The [importer](../tools/import_languages.py) reads the approved Web revision's `_messages` files and groups the 32 story fragments according to `static/scenes/storybook/js/model.js`. The original wording stays in each pack's `google` object.
+- **TV text** covers navigation, remote hints, instructions, game actions, dialogs and accessibility labels. Edit the UTF-8 JSON files in [translations](../translations). The [English dictionary](../translations/en.json) defines the keys and shared templates. The [German dictionary](../translations/de.json) preserves the existing German interface. Contributions from native speakers are welcome, especially for short button labels and instructions.
+- **Build inputs** live in [assets/i18n](../santa-tracker/src/main/assets/i18n). Each generated file contains the Google text and a resolved `tv` object. The [language manifest](../santa-tracker/src/main/assets/legal/languages-sources.json) records the Web commit, source hashes, original text hashes, TV dictionary hashes and output hashes. Regenerate these files with the importer. Keep original copyright and license texts intact.
+
+The German launcher name, TV banner and the original language of the legal notices stay fixed. Artwork and sound are shared across languages.
+
+## Supported variants
+
+The 46 tags match the message files at the [approved Web revision](../tools/web-revision.txt).
+
+| Group | Tags |
+| --- | --- |
+| A–E | `af`, `bg`, `ca`, `da`, `de`, `el`, `en`, `en-GB`, `es`, `es-419`, `et`, `eu` |
+| F–K | `fi`, `fr`, `fr-CA`, `gl`, `hi`, `hr`, `hu`, `id`, `is`, `it`, `ja`, `ko` |
+| L–S | `lt`, `lv`, `ml`, `nl`, `no`, `pl`, `pt-BR`, `pt-PT`, `ro`, `ru`, `sk`, `sl`, `sr`, `sv` |
+| T–Z | `ta`, `th`, `tl`, `uk`, `vi`, `zh-CN`, `zh-HK`, `zh-TW` |
+
+An explicit selection takes precedence over the TV language. In automatic mode, [Language.kt](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/Language.kt) chooses a supported variant using the language, region and script. For example, Mexican Spanish selects `es-419`, Austrian German selects `de`, and an unsupported language falls back to `en`.
+
+## Improve a TV translation
+
+1. Start from `develop`. Follow the [Web review workflow](../AGENTS.md) before adopting any upstream changes. An edit to the local TV wording can be built and checked entirely offline.
+2. Find the key in [en.json](../translations/en.json). For example, `pick` supplies the verb used in `piece_hint`. Update the same key in the base language file. In [fr.json](../translations/fr.json) a change applies to French and Canadian French. To change only the Canadian variant, override that key in [fr-CA.json](../translations/fr-CA.json).
+3. Keep the JSON keys stable. Each base language supplies the individual terms. Regional dictionaries only need differences. Brazilian Portuguese uses [pt.json](../translations/pt.json) and Simplified Chinese uses [zh.json](../translations/zh.json). A missing template inherits the English pattern with localized terms. Override the whole pattern if your language needs a different order.
+4. Keep references such as `{back}` and `{scene_railroad}` when reordering a hint. Preserve numbered arguments such as `{0}` and `{1}` exactly once per original occurrence. Code Lab also uses Google's `{{ideal}}` token in feedback. Keep that token intact. Use short phrases that fit a TV button.
+5. For a new TV action, define its English key, supply translations for the base dictionaries and reference the key from Kotlin. Keep identifiers for controls and saved state independent of translated text.
+
+### Regenerate and verify offline
+
+Use Python 3.9 or later from the repository root. These commands use the standard library. The default importer checks the stored Google text against its recorded hashes and reuses it locally.
+
+```sh
+python3 tools/import_languages.py
+python3 tools/import_languages.py --check
+python3 -m unittest discover -s tools
+python3 tools/verify-sources.py
+git diff --stat
+```
+
+With the [Android build dependencies](../README.md#build-and-test) cached, run the app tests and build a debug package.
+
+```sh
+./gradlew --offline :santa-tracker:testDebugUnitTest :santa-tracker:assembleDebug
+```
+
+Test the changed screen on an offline Android TV emulator. Check long labels, accent marks, line wrapping, focus and Back. Change the language from a lower village row, restart the app and confirm the saved selection. Switch back to automatic mode and try a supported and an unsupported TV language. Include the edited dictionaries, regenerated packs and manifest together. Mention the language tag, D-pad path and test results in your contribution.
+
+## Updating the upstream text
+
+For an issue in a Google message, report the language, key, current wording and proposed correction. Keep upstream changes separate from TV copy edits. Review the [official Web comparison](assets.md#compare-the-official-web-history) and get approval for a revision change before updating the pin. Check all affected games, the story model, licenses and notices.
+
+To compare the packaged text with the approved detached checkout without writing files, run the following command.
+
+```sh
+python3 tools/import_languages.py --web santa-tracker-web-reference --check
+```
+
+For an approved source refresh, follow the [asset regeneration steps](assets.md#optional-regeneration). Review any English fallback reported by the importer and repeat the offline tests. If the set of supported variants changes, review the dictionaries, locale resolver, coverage tests and table above together.

@@ -1,6 +1,6 @@
 # Licenses, attribution and changes
 
-Weihnachtsdorf TV is an independent, unofficial, non-commercial open-source project. Google does not publish, sponsor or endorse it. The project goal does not change any license terms. The [original Android license](LICENSE) is preserved. The app includes [license texts and source manifests](santa-tracker/src/main/assets/legal) and a [German summary of modifications](santa-tracker/src/main/assets/legal/NOTICE.txt) under *Quellen und Lizenzen*.
+Christmas Village TV is an independent, unofficial, non-commercial open-source project. Google does not publish, sponsor or endorse it. The project goal does not change any license terms. The [original Android license](LICENSE) is preserved. The app includes [license texts and source manifests](santa-tracker/src/main/assets/legal) and a [German summary of modifications](santa-tracker/src/main/assets/legal/NOTICE.txt) under *Quellen und Lizenzen*.
 
 ## Upstream projects
 
@@ -15,6 +15,7 @@ The [upstream web license](santa-tracker/src/main/assets/legal/Google-Santa-Trac
 
 | Area | Credit and changes | Manifest |
 | --- | --- | --- |
+| [Offline languages](docs/translations.md) | © 2020 Google LLC. Selected messages from [46 Web catalogs](https://github.com/google/santa-tracker-web/tree/2b5ecb5a7d11615a5bfcb6decbcccc38d9e98bc5/_messages), grouped the story by page using the Web story model and added project-authored TV controls and instructions. Text is covered by Apache 2.0. | [Languages](santa-tracker/src/main/assets/legal/languages-sources.json) |
 | Village and cinema | © 2020 Google LLC. Rasterized, grouped and cropped layers for Canvas. Adapted motion, sound and cards to the remote. Combined village layers with a new title for the TV banner. | [Village](santa-tracker/src/main/assets/legal/village-sources.json) |
 | Forschungslabor | © 2020 Google LLC. Rasterized the [Science Lab](https://github.com/google/santa-tracker-web/tree/2b5ecb5a7d11615a5bfcb6decbcccc38d9e98bc5/static/scenes/modvil/img/modules/sciencelab) and divider SVGs. Reused the loop, scroll and card animations, preview images and sounds 14801 and 14802 unchanged. Adapted Web timing, sound triggers, focus and preview controls to Android TV. | [Village](santa-tracker/src/main/assets/legal/village-sources.json) |
 | Spielzeugwerkstatt | © 2020 Google LLC. Combined and scaled the [Toy Making](https://github.com/google/santa-tracker-web/tree/2b5ecb5a7d11615a5bfcb6decbcccc38d9e98bc5/static/scenes/modvil/img/modules/toymaking) backgrounds, cropped transparent foreground pixels and rasterized the divider. Retained the scroll and card animations, three preview images and five audio clips (14805, 14823–14826) unchanged. Extracted German titles and added TV navigation, cue handling and preview descriptions. | [Village](santa-tracker/src/main/assets/legal/village-sources.json) |
@@ -57,7 +58,7 @@ The Gradle 8.7 wrapper downloads a distribution with a pinned checksum. The [Gra
 
 ## Project contributions and trademarks
 
-© 2026 Weihnachtsdorf TV contributors. Original Kotlin, tooling, tests and documentation are under [Apache 2.0](LICENSE). The project-authored [tree icon](santa-tracker/src/main/res/drawable/app_icon.xml) and image elements of the [TV banner](santa-tracker/src/main/res/drawable-xhdpi/tv_banner.png) use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The banner combines adapted Google artwork with a new title. Rights in the originals remain with their owners.
+© 2026 Christmas Village TV contributors. Original Kotlin, tooling, tests, TV translations and documentation are under [Apache 2.0](LICENSE). The project-authored [tree icon](santa-tracker/src/main/res/drawable/app_icon.xml) and image elements of the [TV banner](santa-tracker/src/main/res/drawable-xhdpi/tv_banner.png) use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The banner combines adapted Google artwork with a new title. Rights in the originals remain with their owners.
 
 Android is a trademark of Google LLC. Google, Google Sans and Android TV are trademarks of Google LLC. The upstream project names, German village heading and historical Java namespace identify the source material and platform. No endorsement or general trademark license is implied.
 

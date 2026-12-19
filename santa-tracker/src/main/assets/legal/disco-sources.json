@@ -1,0 +1,35 @@
+{
+  "web": "569b9e8837739e4e230c7afdd753fae9d7f60674",
+  "sha256": {
+    "static/scenes/modvil/index.html": "011b7f2f7730fc3d191cf2eb933a3c5af446b963ff355e9a7ddd4f6aa2147164",
+    "static/src/strings/scenes.js": "091215d2f4715fef8e56bdc859ba82e5ae9a3ca395f001aba74c5a39f279f64b",
+    "static/src/elements/santa-card.js": "bc10ed9d6150de0eebd54cfd787eb0033de5cdf444d9511b51c02c345d90377c",
+    "static/scenes/modvil/img/modules/disco/0.png": "4811e4e534d9f3b9afa1b770d9d983146991a2159c480d6aa12b4f9fa637b81f",
+    "static/scenes/modvil/img/modules/disco/1.json": "4e48e727f8deceedd637521c77447caf5f0f839cfd6c48995ba8147362b63332",
+    "static/scenes/modvil/img/modules/disco/2.json": "b8797f4a1d07faf5cc649c7927393ca8714ac614eb292a374e41f38e565d47be",
+    "static/scenes/modvil/img/modules/disco/divider.svg": "23e418b8243c41a8ed66ad51684d272245c66529aa5906d42ed347fdd030bae4",
+    "static/img/card/codeboogie.json": "d23653041e9c48b7dcff9053cf50c01f7df87de5788777ca4d358170d180dcbf",
+    "static/img/scenes/codeboogie_2x.png": "b86818424d6ba057bba020b79c75759e4c8f953a474951265911411c1794663b",
+    "static/img/card/jamband.json": "37fe6cd4a20f8a2ec3f36d9d6719b130d9cb48e8118ac0cff86a126b358fa77f",
+    "static/img/scenes/jamband_2x.png": "175c06e457c833b46a69119d112aad71d0366ce57b74576d2720c5cfcb947fcc",
+    "static/img/card/wrapbattle.json": "bfb6cf05da0beef761047864de5fc8775d2e7028c7e85dac59918de50c3bafb3",
+    "static/img/scenes/wrapbattle_2x.png": "c959121fd4205357ef5ad7d182436119b1ec2f6331879f05da2c59aee4d67579",
+    "static/third_party/lib/klang/config.js": "c96e9754094e25c489cdeda77f8d0a6fe9e0b3c17937bf0f4734253862b49fce",
+    "static/audio/14890_502a88347e3e1c3b82211846f1b49caf_village_amb_disco_kick.mp3": "a927577b405db5f03cba3020c1149dde6b007f0879e61d427bfa98cf22627fef",
+    "static/audio/14898_7c06bdff7b3ea09ca735dd3a4778fc04_village_amb_disco_4.mp3": "fd874b1c33800a95bb9ec18c97d3eb1b9741126731cc6f764f19daf8081a8d89"
+  },
+  "generated": {
+    "assets/dorf/disco_0.webp": "5ff981626d4a9bb47824eb2820e11b0bf8dc9b2d4af879fbbadc0cbade874789",
+    "assets/dorf/disco_1.json": "4e48e727f8deceedd637521c77447caf5f0f839cfd6c48995ba8147362b63332",
+    "assets/dorf/disco_2.json": "b8797f4a1d07faf5cc649c7927393ca8714ac614eb292a374e41f38e565d47be",
+    "assets/dorf/disco_divider.webp": "24a117e5e2938f5ce41e7c4571d834609fae28c175fa85d1bf73979774d94b59",
+    "assets/dorf/codeboogie.json": "d23653041e9c48b7dcff9053cf50c01f7df87de5788777ca4d358170d180dcbf",
+    "assets/dorf/codeboogie_preview.png": "b86818424d6ba057bba020b79c75759e4c8f953a474951265911411c1794663b",
+    "assets/dorf/jamband.json": "37fe6cd4a20f8a2ec3f36d9d6719b130d9cb48e8118ac0cff86a126b358fa77f",
+    "assets/dorf/jamband_preview.png": "175c06e457c833b46a69119d112aad71d0366ce57b74576d2720c5cfcb947fcc",
+    "assets/dorf/wrapbattle.json": "bfb6cf05da0beef761047864de5fc8775d2e7028c7e85dac59918de50c3bafb3",
+    "assets/dorf/wrapbattle_preview.png": "c959121fd4205357ef5ad7d182436119b1ec2f6331879f05da2c59aee4d67579",
+    "res/raw/disco_kick.mp3": "a927577b405db5f03cba3020c1149dde6b007f0879e61d427bfa98cf22627fef",
+    "res/raw/disco_ambience.mp3": "fd874b1c33800a95bb9ec18c97d3eb1b9741126731cc6f764f19daf8081a8d89"
+  }
+}

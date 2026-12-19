@@ -60,8 +60,11 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
     private var wrappingReady = false
     private var wrappingTime = 0L
     private val wrappingCues = WrappingCues()
+    private var discoRequested = false
+    private var discoReady = false
+    private var discoTime = 0L
     private val longTitles by lazy {
-        (kitchenCards + nurseryCards + greenhouseCards + wrappingCards).associateWith { cardTitle(ui[it.labelKey]) }
+        (kitchenCards + nurseryCards + greenhouseCards + wrappingCards + discoCards).associateWith { cardTitle(ui[it.labelKey]) }
     }
     private var camera = model.camera()
     private var animator:ValueAnimator? = null
@@ -196,6 +199,18 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         }
     }
 
+    private fun requestDisco() {
+        if (discoRequested) return
+        discoRequested = true
+        loadAnimation("disco_1")
+        loadAnimation("disco_2")
+        discoCards.forEach { loadAnimation(it.asset) }
+        kotlin.concurrent.thread(name = "disco-art") {
+            art.prepareDisco()
+            post { discoReady = true; invalidate() }
+        }
+    }
+
     private fun loadAnimation(name:String) {
         LottieCompositionFactory.fromAsset(context.applicationContext,"dorf/"+name+".json")
             .addFailureListener { android.util.Log.e("Dorf",name,it) }
@@ -272,6 +287,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         if (model.page >= Stop.TRADITIONS.row) requestNursery()
         if (model.page >= Stop.SKETCH.row) requestGreenhouse()
         if (model.page >= Stop.JETPACK.row) requestWrapping()
+        if (model.page >= Stop.SKI.row) requestDisco()
         animator?.cancel()
         // Focus the new control before hiding the current row. This avoids Android
         // selecting an arbitrary visible button when the old view disappears.
@@ -357,6 +373,11 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             val sounds = wrappingCues.advance(previous, wrappingTime, wrappingPosition, time)
             if (visible) audio.wrapping(scienceGain(wrappingPosition), sounds)
             else audio.wrapping(0f, 0)
+            if (!lab && discoReady && camera + VH > DISCO && camera < DISCO_END) {
+                val lastBeat = discoBeat(discoTime)
+                discoTime += delta
+                audio.disco(scienceGain(discoProgress(camera)), lastBeat != discoBeat(discoTime))
+            } else audio.disco(0f, false)
             invalidate()
             postOnAnimationDelayed(this,18)
         }
@@ -541,10 +562,11 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         a.setBounds(0,0,w.roundToInt(),h.roundToInt())
         val buffer=when(key) {
             "transithub_2" -> buffers.getOrPut(key){Texture(Rect(402,844,687,1250))}
-            "transithub_3","sciencelab_2","toymaking_2","greenhouse_2","wrapping_2" -> if(lab || animator?.isRunning==true) null
+            "transithub_3","sciencelab_2","toymaking_2","greenhouse_2","wrapping_2","disco_2" -> if(lab || animator?.isRunning==true) null
                 else buffers.getOrPut("scroll"){Texture(Rect(0,0,VW,MODULE_HEIGHT))}
             "elfmaker","santaselfie","codelab","gumball","railroad","presentbounce","elfexpress","snowball",
-            "traditions","translations","buildandbolt","jetpack","santasearch","penguindash","elfski","seasonofgiving","racer" ->
+            "traditions","translations","buildandbolt","jetpack","santasearch","penguindash","elfski","seasonofgiving","racer",
+            "codeboogie","jamband","wrapbattle" ->
                 buffers.getOrPut(key){Texture(Rect(0,0,w.roundToInt(),h.roundToInt()))}
             else -> null
         }
@@ -594,7 +616,8 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         if(camera+VH>NURSERY && camera<NURSERY_END) nursery(c)
         if(camera+VH>GREENHOUSE && camera<GREENHOUSE_END) greenhouse(c)
         if(camera+VH>WRAPPING && camera<WRAPPING_END) wrapping(c)
-        if(camera+VH>WRAPPING_END) returnButton(c)
+        if(camera+VH>DISCO && camera<DISCO_END) disco(c)
+        if(camera+VH>DISCO_END) returnButton(c)
     }
 
     private fun scienceLab(c: Canvas) {
@@ -697,6 +720,23 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         }
     }
 
+    private fun disco(c: Canvas) {
+        c.save()
+        c.translate(0f, DISCO.toFloat())
+        c.clipRect(0, 0, VW, MODULE_HEIGHT)
+        c.drawColor(0xffe5e5e5.toInt())
+        if (discoReady) {
+            art.image(c,"disco_0.webp",0f,0f,1600f,1440f)
+            animation(c,"disco_1",0f,0f,1600f,1440f,discoLoopProgress(discoTime))
+            animation(c,"disco_2",0f,0f,1600f,1440f,discoProgress(camera))
+            discoCards.forEach { card(c, it, DISCO) }
+        } else label(c, ui["disco"], 800f, camera - DISCO + 450f, 52f)
+        c.restore()
+        if (discoReady && camera + VH > DISCO_END - DIVIDER_HEIGHT) {
+            art.image(c,"disco_divider.webp",0f,(DISCO_END-DIVIDER_HEIGHT).toFloat(),1600f,72f)
+        }
+    }
+
     private fun returnButton(c: Canvas) {
         c.save()
         c.translate(0f,RETURN_Y.toFloat())
@@ -750,7 +790,9 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
                     Stop.DASH -> 0xff93dae4
                     Stop.SKI -> 0xff1b69c1
                     Stop.GIVING -> 0xff32a658
-                    Stop.RACER -> 0xff2a57ad
+                    Stop.RACER, Stop.BATTLE -> 0xff2a57ad
+                    Stop.BOOGIE -> 0xfff8c328
+                    Stop.JAM -> 0xff6bb4fd
                     Stop.SELFIE -> 0xff6bb4fd
                     else -> 0xff3399ff
                 }

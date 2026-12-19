@@ -27,9 +27,11 @@ internal const val GREENHOUSE = NURSERY_END
 internal const val GREENHOUSE_END = GREENHOUSE + MODULE_HEIGHT + DIVIDER_HEIGHT
 internal const val WRAPPING = GREENHOUSE_END
 internal const val WRAPPING_END = WRAPPING + MODULE_HEIGHT + DIVIDER_HEIGHT
+internal const val DISCO = WRAPPING_END
+internal const val DISCO_END = DISCO + MODULE_HEIGHT + DIVIDER_HEIGHT
 // Leave enough room to scroll the last card row completely above the return view.
 internal const val FOOTER_HEIGHT = 288
-internal const val RETURN_Y = WRAPPING_END + FOOTER_HEIGHT / 2
+internal const val RETURN_Y = DISCO_END + FOOTER_HEIGHT / 2
 
 internal enum class Way { LEFT, RIGHT, UP, DOWN }
 internal enum class Stop(val labelKey:String, val asset:String = "") {
@@ -59,6 +61,9 @@ internal enum class Stop(val labelKey:String, val asset:String = "") {
     SKI("scene_elfski","elfski"),
     GIVING("scene_seasonofgiving","seasonofgiving"),
     RACER("scene_racer","racer"),
+    BOOGIE("scene_codeboogie","codeboogie"),
+    JAM("scene_jamband","jamband"),
+    BATTLE("scene_wrap","wrapbattle"),
     TOP("top")
 }
 internal val films = listOf(Stop.LIGHT, Stop.LOG, Stop.PENGUIN)
@@ -69,7 +74,8 @@ internal val kitchenCards = listOf(Stop.TRADITIONS, Stop.TRANSLATIONS, Stop.BUIL
 internal val nurseryCards = listOf(Stop.SKETCH, Stop.CANVAS, Stop.SNOWBOX)
 internal val greenhouseCards = listOf(Stop.JETPACK, Stop.SEARCH, Stop.DASH)
 internal val wrappingCards = listOf(Stop.SKI, Stop.GIVING, Stop.RACER)
-internal val animatedCards = listOf(Stop.SELFIE, Stop.ELF) + scienceCards + workshopCards + kitchenCards + nurseryCards + greenhouseCards + wrappingCards
+internal val discoCards = listOf(Stop.BOOGIE, Stop.JAM, Stop.BATTLE)
+internal val animatedCards = listOf(Stop.SELFIE, Stop.ELF) + scienceCards + workshopCards + kitchenCards + nurseryCards + greenhouseCards + wrappingCards + discoCards
 
 internal const val CARD_WIDTH = 416
 internal const val CARD_HEIGHT = 312
@@ -98,7 +104,9 @@ internal val villageSections = listOf(
     // Keep the teacher and the young reindeer in view under the middle card.
     VillageSection("nursery", nurseryCards, NURSERY - DIVIDER_HEIGHT, 304, -30),
     VillageSection("greenhouse", greenhouseCards, GREENHOUSE + 110, 340, -38),
-    VillageSection("wrapping", wrappingCards, WRAPPING + 302, 308, -24)
+    VillageSection("wrapping", wrappingCards, WRAPPING + 302, 308, -24),
+    // Leave the DJ and the dancers visible below the centre card.
+    VillageSection("disco", discoCards, DISCO - DIVIDER_HEIGHT, 314, -42)
 )
 
 private val rows = buildMap {
@@ -163,7 +171,7 @@ internal class VillageModel(
 
     fun camera(): Float = when (page) {
         0 -> 0f
-        Stop.TOP.row -> (WRAPPING_END + FOOTER_HEIGHT - VH).toFloat()
+        Stop.TOP.row -> (DISCO_END + FOOTER_HEIGHT - VH).toFloat()
         else -> villageSections[page - 1].cameraY.toFloat()
     }
 }
@@ -249,6 +257,15 @@ internal class GreenhouseSwing {
         return true
     }
 }
+
+internal fun discoProgress(camera: Float) =
+    scrollProgress(camera, DISCO.toFloat(), (DISCO_END - DISCO).toFloat())
+
+internal fun discoLoopProgress(ms: Long) = (ms % 1000L) / 1000f
+
+// The Web mix loops the kick at 60/101 seconds. Base each beat on the
+// elapsed clock so a skipped frame cannot change the tempo.
+internal fun discoBeat(ms: Long) = ms * 101L / 60_000L
 
 internal fun wrappingProgress(camera: Float) =
     scrollProgress(camera, WRAPPING.toFloat(), (WRAPPING_END - WRAPPING).toFloat())

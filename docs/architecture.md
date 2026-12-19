@@ -43,6 +43,10 @@ flowchart TD
     Wrapping --> Ski["SkiActivity · downhill skiing"]
     Wrapping --> Giving["GivingActivity · coloring and PNG export"]
     Wrapping --> Racer["RacerActivity · timed sleigh racing"]
+    Entry --> Disco["Christmas Disco cards"]
+    Disco --> Boogie["BoogieActivity · dance editor"]
+    Disco --> Jam["JamActivity · six-piece band"]
+    Disco --> Battle["BattleActivity · rhythm game"]
     Entry --> Lab["Science Lab cards"]
     Lab --> Code["CodeLabActivity"]
     Lab --> Gumball["GumballActivity"]
@@ -143,6 +147,16 @@ The eighth room starts loading as the camera reaches the Greenhouse. Two raster 
 **Season of Giving.** [GivingBoard](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/GivingBoard.kt) composes the strokes and outlines for each ornament. The gallery and editor share a [GivingSession](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/GivingActivity.kt) view model for the duration of a visit. Only the explicit save action writes a PNG to the TV's local image collection. The information panel reads the bundled translations.
 
 **Reindeer Racer.** [RacerGame](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/RacerGame.kt) updates the reindeer, reins and sleigh at 60 ticks per second. [RacerTrack](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/RacerTrack.kt) generates the course. The Canvas view draws the cabinet in the center and puts the clock, score and controls on the sides. A tap on Up keeps the throttle engaged so a remote can steer without holding two buttons.
+
+### Christmas Disco and its three activities
+
+Gift Wrapping starts the background load for the ninth section. The 30-frame dance loop advances once per second while the 90-frame confetti animation follows the camera. The two sounds use a looping ambience track and a kick at 101 beats per minute. [DiscoTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/DiscoTest.kt) checks the camera, timing, menu, footer and return focus.
+
+**Code Boogie.** [BoogieGame](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/BoogieGame.kt) reuses the Code Lab block, row and editing types. The dance evaluator expands repeat groups, compares the steps with the lesson and times each move to a four-beat bar. Freestyle uses the same editor without an expected sequence.
+
+**Elf Jamband.** [JamGame](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/JamGame.kt) schedules changes on bar boundaries. [JamMixer](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/JamMixer.kt) mixes the active parts against a single sample clock. Using the source loop lengths avoids cumulative drift from padding in the recordings.
+
+**Wrap Battle.** [BattleGame](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/BattleGame.kt) tracks note and animation positions on the same musical timeline. Scoring uses fixed steps for sustained notes and the power meter. Single directions, holds and OK chords share the original charts, so the TV controls preserve the timing and order of each song.
 
 ### Holiday Traditions
 

@@ -6,7 +6,7 @@ Christmas Village TV is an independent, unofficial, non-commercial community for
 
 ## Choose a language
 
-Version `0.20.0` on `develop` opens **Gift Wrapping**. Ski down an endless slope, color five ornaments or race a reindeer through ten stages. The village now has eight sections and 21 playable activities. The app includes **46 language variants**. On first launch it follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
+Version `0.21.0` on `develop` opens the **Christmas Disco**. Program a dance, put together an elf band or wrap presents to the beat. The village now has nine sections and 24 playable activities. The app includes **46 language variants**. On first launch it follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
 
 From **Play**, press **Up** and **OK** to open the village menu. Choose the first item, **Language**. Use **Up / Down** to move one row or **Left / Right** to skip five. **OK** saves the choice on this TV. **Back** cancels. The first row, **Use TV language**, restores automatic selection. See [Contributing translations](docs/translations.md) to improve a label or remote hint.
 
@@ -45,6 +45,10 @@ From **Play**, press **Up** and **OK** to open the village menu. Choose the firs
 | [Elf Ski](docs/remote.md#elf-ski) | Down eight times, Left, OK | Press Down to ski, steer with Left and Right, collect presents and avoid the trees. |
 | [Season of Giving](docs/remote.md#season-of-giving) | Down eight times, OK | Choose an ornament. Toggle drawing with OK, move with the arrows and press Back for tools and local PNG export. |
 | [Reindeer Racer](docs/remote.md#reindeer-racer) | Down eight times, Right, OK | Start with OK and press Up once for continuous acceleration. Steer with Left and Right. Down brakes. |
+| [Christmas Disco](docs/remote.md#weihnachts-disco-christmas-disco) | Down nine times or choose it from the menu | Move between Code Boogie, Elf Jamband and Wrap Battle. |
+| [Code Boogie](docs/remote.md#code-boogie) | Down nine times, Left, OK | Watch the teacher and arrange dance blocks or make a freestyle routine. |
+| [Elf Jamband](docs/remote.md#elf-jamband) | Down nine times, OK | Pick up an instrument with OK and place it on one of six spots. |
+| [Wrap Battle](docs/remote.md#wrap-battle) | Down nine times, Right, OK | Tap or hold the matching arrow. Press OK once for a pair. |
 
 In *Code Lab*, use OK to pick up and place puzzle pieces. In the first maze, add a block with OK, then press Right twice and OK to run the program. The [Code Lab controls](docs/remote.md#code-labor-code-lab) explain how to edit a loop or correct a jump. Leaving the game ends the session.
 
@@ -67,6 +71,8 @@ Quick Draw compares strokes with local examples for 31 prompts. Its guesses can 
 Santa Search uses local, tiled illustrations and draws only the six selected hiding places for each round. The TV version adjusts three problematic character groups to keep the figures visible and selectable. Penguin Dash uses Google's wave animations over a native water background. The Web background video is excluded. Flight and skating are tuned for both taps and held directions.
 
 Elf Ski uses OpenGL ES 2.0 and remote instructions in place of the tutorial video. Season of Giving shows organization names and background information offline. It saves a 1920 × 1080 wallpaper on request. The Web links and print workflow are omitted. Reindeer Racer keeps the throttle engaged so a single D-pad can steer at speed.
+
+The Disco works offline. Code Boogie and Elf Jamband omit online sharing. Wrap Battle places the four lanes in the middle of the TV screen. A single OK press replaces each two-direction chord. Timing can vary with the TV, audio output and remote.
 
 The countdown uses the TV clock. On 24 December at 10:00 UTC, the English greeting changes to *Have a good trip!* for 25 hours, then to *Happy Holidays!* until the new year in UTC. There is no live map or route service yet.
 

@@ -66,6 +66,10 @@ node tools/import-wrapping.cjs "$WEB"
 node tools/import-elfski.cjs "$WEB"
 node tools/import-seasonofgiving.cjs "$WEB"
 node tools/import-racer.cjs "$WEB"
+node tools/import-disco.cjs "$WEB"
+node tools/import-codeboogie.cjs "$WEB"
+node tools/import-jamband.cjs "$WEB"
+node tools/import-wrapbattle.cjs "$WEB"
 node tools/import-speedsketch.cjs "$WEB"
 node tools/import-santascanvas.cjs "$WEB"
 node tools/import-snowbox.cjs "$WEB"
@@ -108,6 +112,10 @@ Only a map regeneration needs the Natural Earth download above. An existing copy
 | [Elf Ski](../tools/import-elfski.cjs) | Converts the glTF skier and gift geometry to vertex buffers. Extracts the noise permutation, keeps two texture files and one skiing loop, and rasterizes three interface images. No video or JavaScript runtime is needed. |
 | [Season of Giving](../tools/import-seasonofgiving.cjs) | Packs 36 graphics into a WebP atlas and byte index. Includes five line drawings, their colored previews and the art tools. Uses three original effects and two shared recordings. |
 | [Reindeer Racer](../tools/import-racer.cjs) | Copies five PNGs, including the frame, sleigh and combined obstacle strip. Rasterizes the loading art, copies eleven recordings and checks four shared tracks. |
+| [Christmas Disco](../tools/import-disco.cjs) | Scales the PNG background, tiles the divider and checks the 30-frame loop, 90-frame scroll animation, three cards and previews. Keeps both original MP3s. |
+| [Code Boogie](../tools/import-codeboogie.cjs) | Extracts nine dances, packs 101 images into a WebP atlas and copies 22 Ogg files. |
+| [Elf Jamband](../tools/import-jamband.cjs) | Samples the stage and instrument animations at 30 fps from the local styles with Playwright and Sass. Packs 77 images, 20 musical parts, ten previews and the crowd recording. |
+| [Wrap Battle](../tools/import-wrapbattle.cjs) | Converts the charts to 341 notes across four songs, samples 18 character sheets, rasterizes 14 SVGs and packages the scene graphics and 41 Ogg files. |
 | [Quick Draw](../tools/import-speedsketch.cjs) | Verifies four rounds, 30 seconds and 31 distinct prompts. Rasterizes reference SVGs and scene sprites and extracts the marker sound. The language importer reads the same prompts. No recognition endpoint or service credentials are bundled. |
 | [Santa’s Canvas](../tools/import-santascanvas.cjs) | Packs 755 WebP frames, a byte-offset index, 20 colors, 258 tool entries and the spray settings. Copies 32 Ogg recordings. Regenerate the binary and both TSV files together. |
 | [Snowbox](../tools/import-snowbox.cjs) | Converts 13 OBJ models to triangle buffers for OpenGL ES and copies 17 images and 11 recordings. The importer runs without a browser. |

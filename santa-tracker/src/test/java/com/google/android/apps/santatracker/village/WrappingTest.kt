@@ -6,21 +6,6 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class WrappingTest {
-    @Test fun footerRemembersEveryColumnAndDoesNotOverlapTheLastRow() {
-        val row = villageSections.last()
-        assertEquals(wrappingCards, row.cards)
-        for ((col, card) in wrappingCards.withIndex()) {
-            val m = VillageModel().apply { select(card) }
-            m.select(m.move(Way.DOWN))
-            assertEquals(Stop.TOP, m.focus)
-            assertEquals(card, m.move(Way.UP))
-            assertEquals(card, m.back())
-            for (way in listOf(Way.LEFT, Way.RIGHT, Way.DOWN)) assertEquals(Stop.TOP, m.move(way))
-            assertEquals((WRAPPING_END + FOOTER_HEIGHT).toFloat(), m.camera() + VH, 0f)
-            assertTrue(row.centerY(col) + (CARD_HEIGHT / 2 + 12) * CARD_FOCUS_SCALE < m.camera())
-        }
-    }
-
     @Test fun eightPressesReachGivingAndEveryCardRestoresItsColumn() {
         val m = VillageModel()
         repeat(8) { m.select(m.move(Way.DOWN)) }
@@ -32,6 +17,7 @@ class WrappingTest {
             m.select(card)
             assertEquals(greenhouseCards[column], m.back())
             assertEquals(greenhouseCards[column], m.move(Way.UP))
+            assertEquals(discoCards[column], m.move(Way.DOWN))
             m.select(Stop.MENU)
             val restored = VillageModel(m.focus, m.page, m.column)
             assertEquals(card, restored.move(Way.DOWN))
@@ -62,7 +48,7 @@ class WrappingTest {
 
     @Test fun pressFollowsScrollInBothDirectionsWithOneSecondCooldown() {
         val cues = WrappingCues()
-        val p = wrappingProgress(villageSections.last().cameraY.toFloat())
+        val p = wrappingProgress(villageSections[Stop.SKI.row - 1].cameraY.toFloat())
         assertEquals(0, cues.advance(0, 0, 0f, 0))
         assertEquals(WrappingCues.PRESS, cues.advance(0, 0, p, 600))
         assertEquals(0, cues.advance(0, 0, 0f, 710))

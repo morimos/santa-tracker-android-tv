@@ -56,6 +56,11 @@ internal class DorfArt(private val ctx: Context) {
         for (file in listOf("toymaking_0.webp", "toymaking_4.webp", "toy_divider.webp")) load(file)
     }
 
+    fun prepareDisco() {
+        load("disco_0.webp")
+        load("disco_divider.webp")
+    }
+
     fun prepareWrapping() {
         for (layer in listOf("0", "3", "divider")) load("wrapping_$layer.webp")
     }

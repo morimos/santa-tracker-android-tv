@@ -27,6 +27,9 @@ internal class DorfAudio(context:Context) : AutoCloseable {
     private val nurseryLoop = RoomLoop(R.raw.nursery_ambience)
     private val greenhouseLoop = RoomLoop(R.raw.greenhouse_ambience)
     private val wrappingLoop = RoomLoop(R.raw.wrapping_ambience)
+    private val discoLoop = RoomLoop(R.raw.disco_ambience)
+    private val kick = pool.load(app, R.raw.disco_kick, 1)
+    private var kickStream = 0
     private val slide = pool.load(app, R.raw.wrapping_elfslide, 1)
     private val package1 = pool.load(app, R.raw.wrapping_package1, 1)
     private val package2 = pool.load(app, R.raw.wrapping_package2, 1)
@@ -80,6 +83,7 @@ internal class DorfAudio(context:Context) : AutoCloseable {
             nursery(0f, false)
             greenhouse(0f, false)
             wrapping(0f, 0)
+            disco(0f, false)
             pool.autoPause()
         }
     }
@@ -115,6 +119,17 @@ internal class DorfAudio(context:Context) : AutoCloseable {
     fun greenhouse(gain: Float, swinging: Boolean) {
         if (swinging) play(swing, .45f * gain)
         greenhouseLoop.volume(gain)
+    }
+
+    fun disco(gain: Float, beat: Boolean) {
+        discoLoop.volume(.45f * gain)
+        if (gain <= 0f || !visible || !ownsFocus || muted || closed) {
+            if (kickStream != 0) pool.stop(kickStream)
+            kickStream = 0
+        } else if (beat) {
+            val volume = .4f * gain
+            kickStream = pool.play(kick, volume, volume, 1, 0, 1f)
+        }
     }
 
     fun wrapping(gain: Float, cues: Int) {
@@ -182,6 +197,7 @@ internal class DorfAudio(context:Context) : AutoCloseable {
         nurseryLoop.release()
         greenhouseLoop.release()
         wrappingLoop.release()
+        discoLoop.release()
         pool.release()
     }
 }

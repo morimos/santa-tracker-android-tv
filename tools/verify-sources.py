@@ -132,6 +132,26 @@ def verify(web):
         clips = [s for s in sources if s.startswith(f"static/audio/{prefix}_") and s.endswith(".mp3")]
         require(len(clips) == 1, f"Expected one Gift Wrapping clip for {label}")
         unchanged[f"res/raw/wrapping_{label}.mp3"] = clips[0]
+    disco = "static/scenes/modvil/img/modules/disco"
+    for layer in ("1", "2"):
+        unchanged[f"assets/dorf/disco_{layer}.json"] = f"{disco}/{layer}.json"
+    for layer, ext in (("0", "png"), ("divider", "svg")):
+        require(f"{disco}/{layer}.{ext}" in sources and f"assets/dorf/disco_{layer}.webp" in outputs,
+                f"Missing Christmas Disco layer {layer}")
+    for key in ("codeboogie", "jamband", "wrapbattle"):
+        unchanged[f"assets/dorf/{key}.json"] = f"static/img/card/{key}.json"
+        unchanged[f"assets/dorf/{key}_preview.png"] = f"static/img/scenes/{key}_2x.png"
+    for prefix, label in ((14890, "kick"), (14898, "ambience")):
+        clips = [s for s in sources if s.startswith(f"static/audio/{prefix}_") and s.endswith(".mp3")]
+        require(len(clips) == 1, f"Expected one Christmas Disco clip for {label}")
+        unchanged[f"res/raw/disco_{label}.mp3"] = clips[0]
+    for game, reference, folder, files in (
+            ("codeboogie", "js/levels.js", "boogie", ("art.bin", "index.tsv", "levels.tsv")),
+            ("jamband", "js/instruments.js", "jam", ("art.bin", "catalog.tsv")),
+            ("wrapbattle", "js/levels.js", "battle", ("levels.txt", "poses.txt"))):
+        require(f"static/scenes/{game}/{reference}" in sources, f"Missing {game} reference")
+        for name in files:
+            require(f"assets/{folder}/{name}" in outputs, f"Missing {game} resource {name}")
     ski = "static/scenes/elfski"
     unchanged["assets/ski/elf.png"] = f"{ski}/models/elf-tidy.png"
     unchanged["assets/ski/tiles.png"] = f"{ski}/img/tiles.png"
@@ -156,7 +176,8 @@ def verify(web):
             "Missing Penguin Dash tracks")
     originals = {digest for name, digest in sources.items() if name.startswith("static/audio/")}
     for label, count in (("jetpack", 9), ("search", 8), ("penguin", 10),
-                         ("ski", 1), ("giving", 3), ("racer", 11)):
+                         ("ski", 1), ("giving", 3), ("racer", 11),
+                         ("boogie", 22), ("jam", 31), ("battle", 41)):
         clips = [v for k, v in outputs.items() if k.startswith(f"res/raw/{label}_") and k.endswith(".ogg")]
         require(len(clips) == count and all(c in originals for c in clips), f"Unexpected {label} recordings")
     translations = "static/scenes/translations/"

@@ -27,11 +27,12 @@ Start on *Spielen*. The focus outline tells you what OK will open. On a fresh la
 | Rentierkindergarten | Flugs gezeichnet | Die Leinwand des Weihnachtsmanns | Schneebox |
 | Gewächshaus | Wichtel-Jetpack | Such den Weihnachtsmann | Pinguin gib Acht |
 | Geschenkepackerei | Wichtel auf der Piste | Zeit des Gebens | Rentierrennen |
+| Weihnachts-Disco | Code-Boogie | Wichtel-Wunschkonzert | Verpackungskünstler |
 
 | Button | Action |
 | --- | --- |
 | OK on *Spielen* | Start Bimmelbahnfahrt. |
-| Down | Move through the cinema, station, science lab, toy workshop, Christmas kitchen, Reindeer Daycare, Greenhouse and Gift Wrapping. The return button is below Gift Wrapping. |
+| Down | Move through the cinema, station, science lab, toy workshop, Christmas kitchen, Reindeer Daycare, Greenhouse, Gift Wrapping and Christmas Disco. The return button is below the Disco. |
 | Up | Move to the previous section in the selected column. From *Spielen*, go up to *Menü*. Right selects sound and then the countdown. |
 | Left or Right | Move between adjacent cards. The focus stops at the outer edges. At the entrance, Left reaches *Leitfaden für Familien* and Right reaches the featured card. |
 | OK on the speaker | Toggle village sound. Sound starts muted and the app remembers the choice locally. |
@@ -159,7 +160,7 @@ Press OK to start. The clock counts up. Each gift earns 10 points and each move 
 
 ## Geschenkepackerei (Gift Wrapping)
 
-From *Spielen*, press Down eight times to reach Season of Giving. Choose Left for Elf Ski or Right for Reindeer Racer. The menu also offers shortcuts to this room and its three cards. Up or Back goes to the Greenhouse in the same column. Down selects *Zum Dorfanfang*. OK there returns to *Spielen*. Up or Back restores the last Gift Wrapping card.
+From *Spielen*, press Down eight times to reach Season of Giving. Choose Left for Elf Ski or Right for Reindeer Racer. The menu also offers shortcuts to this room and its three cards. Up or Back goes to the Greenhouse in the same column. Down goes to the same column in the Christmas Disco.
 
 ## Elf Ski
 
@@ -185,6 +186,33 @@ OK or Back during a run opens the pause menu. Use the arrows and OK to resume, r
 Press OK, then tap Up once to keep accelerating. Left and Right turn the reindeer. The sleigh follows on flexible reins. Down disengages acceleration and brakes. Press Up to accelerate again. Watch the green arrow for the throttle state and the side bar for speed.
 
 The countdown starts when the sleigh crosses the starting line. Collect gifts and reach all ten checkpoints before time runs out. OK or Back opens the pause menu for resume, restart, sound and return. Back from the title or result returns to Gift Wrapping.
+
+## Weihnachts-Disco (Christmas Disco)
+
+From *Spielen*, press Down nine times. Elf Jamband is in the middle, Code Boogie on the left and Wrap Battle on the right. Choose a card with Left or Right and press OK. The village menu also lists the room and all three activities. Up or Back returns to Gift Wrapping in the same column. Down selects *Zum Dorfanfang*. OK there returns to *Spielen*. Up or Back restores the last Disco card.
+
+## Code Boogie
+
+| Where | Controls |
+| --- | --- |
+| Mode | Choose Dance Class or Freestyle with the arrows and OK. Back leaves. |
+| Dance Class | Watch the teacher. OK skips the demonstration. Match the steps to advance through nine lessons. |
+| Editor | Left and Right move between the blocks, program and Start. Up and Down choose a tool or row. OK inserts a block or opens its actions. |
+| Repeat | Set the repetition count with the arrows and OK. Place the steps to repeat inside the group. Back cancels editing. |
+| Start | OK runs the routine. In Freestyle, use up to 32 steps after expanding repeats. |
+| Pause | Back opens the options. Use the arrows and OK to continue, restart, change sound, choose a mode or return to the Disco. |
+
+## Elf Jamband
+
+Choose one of ten instruments with Left and Right. OK previews it and picks it up. Choose one of the six stage spots with the arrows and press OK to place the musician. The front spot plays the alternate part. Changes take effect on the next bar.
+
+Select a musician with OK to move it. OK on an occupied spot swaps the musicians. To remove an instrument, carry it down to the tray and press OK. Back cancels a move. The controls to the left of the tray shuffle the band and toggle sound. Back when empty-handed opens the pause menu. Reset clears the stage. Reopening the activity restores your lineup on this TV.
+
+## Wrap Battle
+
+Start with OK. As the notes reach the target line, press the matching D-pad arrow. Hold it for a long note and release at the end of the tail. For **two arrows at once**, press **OK once**. This applies to all 15 pairs in the last two stages. The four music tracks run at 80, 87, 110 and 140 beats per minute. Accurate hits fill the power meter for Mega mode.
+
+Back pauses play. Choose with Up and Down and confirm with OK. Restart returns to the first stage. Back from the title or results returns to the Disco.
 
 ## Holiday Traditions
 

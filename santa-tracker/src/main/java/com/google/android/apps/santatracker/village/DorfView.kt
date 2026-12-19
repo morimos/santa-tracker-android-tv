@@ -54,6 +54,8 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
     private var labDir = 1
     private val skyColor = 0xff27bdea.toInt()
     private val clip = Path()
+    // Poster badge coordinates are relative to the 280 × 210 card centre.
+    private val posterBadge = RectF(-80f, -85f, 4f, -55f)
     private val cardShadow = LinearGradient(0f,0f,0f,210f,intArrayOf(0,0x22000000,0x99000000.toInt()),floatArrayOf(.18f,.52f,1f),Shader.TileMode.CLAMP)
     private val textLabels = art.words
     private val lines=textLabels.getString("village_explore").replace(" ganzen "," ganzen\n")
@@ -465,6 +467,8 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
                     paint.color = 0xe5163d53.toInt()
                     c.drawCircle(-w + 35f, -h + 35f, 22f, paint)
                     iconPlay(c, -w + 35f, -h + 35f, 10f)
+                    shape(c, posterBadge, 13f, 0xe5163d53)
+                    label(c, "Nur Bild", -38f, -64f, 15f, bold, 70f)
                 }
             }
         }

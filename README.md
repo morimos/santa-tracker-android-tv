@@ -6,7 +6,7 @@ Weihnachtsdorf TV is an independent, unofficial, non-commercial open-source proj
 
 ## Explore the village
 
-The `develop` branch currently contains `0.1.1-dev`. The interface is in German. On first launch, **Spielen** has focus. Use the D-pad to move, **OK** to select and **Back** to return. **Home** remains a system action.
+The `develop` branch currently contains `0.1.2-dev`. The interface is in German. On first launch, **Spielen** has focus. Use the D-pad to move, **OK** to select and **Back** to return. **Home** remains a system action.
 
 | Destination | From Spielen | What you can do |
 | --- | --- | --- |

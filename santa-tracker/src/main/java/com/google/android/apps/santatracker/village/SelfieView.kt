@@ -2,14 +2,14 @@
  * Attribution and transformations are listed in assets/legal. */
 package com.google.android.apps.santatracker.village
 
-import android.content.Context
 import android.graphics.*
 import android.os.SystemClock
 import android.view.View
 import com.google.android.apps.santatracker.R
 import kotlin.math.*
 
-internal class SelfieView(context:Context):View(context) {
+internal class SelfieView(context: android.content.Context) : View(context) {
+    private val ui = context.viewText()
     val game=SelfieGame()
     private val art=SelfieArt(context.assets,game)
     private val paint=Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
@@ -52,8 +52,8 @@ internal class SelfieView(context:Context):View(context) {
             SelfieAction.START -> art.started=clock
             SelfieAction.LIMIT,SelfieAction.MISS -> {
                 until=clock+2300
-                hint=if(action==SelfieAction.MISS) "Platziere den Schmuck näher am Haar."
-                    else "12 eigene Farben belegt. Reinige zuerst eine Farbe."
+                hint=if(action==SelfieAction.MISS) ui["miss"]
+                    else ui["full"]
             }
             SelfieAction.CAPTURE -> {
                 photo=Bitmap.createBitmap(1080,1080,Bitmap.Config.ARGB_8888).also {
@@ -83,15 +83,16 @@ internal class SelfieView(context:Context):View(context) {
         paint.color=color
         c.drawRoundRect(x,y,x+w,y+h,r,r,paint)
     }
-    private fun label(c:Canvas,text:String,cx:Float,cy:Float,size:Float,color:Int=Color.WHITE,face:Typeface=bold) {
+    private fun label(c:Canvas,text:String,cx:Float,cy:Float,size:Float,color:Int=Color.WHITE,face:Typeface=bold,limit:Float=970f) {
         paint.color=color; paint.typeface=face; paint.textAlign=Paint.Align.CENTER; paint.textSize=size
+        paint.fitLabel(text,limit)
         c.drawText(text,cx,cy-(paint.ascent()+paint.descent())*.5f,paint)
     }
     private fun button(c:Canvas,name:String,x:Float,y:Float,w:Float,h:Float,focus:Boolean,bg:Int=plum) {
         box(c,x,y+7,w,h,h/2,0x420a2051)
         if(focus) box(c,x-6,y-6,w+12,h+12,h/2+6,ink)
         box(c,x,y,w,h,h/2,if(focus) sun else bg)
-        label(c,name,x+w/2,y+h/2,30f,if(focus) ink else Color.WHITE)
+        label(c,name,x+w/2,y+h/2,30f,if(focus) ink else Color.WHITE,limit=w-20f)
     }
     private fun tray(c:Canvas) {
         val decor=game.decor
@@ -99,8 +100,8 @@ internal class SelfieView(context:Context):View(context) {
         val top=if(decor) 16 else 0
         art.img(c,"tray_lg",78f,144f,412f,765f)
         art.img(c,"tray_ornament_lg",93f,160f,370f,62f)
-        button(c,"Frisur",92f,80f,175f,64f,tabs && !decor,if(decor) plum else red)
-        button(c,"Deko",282f,80f,175f,64f,tabs && decor,if(decor) red else plum)
+        button(c,ui["style"],92f,80f,175f,64f,tabs && !decor,if(decor) plum else red)
+        button(c,ui["deco"],282f,80f,175f,64f,tabs && decor,if(decor) red else plum)
         for(i in top..if(decor) 29 else 15) {
             val x=139f+(i%4)*92f; val y=283f+((i-top)/4)*158f
             val focus=game.area==SelfieArea.TOOLS && i==game.index
@@ -114,27 +115,27 @@ internal class SelfieView(context:Context):View(context) {
         }
         art.img(c,"tray_ornament_lg",103f,804f,345f,55f)
         val chosen=game.area==SelfieArea.ACTIONS
-        button(c,"Selfie",1604f,92f,220f,76f,chosen && game.action==0,red)
-        button(c,"Bart ziehen",1604f,196f,220f,76f,chosen && game.action==1)
-        button(c,if(muted) "Ton aus" else "Ton an",1604f,300f,220f,76f,chosen && game.action==2)
-        button(c,"Zurücksetzen",1604f,404f,220f,76f,chosen && game.action==3)
+        button(c,ui["selfie"],1604f,92f,220f,76f,chosen && game.action==0,red)
+        button(c,ui["beard"],1604f,196f,220f,76f,chosen && game.action==1)
+        button(c,if(muted) ui["sound_off"] else ui["sound_on"],1604f,300f,220f,76f,chosen && game.action==2)
+        button(c,ui["reset"],1604f,404f,220f,76f,chosen && game.action==3)
     }
     private fun instructions(c:Canvas) {
         val title=when(game.area) {
-            SelfieArea.ACTIONS -> "Aktionen"
-            SelfieArea.TABS -> if(game.decor) "Festschmuck" else "Frisur"
-            SelfieArea.COLOR -> "Eigene Farbe"
-            else -> game.tool.label
+            SelfieArea.ACTIONS -> ui["actions"]
+            SelfieArea.TABS -> if(game.decor) ui["decoration"] else ui["style"]
+            SelfieArea.COLOR -> ui["custom"]
+            else -> ui[game.tool.labelKey]
         }
         val text=if(until>clock) hint else when(game.area) {
-            SelfieArea.TOOLS -> "OK  Auswählen       ↑  Reiter       Menü  Selfie       Zurück  Bahnhof"
-            SelfieArea.TABS -> "←  →  Reiter wechseln       OK  Werkzeuge"
-            SelfieArea.ACTIONS -> "↑  ↓  Auswählen       OK  Bestätigen       ←  Werkzeuge"
-            SelfieArea.COLOR -> "Pfeile  Farbe wählen       OK  Übernehmen       Zurück  Abbrechen"
+            SelfieArea.TOOLS -> ui["style_nav"]
+            SelfieArea.TABS -> ui["tab_nav"]
+            SelfieArea.ACTIONS -> ui["self_actions"]
+            SelfieArea.COLOR -> ui["choose_nav"]
             else -> when {
-                game.tool.decoration -> "Pfeile  Bewegen       OK  Platzieren       Zurück  Deko"
-                game.active -> "Pfeile  Bewegen       OK  Ausschalten       Zurück  Ablegen"
-                else -> "Pfeile  Bewegen       OK  Einschalten       Zurück  Ablegen"
+                game.tool.decoration -> ui["decorate_nav"]
+                game.active -> ui["active_nav"]
+                else -> ui["inactive_nav"]
             }
         }
         // The bottom of longer beards reaches the overscan-safe footer.
@@ -145,14 +146,14 @@ internal class SelfieView(context:Context):View(context) {
         }
         box(c,95f,924f,1724f,92f,46f,0xf220355b.toInt())
         box(c,104f,933f,352f,74f,37f,if(game.active) sun else plum)
-        label(c,title,280f,970f,37f,if(game.active) ink else Color.WHITE,script)
-        label(c,text,1130f,970f,30f)
+        label(c,title,280f,970f,37f,if(game.active) ink else Color.WHITE,script,327f)
+        label(c,text,1130f,970f,30f,limit=1270f)
     }
     private fun picker(c:Canvas) {
         box(c,76f,170f,575f,510f,34f,ink)
         rect.set(106f,271f,621f,643f)
         c.drawBitmap(field,null,rect,paint)
-        label(c,"Farbe wählen",303f,218f,38f,Color.WHITE,script)
+        label(c,ui["choose_color"],303f,218f,38f,Color.WHITE,script,395f)
         paint.color=SelfieGame.colorAt(game.colorX,game.colorY)
         c.drawCircle(559f,220f,30f,paint)
         val x=rect.left+rect.width()*(game.colorX+.5f)/37
@@ -168,15 +169,15 @@ internal class SelfieView(context:Context):View(context) {
         val y=if(capture) 68f else 340f
         val bottom=if(capture) 1006f else 740f
         box(c,550f,y,820f,bottom-y,52f,Color.WHITE)
-        label(c,if(capture) "Weihnachtsmann-Selfie" else "Alles zurücksetzen?",960f,y+65,52f,ink,script)
+        label(c,if(capture) ui["scene_santaselfie"] else ui["reset_question"],960f,y+65,52f,ink,script)
         if(capture) {
             rect.set(624f,180f,1296f,852f)
             photo?.let {c.drawBitmap(it,null,rect,paint)}
         } else {
-            label(c,"Die aktuelle Frisur und die Deko gehen verloren.",960f,508f,30f,ink)
+            label(c,ui["reset_note"],960f,508f,30f,ink)
         }
-        button(c,"Weiter gestalten",601f,bottom-110f,348f,73f,!game.confirm)
-        val ok=when {saving -> "Speichere …"; capture -> "Lokal speichern"; else -> "Zurücksetzen"}
+        button(c,ui["continue_edit"],601f,bottom-110f,348f,73f,!game.confirm)
+        val ok=when {saving -> ui["save_progress"]; capture -> ui["save_local"]; else -> ui["reset"]}
         button(c,ok,971f,bottom-110f,348f,73f,game.confirm,red)
     }
     override fun onDraw(canvas:Canvas) {

@@ -1,0 +1,178 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+"""Assemble offline TV language packs. Only the optional Web refresh requires a checkout."""
+
+import argparse
+from hashlib import sha256
+import json
+from pathlib import Path
+import re
+import sys
+
+from web_reference import CHECKOUT, PIN, ROOT, validate_source
+
+MAIN = ROOT / "santa-tracker/src/main"
+PACKS = MAIN / "assets/i18n"
+MANIFEST = MAIN / "assets/legal/languages-sources.json"
+TV = ROOT / "translations"
+KEYS = """
+santatracker santasvillage village_explore play featured scene_family
+scene_railroad scene_santaselfie scene_elfmaker scene_ollieundersea scene_codelab
+scene_gumball scene_presentbounce scene_elfexpress scene_snowball
+scene_videoscene_likealight scene_videoscene_yulelog scene_videoscene_penguinproof
+countdown_days countdown_hours countdown_minutes countdown_seconds countdown_until
+holiday_message_0 language select-language back_to_previous_page close next
+gameover pause playagain score time level gotovillage railroad_throw
+buildandbolt-instructions-move-key codeboogie-success error-try-again
+""".split()
+REFERENCE = re.compile(r"(?<!\{)\{([a-z][a-zA-Z0-9_-]*)\}(?!\})")
+
+
+def unique(items):
+    result = {}
+    for key, value in items:
+        if key in result:
+            raise ValueError(f"Duplicate key {key}")
+        result[key] = value
+    return result
+
+
+def read(path):
+    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique)
+
+
+def encoded(value):
+    return (json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode()
+
+
+def digest(data):
+    return sha256(data).hexdigest()
+
+
+def web_inputs(repo):
+    sources = {}
+    def load(name):
+        data = (repo / name).read_bytes()
+        sources[name] = digest(data)
+        return data.decode()
+
+    model = load("static/scenes/storybook/js/model.js")
+    pages = [re.findall(r"_msg\x60(\w+)\x60", block)
+             for block in re.findall(r"text:\s*\[([^\]]+)\]", model)]
+    if len(pages) != 22 or sum(map(len, pages)) != 32 or not all(pages):
+        raise ValueError("Review story layout before importing changed pages")
+    messages = {f.stem: json.loads(load("_messages/" + f.name))
+                for f in sorted((repo / "_messages").glob("*.json"))}
+    english = messages["en"]
+    keys = KEYS + [k for k in english if k.startswith("codelab-") and "mwc-promo" not in k]
+    result = {}
+    for tag, data in messages.items():
+        def text(key):
+            value = data.get(key, {}).get("message")
+            if not value:
+                print(f"{tag}: using English for {key}", file=sys.stderr)
+                return english[key]["message"]
+            return value
+        pack = {key: text(key) for key in keys}
+        pack["pages"] = [[text(key) for key in page] for page in pages]
+        result[tag] = pack
+    return sources, result
+
+
+def resolve(tag, originals, shared, overrides):
+    # Templates reference translated buttons, directions and game titles by key.
+    values = {**originals, **shared, **overrides}
+    expanded = {}
+    def expand(key, stack=()):
+        if key in expanded:
+            return expanded[key]
+        if key in stack or key not in values:
+            raise ValueError(f"{tag}: cyclic or missing reference {key} in {stack}")
+        val = values[key]
+        if not isinstance(val, str) or not val.strip():
+            raise ValueError(f"{tag}: empty or invalid {key}")
+        result = REFERENCE.sub(lambda m: expand(m[1], stack + (key,)), val)
+        expanded[key] = result
+        return result
+
+    for key in shared:
+        expand(key)
+    return expanded
+
+
+def compile_packs(repo=None):
+    if repo is not None:
+        sources, web = web_inputs(validate_source(repo))
+    else:
+        saved = read(MANIFEST)
+        if saved["web"] != PIN:
+            raise ValueError("Refresh the Web inputs at the approved revision")
+        sources = saved["sha256"]
+        web = {}
+        for tag, expected in saved["originals"].items():
+            data = read(PACKS / (tag + ".json"))["google"]
+            if digest(encoded(data)) != expected:
+                raise ValueError(f"Unexpected change in {tag} Google strings")
+            web[tag] = data
+
+    tv = {file.stem: read(file) for file in sorted(TV.glob("*.json"))}
+    used = set()
+    packs = {}
+    for tag, original in web.items():
+        base = tag.partition("-")[0]
+        if base not in tv:
+            raise ValueError(f"{tag}: missing TV dictionary for {base}")
+        used.add(base)
+        overrides = tv[base]
+        if tag != base and tag in tv:
+            overrides = {**overrides, **tv[tag]}
+            used.add(tag)
+        unknown = overrides.keys() - tv["en"].keys()
+        if unknown:
+            raise ValueError(f"{tag}: unknown keys {sorted(unknown)}")
+        translated = resolve(tag, original, tv["en"], overrides)
+        packs[tag] = {"google": original, "tv": {k: translated[k] for k in tv["en"]}}
+    if used != tv.keys():
+        raise ValueError(f"Unused translations {sorted(tv.keys() - used)}")
+
+    files = {}
+    for tag, pack in packs.items():
+        for key, value in pack["tv"].items():
+            def fields(text):
+                return sorted(re.findall(r"\{[0-9]+\}", text))
+            if fields(value) != fields(packs["en"]["tv"][key]):
+                raise ValueError(f"{tag}: changed placeholders in {key}")
+        files[PACKS / (tag + ".json")] = encoded(pack)
+
+    manifest = dict(web=PIN, sha256=sources,
+                    originals={tag: digest(encoded(data)) for tag, data in web.items()},
+                    tv={name: digest((TV / (name + ".json")).read_bytes()) for name in tv},
+                    generated={str(f.relative_to(MAIN).as_posix()): digest(b) for f, b in files.items()})
+    files[MANIFEST] = encoded(manifest)
+    return files
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--web", nargs="?", const=CHECKOUT, type=Path,
+                        help="Refresh Google strings from the approved offline checkout")
+    parser.add_argument("--check", action="store_true", help="Compare without writing")
+    args = parser.parse_args()
+    files = compile_packs(args.web)
+    if set(PACKS.glob("*.json")) - files.keys():
+        raise ValueError("Unexpected language packs. Review them before continuing.")
+    for path, data in files.items():
+        if args.check:
+            if not path.exists() or path.read_bytes() != data:
+                raise ValueError(f"Out of date: {path.name}")
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+    print("Verified" if args.check else "Built", len(files) - 1, "offline language packs.")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (ValueError, KeyError, OSError) as exc:
+        sys.exit(f"Language pack check failed. {exc}")

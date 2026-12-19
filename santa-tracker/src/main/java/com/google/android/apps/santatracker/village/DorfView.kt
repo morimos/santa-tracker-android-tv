@@ -4,7 +4,6 @@
 package com.google.android.apps.santatracker.village
 
 import android.animation.ValueAnimator
-import android.content.Context
 import android.graphics.*
 import android.os.SystemClock
 import android.view.View
@@ -17,8 +16,9 @@ import java.time.ZoneId
 import kotlin.math.roundToInt
 
 @android.annotation.SuppressLint("ViewConstructor") // Created by VillageActivity only, never inflated.
-internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio, val activate:(Stop)->Unit)
+internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:DorfAudio, val activate:(Stop)->Unit)
     : FrameLayout(ctx) {
+    private val ui = ctx.ui
     private val art = DorfArt(ctx.applicationContext)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val lobster = resources.getFont(R.font.lobster)
@@ -61,12 +61,30 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
     private val clip = Path()
     private val posterBadge = RectF()
     private val cardShadow = LinearGradient(0f,0f,0f,210f,intArrayOf(0,0x22000000,0x99000000.toInt()),floatArrayOf(.18f,.52f,1f),Shader.TileMode.CLAMP)
-    private val textLabels = art.words
-    private val lines=textLabels.getString("village_explore").replace(" ganzen "," ganzen\n")
-        .replace(" mit den "," mit den\n").lines()
-    private val names=arrayOf("TAGE","STD.","MIN.","SEK.")
+    private val lines = introLines(ui["village_explore"])
+    private val names = listOf("days", "hours", "minutes", "seconds").map {
+        ui["countdown_$it"].uppercase(ui.locale)
+    }
     private val chromeButtons=listOf(Stop.MENU,Stop.SOUND)
-    private val featured = "Bimmelbahnfahrt"
+    private val featured = ui["scene_railroad"]
+
+    private fun introLines(message: String): List<String> {
+        val copy = message.replace('\n', ' ')
+        if (ui.tag == "de") return copy.replace(" ganzen ", " ganzen\n").replace(" mit den ", " mit den\n").lines()
+        val font = android.text.TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = sans
+            textSize = 22f
+            textLocale = ui.locale
+        }
+        for (width in 410..1610 step 40) {
+            val layout = android.text.StaticLayout.Builder.obtain(copy, 0, copy.length, font, width)
+                .setBreakStrategy(android.graphics.text.LineBreaker.BREAK_STRATEGY_BALANCED).build()
+            if (layout.lineCount <= 3) return List(layout.lineCount) {
+                copy.substring(layout.getLineStart(it), layout.getLineEnd(it)).trim()
+            }
+        }
+        return listOf(copy)
+    }
 
     init {
         setWillNotDraw(false)
@@ -84,7 +102,7 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
             }
         }
         place(Stop.TOP,800,RETURN_Y,352,80)
-        controls.getValue(Stop.PICK).contentDescription="Empfohlen · "+featured
+        controls.getValue(Stop.PICK).contentDescription=ui["featured"]+" · "+featured
         syncLabels()
         val loader = java.util.concurrent.Executors.newSingleThreadExecutor()
         loader.execute {
@@ -130,9 +148,9 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
             stateListAnimator=null
             text=""
             contentDescription=when {
-                k in films -> k.label + " · Nur Filmplakat"
-                k in previewCards -> k.label + " · Vorschau"
-                else -> k.label
+                k in films -> ui[k.labelKey] + ui["film_suffix"]
+                k in previewCards -> ui[k.labelKey] + ui["preview_suffix"]
+                else -> ui[k.labelKey]
             }
             isFocusable=true
             isSoundEffectsEnabled=false
@@ -146,14 +164,14 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
         addView(button,LayoutParams(w,h))
     }
     fun syncLabels() {
-        controls.getValue(Stop.SOUND).contentDescription=if (audio.muted) "Ton einschalten" else "Ton ausschalten"
+        controls.getValue(Stop.SOUND).contentDescription=if (audio.muted) ui["unmute_sound"] else ui["mute_sound"]
         invalidate()
     }
     fun showCountdown(clock: VillageCountdown) {
         remaining = countdown(clock.remainingMillis)
-        greeting = clock.greeting
+        greeting = clock.greetingKey?.let { ui[it] }
         val button = controls.getValue(Stop.CLOCK)
-        val label = clock.description(ZoneId.systemDefault())
+        val label = greeting ?: ui("depart_at", clock.departureDate(ZoneId.systemDefault(), ui.locale))
         if (button.contentDescription != label) button.contentDescription = label
         invalidate()
     }
@@ -269,7 +287,7 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
         val s=width.toFloat()/VW
         c.scale(s,s)
         if(!ready) {
-            label(c,"Weihnachtsdorf",800f,456f,65f)
+            label(c,ui["village"],800f,456f,65f)
         } else if (lab) {
             drawLab(c)
         } else {
@@ -297,6 +315,7 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
         paint.typeface=font
         paint.textAlign=Paint.Align.CENTER
         paint.textSize=size
+        paint.textLocale=ui.locale
         val w=paint.measureText(t)
         if (w>limit) paint.textSize=size*limit/w
         paint.setShadowLayer(2f,0f,2.4f,0x65002338)
@@ -318,12 +337,12 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
         shape(c,out,round+6f,0xFFFFFFFF,6f)
     }
     private fun header(c:Canvas) {
-        label(c,"Weihnachtsdorf TV",800f,82f,20f,bold)
+        label(c,ui["welcome"],800f,82f,20f,bold)
         c.save()
         c.rotate(-3f,800f,131f)
         c.translate(800f,153f)
         c.skew(-.07f,0f)
-        label(c,textLabels.getString("santatracker"),0f,0f,72f,lobster,1360f)
+        label(c,ui["santatracker"],0f,0f,72f,lobster,1360f)
         c.restore()
         lines.forEachIndexed { i,line-> label(c,line,800f,205f+22f*i,22f,sans,408f) }
         c.save()
@@ -339,7 +358,7 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
         c.drawCircle(-3f,-4f,60f,paint)
         ring(c,Stop.PLAY,RectF(-65f,-65f,65f,65f),65f)
         c.rotate(-5f)
-        label(c,textLabels.getString("play"),-3f,7f,30f)
+        label(c,ui["play"],-3f,7f,30f,lobster,108f)
         c.restore()
     }
     private fun footer(c:Canvas) {
@@ -347,13 +366,13 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
         shape(c,RectF(65f,817f,323f,863f),25f,0xff3775b5)
         shape(c,family,25f,0xff569ff4)
         art.image(c,"family.png",70f,814f,40f,40f)
-        label(c,textLabels.getString("scene_family"),211f,841f,18f,sans,193f)
+        label(c,ui["scene_family"],211f,841f,18f,sans,193f)
         ring(c,Stop.FAMILY,family,25f)
         val pick=RectF(1198f,778f,1536f,855f)
         shape(c,RectF(1200f,788f,1538f,865f),22f,0xff5734ad)
         shape(c,pick,22f,0xff8150fb)
         shape(c,RectF(1217f,763f,1340f,791f),3f,0xffffbf1e)
-        label(c,textLabels.getString("featured").uppercase(java.util.Locale.GERMAN),1278f,783f,14f,bold)
+        label(c,ui["featured"].uppercase(ui.locale),1278f,783f,14f,bold,129f)
         iconPlay(c,1234f,820f,11f)
         label(c,featured,1380f,830f,30f,lobster,268f)
         ring(c,Stop.PICK,pick,22f)
@@ -415,9 +434,9 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
                     c.drawLine(x-25f,26f,x-25f,79f,paint)
                 }
                 label(c,digits,x,59f,31f,lobster,44f)
-                label(c,names[i],x,75f,10f,bold)
+                label(c,names[i],x,75f,10f,bold,46f)
             }
-        } else label(c,message,1417f,61f,27f)
+        } else label(c,message,1417f,61f,27f,lobster,194f)
         c.restore()
     }
     private fun animation(c:Canvas,key:String,x:Float,y:Float,w:Float,h:Float,progress:Float?=null) {
@@ -500,7 +519,7 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
             animation(c,"toymaking_2",0f,-2f,1600f,1444f,workshopProgress(camera))
             workshopCards.forEach { card(c,it,WORKSHOP) }
             art.image(c,"toymaking_4.webp",0f,840f,1600f,600f)
-        } else label(c,"Spielzeugwerkstatt",800f,camera-WORKSHOP+450f,52f)
+        } else label(c,ui["workshop"],800f,camera-WORKSHOP+450f,52f)
         c.restore()
         if (camera + VH <= WORKSHOP + MODULE_HEIGHT) return
         if (workshopReady) art.image(c,"toy_divider.webp",0f,(WORKSHOP+MODULE_HEIGHT).toFloat(),1600f,72f)
@@ -512,7 +531,7 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
         val top = RectF(button).apply { offset(-button.exactCenterX(), -button.exactCenterY()) }
         c.translate(button.exactCenterX(),0f)
         shape(c,top,40f,0xff00798e)
-        label(c,Stop.TOP.label,0f,10f,28f,bold)
+        label(c,ui[Stop.TOP.labelKey],0f,10f,28f,bold,360f)
         ring(c,Stop.TOP,top,40f)
         c.restore()
     }
@@ -571,12 +590,12 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
                     iconPlay(c, -w + 35f, -h + 35f, 10f)
                     posterBadge.set(-w+64f, -h+16f, -w+168f, -h+54f)
                     shape(c, posterBadge, 19f, 0xe5163d53)
-                    label(c, "Nur Bild", posterBadge.centerX(), -h+42f, 19f, bold, 90f)
+                    label(c, ui["poster"], posterBadge.centerX(), -h+42f, 19f, bold, 90f)
                 }
             }
         }
         c.restore()
-        label(c,k.label,0f,h-33f,32f,lobster,2*w-24)
+        label(c,ui[k.labelKey],0f,h-33f,32f,lobster,2*w-24)
         ring(c,k,r,20f)
         c.restore()
     }
@@ -589,6 +608,6 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
         art.image(c,"greenhouse_3.png",0f,0f,1600f,1440f)
         c.restore()
         shape(c,RectF(376f,796f,1224f,862f),34f,0xdf052e4c)
-        label(c,"Gewächshaus     •     ↑ ↓ Bewegen     •     OK Automatik     •     Zurück",800f,837f,23f,sans)
+        label(c,ui["greenhouse_demo"],800f,837f,23f,sans)
     }
 }

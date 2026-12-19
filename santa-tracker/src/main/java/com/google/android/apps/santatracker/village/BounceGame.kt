@@ -66,11 +66,11 @@ internal class BounceGame(private val levels: List<BounceLevel>, var muted: Bool
     }
     val running get() = mode != BounceMode.PAUSE && mode != BounceMode.FINISHED && mode != BounceMode.ACTIONS
     val choices get() = when (mode) {
-        BounceMode.PAUSE -> listOf("Weiterspielen","Level neu starten","Spiel neu starten",
-            if (muted) "Ton einschalten" else "Ton ausschalten","Zurück zur Werkstatt")
+        BounceMode.PAUSE -> listOf("resume","restart_level","restart_game",
+            if (muted) "unmute_sound" else "mute_sound","back_shop")
         BounceMode.ACTIONS -> if (selection?.tool == Tool.BELT)
-            listOf("Verschieben","Drehen","Richtung wechseln") else listOf("Verschieben","Drehen")
-        BounceMode.FINISHED -> listOf("Noch einmal","Zurück zur Werkstatt")
+            listOf("move","turn","reverse") else listOf("move","turn")
+        BounceMode.FINISHED -> listOf("again","back_shop")
         else -> emptyList()
     }
 

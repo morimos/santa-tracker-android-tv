@@ -8,11 +8,10 @@ import android.os.Bundle
 import android.view.Gravity
 import android.view.KeyEvent
 import android.widget.FrameLayout
-import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import kotlin.math.min
 
-class BounceActivity : ComponentActivity() {
+class BounceActivity : VillageScreen() {
     private lateinit var game: BounceGame
     private lateinit var sound: BounceSound
     private lateinit var screen: BounceView

@@ -3,7 +3,6 @@
  * See assets/legal for original sources, licenses and modifications. */
 package com.google.android.apps.santatracker.village
 
-import android.content.Context
 import android.graphics.*
 import android.view.Choreographer
 import android.view.View
@@ -12,8 +11,9 @@ import kotlin.math.*
 
 @android.annotation.SuppressLint("ViewConstructor")
 internal class BounceView(
-    context: Context, private val game: BounceGame, private val audio: () -> Unit
+    context: VillageScreen, private val game: BounceGame, private val audio: () -> Unit
 ) : View(context), Choreographer.FrameCallback {
+    private val ui = context.ui
     private val art = BounceArt(context)
     private val clock = Choreographer.getInstance()
     private var running = false
@@ -38,7 +38,7 @@ internal class BounceView(
     private var heading = ""
     private var partName = ""
     private var details = ""
-    private val goal = resources.getString(R.string.toy_present_hint)
+    private val goal = ui["hint_present"]
 
     fun refresh(visible: Boolean) {
         val play = visible && game.running
@@ -49,39 +49,39 @@ internal class BounceView(
                 clock.postFrameCallback(this)
             } else clock.removeFrameCallback(this)
         }
-        options = game.choices
+        options = game.choices.map { ui[it] }
         levelText = "${game.number} / 10"
         points = game.score.toString()
         angle = "${game.draft?.degrees ?: 0}°"
-        partName = game.draft?.tool?.title ?: game.selection?.tool?.title ?: game.tool?.title ?: "Abwurf"
-        details = "Level ${game.number}    ·    $points Punkte"
+        partName = ui[(game.draft?.tool ?: game.selection?.tool ?: game.tool)?.titleKey ?: "drop"]
+        details = ui("level_score",game.number,points)
         heading = when (game.mode) {
-            BounceMode.PAUSE -> "Pause"
+            BounceMode.PAUSE -> ui["pause_label"]
             BounceMode.ACTIONS -> partName
-            BounceMode.FINISHED -> "Geschafft!"
-            BounceMode.NEXT -> "Level ${game.number+1}"
-            else -> "Geschenkeautomat"
+            BounceMode.FINISHED -> ui["success"]
+            BounceMode.NEXT -> ui["level"]+" "+(game.number+1)
+            else -> ui["scene_presentbounce"]
         }
         hint = when (game.mode) {
             BounceMode.MOVE, BounceMode.ROTATE -> {
-                val action = if (game.mode == BounceMode.ROTATE) "← →   Drehen   $angle" else "Pfeile   Verschieben · Für Tempo halten"
-                val confirm = if (game.valid) "OK   Ablegen" else "Hier ist kein Platz"
-                "$action        $confirm        Zurück   Abbrechen"
+                val action = if (game.mode == BounceMode.ROTATE) ui("rotate_hint",angle) else ui["speed_hint"]
+                val confirm = if (game.valid) ui["valid"] else ui["no_space"]
+                ui("move_part",action,confirm)
             }
             BounceMode.SELECT -> when {
-                game.focus == game.dropSlot -> if (game.missed) "Daneben!     OK   Erneut abwerfen        ↓   Werkzeug wählen"
-                    else "OK   Geschenk abwerfen        ↓   Werkzeug wählen        Zurück   Pause"
-                game.tool != null -> "OK   $partName nehmen        Pfeile   Auswählen        ↑   Zum Abwurf        Zurück   Pause"
-                else -> "OK   Bearbeiten        ← →   Auswählen        ↑   Zum Abwurf        Zurück   Pause"
+                game.focus == game.dropSlot -> if (game.missed) ui["missed"]
+                    else ui["drop_hint"]
+                game.tool != null -> ui("pick_hint",partName)
+                else -> ui["part_edit"]
             }
-            BounceMode.NEXT -> "OK   Weiter"
-            BounceMode.FINISHED -> "↑ ↓   Wählen        OK   Bestätigen        Zurück   Werkstatt"
-            else -> "↑ ↓   Wählen        OK   Bestätigen        Zurück   Schließen"
+            BounceMode.NEXT -> ui["next_hint"]
+            BounceMode.FINISHED -> ui["finish_hint"]
+            else -> ui["overlay_hint"]
         }
         contentDescription = if (options.isNotEmpty()) "$heading · ${options[game.choice]} · $details" else
             "$heading · $details · $partName · $hint" + (game.draft ?: game.selection)?.let {
-                " · Position ${it.x}, ${it.y} · ${it.degrees}°" + if (it.tool == Tool.BELT)
-                    (if (it.direction > 0) " · nach rechts" else " · nach links") else ""
+                " · "+ui["position"]+" ${it.x}, ${it.y} · ${it.degrees}°" + if (it.tool == Tool.BELT)
+                    (if (it.direction > 0) ui["right_way"] else ui["left_way"]) else ""
             }.orEmpty()
         invalidate()
     }
@@ -109,10 +109,11 @@ internal class BounceView(
         c.drawRoundRect(x,y,x+w,y+h,r,r,paint)
     }
     private fun text(c: Canvas,value: String,x: Float,y: Float,size: Float,
-                     font: Typeface = bold,color: Int = Color.WHITE) {
+                     font: Typeface = bold,color: Int = Color.WHITE,limit: Float = 450f) {
         paint.color = color
         paint.typeface = font
         paint.textSize = size
+        paint.fitLabel(value,limit)
         c.drawText(value,x,y-(paint.ascent()+paint.descent())*.5f,paint)
     }
     private fun outline(c: Canvas,x: Float,y: Float,w: Float,h: Float,r: Float,
@@ -210,7 +211,7 @@ internal class BounceView(
         c.scale(scale,scale)
         art.tool(c,type,0)
         c.restore()
-        text(c,type.title,146f,top+126,25f)
+        text(c,ui[type.titleKey],146f,top+126,25f,limit=186f)
         box(c,207f,top-7,50f,50f,25f,plum)
         box(c,207f,top-11,50f,50f,25f,gold)
         text(c,count.toString(),232f,top+14,28f,bold,ink)
@@ -224,15 +225,15 @@ internal class BounceView(
         }
         box(c,56f,51f,319f,73f,38f,0x4026406e)
         box(c,56f,45f,319f,73f,38f,violet)
-        text(c,"Geschenkeautomat",215f,79f,37f,script)
+        text(c,ui["scene_presentbounce"],215f,79f,37f,script,limit=294f)
         // Leave the dispenser and its focus ring unobstructed when it starts on the right.
         c.save()
         if (game.level.pipeX > 1000f) c.translate(-612f,0f)
         box(c,1390f,36f,470f,86f,28f,0x4026406e)
         box(c,1390f,30f,470f,86f,28f,violet)
-        metric(c,1468f,"PUNKTE",points)
-        metric(c,1626f,"ZEIT",timeText)
-        metric(c,1780f,"LEVEL",levelText)
+        metric(c,1468f,ui["points"].uppercase(ui.locale),points)
+        metric(c,1626f,ui["time"].uppercase(ui.locale),timeText)
+        metric(c,1780f,ui["level"].uppercase(ui.locale),levelText)
         box(c,1548f,45f,2f,56f,0f,0x44ffffff)
         box(c,1703f,45f,2f,56f,0f,0x44ffffff)
         c.restore()
@@ -240,17 +241,17 @@ internal class BounceView(
         if (game.ticks < 510 && game.number == 1 && game.parts.isEmpty() && game.draft == null &&
             !game.world.falling && !game.missed) {
             box(c,970f,188f,882f,68f,34f,0xe3173957.toInt())
-            text(c,goal,1411f,222f,30f)
+            text(c,goal,1411f,222f,30f,limit=831f)
         }
         paint.typeface = bold
         paint.textSize = 28f
-        val width = paint.measureText(hint) + 82
+        val width = minOf(paint.measureText(hint),1720f) + 82
         box(c,960-width/2,978f,width,62f,31f,if (game.error>0) pink else 0xea173957.toInt())
-        text(c,hint,960f,1009f,28f)
+        text(c,hint,960f,1009f,28f,limit=1720f)
     }
 
     private fun metric(c: Canvas,x: Float,label: String,value: String) {
-        text(c,label,x,54f,19f,bold,gold)
+        text(c,label,x,54f,19f,bold,gold,143f)
         text(c,value,x,87f,33f)
     }
 
@@ -263,7 +264,7 @@ internal class BounceView(
         c.scale(scale,scale)
         box(c,-245f,-127f,490f,268f,100f,plum)
         box(c,-245f,-142f,490f,268f,100f,violet)
-        text(c,"Treffer!",0f,-70f,45f,bold,gold)
+        text(c,ui["hit"],0f,-70f,45f,bold,gold)
         text(c,heading,0f,25f,98f,script)
         c.restore()
     }
@@ -294,6 +295,6 @@ internal class BounceView(
             box(c,959f,y,505f,80f,40f,if (focus) pink else plum)
             text(c,options[i],1211f,y+40f,32f)
         }
-        text(c,hint,960f,806f,26f,regular)
+        text(c,hint,960f,806f,26f,regular,limit=1070f)
     }
 }

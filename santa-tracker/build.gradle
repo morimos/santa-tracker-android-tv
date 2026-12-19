@@ -12,9 +12,12 @@ android {
         applicationId 'io.github.morimos.santatrackertv'
         minSdk 30
         targetSdk 34
-        versionCode 14
-        versionName '0.10.0'
-        resourceConfigurations += ['de', 'en']
+        versionCode 15
+        versionName '0.11.0'
+    }
+    // Language changes must work without Play downloads, even in a locally built bundle.
+    bundle {
+        language { enableSplit = false }
     }
     buildTypes {
         debug { applicationIdSuffix '.debug' }

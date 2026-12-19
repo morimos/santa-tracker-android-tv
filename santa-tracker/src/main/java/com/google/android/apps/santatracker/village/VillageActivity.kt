@@ -10,12 +10,11 @@ import android.os.Bundle
 import android.view.Gravity
 import android.view.KeyEvent
 import android.widget.FrameLayout
-import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import java.time.Instant
 import java.time.ZoneId
 
-class VillageActivity : ComponentActivity() {
+class VillageActivity : VillageScreen() {
     private lateinit var village:DorfView
     private lateinit var audio:DorfAudio
     private val model=VillageModel()
@@ -41,14 +40,10 @@ class VillageActivity : ComponentActivity() {
 
     private fun showDeparture() {
         val clock = VillageCountdown.at(Instant.now())
-        val date = clock.departureDate(ZoneId.systemDefault())
-        val message = if (clock.greeting == null) {
-            "Der Weihnachtsmann startet am $date."
-        } else {
-            "Der Weihnachtsmann ist am $date gestartet."
-        }
-        AlertDialog.Builder(this).setTitle(clock.greeting ?: "Bis zum Abflug")
-            .setMessage(message).setPositiveButton("Zurück", null).show()
+        val date = clock.departureDate(ZoneId.systemDefault(), ui.locale)
+        val message = ui(if (clock.greetingKey == null) "departing" else "departed", date)
+        AlertDialog.Builder(this).setTitle(clock.greetingKey?.let { ui[it] } ?: ui["countdown"])
+            .setMessage(message).setPositiveButton(ui["back"], null).show()
     }
 
     override fun onCreate(savedInstanceState:Bundle?) {
@@ -159,25 +154,31 @@ class VillageActivity : ComponentActivity() {
     }
     private fun film(k: Stop) {
         AlertDialog.Builder(this)
-            .setTitle(k.label)
-            .setMessage("Hier seht ihr das Filmplakat. Die Wiedergabe ist derzeit deaktiviert.")
-            .setPositiveButton("Zurück zum Kino", null)
+            .setTitle(ui[k.labelKey])
+            .setMessage(ui["poster_message"])
+            .setPositiveButton(ui["back_cinema"], null)
             .show()
     }
     private fun choices(title:String,items:List<String>,action:(Int)->Unit) {
         AlertDialog.Builder(this).setTitle(title).setItems(items.toTypedArray()){_,pos->action(pos)}
-            .setNegativeButton("Zurück",null).show()
+            .setNegativeButton(ui["back"],null).show()
     }
     private fun menu() {
-        val sections = listOf("Dorfanfang") + villageSections.map { it.title }
-        val actions = listOf("Leitfaden für Familien", "Techniktests", "Quellen und Lizenzen",
-            "Bimmelbahnfahrt", "Weihnachtsmann-Selfie", "Ollie im Meer", "Code-Labor", "Lolli-Flipper", "Geschenkeautomat")
-        choices("Weihnachtsdorf", sections + actions) { index ->
+        val sections = listOf(ui["home"]) + villageSections.map { ui[it.titleKey] }
+        val actions = listOf(ui["scene_family"], ui["technical"], ui["credits"],
+            ui["scene_railroad"], ui["scene_santaselfie"], ui["scene_ollieundersea"], ui["scene_codelab"], ui["scene_gumball"], ui["scene_presentbounce"])
+        val language = if (ui.locale.language == "en") ui["language"] else ui["select_language"]
+        choices(ui["village"], listOf(language) + sections + actions) { selected ->
+            if (selected == 0) {
+                chooseLanguage()
+                return@choices
+            }
+            val index = selected - 1
             if (index < sections.size) {
                 village.choose(model.inPage(index))
             } else when (index - sections.size) {
                 0 -> guide()
-                1 -> choices("Techniktests",listOf("Gewächshaus · Animationen","3D und Fernbedienung")) {
+                1 -> choices(ui["technical"],listOf(ui["greenhouse_name"],ui["graphics"])) {
                     if(it==0)village.enterLab() else startActivity(Intent(this,GraphicsActivity::class.java))
                 }
                 2 -> credits()
@@ -191,21 +192,21 @@ class VillageActivity : ComponentActivity() {
         }
     }
     private fun guide() {
-        AlertDialog.Builder(this).setTitle("Leitfaden für Familien")
-            .setMessage("Mit „Bimmelbahnfahrt“ startet ihr die Fahrt. OK wirft zum nächsten Wichtel ohne Geschenk. Mit den Pfeilen wechselt ihr das Ziel, mit Zurück pausiert ihr.\n\nMit ← und → wählt ihr eine der drei Karten aus. Mit ↑ und ↓ wechselt ihr zwischen Kino, Wichtelbahnhof, Forschungslabor und Spielzeugwerkstatt und bleibt dabei in derselben Spalte. OK öffnet die Karte. Zurück führt zum vorigen Abschnitt.\n\nMit OK auf dem Countdown seht ihr die Abflugzeit in eurer Zeitzone. Im Kino könnt ihr die Filmplakate ansehen. Die Wiedergabe ist deaktiviert. Die Bimmelbahnfahrt ist auch über das Menü erreichbar. Am Bahnhof öffnet die mittlere Karte die Wichtelkiste. Die Pfeile ändern das Aussehen. Mit OK wechselt ihr zwischen Kategorien, Farben und Varianten. ↑ oder Menü führt zur Kamera. Ein Foto wird erst nach Bestätigung auf dem TV gespeichert.\n\nDie linke Bahnhofskarte öffnet das Weihnachtsmann-Selfie. OK nimmt ein Werkzeug auf und schaltet es danach ein und aus. Die Pfeile bewegen es. Deko setzt ihr mit OK. Zurück legt das Werkzeug ab. Über Menü kommt ihr zum Foto.\n\nAuf der rechten Bahnhofskarte findet ihr „Ollie im Meer“. Mit ← und → blättert ihr. ↓ öffnet die Seitenwahl, ↑ schaltet den Ton um. Im Wasser schaltet OK zwischen Blättern und Wellen um. Menü zeigt die Hilfe.\n\nIm Forschungslabor startet ihr rechts die Bimmelbahnfahrt. Links startet ihr das Code-Labor. Wählt mit den Pfeilen und OK die Puzzleteile oder Befehle. Mit → gelangt ihr zum Programm und weiter zu Start. Zurück öffnet das Spielmenü. In der Mitte startet Lolli-Flipper. Haltet ← oder → gedrückt, um das Brett zu kippen. Lasst die Taste los, um es wieder gerade zu stellen. OK oder Zurück öffnet das Pausenmenü.\n\nLinks in der Spielzeugwerkstatt startet der Geschenkeautomat. Wählt ein Werkzeug mit den Pfeilen und nehmt es mit OK auf. Bewegt es mit den Pfeilen, haltet sie für größere Schritte und legt es mit OK ab. Noch einmal OK öffnet die Aktionen zum Verschieben, Drehen oder Wechseln der Bandrichtung. Mit ↑ und OK lasst ihr ein Geschenk fallen. Zurück bricht eine Änderung ab oder öffnet die Pause.\n\nWichtel-Express und Schneeballsturm zeigen eine Vorschau. OK oder Zurück schließt sie. Mit ↑ kommt ihr ins Labor, mit ↓ zu „Zum Dorfanfang“.\n\nDer Lautsprecher schaltet den Dorfton ein und aus.")
-            .setPositiveButton("Verstanden",null).show()
+        AlertDialog.Builder(this).setTitle(ui["scene_family"])
+            .setMessage(ui["guide"])
+            .setPositiveButton(ui["read_ok"],null).show()
     }
     private fun credits() {
         val sources=listOf("NOTICE.txt","Google-Santa-Tracker-Web.txt","Google-Santa-Tracker.txt",
             "lobster-OFL.txt","googlesans-OFL.txt","googlesans-TRADEMARKS.md",
             "libraries.txt","boost-LICENSE.txt","village-sources.json","railroad-sources.json","elfmaker-sources.json","selfie-sources.json","storybook-sources.json","codelab-sources.json",
-            "gumball-sources.json","presentbounce-sources.json","jbox2d-LICENSE.txt")
-        choices("Quellen und Lizenzen",listOf("Herkunft und Änderungen","Google Santa Tracker Web",
-            "Google Santa Tracker Android","Lobster","Google Sans","Google Sans · Marken",
-            "Bibliotheken","Boost-Lizenz","Dorfdateien","Bimmelbahnfahrt","Wichtelkiste","Weihnachtsmann-Selfie","Ollie im Meer","Code-Labor",
-            "Lolli-Flipper","Geschenkeautomat","JBox2D-Lizenz")){i->
+            "gumball-sources.json","presentbounce-sources.json","jbox2d-LICENSE.txt","languages-sources.json")
+        choices(ui["credits"],listOf(ui["notices"],"Google Santa Tracker Web",
+            "Google Santa Tracker Android","Lobster","Google Sans",ui["trademarks"],
+            ui["libraries"],ui["boost"],ui["files"],ui["scene_railroad"],ui["scene_elfmaker"],ui["scene_santaselfie"],ui["scene_ollieundersea"],ui["scene_codelab"],
+            ui["scene_gumball"],ui["scene_presentbounce"],ui["jbox"],ui["language"])){i->
             val content=assets.open("legal/"+sources[i]).bufferedReader().use {it.readText()}
-            AlertDialog.Builder(this).setTitle(sources[i]).setMessage(content).setPositiveButton("Zurück",null).show()
+            AlertDialog.Builder(this).setTitle(sources[i]).setMessage(content).setPositiveButton(ui["back"],null).show()
         }
     }
 }

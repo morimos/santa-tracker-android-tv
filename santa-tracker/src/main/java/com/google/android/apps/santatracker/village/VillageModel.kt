@@ -22,22 +22,22 @@ internal const val FOOTER_HEIGHT = 288
 internal const val RETURN_Y = WORKSHOP_END + FOOTER_HEIGHT / 2
 
 internal enum class Way { LEFT, RIGHT, UP, DOWN }
-internal enum class Stop(val label:String, val asset:String = "") {
-    MENU("Menü"), SOUND("Ton"), CLOCK("Abflugzeit"),
-    PLAY("Spielen"), FAMILY("Leitfaden für Familien"), PICK("Empfohlen"),
-    LIGHT("Knipst die Lichter aus!", "likealight"),
-    LOG("Christklotz", "yulelog"),
-    PENGUIN("Pinguin-Passwortschutz","penguinproof"),
-    SELFIE("Weihnachtsmann-Selfie","santaselfie"),
-    ELF("Wichtelkiste","elfmaker"),
-    BOOK("Ollie im Meer","storybook"),
-    CODE("Code-Labor","codelab"),
-    GUMBALL("Lolli-Flipper","gumball"),
-    RAILROAD("Bimmelbahnfahrt","railroad"),
-    PRESENT("Geschenkeautomat","presentbounce"),
-    EXPRESS("Wichtel-Express","elfexpress"),
-    SNOWBALL("Schneeballsturm","snowball"),
-    TOP("Zum Dorfanfang")
+internal enum class Stop(val labelKey:String, val asset:String = "") {
+    MENU("menu"), SOUND("sound"), CLOCK("departure"),
+    PLAY("play"), FAMILY("scene_family"), PICK("featured"),
+    LIGHT("scene_videoscene_likealight", "likealight"),
+    LOG("scene_videoscene_yulelog", "yulelog"),
+    PENGUIN("scene_videoscene_penguinproof","penguinproof"),
+    SELFIE("scene_santaselfie","santaselfie"),
+    ELF("scene_elfmaker","elfmaker"),
+    BOOK("scene_ollieundersea","storybook"),
+    CODE("scene_codelab","codelab"),
+    GUMBALL("scene_gumball","gumball"),
+    RAILROAD("scene_railroad","railroad"),
+    PRESENT("scene_presentbounce","presentbounce"),
+    EXPRESS("scene_elfexpress","elfexpress"),
+    SNOWBALL("scene_snowball","snowball"),
+    TOP("top")
 }
 internal val films = listOf(Stop.LIGHT, Stop.LOG, Stop.PENGUIN)
 internal val stationCards = listOf(Stop.SELFIE, Stop.ELF, Stop.BOOK)
@@ -52,7 +52,7 @@ internal const val CARD_FOCUS_SCALE = 1.055f
 
 // The same ordered cards drive D-pad movement, the village menu and Android focus targets.
 internal class VillageSection(
-    val title: String,
+    val titleKey: String,
     val cards: List<Stop>,
     val cameraY: Int,
     private val sideY: Int,
@@ -64,10 +64,10 @@ internal class VillageSection(
 }
 
 internal val villageSections = listOf(
-    VillageSection("Weihnachtskino", films, MOVIES + 12, 384),
-    VillageSection("Wichtelbahnhof", stationCards, TRANSIT + 320, 438, -24),
-    VillageSection("Forschungslabor", scienceCards, SCIENCE, 300, 22),
-    VillageSection("Spielzeugwerkstatt", workshopCards, WORKSHOP + 96, 562, 42)
+    VillageSection("cinema", films, MOVIES + 12, 384),
+    VillageSection("station", stationCards, TRANSIT + 320, 438, -24),
+    VillageSection("lab", scienceCards, SCIENCE, 300, 22),
+    VillageSection("workshop", workshopCards, WORKSHOP + 96, 562, 42)
 )
 
 private val rows = buildMap {

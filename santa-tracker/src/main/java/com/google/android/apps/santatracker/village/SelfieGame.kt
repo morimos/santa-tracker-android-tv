@@ -4,23 +4,23 @@ package com.google.android.apps.santatracker.village
 
 import kotlin.math.*
 
-internal enum class SelfieTool(val label:String,val image:String) {
-    CLIP("Haarschneider","clipper"), GROW("Haarwuchs","hairgrow"),
-    CLEAN("Reinigung","hairclean"), DRY("Föhn","hairdryer--left"),
-    RED("Rot","spray--red"), ORANGE("Orange","spray--orange"),
-    YELLOW("Gelb","spray--yellow"), GREEN("Grün","spray--green"),
-    CYAN("Türkis","spray--cyan"), PURPLE("Lila","spray--purple"),
-    PINK("Rosa","spray--pink"), BLUE("Blau","spray--blue"),
-    CUSTOM("Eigene Farbe","spray--custom"), DOTS("Punkte","spray--whitedots"),
-    WAVE("Wellen","spray--wave"), TRIANGLE("Dreiecke","spray--triangle"),
-    CANE("Zuckerstange","decorations/candycane"), GINGER("Lebkuchen","decorations/gingerbread"),
-    STAR("Stern","decorations/star"), TEDDY("Teddybär","decorations/teddybear"),
-    SNOW("Schneemann","decorations/snowman"), BALL("Kugel","decorations/bauble"),
-    BOW("Schleife","decorations/bow"), HOLLY("Stechpalme","decorations/holly"),
-    BULB("Lämpchen","decorations/lightbulb"), FLAKE("Schneeflocke","decorations/snowflake"),
-    GIFT("Geschenk","decorations/gift"), BELL("Glocke","decorations/bell"),
-    TREE("Tannenbaum","decorations/tree"), WREATH("Kranz","decorations/wreath"),
-    HAND("Bart ziehen","");
+internal enum class SelfieTool(val labelKey:String,val image:String) {
+    CLIP("clip","clipper"), GROW("grow","hairgrow"),
+    CLEAN("clean","hairclean"), DRY("dry","hairdryer--left"),
+    RED("red","spray--red"), ORANGE("orange","spray--orange"),
+    YELLOW("yellow","spray--yellow"), GREEN("green","spray--green"),
+    CYAN("cyan","spray--cyan"), PURPLE("purple","spray--purple"),
+    PINK("pink","spray--pink"), BLUE("blue","spray--blue"),
+    CUSTOM("custom","spray--custom"), DOTS("dots","spray--whitedots"),
+    WAVE("waves","spray--wave"), TRIANGLE("triangle","spray--triangle"),
+    CANE("cane","decorations/candycane"), GINGER("ginger","decorations/gingerbread"),
+    STAR("star","decorations/star"), TEDDY("teddy","decorations/teddybear"),
+    SNOW("snow","decorations/snowman"), BALL("ball","decorations/bauble"),
+    BOW("bow","decorations/bow"), HOLLY("holly","decorations/holly"),
+    BULB("bulb","decorations/lightbulb"), FLAKE("flake","decorations/snowflake"),
+    GIFT("gift","decorations/gift"), BELL("bell","decorations/bell"),
+    TREE("tree","decorations/tree"), WREATH("wreath","decorations/wreath"),
+    HAND("beard","");
 
     val decoration get()=this in CANE..WREATH
 }

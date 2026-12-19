@@ -3,7 +3,6 @@
  * Original sources, modifications and credits are listed in assets/legal. */
 package com.google.android.apps.santatracker.village
 
-import android.app.Activity
 import android.app.Dialog
 import android.graphics.BitmapFactory
 import android.graphics.Color
@@ -21,10 +20,10 @@ import com.google.android.apps.santatracker.R
 import kotlin.math.roundToInt
 
 /** Keep the original illustration intact and put the TV controls below it. */
-internal fun Activity.workshopPreview(stop: Stop): Dialog {
+internal fun VillageScreen.workshopPreview(stop: Stop): Dialog {
     val hint = when (stop) {
-        Stop.EXPRESS -> R.string.toy_express_hint
-        Stop.SNOWBALL -> R.string.toy_snowball_hint
+        Stop.EXPRESS -> ui["hint_express"]
+        Stop.SNOWBALL -> ui["hint_snowball"]
         else -> error("No workshop preview for $stop")
     }
     val bounds = windowManager.currentWindowMetrics.bounds
@@ -57,22 +56,26 @@ internal fun Activity.workshopPreview(stop: Stop): Dialog {
     }, box(0, 508))
     fun line(value: String, size: Int) = TextView(this).apply {
         text = value
+        maxLines = 1
+        setAutoSizeTextTypeUniformWithConfiguration(9, maxOf(10, (scale * size).roundToInt()), 1, TypedValue.COMPLEX_UNIT_PX)
         typeface = resources.getFont(R.font.sans)
         setTextSize(TypedValue.COMPLEX_UNIT_PX, scale * size)
         setTextColor(ink)
         gravity = Gravity.CENTER
     }
-    panel.addView(line(getString(R.string.toy_preview), 21).apply {
+    panel.addView(line(ui["preview_message"], 21).apply {
         background = rounded(ink, 24)
         setTextColor(Color.WHITE)
     }, box(22, 46, 352))
-    panel.addView(line(stop.label, 52).apply {
+    panel.addView(line(ui[stop.labelKey], 52).apply {
         typeface = resources.getFont(R.font.lobster)
     }, box(513, 76))
-    panel.addView(line(getString(hint), 24), box(588, 42, 821))
+    panel.addView(line(hint, 24), box(588, 42, 821))
     val close = Button(this).apply {
         isAllCaps = false
-        setText(R.string.toy_return)
+        text = ui["back_shop"]
+        maxLines = 1
+        setAutoSizeTextTypeUniformWithConfiguration(9, maxOf(10, (scale * 25).roundToInt()), 1, TypedValue.COMPLEX_UNIT_PX)
         setTextColor(Color.WHITE)
         typeface = resources.getFont(R.font.sans)
         setTextSize(TypedValue.COMPLEX_UNIT_PX, scale * 25)

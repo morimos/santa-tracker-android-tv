@@ -2,7 +2,6 @@
  * Attribution and transformations are listed in assets/legal. */
 package com.google.android.apps.santatracker.village
 
-import android.content.Context
 import android.graphics.*
 import android.graphics.text.LineBreaker
 import android.text.Layout
@@ -10,16 +9,15 @@ import android.text.StaticLayout
 import android.text.TextPaint
 import android.view.animation.PathInterpolator
 import com.google.android.apps.santatracker.R
-import java.util.Locale
 import kotlin.math.*
 
-/** Per-page text areas from scene.scss, adjusted for the German verses in 16:9. */
-internal class BookText(context:Context) {
+/** Per-page text areas from scene.scss, adjusted for localized verses in 16:9. */
+internal class BookText(context: android.content.Context, ui: TvText) {
     private val regular=Typeface.create(context.resources.getFont(R.font.sans),500,false)
     private val script=context.resources.getFont(R.font.lobster)
     private val easing=PathInterpolator(.19f,1f,.22f,1f)
-    private val pages=context.assets.open("storybook/de.txt").bufferedReader().use {it.readText()}
-        .trimEnd().split("\n\n").map {it.split('\n')}
+    private val pages = ui.pages()
+    private val locale = ui.locale
     private class Verse(val block:StaticLayout,val x:Float,val y:Float,val order:Int)
     private val layouts=HashMap<Int,List<Verse>>()
     fun description(page:Int)=pages[page-1].joinToString(" ")
@@ -27,7 +25,7 @@ internal class BookText(context:Context) {
     private fun layout(text:String,size:Float,w:Int,title:Boolean):StaticLayout {
         val style=TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
             textSize=size
-            textLocale=Locale.GERMAN
+            textLocale=locale
             typeface=if(title) script else regular
             color=Color.WHITE
             setShadowLayer(if(title) 6f else 4f,0f,if(title) 5f else 2f,0xc025095d.toInt())
@@ -53,7 +51,7 @@ internal class BookText(context:Context) {
                 lines=ids.map {layout(parts[it],font,w,title)}
                 height=lines.sumOf {it.height}+gap*(lines.size-1)
                 font-=.5f
-            } while(height>h && font>=22f)
+            } while(height>h && font>=15f)
             var y=top+if(middle) (h-height)*.5f else 0f
             for((i,block) in lines.withIndex()) {
                 result.add(Verse(block,cx-w*.5f,y,ids.first+i))

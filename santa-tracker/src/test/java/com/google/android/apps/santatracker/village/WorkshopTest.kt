@@ -103,9 +103,13 @@ class WorkshopTest {
         val labels = village.resolve("de.json").readText()
         assertEquals(listOf("presentbounce","elfexpress","snowball"), workshopCards.map { it.asset })
         assertEquals(listOf(Stop.EXPRESS,Stop.SNOWBALL), previewCards)
-        for (stop in workshopCards) {
+        val german = listOf("Geschenkeautomat", "Wichtel-Express", "Schneeballsturm")
+        val pack = File("src/main/assets/i18n/de.json").readText()
+        for ((index, stop) in workshopCards.withIndex()) {
+            assertEquals("scene_" + stop.asset, stop.labelKey)
+            assertTrue(pack.contains("\"" + stop.labelKey + "\": \"" + german[index] + "\""))
             assertTrue(stop in animatedCards)
-            assertTrue(labels.contains("\"scene_" + stop.asset + "\":\"" + stop.label + "\""))
+            assertTrue(labels.contains("\"scene_" + stop.asset + "\":\"" + german[index] + "\""))
             assertTrue(village.resolve(stop.asset + "_preview.png").length() > 0)
             assertTrue(village.resolve(stop.asset + ".json").length() > 0)
         }

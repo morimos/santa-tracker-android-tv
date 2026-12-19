@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Offline verification of TV text, the original German material and the generated packs."""
+import re
+import unittest
+
+from import_languages import MAIN, MANIFEST, PACKS, TV, compile_packs, read, resolve
+
+
+class LanguagePacksTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.packs = {file.stem: read(file) for file in PACKS.glob("*.json")}
+
+    def test_packs_match_sources_without_a_web_checkout(self):
+        for path, data in compile_packs().items():
+            self.assertEqual(path.read_bytes(), data, path.name)
+        self.assertEqual(46, len(self.packs))
+        google_files = {f"_messages/{tag}.json" for tag in self.packs}
+        self.assertEqual(google_files | {"static/scenes/storybook/js/model.js"}, set(read(MANIFEST)["sha256"]))
+
+    def test_tv_copy_and_activity_words_are_complete(self):
+        english = self.packs["en"]
+        source = "\n".join(p.read_text() for p in (MAIN / "java").rglob("*.kt"))
+        keys = set(re.findall(r'\bui[\[(]"([\w-]+)"', source))
+        # Remote targets, actions and tools carry their labels via enum constructor arguments.
+        for model in ("VillageModel", "SelfieGame", "CodeLabGame", "BounceWorld"):
+            code = next((MAIN / "java").rglob(model + ".kt")).read_text()
+            keys.update(re.findall(r'\b[A-Z_]+\("([\w-]+)"', code))
+        for tag, pack in self.packs.items():
+            with self.subTest(tag=tag):
+                self.assertEqual(english["google"].keys(), pack["google"].keys())
+                self.assertEqual(english["tv"].keys(), pack["tv"].keys())
+                self.assertFalse(keys - pack["google"].keys() - pack["tv"].keys())
+                for text in pack["tv"].values():
+                    self.assertTrue(text.strip())
+                    self.assertNotRegex(re.sub(r"\{[0-9]+\}", "", text), r"[{}\ufffd]")
+                pages = pack["google"]["pages"]
+                self.assertEqual(22, len(pages))
+                self.assertEqual(list(map(len, english["google"]["pages"])), list(map(len, pages)))
+                self.assertTrue(all(s.strip() for page in pages for s in page))
+                for key in ("codelab-result-too-many-blocks-success", "codelab-result-missing-block-success"):
+                    self.assertIn("{{ideal}}", pack["google"][key])
+
+    def test_german_originals(self):
+        google = self.packs["de"]["google"]
+        assets = MAIN / "assets"
+        for key, text in read(assets / "dorf/de.json").items():
+            self.assertEqual(text, google[key])
+        for key, text in read(assets / "codelab/de.json").items():
+            self.assertEqual(text, google["codelab-" + key])
+        book = "\n\n".join("\n".join(page) for page in google["pages"])
+        self.assertEqual((assets / "storybook/de.txt").read_text().rstrip(), book)
+        self.assertEqual("Weihnachtsdorf TV", self.packs["de"]["tv"]["welcome"])
+        self.assertEqual("Gute Reise!", self.packs["de"]["tv"]["voyage"])
+        self.assertEqual("Frohes Fest!", self.packs["de"]["tv"]["holidays"])
+        self.assertEqual("Christmas Village TV", self.packs["en"]["tv"]["welcome"])
+
+    def test_missing_tv_text_uses_english_and_templates_keep_local_buttons(self):
+        self.assertEqual("Test · Retour", resolve("fr", {"back": "Retour"},
+                         {"example": "Test · {back}"}, {})["example"])
+        for template in ("{example}", "{missing}"):
+            with self.assertRaises(ValueError):
+                resolve("en", {}, {"example": template}, {})
+
+    def test_dictionaries_have_all_translatable_terms(self):
+        # Shared button templates can be overridden when the language needs a different order.
+        base = read(TV / "en.json")
+        shared = {"welcome", "read_ok", "selfie", "left_way", "right_way"}
+        terms = {key for key, value in base.items() if "{" not in value} - shared
+        for tag in self.packs:
+            dictionary = read(TV / (tag.split("-")[0] + ".json"))
+            self.assertFalse(terms - dictionary.keys(), (tag, terms - dictionary.keys()))

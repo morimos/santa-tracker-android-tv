@@ -14,16 +14,17 @@ import java.util.Locale
 internal data class VillageCountdown private constructor(
     val departure: Instant,
     val remainingMillis: Long,
-    val greeting: String?
+    val greetingKey: String?
 ) {
-    fun departureDate(zone: ZoneId): String =
-        DATE.withZone(zone).format(departure)
-
-    fun description(zone: ZoneId): String =
-        greeting ?: "Abflug am " + departureDate(zone)
+    fun departureDate(zone: ZoneId, locale: Locale): String {
+        val format = if (locale.language == "de") {
+            DateTimeFormatter.ofPattern("d. MMMM yyyy 'um' HH:mm 'Uhr' (z)", locale)
+        } else DateTimeFormatter.ofLocalizedDateTime(java.time.format.FormatStyle.LONG)
+            .withLocale(locale)
+        return format.withZone(zone).format(departure)
+    }
 
     companion object {
-        private val DATE = DateTimeFormatter.ofPattern("d. MMMM yyyy 'um' HH:mm 'Uhr' (z)", Locale.GERMAN)
         private val JOURNEY = Duration.ofHours(25)
 
         fun at(now: Instant): VillageCountdown {
@@ -33,8 +34,8 @@ internal data class VillageCountdown private constructor(
             val milliseconds = start.toEpochMilli() - now.toEpochMilli()
             val message = when {
                 now < start -> null
-                now < start.plus(JOURNEY) -> "Gute Reise!"
-                else -> "Frohes Fest!"
+                now < start.plus(JOURNEY) -> "voyage"
+                else -> "holidays"
             }
             return VillageCountdown(start, milliseconds.coerceAtLeast(0), message)
         }

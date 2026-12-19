@@ -3,7 +3,6 @@
  * See assets/legal for original sources, licenses and modifications. */
 package com.google.android.apps.santatracker.village
 
-import android.content.Context
 import android.graphics.*
 import android.view.Choreographer
 import android.view.View
@@ -12,8 +11,9 @@ import kotlin.math.*
 
 @android.annotation.SuppressLint("ViewConstructor")
 internal class GumballView(
-    context: Context, private val game: GumballGame, private val audio: () -> Unit
+    context: VillageScreen, private val game: GumballGame, private val audio: () -> Unit
 ) : View(context), Choreographer.FrameCallback {
+    private val ui = context.ui
     private val scene = GumballArt(context)
     private val clock = Choreographer.getInstance()
     private var running = false
@@ -22,11 +22,20 @@ internal class GumballView(
     private val script = resources.getFont(R.font.lobster)
     private val regular = resources.getFont(R.font.sans)
     private val bold = Typeface.create(regular,700,false)
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
-    private val tutorial = resources.getString(R.string.science_gumball_hint)
-    private val leave = resources.getString(R.string.science_return)
-    private val menu = arrayOf("Weiterspielen","Neu starten","Ton einschalten",leave)
-    private val result = arrayOf("Noch einmal",leave)
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textAlign = Paint.Align.CENTER
+        textLocale = ui.locale
+        typeface = script
+        textSize = 39f
+    }
+    private val title = ui["scene_gumball"]
+    // Preserve the original badge for short titles. Reserve the left circle for Pause.
+    private val titleWidth = paint.measureText(title).coerceIn(220f, 520f)
+    private val badgeWidth = 113f + titleWidth
+    private val tutorial = ui["hint_gum"]
+    private val leave = ui["back_lab"]
+    private val menu = arrayOf(ui["resume"],ui["restart"],ui["unmute_sound"],leave)
+    private val result = arrayOf(ui["again"],leave)
     private var seconds = -1
     private var timeText = ""
     private var score = -1
@@ -45,11 +54,11 @@ internal class GumballView(
                 clock.postFrameCallback(this)
             } else clock.removeFrameCallback(this)
         }
-        menu[2] = if (game.muted) "Ton einschalten" else "Ton ausschalten"
+        menu[2] = if (game.muted) ui["unmute_sound"] else ui["mute_sound"]
         contentDescription = when (game.mode) {
-            GumMode.PLAY -> "Lolli-Flipper · Level "+game.level+". "+tutorial+" Links und rechts kippen. OK pausiert."
-            GumMode.PAUSED -> "Pause · "+menu[game.choice]
-            GumMode.OVER -> "Spielende · "+game.score+" Punkte · "+result[game.choice]
+            GumMode.PLAY -> ui("gum_desc",game.level)
+            GumMode.PAUSED -> ui["pause_label"]+" · "+menu[game.choice]
+            GumMode.OVER -> ui["end_game"]+" · "+ui("rail_score",game.score)+" · "+result[game.choice]
         }
         invalidate()
     }
@@ -95,10 +104,11 @@ internal class GumballView(
     }
 
     private fun text(c: Canvas,value: String,x: Float,y: Float,size: Float,
-                     font: Typeface = bold,color: Int = Color.WHITE) {
+                     font: Typeface = bold,color: Int = Color.WHITE,limit: Float = 450f) {
         paint.color = color
         paint.typeface = font
         paint.textSize = size
+        paint.fitLabel(value,limit)
         c.drawText(value,x,y-(paint.ascent()+paint.descent())*.5f,paint)
     }
 
@@ -116,7 +126,7 @@ internal class GumballView(
         val count = game.collected
         if (balls != count) {
             balls = count
-            ballText = "Bonbons   "+balls+" / "+game.world.balls.size
+            ballText = ui["candy"]+"   "+balls+" / "+game.world.balls.size
         }
         // Keep the Web badge colours, with all three values visible at TV distance.
         box(c,1141f,48f,384f,81f,15f,0x3a000000)
@@ -127,29 +137,29 @@ internal class GumballView(
         text(c,timeText,1199f,67f,33f)
         text(c,points,1327f,67f,33f)
         text(c,levelText,1455f,67f,30f)
-        text(c,"ZEIT",1199f,101f,17f)
-        text(c,"PUNKTE",1327f,101f,17f)
-        text(c,"LEVEL",1455f,101f,17f)
+        text(c,ui["time"].uppercase(ui.locale),1199f,101f,17f,limit=113f)
+        text(c,ui["points"].uppercase(ui.locale),1327f,101f,17f,limit=113f)
+        text(c,ui["level"].uppercase(ui.locale),1455f,101f,17f,limit=113f)
 
-        box(c,82f,48f,333f,76f,38f,0x44000000)
-        box(c,78f,40f,333f,76f,38f,0xff532e5e)
+        box(c,82f,48f,badgeWidth,76f,38f,0x44000000)
+        box(c,78f,40f,badgeWidth,76f,38f,0xff532e5e)
         box(c,78f,40f,76f,76f,38f,0xfffb3341)
         for (x in 0..1) box(c,102f+x*18,61f,10f,34f,3f,0xffffffff)
-        text(c,"Lolli-Flipper",276f,76f,39f,script)
+        text(c,title,166f + titleWidth / 2,76f,39f,script,limit=titleWidth)
 
         if (game.mode == GumMode.PLAY) {
             if (game.showHelp) {
                 box(c,247f,793f,1106f,68f,34f,0xf1382544)
                 text(c,"←   →",335f,826f,31f,bold,0xffffdb50.toInt())
-                text(c,tutorial,755f,826f,26f)
-                text(c,"OK   Pause",1241f,826f,25f)
+                text(c,tutorial,755f,826f,26f,limit=706f)
+                text(c,ui["pause_hint"],1241f,826f,25f,limit=198f)
             } else {
                 box(c,400f,791f,800f,66f,33f,0xed392741)
-                text(c,ballText,544f,824f,25f)
+                text(c,ballText,544f,824f,25f,limit=254f)
                 text(c,"←",732f,823f,36f,bold,if (game.direction < 0) 0xffffdc37.toInt() else Color.WHITE)
-                text(c,"Kippen",823f,824f,24f)
+                text(c,ui["tilt"],823f,824f,24f,limit=147f)
                 text(c,"→",913f,823f,36f,bold,if (game.direction > 0) 0xffffdc37.toInt() else Color.WHITE)
-                text(c,"OK   Pause",1082f,824f,24f)
+                text(c,ui["pause_hint"],1082f,824f,24f,limit=147f)
             }
         }
     }
@@ -175,9 +185,9 @@ internal class GumballView(
         c.drawColor(0xa41f0c32.toInt())
         box(c,304f,187f,992f,559f,50f,0xff351653)
         box(c,304f,174f,992f,559f,50f,0xff6131b2)
-        val heading = if (!over) "Pause" else if (game.complete) "Geschafft!" else "Zeit abgelaufen"
+        val heading = if (!over) ui["pause_label"] else if (game.complete) ui["success"] else ui["time_up"]
         text(c,heading,561f,275f,if (over) 53f else 73f,script)
-        text(c,"Level "+level+"    ·    "+points+" Punkte",561f,355f,27f)
+        text(c,ui("level_score",level,points),561f,355f,27f)
         scene.overlay(c,over)
         val choices = if (over) result else menu
         val top = if (over) 349f else 245f
@@ -187,9 +197,9 @@ internal class GumballView(
             box(c,816f,y+7,410f,78f,39f,0xff33115a)
             if (focus) box(c,810f,y-6,422f,90f,45f,0xffffde49)
             box(c,816f,y,410f,78f,39f,if (focus) 0xffd60050 else 0xff42217f)
-            text(c,choices[i],1021f,y+39f,28f)
+            text(c,choices[i],1021f,y+39f,28f,limit=380f)
         }
-        text(c,if (over) "↑ ↓   Wählen       OK   Bestätigen       Zurück   Labor"
-            else "↑ ↓   Wählen       OK   Bestätigen       Zurück   Weiterspielen",800f,685f,23f,regular)
+        text(c,if (over) ui["gum_end"]
+            else ui["gum_back"],800f,685f,23f,regular,limit=913f)
     }
 }

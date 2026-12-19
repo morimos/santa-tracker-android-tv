@@ -13,11 +13,10 @@ import android.view.Gravity
 import android.view.KeyEvent
 import android.widget.FrameLayout
 import android.widget.Toast
-import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import kotlin.concurrent.thread
 
-class SelfieActivity:ComponentActivity() {
+class SelfieActivity:VillageScreen() {
     private val game get()=screen.game
     private lateinit var screen:SelfieView
     private lateinit var audio:SelfieSound
@@ -127,8 +126,8 @@ class SelfieActivity:ComponentActivity() {
                     game.closeDialog()
                     screen.update(SelfieAction.CLOSE)
                 }
-                val text=if(result.isSuccess) "Foto in Bilder/Weihnachtsdorf gespeichert."
-                    else "Speichern fehlgeschlagen. Prüfe den freien Speicher und versuche es erneut."
+                val text=if(result.isSuccess) ui["saved"]
+                    else ui["save_error"]
                 Toast.makeText(this,text,Toast.LENGTH_LONG).show()
             }
         }

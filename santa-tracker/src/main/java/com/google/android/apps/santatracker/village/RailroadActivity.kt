@@ -2,19 +2,17 @@
  * Attribution and transformations are listed in assets/legal. */
 package com.google.android.apps.santatracker.village
 
-import android.content.Context
 import android.graphics.*
 import android.opengl.GLSurfaceView
 import android.os.Bundle
 import android.view.*
 import android.widget.FrameLayout
-import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import com.google.android.apps.santatracker.R
 import kotlin.math.*
 
 /** Same launch and exit path for the village recommendation, menu and Play. */
-class RailroadActivity:ComponentActivity(),Choreographer.FrameCallback {
+class RailroadActivity:VillageScreen(),Choreographer.FrameCallback {
     private lateinit var screen:GLSurfaceView
     private lateinit var renderer:RailRenderer
     private lateinit var hud:RailHud
@@ -110,7 +108,8 @@ class RailroadActivity:ComponentActivity(),Choreographer.FrameCallback {
 }
 
 /** Full display resolution HUD over the independent 3D surface. */
-private class RailHud(ctx:Context):View(ctx) {
+private class RailHud(ctx: android.content.Context) : View(ctx) {
+    private val ui = ctx.viewText()
     private fun image(name:String)=context.assets.open("railroad/$name.png").use {
         requireNotNull(BitmapFactory.decodeStream(it))
     }
@@ -125,28 +124,29 @@ private class RailHud(ctx:Context):View(ctx) {
     private val white=Color.WHITE
     private val purple=0xff6f00ff.toInt()
     private val ink=0xe4172950.toInt()
-    private var loading="Die Bimmelbahn wird beladen …"
+    private var loading=ui["loading"]
     var state:RailHudState?=null
         private set
     fun error() {
-        loading="Die Werkstatt konnte nicht geladen werden.   ·   Zurück zum Dorf"
+        loading=ui["rail_error"]
         invalidate()
     }
     fun display(s:RailHudState) {
         if(s.mode!=state?.mode || s.option!=state?.option || s.muted!=state?.muted) {
-            contentDescription=if(s.mode==RailMode.PLAY) "OK zum Werfen. Pfeiltasten zum Zielen. Zurück für Pause."
+            contentDescription=if(s.mode==RailMode.PLAY) ui["rail_desc"]
                 else options(s)[s.option]
         }
         state=s
         invalidate()
     }
-    private fun options(s:RailHudState)=if(s.mode==RailMode.OVER) listOf("Noch einmal","Zum Dorf")
-        else listOf("Weiterspielen","Neu starten",if(s.muted)"Ton einschalten" else "Ton ausschalten","Zum Dorf")
+    private fun options(s:RailHudState)=if(s.mode==RailMode.OVER) listOf(ui["again"],ui["back_home"])
+        else listOf(ui["resume"],ui["restart"],if(s.muted)ui["unmute_sound"] else ui["mute_sound"],ui["back_home"])
 
-    private fun Canvas.text(word:String,x:Float,y:Float,size:Float,type:Typeface=bold,color:Int=white) {
+    private fun Canvas.text(word:String,x:Float,y:Float,size:Float,type:Typeface=bold,color:Int=white,limit:Float=1400f) {
         brush.color=color
         brush.textSize=size
         brush.typeface=type
+        brush.fitLabel(word,limit)
         drawText(word,x,y,brush)
     }
     private fun Canvas.panel(x:Float,y:Float,w:Float,h:Float,r:Float,color:Int) {
@@ -158,7 +158,7 @@ private class RailHud(ctx:Context):View(ctx) {
         val s=state
         if(s==null) {
             drawColor(0xff47239f.toInt())
-            text("Bimmelbahnfahrt",800f,430f,80f,script)
+            text(ui["scene_railroad"],800f,430f,80f,script)
             text(loading,800f,505f,30f)
             return@with
         }
@@ -172,9 +172,9 @@ private class RailHud(ctx:Context):View(ctx) {
         panel(800f,76f,2f,60f,1f,0x55000000)
         val time=if(s.remaining==60) "1:00" else "0:"+s.remaining.toString().padStart(2,'0')
         text(time,736f,78f,35f)
-        text("ZEIT",736f,102f,16f)
+        text(ui["time"].uppercase(ui.locale),736f,102f,16f,limit=110f)
         text(s.score.toString(),864f,78f,35f)
-        text("PUNKTE",864f,102f,16f)
+        text(ui["points"].uppercase(ui.locale),864f,102f,16f,limit=110f)
         s.aim?.let { a ->
             val r=a.radius+4f+2.5f*sin(5*s.t)
             brush.style=Paint.Style.STROKE
@@ -200,7 +200,7 @@ private class RailHud(ctx:Context):View(ctx) {
         }
         if(s.first) {
             panel(800f,825f,816f,65f,33f,ink)
-            text("OK   Geschenk werfen       •       Pfeile   Ziel wechseln       •       Zurück   Pause",800f,834f,23f)
+            text(ui["rail_hint"],800f,834f,23f,limit=780f)
         }
     }
 
@@ -208,17 +208,17 @@ private class RailHud(ctx:Context):View(ctx) {
         val over=s.mode==RailMode.OVER
         drawColor(0xb90a173b.toInt())
         val top=if(over) 135f else 68f
-        text(if(over) "Spiel vorbei!" else "Pause",800f,top+36f,64f,script)
+        text(if(over) ui["end_game"] else ui["pause_label"],800f,top+36f,64f,script,limit=640f)
         drawBitmap(if(over)end else pause,null,RectF(593f,top+46f,1007f,top+361f),brush)
         panel(800f,top+384f,386f,68f,34f,purple)
-        text(if(over) "${s.score} Punkte" else "${s.score} Punkte    •    ${s.remaining} Sek.",800f,top+394f,30f)
+        text(if(over) ui("rail_score",s.score) else ui("rail_time",s.score,s.remaining),800f,top+394f,30f,limit=363f)
         options(s).forEachIndexed { index, label ->
             val y=top+482f+index*81f
             val selected=index==s.option
             if(selected) panel(800f,y,415f,76f,38f,white)
             panel(800f,y,if(selected)405f else 385f,if(selected)66f else 61f,33f,
                 if(selected)0xffff0160.toInt() else ink)
-            text(label,800f,y+9f,26f)
+            text(label,800f,y+9f,26f,limit=373f)
         }
     }
 }

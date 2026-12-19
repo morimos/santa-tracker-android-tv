@@ -12,8 +12,6 @@ import android.view.Gravity
 import android.view.KeyEvent
 import android.widget.FrameLayout
 import android.widget.TextView
-import androidx.activity.ComponentActivity
-import com.google.android.apps.santatracker.R
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import javax.microedition.khronos.egl.EGLConfig
@@ -21,7 +19,7 @@ import javax.microedition.khronos.opengles.GL10
 import kotlin.math.*
 
 /** Synthetic GPU and input probe. Counts triangles, not draw calls or original scene speed. */
-class GraphicsActivity:ComponentActivity(),GLSurfaceView.Renderer {
+class GraphicsActivity:VillageScreen(),GLSurfaceView.Renderer {
     private lateinit var screen:GLSurfaceView
     private lateinit var status:TextView
     private var shader=0
@@ -43,7 +41,7 @@ class GraphicsActivity:ComponentActivity(),GLSurfaceView.Renderer {
         status=TextView(this).apply {
             setTextColor(Color.WHITE);textSize=18f;gravity=Gravity.CENTER
             setPadding(32,28,32,28)
-            setText(R.string.graphics_start)
+            text = ui["graphics_start"]
         }
         setContentView(FrameLayout(this).apply {
             addView(screen)
@@ -106,7 +104,7 @@ class GraphicsActivity:ComponentActivity(),GLSurfaceView.Renderer {
         glGetProgramiv(shader,GL_LINK_STATUS,ok,0)
         if(ok[0]!=GL_TRUE) {
             android.util.Log.e("Dorf3D",glGetProgramInfoLog(shader))
-            runOnUiThread {status.setText(R.string.graphics_failure)}
+            runOnUiThread {status.text = ui["graphics_failure"]}
             shader=0
             return
         }
@@ -150,7 +148,7 @@ class GraphicsActivity:ComponentActivity(),GLSurfaceView.Renderer {
         frames++
         if(now-start>=1200) {
             val fps=(1000f*frames/(now-start)).roundToInt()
-            val result="3D-Test    •    "+count/3*84+" Dreiecke    •    "+fps+" Bilder/s    •    Pfeiltasten + OK    •    Eingabe bis Renderbeginn "+input+" ms"
+            val result = "3D    •    " + count/3*84 + " △    •    " + fps + " FPS    •    ↔ ↕ + OK    •    " + input + " ms"
             android.util.Log.i("Dorf3D",result)
             runOnUiThread {status.text=result}
             frames=0;start=now

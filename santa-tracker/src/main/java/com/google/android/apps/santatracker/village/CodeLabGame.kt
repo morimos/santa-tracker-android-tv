@@ -8,8 +8,8 @@ internal enum class LabKey(val dx:Int=0,val dy:Int=0) {
 }
 internal enum class LabMode { PIECES, PLACE, TOOLS, PROGRAM, START, ACTION, VALUE, MOVE, RUN, RESULT, OPTIONS }
 internal enum class LabSound { PICKUP, PLACE, CONNECT, TRASH, START, WALK, STOP_WALK, JUMP, HUH, SUCCESS, FAIL }
-internal enum class BlockAction(val title:String) {
-    CHANGE("Bearbeiten"), MOVE("Verschieben"), INSERT("Davor einfügen"), DELETE("Löschen")
+internal enum class BlockAction(val titleKey:String) {
+    CHANGE("edit"), MOVE("move"), INSERT("insert_before"), DELETE("delete")
 }
 internal class CodeRow(val list:MutableList<CodeBlock>,val index:Int,val depth:Int) {
     val block get() = list.getOrNull(index)
@@ -270,8 +270,8 @@ internal class CodeLabGame(val mazes:List<CodeMaze>,var muted:Boolean=true) {
 
     private fun insert(block:CodeBlock) {
         val target=rows[row]
-        if(rows.count { it.block!=null }>=64) { hint="Höchstens 64 Blöcke pro Aufgabe."; return }
-        if(target.depth+block.depth()>4) { hint="Bis zu vier Schleifen ineinander."; return }
+        if(rows.count { it.block!=null }>=64) { hint="max_blocks"; return }
+        if(target.depth+block.depth()>4) { hint="max_depth"; return }
         target.list.add(target.index,block)
         rebuild()
         if(block.kind=='R') {
@@ -284,7 +284,7 @@ internal class CodeLabGame(val mazes:List<CodeMaze>,var muted:Boolean=true) {
     private fun dropBlock(commit:Boolean) {
         val target=if(commit) rows[row] else checkNotNull(original)
         val block=checkNotNull(moving)
-        if(target.depth+block.depth()>4) { hint="Bis zu vier Schleifen ineinander."; return }
+        if(target.depth+block.depth()>4) { hint="max_depth"; return }
         target.list.add(target.index,block)
         moving=null
         original=null

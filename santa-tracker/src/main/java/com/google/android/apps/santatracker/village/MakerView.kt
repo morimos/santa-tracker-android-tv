@@ -2,7 +2,6 @@
  * Attribution and transformations are listed in assets/legal. */
 package com.google.android.apps.santatracker.village
 
-import android.content.Context
 import android.graphics.*
 import android.os.SystemClock
 import android.view.View
@@ -10,7 +9,8 @@ import androidx.core.graphics.PathParser
 import com.google.android.apps.santatracker.R
 import kotlin.math.*
 
-internal class MakerView(context:Context):View(context) {
+internal class MakerView(context: android.content.Context) : View(context) {
+    private val ui = context.viewText()
     val art=MakerArt(context.assets)
     private val m=art.model
     private val brush=Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
@@ -23,9 +23,9 @@ internal class MakerView(context:Context):View(context) {
     private val red=0xffff3333.toInt()
     private val white=Color.WHITE
     private val yellow=0xffffd039.toInt()
-    private val categories=listOf("Körper","Anzug","Haare","Brille","Ohrringe","Hüte","Accessoires","Hintergrund")
-    private val colorNames=listOf("Hautfarbe","Anzugfarbe","Haarfarbe","Brillenfarbe","Farbe","Farbe","Farbe","")
-    private val previewNames=listOf("Figur","","Frisur","Brille","Ohrschmuck","Kopfbedeckung","Accessoires","Hintergrund")
+    private val categories=listOf(ui["body"],ui["suit"],ui["hair"],ui["glasses"],ui["earrings"],ui["hats"],ui["accessories"],ui["background"])
+    private val colorNames=listOf(ui["skin"],ui["suit_color"],ui["hair_color"],ui["glasses_color"],ui["color"],ui["color"],ui["color"],"")
+    private val previewNames=listOf(ui["character"],"",ui["style"],ui["glasses"],ui["earwear"],ui["headwear"],ui["accessories"],ui["background"])
     private val box=RectF()
     private val clip=Path()
     private val bar=Picture()
@@ -33,14 +33,14 @@ internal class MakerView(context:Context):View(context) {
     fun selectionChanged() {
         barChanged=true
         contentDescription=when(m.area) {
-            MakerArea.CATEGORY -> "Kategorie "+categories[m.category]
-            MakerArea.COLOR -> colorNames[m.category]+" "+(m.color+1)+" von "+m.palettes[m.category].size
-            MakerArea.ITEM -> previewNames[m.category]+" "+(m.item+1)+" von "+m.counts[m.category]
-            MakerArea.SHUFFLE -> "Zufallswichtel"
-            MakerArea.CAMERA -> "Foto machen"
-            MakerArea.DANCE -> "Tanzen"
-            MakerArea.SOUND -> if(muted) "Ton einschalten" else "Ton ausschalten"
-            MakerArea.PHOTO -> if(m.photoOption==0) "Auf dem TV speichern" else "Weiter gestalten"
+            MakerArea.CATEGORY -> ui["category"]+" "+categories[m.category]
+            MakerArea.COLOR -> colorNames[m.category]+" "+ui("number_of",m.color+1,m.palettes[m.category].size)
+            MakerArea.ITEM -> previewNames[m.category]+" "+ui("number_of",m.item+1,m.counts[m.category])
+            MakerArea.SHUFFLE -> ui["random"]
+            MakerArea.CAMERA -> ui["photo"]
+            MakerArea.DANCE -> ui["dance"]
+            MakerArea.SOUND -> if(muted) ui["unmute_sound"] else ui["mute_sound"]
+            MakerArea.PHOTO -> if(m.photoOption==0) ui["save"] else ui["continue_edit"]
         }
         invalidate()
     }
@@ -69,10 +69,11 @@ internal class MakerView(context:Context):View(context) {
         brush.color=color
         drawRoundRect(x,y,x+w,y+h,r,r,brush)
     }
-    private fun Canvas.word(text:String,x:Float,y:Float,size:Float,color:Int=ink,font:Typeface=bold) {
+    private fun Canvas.word(text:String,x:Float,y:Float,size:Float,color:Int=ink,font:Typeface=bold,limit:Float=260f) {
         brush.typeface=font
         brush.textAlign=Paint.Align.CENTER
         brush.textSize=size
+        brush.fitLabel(text,limit)
         brush.color=color
         drawText(text,x,y,brush)
     }
@@ -100,7 +101,7 @@ internal class MakerView(context:Context):View(context) {
             val direction=if(x<800) 1 else -1
             val cx=x+direction*164f
             fill(cx-98,y-24,196f,48f,24f,ink)
-            word(label,cx,y+8,21f,white)
+            word(label,cx,y+8,21f,white,limit=170f)
         }
         save()
         translate(x-22f,y-22f);scale(44f/24f,44f/24f)
@@ -110,13 +111,13 @@ internal class MakerView(context:Context):View(context) {
     }
     private fun Canvas.tools() {
         art.image(this,"tray",34f,174f,126f,315f)
-        action(MakerArea.SHUFFLE,97f,260f,"Zufallswichtel",0xffad00ad.toInt(),iconRandom)
-        action(MakerArea.CAMERA,97f,377f,"Foto machen",red,iconCamera)
-        action(MakerArea.SOUND,1500f,317f,if(muted)"Ton einschalten" else "Ton ausschalten",
+        action(MakerArea.SHUFFLE,97f,260f,ui["random"],0xffad00ad.toInt(),iconRandom)
+        action(MakerArea.CAMERA,97f,377f,ui["photo"],red,iconCamera)
+        action(MakerArea.SOUND,1500f,317f,if(muted)ui["unmute_sound"] else ui["mute_sound"],
             0xff2aab5d.toInt(),if(muted)iconMute else iconSpeaker)
         if(m.area==MakerArea.DANCE) {
             fill(1010f,270f,212f,52f,26f,blue)
-            word("OK   Tanzen",1116f,304f,24f,white)
+            word(ui["dance_key"],1116f,304f,24f,white)
         }
     }
 
@@ -197,12 +198,12 @@ internal class MakerView(context:Context):View(context) {
         if(m.hasItems) items(end+34f)
         fill(0f,855f,1600f,45f,0f,0xfff0f2f5.toInt())
         val hint=when(m.area) {
-            MakerArea.CATEGORY -> "Pfeile   Kategorie wechseln      •      OK   Auswählen      •      ↑   Aktionen      •      Zurück   Dorf"
-            MakerArea.COLOR -> "Pfeile   Farbe ändern      •      OK   "+(if(m.hasItems)"Weiter" else "Übernehmen")+"      •      Zurück   Kategorien"
-            MakerArea.ITEM -> "←  →   Ausprobieren      •      OK   Übernehmen      •      ↑   Tanzen      •      Zurück   Kategorien"
-            else -> "Pfeile   Aktion wählen      •      OK   Ausführen      •      Zurück   Kategorien"
+            MakerArea.CATEGORY -> ui["category_nav"]
+            MakerArea.COLOR -> ui("color_nav",if(m.hasItems) ui["next_button"] else ui["apply"])
+            MakerArea.ITEM -> ui["item_nav"]
+            else -> ui["action_nav"]
         }
-        word(hint,800f,884f,19f,0xff35476a.toInt())
+        word(hint,800f,884f,19f,0xff35476a.toInt(),limit=1480f)
     }
     private fun Canvas.polaroid(bitmap:Bitmap,now:Long) {
         drawColor(0x630b2144)
@@ -219,14 +220,14 @@ internal class MakerView(context:Context):View(context) {
         drawBitmap(bitmap,null,box,brush)
         restore()
         fill(0f,650f,1600f,250f,0f,white)
-        word(if(saving)"Foto wird gespeichert …" else "Dein Wichtelfoto",800f,715f,42f,ink,script)
+        word(if(saving)ui["saving"] else ui["portrait"],800f,715f,42f,ink,script,630f)
         for(i in 0..1) {
             val x=620f+i*360
             if(m.photoOption==i) fill(x-174,748f,348f,81f,42f,blue)
             fill(x-168,754f,336f,69f,35f,white)
             val focus=m.photoOption==i
             fill(x-163,759f,326f,59f,30f,if(focus)purple else 0xffe9eef8.toInt())
-            word(if(i==0)"Auf dem TV speichern" else "Weiter gestalten",x,797f,23f,if(focus)white else ink)
+            word(if(i==0)ui["save"] else ui["continue_edit"],x,797f,23f,if(focus)white else ink)
         }
         if(t<300) drawColor(((1f-abs(t/150f-1f))*255).toInt().shl(24) or 0xffffff)
     }

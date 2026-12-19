@@ -29,7 +29,7 @@ internal data class BounceLevel(
     }
 }
 
-internal enum class Tool(val title: String) { BELT("Förderband"), SPRING("Feder") }
+internal enum class Tool(val titleKey: String) { BELT("belt"), SPRING("spring") }
 internal data class Part(val tool: Tool, val x: Int, val y: Int, val degrees: Int = 0, val direction: Int = 1) {
     val angle get() = Math.toRadians(degrees.toDouble()).toFloat()
     // Extents of a capsule or a spring, including its rotating top plate.

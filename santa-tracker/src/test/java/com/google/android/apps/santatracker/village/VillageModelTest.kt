@@ -85,8 +85,8 @@ class VillageModelTest {
                 val x = section.centerX(col)
                 val y = section.centerY(col) - m.camera()
                 assertEquals(section.cameraY.toFloat(), m.camera(), 0f)
-                assertTrue(stop.label, x - halfWidth >= VW * .05f && x + halfWidth <= VW * .95f)
-                assertTrue(stop.label, y - halfHeight > 90 && y + halfHeight <= VH * .95f)
+                assertTrue(stop.labelKey, x - halfWidth >= VW * .05f && x + halfWidth <= VW * .95f)
+                assertTrue(stop.labelKey, y - halfHeight > 90 && y + halfHeight <= VH * .95f)
                 if (col > 0) assertTrue(x - section.centerX(col - 1) > halfWidth * 2)
             }
         }

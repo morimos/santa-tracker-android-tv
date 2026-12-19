@@ -3,7 +3,6 @@
  * See assets/legal for the upstream files and changes. */
 package com.google.android.apps.santatracker.village
 
-import android.content.Context
 import android.graphics.*
 import android.os.SystemClock
 import android.view.View
@@ -11,25 +10,26 @@ import com.google.android.apps.santatracker.R
 import kotlin.math.min
 
 @android.annotation.SuppressLint("ViewConstructor")
-internal class CodeLabView(ctx:Context,private val g:CodeLabGame):View(ctx) {
+internal class CodeLabView(ctx:VillageScreen,private val g:CodeLabGame):View(ctx) {
+    private val ui = ctx.ui
     private val art=CodeLabArt(ctx)
-    private val objective=ctx.getString(R.string.science_code_hint)
+    private val objective=ui["hint_code"]
     private var active=false
     private var last=0L
     private var age=0L
     private var level=g.level
     private val triangle=Path().apply { moveTo(1045f,738f); lineTo(1045f,782f); lineTo(1079f,760f); close() }
     private val directions=mapOf('N' to "north",'W' to "west",'E' to "east",'S' to "south")
-    private fun word(id:String)=art.words.getString(id)
+    private fun word(id:String)=ui["codelab-$id"]
     private fun direction(d:Char)=word("block-move"+directions.getValue(d))
     private fun name(b:CodeBlock)=when(b.kind) {
-        'R' -> b.count.toString()+" "+word("block-repeat-times")+" wiederholen"
+        'R' -> ui("repeat_label",b.count)
         'J' -> word("block-jump-length")+" "+b.count+"   ·   "+direction(b.direction)
         else -> direction(b.kind)
     }
     private fun palette(k:Char)=when(k) {
-        'R' -> "Wiederholen"
-        'J' -> "Springen"
+        'R' -> ui["repeat"]
+        'J' -> ui["jump"]
         else -> direction(k)
     }
     private val clock=object:Runnable {
@@ -58,7 +58,7 @@ internal class CodeLabView(ctx:Context,private val g:CodeLabGame):View(ctx) {
         removeCallbacks(clock)
         last=SystemClock.uptimeMillis()
         if(active && (g.mode==LabMode.RUN || (level==3 && age<2850))) postOnAnimation(clock)
-        contentDescription="Code-Labor · Aufgabe "+g.level+" · "+help()
+        contentDescription=ui("lab_title",g.level)+" · "+help()
         invalidate()
     }
     override fun onDetachedFromWindow() { playing(false); super.onDetachedFromWindow() }
@@ -71,9 +71,9 @@ internal class CodeLabView(ctx:Context,private val g:CodeLabGame):View(ctx) {
         val strip=if(g.puzzle) 318f else 284f
         box(canvas,0f,0f,strip,900f,0f,0xff3f4da1)
         val right=if(g.puzzle) 1600f else 1056f
-        text(canvas,"Code-Labor",strip/2,69f,44f,strip-48,script)
+        text(canvas,ui["scene_codelab"],strip/2,69f,44f,strip-48,script)
         box(canvas,right-245,40f,208f,56f,28f,0xff263571)
-        text(canvas,"Aufgabe "+g.level+" / "+(g.mazes.size+2),right-141,67f,24f,188f)
+        text(canvas,ui("task",g.level)+" / "+(g.mazes.size+2),right-141,67f,24f,188f)
         if(g.puzzle) puzzles(canvas) else workspace(canvas)
         when(g.mode) {
             LabMode.RESULT -> result(canvas)
@@ -87,22 +87,22 @@ internal class CodeLabView(ctx:Context,private val g:CodeLabGame):View(ctx) {
     }
 
     private fun help():String {
-        if(g.hint.isNotEmpty()) return g.hint
+        if(g.hint.isNotEmpty()) return ui[g.hint]
         return when(g.mode) {
-            LabMode.PIECES -> if(g.pieces.none { it<0 }) "Tausche zwei Teile.    ↑ ↓  Teil wählen      OK  Aufnehmen      Zurück  Menü"
-                else "↑ ↓  Teil wählen      OK  Aufnehmen      Zurück  Menü"
-            LabMode.PLACE -> "↑ ↓  Platz wählen      OK  Ablegen      Zurück  Abbrechen"
-            LabMode.TOOLS -> "↑ ↓  Block wählen      OK  Einfügen      →  Programm      Zurück  Menü"
+            LabMode.PIECES -> if(g.pieces.none { it<0 }) ui["swap_hint"]
+                else ui["piece_hint"]
+            LabMode.PLACE -> ui["place_hint"]
+            LabMode.TOOLS -> ui["tools_hint"]
             LabMode.PROGRAM -> if(g.rows[g.row].block==null)
-                "↑ ↓  Zeile wählen      OK  Block wählen      ←  Blöcke      →  Start"
-                else "↑ ↓  Zeile wählen      OK  Bearbeiten      ←  Blöcke      →  Start"
-            LabMode.START -> "OK  Starten      ←  Programm      ↓  Spielmenü"
-            LabMode.MOVE -> "↑ ↓  Position wählen      OK  Ablegen      Zurück  Abbrechen"
-            LabMode.VALUE -> "Wert einstellen"
-            LabMode.ACTION -> "Block bearbeiten"
-            LabMode.RUN -> "Schritt "+min(g.step+1,g.run.steps.size)+" von "+g.run.steps.size+"      OK  Stopp"
+                ui["row_pick"]
+                else ui["row_edit"]
+            LabMode.START -> ui["start_hint"]
+            LabMode.MOVE -> ui["move_hint"]
+            LabMode.VALUE -> ui["value"]
+            LabMode.ACTION -> ui["edit_block"]
+            LabMode.RUN -> ui("run_hint",min(g.step+1,g.run.steps.size),g.run.steps.size)
             LabMode.RESULT -> if(g.run.won) word("great") else word("oops")
-            LabMode.OPTIONS -> "Spielmenü"
+            LabMode.OPTIONS -> ui["play_menu"]
         }
     }
 
@@ -112,7 +112,7 @@ internal class CodeLabView(ctx:Context,private val g:CodeLabGame):View(ctx) {
         val n=g.pieces.size
         val h=300f/n
         val cx=956f
-        text(c,if(g.level==1) "Setze das Rentier zusammen" else "Setze den Wichtel zusammen",
+        text(c,if(g.level==1) ui["build_deer"] else ui["build_elf"],
             cx,134f,43f,960f,script)
         val top=202f
         val part=495f/n
@@ -148,7 +148,7 @@ internal class CodeLabView(ctx:Context,private val g:CodeLabGame):View(ctx) {
             text(c,"›",left-49,y+part/2,78f,54f,bold,0xffffda54.toInt())
         }
         val count=g.pieces.count { it>=0 }
-        text(c,"$count von $n Teilen",cx,760f,24f,470f,sans)
+        text(c,ui("piece_count",count,n),cx,760f,24f,470f,sans)
     }
 
     private fun block(c:Canvas,k:Char,label:String,x:Float,y:Float,w:Float,selected:Boolean,
@@ -165,7 +165,7 @@ internal class CodeLabView(ctx:Context,private val g:CodeLabGame):View(ctx) {
     private fun workspace(c:Canvas)=with(art) {
         val maze=g.maze
         board(c,g,age)
-        text(c,"Dein Programm",342f,66f,29f,440f,bold,Color.WHITE,Paint.Align.LEFT)
+        text(c,ui["your_program"],342f,66f,29f,440f,bold,Color.WHITE,Paint.Align.LEFT)
         for((i,k) in maze.tools.withIndex()) {
             block(c,k,palette(k),36f,150f+100f*i,212f,g.mode==LabMode.TOOLS && g.tool==i,true)
         }
@@ -186,10 +186,10 @@ internal class CodeLabView(ctx:Context,private val g:CodeLabGame):View(ctx) {
             for(j in 0 until r.depth) box(c,x+j*43,y-15,17f,77f,6f,0xff0099c0)
             if(b!=null) {
                 block(c,b.kind,name(b),left,y,w,selected)
-                if(b.locked) text(c,"Vorgabe",left+w+75,y+29,20f,116f,sans)
+                if(b.locked) text(c,ui["preset"],left+w+75,y+29,20f,116f,sans)
             } else {
                 box(c,left,y+3,w,54f,14f,0x5532396b)
-                val label=if(r.depth==0) "+  Block einfügen" else "+  In Schleife"
+                val label=if(r.depth==0) "+  "+ui["add_block"] else "+  "+ui["loop"]
                 text(c,label,left+w/2,y+30,22f,w-20,sans,0xffdce7ff.toInt())
                 if(selected) focus(c,left,y+3,w,54f)
             }
@@ -203,18 +203,18 @@ internal class CodeLabView(ctx:Context,private val g:CodeLabGame):View(ctx) {
         if(g.rows.size<=5 && (g.mode==LabMode.TOOLS || g.mode==LabMode.PROGRAM)) {
             val tip=when {
                 g.level==3 -> objective
-                g.level==6 -> "Mit OK auf dem Wiederholungsblock änderst du die Anzahl."
-                g.level>=11 -> "Überspringe 1 bedeutet, du landest zwei Felder weiter."
-                g.level>=7 -> "Wähle „In Schleife“, um Blöcke zu wiederholen."
-                else -> "Bringe den Wichtel zum Geschenk. Weiche den Bäumen aus."
+                g.level==6 -> ui["change_count"]
+                g.level>=11 -> ui["skip"]
+                g.level>=7 -> ui["repeat_tip"]
+                else -> ui["goal"]
             }
             text(c,tip,x,664f,23f,663f,sans,0xffe6eaff.toInt(),Paint.Align.LEFT)
-            text(c,if(g.mode==LabMode.TOOLS) "Mit → → und OK startest du dein Programm."
-                else "Mit → und OK startest du dein Programm.",x,701f,22f,634f,sans,0xffaeeaff.toInt(),Paint.Align.LEFT)
+            text(c,if(g.mode==LabMode.TOOLS) ui["run_two"]
+                else ui["run_one"],x,701f,22f,634f,sans,0xffaeeaff.toInt(),Paint.Align.LEFT)
         }
         if(g.mode==LabMode.MOVE) {
             box(c,332f,34f,474f,66f,15f,0xff23306d)
-            text(c,"Verschieben   ·   "+name(checkNotNull(g.moving)),569f,67f,23f,433f)
+            text(c,ui["move"]+"   ·   "+name(checkNotNull(g.moving)),569f,67f,23f,433f)
         }
         val start=g.mode==LabMode.START
         box(c,985f,689f,142f,142f,71f,0xff364189)
@@ -228,7 +228,7 @@ internal class CodeLabView(ctx:Context,private val g:CodeLabGame):View(ctx) {
         }
         if(start) focus(c,1000f,704f,112f,112f,56f)
         box(c,850f,738f,129f,46f,23f,if(start) 0xffffda54 else 0xff263571)
-        text(c,if(g.mode==LabMode.RUN) "Stopp" else "Start",914f,760f,24f,112f,
+        text(c,if(g.mode==LabMode.RUN) ui["stop"] else ui["start_label"],914f,760f,24f,112f,
             bold,if(start) 0xff16265b.toInt() else Color.WHITE)
     }
 
@@ -243,19 +243,19 @@ internal class CodeLabView(ctx:Context,private val g:CodeLabGame):View(ctx) {
         val menu=g.mode==LabMode.OPTIONS
         val edit=g.mode==LabMode.VALUE
         val title=when {
-            menu -> "Code-Labor"
-            edit -> when(g.draft.kind) { 'R' -> "Wiederholen"; 'J' -> "Springen"; else -> "Richtung" }
+            menu -> ui["scene_codelab"]
+            edit -> when(g.draft.kind) { 'R' -> ui["repeat"]; 'J' -> ui["jump"]; else -> ui["direction"] }
             else -> name(checkNotNull(g.rows[g.row].block))
         }
         val items=when {
-            menu -> listOf("Weiterspielen","Aufgabe neu starten",
-                if(g.muted) "Ton einschalten" else "Ton ausschalten","Zurück zum Labor")
+            menu -> listOf(ui["resume"],ui["task_reset"],
+                if(g.muted) ui["unmute_sound"] else ui["mute_sound"],ui["back_lab"])
             edit -> when(g.draft.kind) {
-                'R' -> listOf("‹     "+g.draft.count+" Mal     ›")
-                'J' -> listOf("‹    Überspringe "+g.draft.count+"    ›","‹    "+direction(g.draft.direction)+"    ›")
+                'R' -> listOf("‹     "+ui("times",g.draft.count)+"     ›")
+                'J' -> listOf("‹    "+ui("lab_jump",g.draft.count)+"    ›","‹    "+direction(g.draft.direction)+"    ›")
                 else -> listOf("‹    "+direction(g.draft.kind)+"    ›")
             }
-            else -> g.actions.map { it.title }
+            else -> g.actions.map { ui[it.titleKey] }
         }
         val h=232f+items.size*88
         val top=450f-h/2
@@ -266,9 +266,9 @@ internal class CodeLabView(ctx:Context,private val g:CodeLabGame):View(ctx) {
         if(g.mode==LabMode.ACTION && BlockAction.DELETE in g.actions)
             fit(c,"trash",611f,top+162+g.actions.indexOf(BlockAction.DELETE)*88,32f,32f)
         val bottom=when {
-            edit && g.draft.kind=='J' -> "↑ ↓  Feld     ← →  Ändern     OK  Bestätigen     Zurück  Abbrechen"
-            edit -> "← →  Ändern     OK  Bestätigen     Zurück  Abbrechen"
-            else -> "↑ ↓  Wählen     OK  Bestätigen     Zurück  Abbrechen"
+            edit && g.draft.kind=='J' -> ui["edit_jump"]
+            edit -> ui["edit_hint"]
+            else -> ui["options_hint"]
         }
         text(c,bottom,800f,top+h-57,21f,599f,sans)
     }
@@ -286,7 +286,7 @@ internal class CodeLabView(ctx:Context,private val g:CodeLabGame):View(ctx) {
         text(c,word(if(run.won) "great" else "oops"),800f,142f,86f,1220f,script)
         val message=when {
             g.puzzle -> ""
-            run.message=="limit" -> "Dein Programm braucht zu viele Schritte. Kürze die Schleifen."
+            run.message=="limit" -> ui["limit"]
             run.message.isEmpty() -> word("result-perfect-success").removePrefix(word("great")).trim()
             else -> word(run.message).replace("{{ideal}}",g.maze.ideal.toString())
         }

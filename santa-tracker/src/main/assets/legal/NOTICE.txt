@@ -1,4 +1,4 @@
-Weihnachtsdorf TV · Test 0.10.0
+Weihnachtsdorf TV · Test 0.11.0
 Unabhängiges Open-Source-Projekt ohne kommerzielles Ziel.
 Kein offizielles Angebot von Google. Android is a trademark of Google LLC.
 Google, Google Sans und Android TV sind Marken von Google LLC.
@@ -29,6 +29,13 @@ Die TV-Fassung ordnet die Karten in drei festen Spalten an. Bildausschnitt,
 Kartenpositionen und Fokusführung sind auf die Fernbedienung abgestimmt.
 Weitere Dateien unter Apache 2.0 gemäß Google-Santa-Tracker-Web.txt.
 Originale und Prüfsummen stehen in village-sources.json.
+
+Sprachpakete · Google Santa Tracker Web, © 2020 Google LLC, Apache 2.0.
+Auszüge aus _messages/*.json für 46 Sprachvarianten. Die Texte wurden
+ausgewählt und nach static/scenes/storybook/js/model.js in Buchseiten
+gegliedert. Ergänzende TV-Texte und Bedienhinweise stammen vom Projekt
+Christmas Village TV, © 2026, Apache 2.0. Quellen und Prüfsummen stehen
+in languages-sources.json. Die Lizenztexte liegen im Original vor.
 
 Forschungslabor · Google Santa Tracker Web, © 2020 Google LLC.
 Die SVGs aus static/scenes/modvil/img/modules/sciencelab wurden gerastert.

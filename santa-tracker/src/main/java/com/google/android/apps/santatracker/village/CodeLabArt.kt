@@ -6,14 +6,12 @@ package com.google.android.apps.santatracker.village
 import android.content.Context
 import android.graphics.*
 import com.google.android.apps.santatracker.R
-import org.json.JSONObject
 import kotlin.math.abs
 import kotlin.math.min
 
 /** The Web page scales 8 em squares and their 0.4 em gutters as one world. */
 internal class CodeLabArt(private val ctx:Context) {
     private val cache=mutableMapOf<String,Bitmap>()
-    val words=JSONObject(ctx.assets.open("codelab/de.json").bufferedReader().use { it.readText() })
     val sans=Typeface.create(ctx.resources.getFont(R.font.sans),590,false)
     val bold=Typeface.create(sans,790,false)
     val script=ctx.resources.getFont(R.font.lobster)

@@ -2,7 +2,6 @@
  * Attribution and transformations are listed in assets/legal. */
 package com.google.android.apps.santatracker.village
 
-import android.content.Context
 import android.graphics.*
 import android.os.SystemClock
 import android.util.Log
@@ -14,10 +13,11 @@ import java.util.concurrent.Executors
 import kotlin.math.*
 
 /** Native picture book. Only the visible 16:9 regions of the padded 2048px sources are decoded. */
-internal class BookView(context:Context):View(context) {
+internal class BookView(context: android.content.Context) : View(context) {
+    private val ui = context.viewText()
     var model=BookModel()
         private set
-    private val lettering=BookText(context)
+    private val lettering=BookText(context, ui)
     private val water=BookWater()
     private val brush=Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val label=Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -68,7 +68,7 @@ internal class BookView(context:Context):View(context) {
         model=BookModel(page,muted,lullaby)
         shown=model.page
         load(shown)
-        if(page==1) message("← →  Blättern      OK  Wasser      ↓  Seitenwahl      ↑  Ton",5200)
+        if(page==1) message(ui["book_hint"],5200)
     }
     @Suppress("DEPRECATION")
     private fun load(page:Int) {
@@ -86,7 +86,7 @@ internal class BookView(context:Context):View(context) {
                     } finally {region.recycle()}
                 }
             } catch(error:Exception) {
-                Log.e("Ollie","Seite $page",error)
+                Log.e("Ollie","Page $page",error)
                 null
             }
             if(id!=generation) return@execute
@@ -122,7 +122,7 @@ internal class BookView(context:Context):View(context) {
                 } else load(model.page)
             }
             BookEvent.MOVE -> water.touch(model.x,model.y)
-            BookEvent.SOUND -> message(if(model.muted) "Ton aus" else "Ton an",1600)
+            BookEvent.SOUND -> message(if(model.muted) ui["sound_off"] else ui["sound_on"],1600)
             BookEvent.HELP -> help=true
             else -> if(before!=model.mode && model.mode==BookMode.WATER) {
                 water.reset(model.x,model.y)
@@ -148,7 +148,7 @@ internal class BookView(context:Context):View(context) {
             }
             if(clock-turnTime>=BookModel.TURN_MS) {
                 turning=false
-                if(shown==7) message("OK  Wasser bewegen",2250)
+                if(shown==7) message(ui["book_water"],2250)
             }
         }
         water.advance(dt)
@@ -191,6 +191,7 @@ internal class BookView(context:Context):View(context) {
     }
     private fun pill(c:Canvas,text:String,cy:Float,size:Float=29f,alpha:Int=255) {
         label.textSize=size
+        label.fitLabel(text,1660f)
         val w=label.measureText(text)+70
         rounded(c,960-w/2,cy-31,w,62f,((alpha*9/10) shl 24) or 0x251358)
         label.alpha=alpha
@@ -214,8 +215,8 @@ internal class BookView(context:Context):View(context) {
         // Keep the selector away from verses set along the lower edge.
         val tipY=when(shown) { 1,4,14,15,17 -> 95f; else -> 917f }
         when {
-            failed -> pill(c,"Seite konnte nicht geladen werden. OK  Erneut versuchen",540f)
-            seeking -> pill(c,"Seite $index von 22      ← →  Auswählen      OK  Öffnen      Zurück  Abbrechen",tipY)
+            failed -> pill(c,ui["book_error"],540f)
+            seeking -> pill(c,ui("book_seek",index),tipY)
             model.mode==BookMode.WATER -> {
                 val cx=model.x*1920; val cy=model.y*1080
                 brush.style=Paint.Style.STROKE
@@ -223,17 +224,17 @@ internal class BookView(context:Context):View(context) {
                 brush.strokeWidth=4f; brush.color=Color.WHITE; c.drawCircle(cx,cy,19f,brush)
                 brush.style=Paint.Style.FILL
                 if(abs(cy-tipY)>75f || abs(cx-960f)>373f)
-                    pill(c,"Pfeile  Wasser bewegen       OK  Zurück zum Lesen",tipY,26f)
+                    pill(c,ui["book_read"],tipY,26f)
             }
             until>clock -> pill(c,message,tipY,27f,min(255,(until-clock).toInt()))
         }
         if(help) {
             c.drawColor(0xa41f0d47.toInt())
-            pill(c,"Ollie im Meer   ·   Seite ${model.page} von 22",346f,40f)
-            pill(c,"← →  Blättern        ↓  Seite wählen        ↑  Ton umschalten",452f)
-            pill(c,if(BookModel.underwater(model.page)) "OK  Wasser ein oder aus        Pfeile  Wasser bewegen"
-                else "OK  Nächste Seite",536f)
-            pill(c,"Zurück  Zum Bahnhof        Menü  Hilfe schließen",620f)
+            pill(c,ui("book_page",model.page),346f,40f)
+            pill(c,ui["book_nav"],452f)
+            pill(c,if(BookModel.underwater(model.page)) ui["book_ripple"]
+                else ui["book_next"],536f)
+            pill(c,ui["book_leave"],620f)
         }
     }
     override fun onDraw(canvas:Canvas) {

@@ -7,10 +7,9 @@ import android.os.Bundle
 import android.view.Gravity
 import android.view.KeyEvent
 import android.widget.FrameLayout
-import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 
-class BookActivity:ComponentActivity() {
+class BookActivity:VillageScreen() {
     private lateinit var screen:BookView
     private lateinit var audio:BookSound
     private var resumed=false

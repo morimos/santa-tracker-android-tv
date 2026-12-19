@@ -15,7 +15,6 @@ internal class DorfArt(private val ctx: Context) {
     private val filter = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val target = RectF()
     private val ease = PathInterpolator(.42f,0f,.58f,1f)
-    val words = JSONObject(text("de.json"))
     private val blue = Paint().apply {
         shader = LinearGradient(0f,0f,0f,1050f,intArrayOf(0xff00c1f2.toInt(),0xffb4e5e6.toInt(),0xfffff8bd.toInt()),
             floatArrayOf(0f,.1771f,.4167f), Shader.TileMode.CLAMP)

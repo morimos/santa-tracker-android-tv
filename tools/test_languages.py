@@ -41,6 +41,18 @@ class LanguagePacksTest(unittest.TestCase):
                 for key in ("codelab-result-too-many-blocks-success", "codelab-result-missing-block-success"):
                     self.assertIn("{{ideal}}", pack["google"][key])
 
+    def test_kitchen_titles_and_preview_controls(self):
+        for tag, pack in self.packs.items():
+            with self.subTest(tag=tag):
+                for key in ("scene_traditions", "scene_translations", "scene_build"):
+                    self.assertTrue(pack["google"][key].strip())
+                tv = pack["tv"]
+                self.assertIn(tv["kitchen"], tv["guide"])
+                self.assertIn(tv["preview"], tv["guide"])
+                self.assertIn(tv["kitchen"], tv["back_kitchen"])
+        self.assertEqual("Weihnachtsküche", self.packs["de"]["tv"]["kitchen"])
+        self.assertEqual("Build & Bolt", self.packs["en"]["google"]["scene_build"])
+
     def test_express_messages_and_remote_controls(self):
         for tag, pack in self.packs.items():
             with self.subTest(tag=tag):

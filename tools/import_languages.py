@@ -19,6 +19,7 @@ KEYS = """
 santatracker santasvillage village_explore play featured scene_family
 scene_railroad scene_santaselfie scene_elfmaker scene_ollieundersea scene_codelab
 scene_gumball scene_presentbounce scene_elfexpress scene_snowball
+scene_traditions scene_translations scene_build
 scene_videoscene_likealight scene_videoscene_yulelog scene_videoscene_penguinproof
 countdown_days countdown_hours countdown_minutes countdown_seconds countdown_until
 holiday_message_0 language select-language back_to_previous_page close next

@@ -77,6 +77,20 @@ def verify(web):
         clips = [s for s in sources if s.startswith(f"static/audio/{prefix}_") and s.endswith(".mp3")]
         require(len(clips) == 1, f"Expected one workshop clip for {suffix}")
         unchanged[f"res/raw/toy_{suffix}.mp3"] = clips[0]
+    kitchen = "static/scenes/modvil/img/modules/kitchen"
+    unchanged["assets/dorf/kitchen_1.json"] = f"{kitchen}/1.json"
+    for layer in ("0", "2", "4", "divider"):
+        ext = "svg" if layer == "divider" else "png"
+        require(f"{kitchen}/{layer}.{ext}" in sources and f"assets/dorf/kitchen_{layer}.webp" in outputs,
+                f"Missing kitchen layer {layer}")
+    require("static/src/strings/scenes.js" in sources, "Missing kitchen title mapping")
+    for key in ("traditions", "translations", "buildandbolt"):
+        unchanged[f"assets/dorf/{key}.json"] = f"static/img/card/{key}.json"
+        unchanged[f"assets/dorf/{key}_preview.png"] = f"static/img/scenes/{key}_2x.png"
+    for suffix, prefix in (("ambience", 14810), ("fire", 14815)):
+        clips = [s for s in sources if s.startswith(f"static/audio/{prefix}_") and s.endswith(".mp3")]
+        require(len(clips) == 1, f"Expected one kitchen clip for {suffix}")
+        unchanged[f"res/raw/kitchen_{suffix}.mp3"] = clips[0]
     for number in (1, 2):
         image = f"puzzle-{number}.png"
         unchanged[f"assets/codelab/{image}"] = f"static/scenes/codelab/img/{image}"

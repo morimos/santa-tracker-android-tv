@@ -32,7 +32,8 @@ class VillageModelTest {
         listOf(Stop.LIGHT, Stop.LOG, Stop.PENGUIN),
         listOf(Stop.SELFIE, Stop.ELF, Stop.BOOK),
         listOf(Stop.CODE, Stop.GUMBALL, Stop.RAILROAD),
-        listOf(Stop.PRESENT, Stop.EXPRESS, Stop.SNOWBALL)
+        listOf(Stop.PRESENT, Stop.EXPRESS, Stop.SNOWBALL),
+        listOf(Stop.TRADITIONS, Stop.TRANSLATIONS, Stop.BUILD)
     )
 
     @Test fun everyDirectionAndBackWorkFromEveryCard() {
@@ -111,10 +112,12 @@ class VillageModelTest {
         m.select(Stop.RAILROAD)
         assertEquals(Stop.SNOWBALL,m.move(Way.DOWN))
         m.select(Stop.SNOWBALL)
+        assertEquals(Stop.BUILD,m.move(Way.DOWN))
+        m.select(Stop.BUILD)
         assertEquals(Stop.TOP,m.move(Way.DOWN))
         m.select(Stop.TOP)
-        assertEquals(Stop.SNOWBALL,m.move(Way.UP))
-        assertEquals((WORKSHOP_END + FOOTER_HEIGHT).toFloat(), m.camera()+VH, 0f)
+        assertEquals(Stop.BUILD,m.move(Way.UP))
+        assertEquals((KITCHEN_END + FOOTER_HEIGHT).toFloat(), m.camera()+VH, 0f)
         m.select(Stop.PLAY)
         assertEquals(0f,m.camera())
     }

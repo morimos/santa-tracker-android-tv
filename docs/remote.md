@@ -23,11 +23,12 @@ Start on *Spielen*. The focus outline tells you what OK will open. On a fresh la
 | Wichtelbahnhof | Weihnachtsmann-Selfie | Wichtelkiste | Ollie im Meer |
 | Forschungslabor | Code-Labor | Lolli-Flipper | Bimmelbahnfahrt |
 | Spielzeugwerkstatt | Geschenkeautomat | Wichtel-Express | Schneeballsturm |
+| Weihnachtsküche | Weihnachtstraditionen aus aller Welt | Übersetzungen | In der Weihnachtswerkstatt |
 
 | Button | Action |
 | --- | --- |
 | OK on *Spielen* | Start Bimmelbahnfahrt. |
-| Down | Move from the entrance through the cinema, station and science lab to the toy workshop. The return button is below the workshop. |
+| Down | Move through the cinema, station, science lab, toy workshop and Christmas kitchen. The return button is below the kitchen. |
 | Up | Move to the previous section in the selected column. From *Spielen*, go up to *Menü*. Right selects sound and then the countdown. |
 | Left or Right | Move between adjacent cards. The focus stops at the outer edges. At the entrance, Left reaches *Leitfaden für Familien* and Right reaches the featured card. |
 | OK on the speaker | Toggle village sound. Sound starts muted and the app remembers the choice locally. |
@@ -59,7 +60,18 @@ Press Down four times from *Spielen* after a fresh start to select *Wichtel-Expr
 | --- | --- |
 | OK | Start *Geschenkeautomat* on the left, *Wichtel-Express* in the middle or *Schneeballsturm* on the right. |
 | Up or Back on a card | Select the lab card in the same column, including after a horizontal move. |
-| Down on any card | Select *Zum Dorfanfang*. OK returns to *Spielen*. Up or Back restores the previous workshop card. Left and Right leave the button selected. |
+| Down on any card | Move to the Christmas kitchen in the same column. |
+
+## Weihnachtsküche (Christmas kitchen)
+
+From *Spielen* on a fresh start, press Down five times to select *Übersetzungen*. Left selects *Weihnachtstraditionen aus aller Welt*. Right from the middle selects *In der Weihnachtswerkstatt*. The menu also lists the kitchen and all three previews.
+
+| Button | Action |
+| --- | --- |
+| OK on a card | View the local illustration and title. These are previews only. |
+| OK or Back in a preview | Close the preview and keep focus on the same card. |
+| Up or Back on a card | Return to the workshop in the selected column. |
+| Down on a card | Select *Zum Dorfanfang*. OK returns to *Spielen*. Up or Back restores the kitchen card. Left and Right leave the button selected. |
 
 ## Schneeballsturm (Snowball Storm)
 

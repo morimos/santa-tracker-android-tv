@@ -56,6 +56,10 @@ internal class DorfArt(private val ctx: Context) {
         for (file in listOf("toymaking_0.webp", "toymaking_4.webp", "toy_divider.webp")) load(file)
     }
 
+    fun prepareKitchen() {
+        for (layer in listOf("0", "2", "4", "divider")) load("kitchen_$layer.webp")
+    }
+
     fun image(c:Canvas,key:String,x:Float,y:Float,w:Float,h:Float,cover:Boolean=false) {
         val bmp = load(key)
         target.set(x,y,x+w,y+h)

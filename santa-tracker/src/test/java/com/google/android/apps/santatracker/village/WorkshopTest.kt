@@ -47,19 +47,14 @@ class WorkshopTest {
         }
     }
 
-    @Test fun returnButtonRemembersEveryColumnAndIgnoresHorizontalKeys() {
-        for (card in workshopCards) {
+    @Test fun workshopLeadsToTheKitchenBeforeTheReturnButton() {
+        for ((column, card) in workshopCards.withIndex()) {
             val m = VillageModel().apply { select(card) }
             m.press(Way.DOWN)
-            assertEquals(Stop.TOP, m.focus)
+            assertEquals(kitchenCards[column], m.focus)
             assertEquals(card, m.move(Way.UP))
             assertEquals(card, m.back())
-            for (dir in listOf(Way.LEFT, Way.RIGHT, Way.DOWN)) assertEquals(Stop.TOP, m.move(dir))
-            assertEquals((WORKSHOP_END + FOOTER_HEIGHT).toFloat(), m.camera() + VH, .001f)
-            val row = villageSections.last()
-            for (col in workshopCards.indices) {
-                assertTrue(row.centerY(col) + CARD_HEIGHT / 2 + 7 < m.camera())
-            }
+            assertEquals(Stop.TOP, m.move(Way.DOWN))
         }
     }
 

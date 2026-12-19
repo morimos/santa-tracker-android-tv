@@ -53,6 +53,16 @@ Scrollanimation, drei Karten, drei Vorschaubilder und fünf Tondateien
 TV-Fokus und Tonauslösung. Quellen und Prüfsummen in village-sources.json.
 Es gelten die oben genannten Lizenzen des Weihnachtsdorfs.
 
+Weihnachtsküche · Google Santa Tracker Web, © 2020 Google LLC.
+static/scenes/modvil/img/modules/kitchen, static/img/card, static/img/scenes,
+static/src/strings/scenes.js, _messages und static/audio. Drei Bildebenen
+skaliert, transparente Ränder entfernt und den Trenner gerastert. Die
+Küchenanimation, drei Kartenanimationen, drei Vorschaubilder und die Töne
+14810 und 14815 sind unverändert. Kartenauswahl, Tonauslösung, Textumbruch
+und Vorschau für die TV-Fernbedienung angepasst. Quellen und Prüfsummen
+in village-sources.json und languages-sources.json. Es gelten die oben
+genannten Lizenzen des Weihnachtsdorfs.
+
 Schneeballsturm · Google Santa Tracker Web, © 2020 Google LLC.
 js/constants.js · Copyright 2018 Google Inc. All rights reserved.
 static/scenes/snowball, static/img/overlay, static/audio, Klang,

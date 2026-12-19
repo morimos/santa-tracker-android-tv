@@ -16,6 +16,8 @@ Elf Express keeps all 27 original `elfexpress_` messages in each pack. The TV us
 
 The German launcher name, TV banner and the original language of the legal notices stay fixed. Artwork and sound are shared across languages.
 
+The Christmas kitchen uses Google's `scene_traditions`, `scene_translations` and `scene_build` titles. The last key labels the `buildandbolt` card. Translate `kitchen` and `preview` in the TV dictionaries. Override `back_kitchen` if the language needs a different word order. Check that the longest title fits the two-line card and the preview dialog.
+
 ## Supported variants
 
 The 46 tags match the message files at the [approved Web revision](../tools/web-revision.txt).

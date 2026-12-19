@@ -24,6 +24,8 @@ flowchart TD
     Workshop --> Bounce["BounceActivity"]
     Workshop --> Express["ExpressActivity"]
     Workshop --> Snow["SnowActivity"]
+    Entry --> Kitchen["Christmas kitchen cards"]
+    Kitchen --> Preview["Local preview dialog"]
     Entry --> Lab["Science Lab cards"]
     Lab --> Code["CodeLabActivity"]
     Lab --> Gumball["GumballActivity"]
@@ -83,9 +85,15 @@ The left card starts Code Lab. The middle card opens Gumball. The right card use
 
 The workshop follows the original desktop module. Two static backgrounds sit behind the scroll animation. Cards appear between that animation and the cropped foreground. Entering the lab or jumping directly to the workshop starts the bitmap decoder and requests the four Lottie compositions. The foreground starts at logical y = 840. The top 1,008 physical rows contain no artwork at 1080p and are omitted during import.
 
-The workshop uses the same three columns as the lab. Its footer occupies a separate row. Up and Back return to the workshop in the selected column. The activity restores the selected card after recreation. The three cards launch Present Bounce, Elf Express and Snowball Storm from left to right.
+The workshop uses the same three columns as the lab and kitchen. Down moves to the kitchen in the selected column. The activity restores the selected card after recreation. The three cards launch Present Bounce, Elf Express and Snowball Storm from left to right.
 
 The scroll position determines the frame of the 178-frame scene. The snowman and jump cues fire on crossings of frames 38 and 74 in either direction, with a one-second cooldown per cue. The workshop uses its own looping ambience, so it can fade in as the lab fades out. [WorkshopTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/WorkshopTest.kt) exercises the camera, directional paths, cue crossings and bundled previews.
+
+### Weihnachtsküche (Christmas kitchen)
+
+Selecting the workshop or jumping farther down the village starts loading the kitchen. Its desktop composition draws layer 0, the 168-frame loop, layer 2, the three cards and the static foreground in that order. The kitchen clock runs at 24 fps while the room is visible. Crossing frame 20 triggers the fire cue. The Web module uses `4.png` for the foreground, so the unused animation `4.json` and its pancake cue stay outside the APK.
+
+The kitchen uses the shared focus grid. Long titles can wrap to two lines. [KitchenPreview](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/KitchenPreview.kt) opens a bundled illustration above a single return button. Closing the dialog leaves the same card focused. No mapping, speech or game service is involved. The return row sits below the kitchen divider and remembers the column. [KitchenTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/KitchenTest.kt) covers this path, layer clearance, animation timing and sound transitions.
 
 ### Schneeballsturm (Snowball Storm)
 

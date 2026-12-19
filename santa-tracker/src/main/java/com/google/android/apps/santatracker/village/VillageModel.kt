@@ -17,9 +17,11 @@ internal const val SCIENCE = TRANSIT + MODULE_HEIGHT + DIVIDER_HEIGHT
 internal const val SCIENCE_END = SCIENCE + MODULE_HEIGHT + DIVIDER_HEIGHT
 internal const val WORKSHOP = SCIENCE_END
 internal const val WORKSHOP_END = WORKSHOP + MODULE_HEIGHT + DIVIDER_HEIGHT
+internal const val KITCHEN = WORKSHOP_END
+internal const val KITCHEN_END = KITCHEN + MODULE_HEIGHT + DIVIDER_HEIGHT
 // Leave enough room to scroll the last card row completely above the return view.
 internal const val FOOTER_HEIGHT = 288
-internal const val RETURN_Y = WORKSHOP_END + FOOTER_HEIGHT / 2
+internal const val RETURN_Y = KITCHEN_END + FOOTER_HEIGHT / 2
 
 internal enum class Way { LEFT, RIGHT, UP, DOWN }
 internal enum class Stop(val labelKey:String, val asset:String = "") {
@@ -37,13 +39,17 @@ internal enum class Stop(val labelKey:String, val asset:String = "") {
     PRESENT("scene_presentbounce","presentbounce"),
     EXPRESS("scene_elfexpress","elfexpress"),
     SNOWBALL("scene_snowball","snowball"),
+    TRADITIONS("scene_traditions","traditions"),
+    TRANSLATIONS("scene_translations","translations"),
+    BUILD("scene_build","buildandbolt"),
     TOP("top")
 }
 internal val films = listOf(Stop.LIGHT, Stop.LOG, Stop.PENGUIN)
 internal val stationCards = listOf(Stop.SELFIE, Stop.ELF, Stop.BOOK)
 internal val scienceCards = listOf(Stop.CODE, Stop.GUMBALL, Stop.RAILROAD)
 internal val workshopCards = listOf(Stop.PRESENT, Stop.EXPRESS, Stop.SNOWBALL)
-internal val animatedCards = listOf(Stop.SELFIE, Stop.ELF) + scienceCards + workshopCards
+internal val kitchenCards = listOf(Stop.TRADITIONS, Stop.TRANSLATIONS, Stop.BUILD)
+internal val animatedCards = listOf(Stop.SELFIE, Stop.ELF) + scienceCards + workshopCards + kitchenCards
 
 internal const val CARD_WIDTH = 416
 internal const val CARD_HEIGHT = 312
@@ -66,7 +72,9 @@ internal val villageSections = listOf(
     VillageSection("cinema", films, MOVIES + 12, 384),
     VillageSection("station", stationCards, TRANSIT + 320, 438, -24),
     VillageSection("lab", scienceCards, SCIENCE, 300, 22),
-    VillageSection("workshop", workshopCards, WORKSHOP + 96, 562, 42)
+    VillageSection("workshop", workshopCards, WORKSHOP + 96, 562, 42),
+    // Keep the stove and the moving cook below the focused middle card.
+    VillageSection("kitchen", kitchenCards, KITCHEN - DIVIDER_HEIGHT, 308, -34)
 )
 
 private val rows = buildMap {
@@ -131,7 +139,7 @@ internal class VillageModel(
 
     fun camera(): Float = when (page) {
         0 -> 0f
-        Stop.TOP.row -> (WORKSHOP_END + FOOTER_HEIGHT - VH).toFloat()
+        Stop.TOP.row -> (KITCHEN_END + FOOTER_HEIGHT - VH).toFloat()
         else -> villageSections[page - 1].cameraY.toFloat()
     }
 }
@@ -169,6 +177,18 @@ internal fun scienceGain(progress: Float) = 1f - kotlin.math.abs(2f * progress -
 
 internal fun workshopProgress(camera: Float) =
     scrollProgress(camera, WORKSHOP.toFloat(), (WORKSHOP_END - WORKSHOP).toFloat())
+
+internal fun kitchenGain(camera: Float) =
+    scienceGain(scrollProgress(camera, KITCHEN.toFloat(), (KITCHEN_END - KITCHEN).toFloat()))
+
+// modvil's desktop kitchen plays layer 1 at 24 fps. Its fire cue is at frame 20.
+// Count crossings so a skipped frame or a wrap never repeats the cue.
+internal fun kitchenLoopProgress(ms: Long) = (ms % 7000L) / 7000f
+
+internal fun kitchenFire(before: Long, now: Long): Boolean {
+    fun crossings(ms: Long) = (ms * 24 + (168 - 20) * 1000) / 168000
+    return crossings(now) > crossings(before)
+}
 
 // The Web scene checks frames 38 and 74 of its scroll layer. Catch crossings in
 // either direction even on a TV that skips the five-frame trigger window.

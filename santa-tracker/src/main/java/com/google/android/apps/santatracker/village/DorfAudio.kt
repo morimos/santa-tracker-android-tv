@@ -23,6 +23,8 @@ internal class DorfAudio(context:Context) : AutoCloseable {
     private var music:MediaPlayer?=null
     private val scienceLoop = RoomLoop(R.raw.science_ambience)
     private val toyLoop = RoomLoop(R.raw.toy_ambience)
+    private val kitchenLoop = RoomLoop(R.raw.kitchen_ambience)
+    private val fire = pool.load(app, R.raw.kitchen_fire, 1)
     private val snowman = pool.load(app, R.raw.toy_snowman, 1)
     private val jumps = intArrayOf(R.raw.toy_jump1, R.raw.toy_jump2, R.raw.toy_jump3)
         .map { pool.load(app, it, 1) }
@@ -65,6 +67,7 @@ internal class DorfAudio(context:Context) : AutoCloseable {
             music?.pause()
             science(0f, false)
             workshop(0f, 0)
+            kitchen(0f, false)
             pool.autoPause()
         }
     }
@@ -87,7 +90,12 @@ internal class DorfAudio(context:Context) : AutoCloseable {
         toyLoop.volume(gain)
     }
 
-    // Both 15-second loops can be audible while scrolling through the divider.
+    fun kitchen(gain: Float, flame: Boolean) {
+        if (flame) play(fire, .45f * gain)
+        kitchenLoop.volume(gain)
+    }
+
+    // Adjacent rooms can both be audible while scrolling through the divider.
     private inner class RoomLoop(private val resource: Int) {
         private var player: MediaPlayer? = null
         private var ready = false
@@ -140,6 +148,7 @@ internal class DorfAudio(context:Context) : AutoCloseable {
         music?.release()
         scienceLoop.release()
         toyLoop.release()
+        kitchenLoop.release()
         pool.release()
     }
 }

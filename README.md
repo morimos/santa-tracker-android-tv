@@ -6,7 +6,7 @@ Christmas Village TV is an independent, unofficial, non-commercial community for
 
 ## Choose a language
 
-Version `0.13.1` on `develop` includes **46 language variants**. On first launch the app follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
+Version `0.14.0` on `develop` includes **46 language variants**. On first launch the app follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
 
 From **Play**, press **Up** and **OK** to open the village menu. Choose the first item, **Language**. Use **Up / Down** to move one row or **Left / Right** to skip five. **OK** saves the choice on this TV. **Back** cancels. The first row, **Use TV language**, restores automatic selection. See [Contributing translations](docs/translations.md) to improve a label or remote hint.
 
@@ -29,12 +29,13 @@ From **Play**, press **Up** and **OK** to open the village menu. Choose the firs
 | [Present Bounce](docs/remote.md#geschenkeautomat-present-bounce) | Down four times, Left, OK | Move and rotate conveyors and springs to guide round and square gifts into a sack across ten levels. |
 | [Elf Express](docs/remote.md#wichtel-express-elf-express) | Down four times, OK | Pick an elf, sort toys on five floors and load eight sleighs. Watch out for snowballs and gusts. |
 | [Snowball Storm](docs/remote.md#schneeballsturm-snowball-storm) | Down four times, Right, OK | Pick a 25-elf or 100-elf match against local bots. Move and aim with the D-pad. Press OK to throw in the direction of the red arrow. Back pauses the match. |
+| [Christmas kitchen](docs/remote.md#weihnachtsküche-christmas-kitchen) | Down five times or choose it from the menu | Preview Holiday Traditions, Translations and Build & Bolt. The three activities are not yet playable. |
 
 In *Code Lab*, use OK to pick up and place puzzle pieces. In the first maze, add a block with OK, then press Right twice and OK to run the program. The [Code Lab controls](docs/remote.md#code-labor-code-lab) explain how to edit a loop or correct a jump. Leaving the game ends the session.
 
 In *Gumball Tilt*, hold Left or Right to tilt the board. Release to level it. OK or Back opens the pause menu. The [Gumball controls](docs/remote.md#lolli-flipper-gumball) cover time bonuses, scoring and restarts.
 
-On a fresh start, press Down four times to follow the middle column through *Yule Log*, *Elf Maker*, *Gumball Tilt* and *Elf Express*. Move Right to *Snowball Storm* and Up to reach *Railroad Ride*. Leaving the ride restores the selected card. From any workshop card, press Down and then OK on *Village entrance* to return to the entrance.
+On a fresh start, press Down five times to follow the middle column through *Yule Log*, *Elf Maker*, *Gumball Tilt* and *Elf Express* to *Translations*. Press OK for a local preview. OK or Back closes it and restores the same card. From any kitchen card, press Down and then OK on *Village entrance* to return to the entrance.
 
 Sound is muted on first launch. Press Up, Right and OK from *Play* to toggle it. The [remote guide](docs/remote.md) covers every activity with German labels for reference.
 

@@ -6,6 +6,9 @@ package com.google.android.apps.santatracker.village
 import android.animation.ValueAnimator
 import android.graphics.*
 import android.os.SystemClock
+import android.text.Layout
+import android.text.StaticLayout
+import android.text.TextPaint
 import android.view.View
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.widget.FrameLayout
@@ -43,6 +46,10 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
     private var workshopRequested = false
     private var workshopReady = false
     private val workshopCues = WorkshopCues()
+    private var kitchenRequested = false
+    private var kitchenReady = false
+    private var kitchenTime = 0L
+    private val kitchenTitles by lazy { kitchenCards.associateWith { kitchenTitle(ui[it.labelKey]) } }
     private var camera = model.camera()
     private var animator:ValueAnimator? = null
     private var active = false
@@ -112,7 +119,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             post {
                 sectionsReady=true
                 listOf("movies_2","transithub_2","transithub_3","sciencelab_1","sciencelab_2").forEach(::loadAnimation)
-                animatedCards.filterNot { it in workshopCards }.forEach { loadAnimation(it.asset) }
+                animatedCards.filterNot { it in workshopCards || it in kitchenCards }.forEach { loadAnimation(it.asset) }
                 invalidate()
             }
         }
@@ -126,6 +133,17 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         kotlin.concurrent.thread(name = "workshop-art") {
             art.prepareWorkshop()
             post { workshopReady = true; invalidate() }
+        }
+    }
+
+    private fun requestKitchen() {
+        if (kitchenRequested) return
+        kitchenRequested = true
+        loadAnimation("kitchen_1")
+        kitchenCards.forEach { loadAnimation(it.asset) }
+        kotlin.concurrent.thread(name = "kitchen-art") {
+            art.prepareKitchen()
+            post { kitchenReady = true; invalidate() }
         }
     }
 
@@ -149,6 +167,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             text=""
             contentDescription=when {
                 k in films -> ui[k.labelKey] + ui["film_suffix"]
+                k in kitchenCards -> ui[k.labelKey] + " · " + ui["preview"]
                 else -> ui[k.labelKey]
             }
             isFocusable=true
@@ -201,6 +220,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         }
         model.select(k)
         if (model.page >= Stop.CODE.row) requestWorkshop()
+        if (model.page >= Stop.PRESENT.row) requestKitchen()
         animator?.cancel()
         // Focus the new control before hiding the current row. This avoids Android
         // selecting an arbitrary visible button when the old view disappears.
@@ -260,9 +280,14 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             } else audio.science(0f, false)
             val progress = workshopProgress(camera)
             val cues = workshopCues.advance(progress, time)
-            if (!lab && workshopReady && camera + VH > WORKSHOP) {
+            if (!lab && workshopReady && camera + VH > WORKSHOP && camera < WORKSHOP + MODULE_HEIGHT) {
                 audio.workshop(scienceGain(progress), cues)
             } else audio.workshop(0f, 0)
+            if (!lab && kitchenReady && camera + VH > KITCHEN && camera < KITCHEN_END) {
+                val previous = kitchenTime
+                if ("kitchen_1" in animations) kitchenTime += delta
+                audio.kitchen(kitchenGain(camera), kitchenFire(previous, kitchenTime))
+            } else audio.kitchen(0f, false)
             invalidate()
             postOnAnimationDelayed(this,18)
         }
@@ -449,7 +474,8 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             "transithub_2" -> buffers.getOrPut(key){Texture(Rect(402,844,687,1250))}
             "transithub_3","sciencelab_2","toymaking_2" -> if(animator?.isRunning==true) null
                 else buffers.getOrPut("scroll"){Texture(Rect(0,0,VW,MODULE_HEIGHT))}
-            "elfmaker","santaselfie","codelab","gumball","railroad","presentbounce","elfexpress","snowball" ->
+            "elfmaker","santaselfie","codelab","gumball","railroad","presentbounce","elfexpress","snowball",
+            "traditions","translations","buildandbolt" ->
                 buffers.getOrPut(key){Texture(Rect(0,0,w.roundToInt(),h.roundToInt()))}
             else -> null
         }
@@ -491,7 +517,12 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             art.image(c,"hub_divider.webp",0f,(SCIENCE-DIVIDER_HEIGHT).toFloat(),1600f,72f)
         }
         if(camera+VH>SCIENCE && camera<SCIENCE_END) scienceLab(c)
-        if(camera+VH>WORKSHOP) workshop(c)
+        if(camera+VH>WORKSHOP && camera<WORKSHOP+MODULE_HEIGHT) workshop(c)
+        if(camera+VH>WORKSHOP+MODULE_HEIGHT && camera<WORKSHOP_END && workshopReady) {
+            art.image(c,"toy_divider.webp",0f,(WORKSHOP+MODULE_HEIGHT).toFloat(),1600f,72f)
+        }
+        if(camera+VH>KITCHEN && camera<KITCHEN_END) kitchen(c)
+        if(camera+VH>KITCHEN_END) returnButton(c)
     }
 
     private fun scienceLab(c: Canvas) {
@@ -520,8 +551,27 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             art.image(c,"toymaking_4.webp",0f,840f,1600f,600f)
         } else label(c,ui["workshop"],800f,camera-WORKSHOP+450f,52f)
         c.restore()
-        if (camera + VH <= WORKSHOP + MODULE_HEIGHT) return
-        if (workshopReady) art.image(c,"toy_divider.webp",0f,(WORKSHOP+MODULE_HEIGHT).toFloat(),1600f,72f)
+    }
+
+    private fun kitchen(c: Canvas) {
+        c.save()
+        c.translate(0f, KITCHEN.toFloat())
+        c.clipRect(0, 0, VW, MODULE_HEIGHT)
+        c.drawColor(0xfffdb0ca.toInt())
+        if (kitchenReady) {
+            art.image(c,"kitchen_0.webp",0f,0f,1600f,1440f)
+            animation(c,"kitchen_1",0f,-2f,1600f,1444f,kitchenLoopProgress(kitchenTime))
+            art.image(c,"kitchen_2.webp",0f,480f,1600f,780f)
+            kitchenCards.forEach { card(c,it,KITCHEN) }
+            art.image(c,"kitchen_4.webp",0f,680f,1600f,760f)
+        } else label(c,ui["kitchen"],800f,camera-KITCHEN+450f,52f)
+        c.restore()
+        if (kitchenReady && camera + VH > KITCHEN + MODULE_HEIGHT) {
+            art.image(c,"kitchen_divider.webp",0f,(KITCHEN+MODULE_HEIGHT).toFloat(),1600f,72f)
+        }
+    }
+
+    private fun returnButton(c: Canvas) {
         c.save()
         c.translate(0f,RETURN_Y.toFloat())
         val half = FOOTER_HEIGHT / 2f
@@ -564,13 +614,17 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
                     Stop.PRESENT -> 0xff29b6f6
                     Stop.EXPRESS -> 0xff32a658
                     Stop.SNOWBALL -> 0xff93dae4
+                    Stop.TRADITIONS -> 0xff93dae4
+                    Stop.TRANSLATIONS -> 0xff32a658
+                    Stop.BUILD -> 0xfff8c328
                     Stop.SELFIE -> 0xff6bb4fd
                     else -> 0xff3399ff
                 }
                 c.drawColor(background.toInt())
                 // Fit the web player's 1024 × 800 art into its 85% × 60% slot.
-                val width = if (k in scienceCards || k in workshopCards) h*1.2f*1024/800 else w*1.7f
-                animation(c,k.asset,-width/2,-h*.7f,width,h*1.2f,pose(animatedCards.indexOf(k)))
+                val width = if (k in scienceCards || k in workshopCards || k in kitchenCards) h*1.2f*1024/800 else w*1.7f
+                val top = if (k in kitchenCards) -h*.8f else -h*.7f
+                animation(c,k.asset,-width/2,top,width,h*1.2f,pose(animatedCards.indexOf(k)))
             }
             else -> {
                 art.image(c,k.asset+".png",-w,-h,w*2,h*2,true)
@@ -594,9 +648,33 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             }
         }
         c.restore()
-        label(c,ui[k.labelKey],0f,h-33f,32f,lobster,2*w-24)
+        if (k in kitchenCards) {
+            val title = kitchenTitles.getValue(k)
+            c.save()
+            c.translate(-title.width / 2f, h - 49f - title.height / 2f)
+            title.draw(c)
+            c.restore()
+        } else label(c,ui[k.labelKey],0f,h-33f,32f,lobster,2*w-24)
         ring(c,k,r,20f)
         c.restore()
+    }
+    // Keep long translated names legible without shrinking a whole title to one line.
+    private fun kitchenTitle(text: String): StaticLayout {
+        val font = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = lobster
+            textLocale = ui.locale
+            color = Color.WHITE
+            textSize = 32f
+            setShadowLayer(2f,0f,2.4f,0x65002338)
+        }
+        while (true) {
+            val layout = StaticLayout.Builder.obtain(text, 0, text.length, font, CARD_WIDTH - 30)
+                .setAlignment(Layout.Alignment.ALIGN_CENTER)
+                .setBreakStrategy(android.graphics.text.LineBreaker.BREAK_STRATEGY_BALANCED)
+                .setIncludePad(false).build()
+            if ((layout.lineCount <= 2 && layout.height <= 82) || font.textSize <= 14f) return layout
+            font.textSize -= 1f
+        }
     }
     private fun drawLab(c:Canvas) {
         c.save()

@@ -133,6 +133,7 @@ class VillageActivity : VillageScreen() {
             Stop.PRESENT -> startActivity(Intent(this,BounceActivity::class.java).putExtra("muted",audio.muted))
             Stop.EXPRESS -> startActivity(Intent(this,ExpressActivity::class.java).putExtra("muted",audio.muted))
             Stop.SNOWBALL -> startActivity(Intent(this,SnowActivity::class.java).putExtra("muted",audio.muted))
+            Stop.TRADITIONS, Stop.TRANSLATIONS, Stop.BUILD -> kitchenPreview(stop)
             Stop.TOP -> village.choose(Stop.PLAY)
             Stop.BOOK -> startActivity(Intent(this,BookActivity::class.java).putExtra("muted",audio.muted))
             Stop.LIGHT,Stop.LOG,Stop.PENGUIN -> film(stop)
@@ -155,7 +156,8 @@ class VillageActivity : VillageScreen() {
     private fun menu() {
         val sections = listOf(ui["home"]) + villageSections.map { ui[it.titleKey] }
         val actions = listOf(ui["scene_family"], ui["technical"], ui["credits"],
-            ui["scene_railroad"], ui["scene_santaselfie"], ui["scene_ollieundersea"], ui["scene_codelab"], ui["scene_gumball"], ui["scene_presentbounce"], ui["scene_elfexpress"], ui["scene_snowball"])
+            ui["scene_railroad"], ui["scene_santaselfie"], ui["scene_ollieundersea"], ui["scene_codelab"], ui["scene_gumball"], ui["scene_presentbounce"], ui["scene_elfexpress"], ui["scene_snowball"]) +
+            kitchenCards.map { ui[it.labelKey] + " · " + ui["preview"] }
         val language = if (ui.locale.language == "en") ui["language"] else ui["select_language"]
         choices(ui["village"], listOf(language) + sections + actions) { selected ->
             if (selected == 0) {
@@ -179,6 +181,9 @@ class VillageActivity : VillageScreen() {
                 8 -> village.choose(Stop.PRESENT)
                 9 -> village.choose(Stop.EXPRESS)
                 10 -> village.choose(Stop.SNOWBALL)
+                11 -> village.choose(Stop.TRADITIONS)
+                12 -> village.choose(Stop.TRANSLATIONS)
+                13 -> village.choose(Stop.BUILD)
             }
         }
     }

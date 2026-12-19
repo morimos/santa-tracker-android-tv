@@ -41,6 +41,19 @@ class LanguagePacksTest(unittest.TestCase):
                 for key in ("codelab-result-too-many-blocks-success", "codelab-result-missing-block-success"):
                     self.assertIn("{{ideal}}", pack["google"][key])
 
+    def test_express_messages_and_remote_controls(self):
+        for tag, pack in self.packs.items():
+            with self.subTest(tag=tag):
+                messages = {k: v for k, v in pack["google"].items() if k.startswith("elfexpress_")}
+                self.assertEqual(27, len(messages))
+                self.assertTrue(all(v.strip() for v in messages.values()))
+                counter = messages["elfexpress_sleigh_counter"]
+                self.assertIn("{current}", counter)
+                self.assertIn("{total}", counter)
+                self.assertIn("OK", pack["tv"]["express_nav"])
+                self.assertIn("express_sort", pack["tv"])
+                self.assertIn("express_ten", pack["tv"])
+
     def test_german_originals(self):
         google = self.packs["de"]["google"]
         assets = MAIN / "assets"

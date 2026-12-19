@@ -103,6 +103,18 @@ def verify(web):
     for config in ("levels", "materials", "styles"):
         require(f"static/scenes/presentbounce/js/config/{config}.js" in sources,
                 f"Missing Present Bounce input for {config}")
+    express = "static/scenes/elfexpress/"
+    layers = [Path(s).stem for s in sources if s.startswith(express + "img/") and s.endswith(".svg")]
+    require(len(layers) == 81 and all(f"assets/elfexpress/{key}.webp" in outputs for key in layers),
+            "Expected all 81 Elf Express layers and their WebP outputs")
+    for name in ("constants.js", "index.js", "index.css", "index.html", "renderer.js", "snowman.js"):
+        require(express + name in sources, f"Missing Elf Express input for {name}")
+    require("assets/elfexpress/waves.txt" in outputs, "Expected Elf Express wave definitions")
+    express_clips = {"miss1": 694, "miss2": 695, "pick1": 697, "pick2": 698, "pick3": 699, "cheer": 10462}
+    for suffix, prefix in express_clips.items():
+        clips = [s for s in sources if s.startswith(f"static/audio/{prefix}_") and s.endswith(".ogg")]
+        require(len(clips) == 1, f"Expected one Elf Express clip for {suffix}")
+        unchanged[f"res/raw/express_{suffix}.ogg"] = clips[0]
     for output, original in unchanged.items():
         require(original in sources and outputs.get(output) == sources[original],
                 f"Expected an unchanged source for {output}")

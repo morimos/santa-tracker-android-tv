@@ -82,9 +82,17 @@ The left card starts Code Lab. The middle card opens Gumball. The right card use
 
 The workshop follows the original desktop module. Two static backgrounds sit behind the scroll animation. Cards appear between that animation and the cropped foreground. Entering the lab or jumping directly to the workshop starts the bitmap decoder and requests the four Lottie compositions. The foreground starts at logical y = 840. The top 1,008 physical rows contain no artwork at 1080p and are omitted during import.
 
-The workshop uses the same three columns as the lab. Its footer occupies a separate row. Up and Back return to the workshop in the selected column. The activity restores the selected card and any open [preview](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/WorkshopPreview.kt) after recreation. The left card launches Present Bounce. Only Wichtel-Express and Schneeballsturm use the preview dialog.
+The workshop uses the same three columns as the lab. Its footer occupies a separate row. Up and Back return to the workshop in the selected column. The activity restores the selected card and any open [preview](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/WorkshopPreview.kt) after recreation. The left and middle cards launch Present Bounce and Elf Express. Only Snowball Storm uses the preview dialog.
 
 The scroll position determines the frame of the 178-frame scene. The snowman and jump cues fire on crossings of frames 38 and 74 in either direction, with a one-second cooldown per cue. The workshop uses its own looping ambience, so it can fade in as the lab fades out. [WorkshopTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/WorkshopTest.kt) exercises the camera, directional paths, cue crossings and bundled previews.
+
+### Wichtel-Express (Elf Express)
+
+[ExpressActivity](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/ExpressActivity.kt) translates D-pad, confirmation, Back and media keys into model actions. One horizontal press selects a side. Vertical presses set the target floor, and the elf walks to the ladder first. [ExpressGame](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/ExpressGame.kt) advances the tutorial, movement, two-slot bag, wrapping routes, scoring and departure in steps of at most 1/60 second. Only gifts that reach the sleigh count toward the goal. Losing focus suspends the round and audio. The saved state includes the pending move, bag order, active toys and spawn schedule. Future random draws can differ after process recreation.
+
+[ExpressFlow](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/ExpressWave.kt) uses the [eight imported wave definitions](../santa-tracker/src/main/assets/elfexpress/waves.txt). It draws belts and categories from shuffled bags, schedules pairs, snowballs and gusts, and limits the number of active toys. The spawner uses the Web game's touch timing. The sequence of random draws, animation timing and particle effects can differ from a browser session.
+
+[ExpressView](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/ExpressView.kt) drives the frame clock and places the score and control hints around the original 900 × 700 stage. [ExpressArt](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/ExpressArt.kt) draws local layers using Canvas. [ExpressTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/ExpressTest.kt) plays a seeded shift through all eight sleighs with controller input. See the [remote guide](remote.md#wichtel-express-elf-express) for the tutorial and pause menu.
 
 ### Geschenkeautomat
 

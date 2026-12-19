@@ -57,10 +57,25 @@ Press Down four times from *Spielen* after a fresh start to select *Wichtel-Expr
 
 | Button | Action |
 | --- | --- |
-| OK | Start *Geschenkeautomat* on the left or open the *Wichtel-Express* or *Schneeballsturm* preview. |
+| OK | Start *Geschenkeautomat* on the left or *Wichtel-Express* in the middle. The right card opens the *Schneeballsturm* preview. |
 | OK or Back in a preview | Close the preview and keep focus on its card. |
 | Up or Back on a card | Select the lab card in the same column, including after a horizontal move. |
 | Down on any card | Select *Zum Dorfanfang*. OK returns to *Spielen*. Up or Back restores the previous workshop card. Left and Right leave the button selected. |
+
+## Wichtel-Express (Elf Express)
+
+From *Play*, press Down four times and OK. Move through the six elves with the D-pad. Press OK to focus *Start the shift* and OK again to begin. The tutorial starts with two toys on different floors. To skip it, press Back, move down to *Skip tutorial* and press OK.
+
+| Control | Action |
+| --- | --- |
+| Left | Run to the belt. The elf catches a toy as it reaches the edge and can hold two toys at once. |
+| Up or Down | Walk to the ladder and climb one floor. Press again to go farther. You can choose a side while climbing. |
+| Right | Run to the chute. Toys matching its icon go to the wrapper. If neither matches, the oldest goes to recycling. The tutorial prevents wrong drops. |
+| OK | Reach for a toy early or deliver by hand near the ladder or chute. Confirm instructions and play again after the shift. |
+| Back or Menu | Pause. Use Up, Down and OK to resume, restart the shift, change sound, skip the tutorial when available or return to the workshop. Back resumes. |
+| Home | Leave the app through Android TV. Gameplay pauses when the app loses focus. |
+
+Each full sleigh unlocks the next round. The second round opens three more floors. From the third round on, each chute has two toy icons. A snowball turns your elf into a snowman for 2.5 seconds of movement at half speed. A gust can speed up a belt. Ten recycled toys in one round end the shift. Load a sleigh without recycling any toys to earn a star.
 
 ## Geschenkeautomat (Present Bounce)
 

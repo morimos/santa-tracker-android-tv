@@ -6,7 +6,7 @@ Christmas Village TV is an independent, unofficial, non-commercial community for
 
 ## Choose a language
 
-Version `0.11.0` on `develop` includes **46 language variants**. On first launch the app follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
+Version `0.12.0` on `develop` includes **46 language variants**. On first launch the app follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
 
 From **Play**, press **Up** and **OK** to open the village menu. Choose the first item, **Language**. Use **Up / Down** to move one row or **Left / Right** to skip five. **OK** saves the choice on this TV. **Back** cancels. The first row, **Use TV language**, restores automatic selection. See [Contributing translations](docs/translations.md) to improve a label or remote hint.
 
@@ -25,8 +25,9 @@ From **Play**, press **Up** and **OK** to open the village menu. Choose the firs
 | Science lab | Down three times or choose it from the menu | Play Code Lab on the left, Gumball Tilt in the middle or Railroad Ride on the right. |
 | Code Lab | Down three times, left card, OK | Solve two picture puzzles and program an elf through twelve mazes using moves, loops and jumps. |
 | Gumball Tilt | Down three times, middle card, OK | Tilt the board and guide 59 candies into the funnel across 17 levels. |
-| Toy workshop | Down four times or choose it from the menu | Play Present Bounce on the left. Elf Express in the middle and Snowball Storm on the right have illustrated previews. |
+| Toy workshop | Down four times or choose it from the menu | Play Present Bounce on the left or Elf Express in the middle. Snowball Storm on the right has an illustrated preview. |
 | [Present Bounce](docs/remote.md#geschenkeautomat-present-bounce) | Down four times, Left, OK | Move and rotate conveyors and springs to guide round and square gifts into a sack across ten levels. |
+| [Elf Express](docs/remote.md#wichtel-express-elf-express) | Down four times, OK | Pick an elf, sort toys on five floors and load eight sleighs. Watch out for snowballs and gusts. |
 
 In *Code Lab*, use OK to pick up and place puzzle pieces. In the first maze, add a block with OK, then press Right twice and OK to run the program. The [Code Lab controls](docs/remote.md#code-labor-code-lab) explain how to edit a loop or correct a jump. Leaving the game ends the session.
 

@@ -22,7 +22,6 @@ import kotlin.math.roundToInt
 /** Keep the original illustration intact and put the TV controls below it. */
 internal fun VillageScreen.workshopPreview(stop: Stop): Dialog {
     val hint = when (stop) {
-        Stop.EXPRESS -> ui["hint_express"]
         Stop.SNOWBALL -> ui["hint_snowball"]
         else -> error("No workshop preview for $stop")
     }

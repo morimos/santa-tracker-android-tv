@@ -60,6 +60,7 @@ node tools/import-village.cjs "$WEB"
 node tools/import-codelab.cjs "$WEB"
 node tools/import-gumball.cjs "$WEB"
 node tools/import-presentbounce.cjs "$WEB"
+node tools/import-elfexpress.cjs "$WEB"
 node tools/import-railroad.cjs "$WEB"
 node tools/import-elfmaker.cjs "$WEB"
 node tools/import-selfie.cjs "$WEB"
@@ -78,6 +79,7 @@ git diff --stat
 | [Science Lab](../tools/import-village.cjs) | The same village import rasterizes the lab and divider SVGs. It copies two Lottie layers, three card animations, two preview images and the drop and ambience clips unchanged. The verifier compares those nine files with their source digests. |
 | [Toy Workshop](../tools/import-village.cjs) | Combines layers 0 and 1, keeps scroll layer 2 and draws layer 4 above the cards. The importer checks that the cropped foreground rows are transparent. The verifier checks the unmodified scroll animation, three card animations, three preview images and five MP3 clips against their originals. |
 | [Code-Labor](../tools/import-codelab.cjs) | Parses the pinned scene, level definitions and map as data. Extracts twelve boards, toolbox rules and German messages. Rasterizes SVG artwork, block icons and animation strips. Copies two puzzle PNGs and eight MP3 clips unchanged. |
+| [Elf Express](../tools/import-elfexpress.cjs) | Reads eight numeric wave definitions without executing scene scripts, rasterizes 81 SVG layers to lossless WebP and copies six Ogg clips. The [manifest](../santa-tracker/src/main/assets/legal/elfexpress-sources.json) also records the Web logic, CSS and Klang configuration used as references. |
 | [Geschenkeautomat](../tools/import-presentbounce.cjs) | Parses ten levels without running game JavaScript. Rasterizes the SVG layers, applies the four original gift palettes and renders the factory wall with disabled page scripts. Copies 13 OGG clips unchanged. The other clips are already packaged with Code Lab, Gumball and Railroad. |
 | [Lolli-Flipper](../tools/import-gumball.cjs) | Extracts 17 levels, 59 candy outlets and 53 candy canes across ten active boards. Renders the fixed factory from local HTML and SCSS with JavaScript disabled, rasterizes nine moving layers and copies fourteen OGG clips unchanged. |
 | [Bimmelbahnfahrt](../tools/import-railroad.cjs) | Converts the workshop, camera tracks, target visibility and gift geometry to a binary scene. Copies sprite and sound files and rasterizes overlay artwork. |

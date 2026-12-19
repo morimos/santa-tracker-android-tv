@@ -2,13 +2,15 @@
 
 [Overview](../README.md) · [Remote controls](remote.md) · [Architecture](architecture.md) · [Source and license notes](../LICENSES.md)
 
-The village, seven playable activities, previews, countdown and illustrated story work offline. The TV's first language is used by default. From *Play*, press **Up**, **OK**, then **OK** on the first menu entry to pick a language. The first row restores automatic selection. See [Change the language](remote.md#change-the-language) for the controls.
+The village and its eight activities, including the illustrated story, work offline along with the countdown and Snowball Storm preview. The TV's first language is used by default. From *Play*, press **Up**, **OK**, then **OK** on the first menu entry to pick a language. The first row restores automatic selection. See [Change the language](remote.md#change-the-language) for the controls.
 
 ## Choose the right source
 
 - **Google text** includes village and game titles, original controls, Code Lab feedback and all 22 pages of *Ollie Under The Sea*. The [importer](../tools/import_languages.py) reads the approved Web revision's `_messages` files and groups the 32 story fragments according to `static/scenes/storybook/js/model.js`. The original wording stays in each pack's `google` object.
 - **TV text** covers navigation, remote hints, instructions, game actions, dialogs and accessibility labels. Edit the UTF-8 JSON files in [translations](../translations). The [English dictionary](../translations/en.json) defines the keys and shared templates. The [German dictionary](../translations/de.json) preserves the existing German interface. Contributions from native speakers are welcome, especially for short button labels and instructions.
 - **Build inputs** live in [assets/i18n](../santa-tracker/src/main/assets/i18n). Each generated file contains the Google text and a resolved `tv` object. The [language manifest](../santa-tracker/src/main/assets/legal/languages-sources.json) records the Web commit, source hashes, original text hashes, TV dictionary hashes and output hashes. Regenerate these files with the importer. Keep original copyright and license texts intact.
+
+Elf Express keeps all 27 original `elfexpress_` messages in each pack. The TV uses `express_nav`, `express_sort` and `express_ten` for controller instructions and the recycling limit. The shared templates combine localized button names with arrows and icons. To change the wording for a language, override those keys in its TV dictionary. Keep the two named fields in the original sleigh counter intact.
 
 The German launcher name, TV banner and the original language of the legal notices stay fixed. Artwork and sound are shared across languages.
 

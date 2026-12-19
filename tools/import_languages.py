@@ -64,7 +64,7 @@ def web_inputs(repo):
     messages = {f.stem: json.loads(load("_messages/" + f.name))
                 for f in sorted((repo / "_messages").glob("*.json"))}
     english = messages["en"]
-    keys = KEYS + [k for k in english if k.startswith("codelab-") and "mwc-promo" not in k]
+    keys = KEYS + [k for k in english if k.startswith(("codelab-", "elfexpress_")) and "mwc-promo" not in k]
     result = {}
     for tag, data in messages.items():
         def text(key):

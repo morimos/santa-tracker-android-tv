@@ -10,6 +10,7 @@
     <application android:allowBackup="false" android:supportsRtl="false" android:usesCleartextTraffic="false"
         android:theme="@style/Theme.Weihnachtsdorf" android:label="@string/app_name"
         android:icon="@drawable/app_icon" android:banner="@drawable/tv_banner">
+        <activity android:name=".village.BuildBoltActivity" android:exported="false"/>
         <activity android:name=".village.TranslationsActivity" android:exported="false"/>
         <activity android:name=".village.TraditionsActivity" android:exported="false"/>
         <activity android:name=".village.SnowActivity" android:exported="false"/>

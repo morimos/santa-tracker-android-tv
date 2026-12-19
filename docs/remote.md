@@ -70,8 +70,7 @@ From *Spielen* on a fresh start, press Down five times to select *Übersetzungen
 | --- | --- |
 | OK on the left card | Open the Holiday Traditions world map. |
 | OK on the middle card | Open Translations with Play selected. |
-| OK on the right card | Preview the local illustration and title for Build & Bolt. |
-| OK or Back in a preview | Close the preview and keep focus on the same card. |
+| OK on the right card | Choose one or two players in Build & Bolt. |
 | Up or Back on a card | Return to the workshop in the selected column. |
 | Down on a card | Select *Zum Dorfanfang*. OK returns to *Spielen*. Up or Back restores the kitchen card. Left and Right leave the button selected. |
 
@@ -103,6 +102,23 @@ From *Spielen*, press Down five times and OK to open *Übersetzungen*. The left 
 | Outside a list | Back | Return to the middle kitchen card. |
 
 Elvish uses pictograms and four local recordings. Other languages use installed offline voices. If a voice is unavailable, you can still compare the written forms, switch languages or choose Elvish.
+
+## Build & Bolt
+
+From *Spielen*, press Down five times, Right and OK to open *In der Weihnachtswerkstatt*. A single TV remote controls the entire solo game. In a local race, the blue elf belongs to the first device and the pink elf to the second. Both players see the same board.
+
+| Where | Button | Action |
+| --- | --- | --- |
+| Player selection | Left / Right, OK | Select one or two elves. The device that confirms plays blue. Back returns to the kitchen. |
+| Second player | OK or gamepad A | Join on a different device. Another press on the first remote leaves the prompt open. Back cancels. |
+| Instructions and countdown | OK | Start the round, then optionally skip the recipe and countdown. |
+| Workshop | D-pad or stick | Tap to step or hold to walk. Use moving platforms to cross pits. Ice changes stopping distance. Penguins and the other elf can push you. |
+| Beside a table | OK or A | Pick up one part. Collect each different part once, in any order. The completed toy appears above the elf. |
+| Beside your open box | OK or A | Deliver the toy and earn one point. The box closes. Take the next toy to another box of your color. |
+| During a round | Back or Play/Pause | Pause. Use the arrows and OK to resume, restart from level one, switch game sound or return to the same kitchen card. Back resumes. |
+| Scoreboard | OK / Back | Continue or return to the kitchen. After level ten, OK opens player selection. |
+
+The round ends when time runs out or one elf fills all their boxes. Falling costs the carried parts. Delivered toys count across all ten rounds. If a controller disconnects, press OK or A on its replacement and resume from pause. Controllers that Android reports as one device cannot play against each other.
 
 ## Schneeballsturm (Snowball Storm)
 

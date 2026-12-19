@@ -135,7 +135,7 @@ class VillageActivity : VillageScreen() {
             Stop.SNOWBALL -> startActivity(Intent(this,SnowActivity::class.java).putExtra("muted",audio.muted))
             Stop.TRADITIONS -> startActivity(Intent(this,TraditionsActivity::class.java).putExtra("muted",audio.muted))
             Stop.TRANSLATIONS -> startActivity(Intent(this,TranslationsActivity::class.java).putExtra("muted",audio.muted))
-            Stop.BUILD -> kitchenPreview(stop)
+            Stop.BUILD -> startActivity(Intent(this,BuildBoltActivity::class.java).putExtra("muted",audio.muted))
             Stop.TOP -> village.choose(Stop.PLAY)
             Stop.BOOK -> startActivity(Intent(this,BookActivity::class.java).putExtra("muted",audio.muted))
             Stop.LIGHT,Stop.LOG,Stop.PENGUIN -> film(stop)
@@ -159,7 +159,7 @@ class VillageActivity : VillageScreen() {
         val sections = listOf(ui["home"]) + villageSections.map { ui[it.titleKey] }
         val actions = listOf(ui["scene_family"], ui["technical"], ui["credits"],
             ui["scene_railroad"], ui["scene_santaselfie"], ui["scene_ollieundersea"], ui["scene_codelab"], ui["scene_gumball"], ui["scene_presentbounce"], ui["scene_elfexpress"], ui["scene_snowball"]) +
-            kitchenCards.map { ui[it.labelKey] + if (it in kitchenPreviews) " · " + ui["preview"] else "" }
+            kitchenCards.map { ui[it.labelKey] }
         val language = if (ui.locale.language == "en") ui["language"] else ui["select_language"]
         choices(ui["village"], listOf(language) + sections + actions) { selected ->
             if (selected == 0) {
@@ -199,11 +199,11 @@ class VillageActivity : VillageScreen() {
             "lobster-OFL.txt","googlesans-OFL.txt","googlesans-TRADEMARKS.md",
             "libraries.txt","boost-LICENSE.txt","village-sources.json","railroad-sources.json","elfmaker-sources.json","selfie-sources.json","storybook-sources.json","codelab-sources.json",
             "gumball-sources.json","presentbounce-sources.json","elfexpress-sources.json","snowball-sources.json","jbox2d-LICENSE.txt","languages-sources.json",
-            "traditions-sources.json","translations-sources.json")
+            "traditions-sources.json","translations-sources.json","buildandbolt-sources.json")
         choices(ui["credits"],listOf(ui["notices"],"Google Santa Tracker Web",
             "Google Santa Tracker Android","Lobster","Google Sans",ui["trademarks"],
             ui["libraries"],ui["boost"],ui["files"],ui["scene_railroad"],ui["scene_elfmaker"],ui["scene_santaselfie"],ui["scene_ollieundersea"],ui["scene_codelab"],
-            ui["scene_gumball"],ui["scene_presentbounce"],ui["scene_elfexpress"],ui["scene_snowball"],ui["jbox"],ui["language"],ui["scene_traditions"],ui["scene_translations"])){i->
+            ui["scene_gumball"],ui["scene_presentbounce"],ui["scene_elfexpress"],ui["scene_snowball"],ui["jbox"],ui["language"],ui["scene_traditions"],ui["scene_translations"],ui["scene_build"])){i->
             val content=assets.open("legal/"+sources[i]).bufferedReader().use {it.readText()}
             AlertDialog.Builder(this).setTitle(sources[i]).setMessage(content).setPositiveButton(ui["back"],null).show()
         }

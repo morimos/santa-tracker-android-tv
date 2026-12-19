@@ -61,6 +61,7 @@ curl -fL 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9
   -o "$TOOLS/ne_50m_admin_0_countries.geojson"
 node tools/import-traditions.cjs "$WEB" "$TOOLS/ne_50m_admin_0_countries.geojson"
 node tools/import-translations.cjs "$WEB"
+node tools/import-buildandbolt.cjs "$WEB"
 node tools/import-codelab.cjs "$WEB"
 node tools/import-gumball.cjs "$WEB"
 node tools/import-presentbounce.cjs "$WEB"
@@ -88,6 +89,7 @@ Only a map regeneration needs the Natural Earth download above. An existing copy
 | [Christmas kitchen](../tools/import-village.cjs) | Scales desktop layers 0, 2 and 4 and verifies that the rows omitted from layers 2 and 4 are transparent. Checks the desktop layer order, card order and title mapping. The verifier compares the room loop, three card animations, three preview images and two MP3 clips against the pinned source. |
 | [Holiday Traditions](../tools/import-traditions.cjs) | Extracts Google's 20 markers, viewports, sprite indices and reading order. Copies the 20 illustrations and two pin strips, rasterizes four SVGs and checks both shared audio files. Encodes Natural Earth polygons as projected rings in `land.bin`. Regenerate country names, stories and controls with the language importer. |
 | [Translations](../tools/import-translations.cjs) | Reads the two HTML language lists and four phrase objects as data. Renders the room, elves, eyes, desk, speaker, lights, waves, controls and Elvish symbols from SVG. Copies the four referenced Ogg recordings and checks the shared music. Regenerate the interface labels separately with the language importer. See the [manifest](../santa-tracker/src/main/assets/legal/translations-sources.json). |
+| [Build & Bolt](../tools/import-buildandbolt.cjs) | Parses the ten level definitions as data and records the boards, timers, movement tracks and fence edges in [levels.txt](../santa-tracker/src/main/assets/bolt/levels.txt). Rasterizes 97 SVGs. Keeps nine Lottie files, five platform PNGs and 29 Ogg recordings intact. The [manifest](../santa-tracker/src/main/assets/legal/buildandbolt-sources.json) also records the original scene logic and Klang configuration. |
 | [Code-Labor](../tools/import-codelab.cjs) | Parses the pinned scene, level definitions and map as data. Extracts twelve boards, toolbox rules and German messages. Rasterizes SVG artwork, block icons and animation strips. Copies two puzzle PNGs and eight MP3 clips unchanged. |
 | [Snowball Storm](../tools/import-snowball.cjs) | Extracts the two local mode definitions, copies eight PNGs and ten Ogg files, rasterizes three SVG images and samples nine animations from the original glTF rig with Three.js. The [manifest](../santa-tracker/src/main/assets/legal/snowball-sources.json) records the source model, Web scene, artwork and audio. |
 | [Elf Express](../tools/import-elfexpress.cjs) | Reads eight numeric wave definitions without executing scene scripts, rasterizes 81 SVG layers to lossless WebP and copies six Ogg clips. The [manifest](../santa-tracker/src/main/assets/legal/elfexpress-sources.json) also records the Web logic, CSS and Klang configuration used as references. |

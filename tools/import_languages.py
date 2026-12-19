@@ -24,7 +24,7 @@ scene_videoscene_likealight scene_videoscene_yulelog scene_videoscene_penguinpro
 countdown_days countdown_hours countdown_minutes countdown_seconds countdown_until
 holiday_message_0 language select-language back_to_previous_page close next
 gameover pause playagain score time level gotovillage railroad_throw
-buildandbolt-instructions-move-key codeboogie-success error-try-again
+codeboogie-go codeboogie-success error-try-again
 """.split()
 REFERENCE = re.compile(r"(?<!\{)\{([a-z][a-zA-Z0-9_-]*)\}(?!\})")
 
@@ -72,7 +72,7 @@ def web_inputs(repo):
                 for f in sorted((repo / "_messages").glob("*.json"))}
     english = messages["en"]
     keys = KEYS + traditions + translations + [
-        k for k in english if k.startswith(("codelab-", "elfexpress_", "snowball_")) and "mwc-promo" not in k]
+        k for k in english if k.startswith(("codelab-", "elfexpress_", "snowball_", "buildandbolt-")) and "mwc-promo" not in k]
     # The pinned release contains these six strings only in the source catalog.
     source = json.loads(load("en_src_messages.json"))
     snow = {k: v["message"] for k, v in source.items() if k.startswith(("snowball_mode_", "snowball_gameover_"))}

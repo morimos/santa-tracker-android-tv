@@ -6,7 +6,7 @@ Christmas Village TV is an independent, unofficial, non-commercial community for
 
 ## Choose a language
 
-Version `0.16.1` on `develop` includes **46 language variants**. On first launch the app follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
+Version `0.17.0` on `develop` adds **Build & Bolt** for one or two local players. The app includes **46 language variants**. On first launch it follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
 
 From **Play**, press **Up** and **OK** to open the village menu. Choose the first item, **Language**. Use **Up / Down** to move one row or **Left / Right** to skip five. **OK** saves the choice on this TV. **Back** cancels. The first row, **Use TV language**, restores automatic selection. See [Contributing translations](docs/translations.md) to improve a label or remote hint.
 
@@ -29,15 +29,18 @@ From **Play**, press **Up** and **OK** to open the village menu. Choose the firs
 | [Present Bounce](docs/remote.md#geschenkeautomat-present-bounce) | Down four times, Left, OK | Move and rotate conveyors and springs to guide round and square gifts into a sack across ten levels. |
 | [Elf Express](docs/remote.md#wichtel-express-elf-express) | Down four times, OK | Pick an elf, sort toys on five floors and load eight sleighs. Watch out for snowballs and gusts. |
 | [Snowball Storm](docs/remote.md#schneeballsturm-snowball-storm) | Down four times, Right, OK | Pick a 25-elf or 100-elf match against local bots. Move and aim with the D-pad. Press OK to throw in the direction of the red arrow. Back pauses the match. |
-| [Christmas kitchen](docs/remote.md#weihnachtsküche-christmas-kitchen) | Down five times or choose it from the menu | Explore Holiday Traditions, compare languages in Translations or preview Build & Bolt. |
+| [Christmas kitchen](docs/remote.md#weihnachtsküche-christmas-kitchen) | Down five times or choose it from the menu | Explore Holiday Traditions, compare languages in Translations or play Build & Bolt. |
 | [Holiday Traditions](docs/remote.md#holiday-traditions) | Down five times, Left, OK | Pick a pin on the offline world map and press OK to read one of 20 illustrated traditions. Left and Right change countries. Up and Down scroll longer stories. |
 | [Translations](docs/remote.md#translations) | Down five times, OK | Compare four holiday expressions in 24 languages and Elvish. Press Left or Right to change the phrase, Up to choose languages or shuffle, and OK on Play to hear the right side. |
+| [Build & Bolt](docs/remote.md#build--bolt) | Down five times, Right, OK | Race the clock or a second player across ten levels. Collect parts at worktables, assemble four kinds of toys and deliver them to boxes in your color. |
 
 In *Code Lab*, use OK to pick up and place puzzle pieces. In the first maze, add a block with OK, then press Right twice and OK to run the program. The [Code Lab controls](docs/remote.md#code-labor-code-lab) explain how to edit a loop or correct a jump. Leaving the game ends the session.
 
 In *Gumball Tilt*, hold Left or Right to tilt the board. Release to level it. OK or Back opens the pause menu. The [Gumball controls](docs/remote.md#lolli-flipper-gumball) cover time bonuses, scoring and restarts.
 
 In *Translations*, press Up, OK to open the target language list. Select *Elvish* and press OK, Down, OK to hear an original recording. Both language selectors are local to the activity. The 46 interface variants stay independent of this smaller phrase table.
+
+In *Build & Bolt*, one remote is enough for solo play. Move with the D-pad and press OK beside a table or your box. For two players, select the two elves and confirm on the first device. Press OK or A on the second device. Android must recognize two separate input devices. Both players share the same screen and can pause with Back.
 
 Village sound is muted on first launch. Press Up, Right and OK from *Play* to toggle it. In *Translations*, explicitly choosing Listen plays one phrase even with background music off. The [remote guide](docs/remote.md) covers every activity with German labels for reference.
 

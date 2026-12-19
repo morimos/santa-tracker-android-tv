@@ -175,6 +175,22 @@ def verify(web):
             clips = [s for s in sources if s.startswith(f"static/audio/{prefix}_") and s.endswith(".ogg")]
             require(len(clips) == 1, f"Expected one Snowball Storm clip for {prefix}")
             unchanged[f"res/raw/snow_{effect}{i}.ogg"] = clips[0]
+    bolt = "static/scenes/buildandbolt/"
+    for actor in ("players/a", "players/b", "penguin"):
+        for side in ("front", "back", "side"):
+            part = f"{actor}/{side}.json"
+            unchanged["assets/bolt/" + part] = bolt + "img/" + part
+    for part in ("top_side", "middle", "middle_side", "bottom_middle", "bottom_side"):
+        name = f"platform/platform_{part}.png"
+        unchanged["assets/bolt/" + name] = bolt + "img/" + name
+    clips = {sources[path]: path for path in sources if path.startswith("static/audio/") and
+             "_buildandbolt_" in path and path.endswith(".ogg")}
+    sounds = {digest: path for path, digest in outputs.items() if path.startswith("res/raw/bolt_")}
+    require(len(clips) == 29 and clips.keys() == sounds.keys(), "Expected the original 29 Build & Bolt recordings")
+    for digest, path in sounds.items():
+        unchanged[path] = clips[digest]
+    require(bolt + "js/config/levels.js" in sources and "assets/bolt/levels.txt" in outputs,
+            "Missing Build & Bolt level data")
     for output, original in unchanged.items():
         require(original in sources and outputs.get(output) == sources[original],
                 f"Expected an unchanged source for {output}")

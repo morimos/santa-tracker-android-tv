@@ -29,7 +29,8 @@ flowchart TD
     Traditions --> Atlas["TraditionsAtlas · offline map"]
     Kitchen --> Translations["TranslationsActivity"]
     Translations --> Voice["Bundled clips or installed offline voices"]
-    Kitchen --> Preview["Build & Bolt preview"]
+    Kitchen --> Bolt["BuildBoltActivity"]
+    Bolt --> Round["BoltGame · local input and simulation"]
     Entry --> Lab["Science Lab cards"]
     Lab --> Code["CodeLabActivity"]
     Lab --> Gumball["GumballActivity"]
@@ -97,7 +98,7 @@ The scroll position determines the frame of the 178-frame scene. The snowman and
 
 Selecting the workshop or jumping farther down the village starts loading the kitchen. Its desktop composition draws layer 0, the 168-frame loop, layer 2, the three cards and the static foreground in that order. The kitchen clock runs at 24 fps while the room is visible. Crossing frame 20 triggers the fire cue. The Web module uses `4.png` for the foreground, so the unused animation `4.json` and its pancake cue stay outside the APK.
 
-The kitchen uses the shared focus grid. Long titles can wrap to two lines. The left card opens Holiday Traditions and the middle card opens Translations. [KitchenPreview](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/KitchenPreview.kt) opens a bundled illustration for Build & Bolt. Closing the dialog leaves the same card focused. The return row sits below the kitchen divider and remembers the column. [KitchenTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/KitchenTest.kt) covers this path, layer clearance, animation timing and sound transitions.
+The kitchen uses the shared focus grid. Long titles can wrap to two lines. From left to right, the cards open Holiday Traditions, Translations and Build & Bolt. Each activity returns to the same card. The return row sits below the kitchen divider and remembers the column. [KitchenTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/KitchenTest.kt) covers this path, layer clearance, animation timing and sound transitions.
 
 ### Holiday Traditions
 
@@ -122,6 +123,14 @@ A cold speech service has up to 30 seconds to start a reading. Some engines regi
 The start callback replaces the startup deadline with a separate 20-second playback limit. If either limit expires, the app returns to Play and releases the stalled engine so the next request can retry. A timeout alone does not trigger the missing-voice notice.
 
 [TranslationsTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/TranslationsTest.kt) covers the phrase table, selection in both lists, cancellation, restoration, wrapping, shuffle, voice eligibility and both time limits. For a device check, use a TV without a network connection. Try Elvish, the first reading after opening the scene, a change between installed voices and a language without local data. Check Home during playback and Back from the list and the main scene.
+
+### Build & Bolt
+
+[BuildBoltActivity](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/BuildBoltActivity.kt) passes key transitions and joystick directions to [BoltGame](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/BoltGame.kt). The device that confirms two-player mode controls the blue elf. The pink elf needs a different Android device ID. This also works with a virtual remote whose ID is negative. Losing a controller opens the join prompt. Losing window focus clears held directions and pauses the clock. Saved state includes the remaining countdown, positions, inventory, closed boxes, obstacle tracks and scores. The activity rechecks controller IDs on recreation.
+
+[BoltLevel](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/BoltLevel.kt) parses a 28 × 16 grid for each of the ten boards. The model advances in 60 Hz steps. Short directional taps last at least seven ticks. A round ends at the time limit or when one player fills every box of their color. Points carry across levels. [BoltGameTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/BoltGameTest.kt) checks deliveries, movement, collisions, controller loss and restoration.
+
+[BoltView](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/BoltView.kt) draws the recipe, controls and scores over [BoltArt](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/BoltArt.kt). One cached bitmap holds static terrain. The game clock drives moving platforms and the two elves and penguins use the original Lottie frames. [BoltSound](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/BoltSound.kt) uses MediaPlayer for the three music loops and SoundPool for the short effects. During a controller test, check separate inventories and deliveries, disconnect a pad, rejoin and verify that the clock waits for Resume.
 
 ### Schneeballsturm (Snowball Storm)
 

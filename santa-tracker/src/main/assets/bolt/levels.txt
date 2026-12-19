@@ -1,0 +1,271 @@
+level car 1 60 25 12 6 16 6
+wall 0 0 20 4
+wall 4 12 20 4
+table 23 4 0 1 1
+table 2 9 0 3 2
+box 12 9 b 0 0 0
+box 14 9 a 0 0 0
+penguin 0 7 1 1 0 5 0.05
+penguin 19 4 1 1 1 7 0.05
+fence 24 10 top
+fence 25 10 top
+fence 26 10 top
+fence 27 10 top
+fence 6 7 top
+fence 7 7 top
+fence 8 7 top
+fence 9 7 top
+fence 9 7 right
+fence 9 8 right
+fence 9 9 right
+fence 9 10 right
+fence 9 11 right
+level car 2 60 25 1 7 1 9
+wall 5 0 23 4
+wall 5 12 23 4
+table 13 8 1 1 1
+table 20 5 1 2 2
+box 0 0 b 1 1 1
+box 0 2 a 1 0 1
+box 0 12 b 1 1 1
+box 0 14 a 1 0 1
+ice 7 4 4 8
+ice 14 4 4 8
+ice 21 4 4 8
+pit 25 4 3 8
+penguin 11 4 1 1 1 7 0.05
+penguin 18 4 1 1 1 7 0.1
+level car 3 90 25 14 1 14 14
+wall 18 2 6 4
+wall 4 10 6 4
+table 5 7 0 3 1
+table 20 7 0 2 2
+box 0 5 b 1 1 1
+box 0 7 a 1 1 1
+box 0 9 b 1 0 1
+box 26 5 a 1 1 0
+box 26 7 b 1 1 0
+box 26 9 a 1 0 0
+pit 10 2 8 12
+penguin 2 14 1 1 0 7 0.05
+penguin 18 1 1 1 0 7 0.05
+penguin 2 2 1 1 0 7 0.07
+penguin 18 13 1 1 0 7 0.07
+platform 10 7 2 2 0 6 0.04
+level teddy 3 90 25 20 6 20 9
+wall 12 0 5 4
+wall 12 12 5 4
+table 19 1 0 1 1
+table 19 13 0 2 3
+table 25 6 1 1 2
+box 0 1 a 1 1 1
+box 0 3 b 1 1 1
+box 0 5 a 1 0 1
+box 0 9 b 1 1 1
+box 0 11 a 1 1 1
+box 0 13 b 1 0 1
+pit 13 4 3 8
+penguin 0 7 1 1 0 12 0.05
+penguin 0 8 1 1 0 12 0.07
+penguin 17 3 1 1 1 9 0.07
+penguin 24 3 1 1 1 9 0.06
+penguin 17 12 1 1 0 7 0.05
+penguin 17 3 1 1 0 7 0.04
+platform 13 4 3 4 1 4 0.05
+fence 5 1 left
+fence 5 2 left
+fence 5 3 left
+fence 5 3 bottom
+fence 6 3 bottom
+fence 7 3 bottom
+fence 8 3 bottom
+fence 9 3 bottom
+fence 9 4 right
+fence 9 5 right
+fence 9 10 right
+fence 9 11 right
+fence 5 12 bottom
+fence 6 12 bottom
+fence 7 12 bottom
+fence 8 12 bottom
+fence 9 12 right
+fence 9 12 bottom
+fence 5 13 left
+fence 5 14 left
+level car 3 60 25 25 2 1 13
+wall 9 4 10 8
+table 5 6 0 3 1
+table 20 8 0 1 2
+box 10 0 a 0 0 0
+box 13 0 a 0 0 0
+box 16 0 a 0 0 0
+box 10 14 b 0 0 0
+box 13 14 b 0 0 0
+box 16 14 b 0 0 0
+ice 0 0 28 16
+penguin 4 3 1 1 0 4 0.04
+penguin 4 12 1 1 0 4 0.06
+penguin 19 3 1 1 0 4 0.06
+penguin 19 12 1 1 0 4 0.04
+penguin 0 7 1 1 0 2 0.05
+penguin 3 6 1 1 1 3 0.05
+penguin 25 7 1 1 0 2 0.05
+penguin 24 6 1 1 1 3 0.05
+level rocket 2 60 25 12 7 16 6
+table 10 3 0 1 1
+table 16 3 0 2 2
+table 10 9 0 2 3
+table 16 9 0 3 4
+box 2 14 a 0 0 0
+box 4 14 b 0 0 0
+box 23 14 a 0 0 0
+box 25 14 b 0 0 0
+ice 0 0 8 3
+ice 21 0 7 3
+pit 0 3 8 9
+pit 21 3 7 9
+pit 8 12 13 4
+platform 2 3 3 5 1 4 0.03
+platform 23 3 3 5 1 4 0.03
+level teddy 3 60 25 25 6 2 6
+table 13 13 0 3 1
+table 21 5 1 3 2
+table 6 5 1 1 3
+box 3 14 b 0 0 0
+box 5 14 a 0 0 0
+box 7 14 b 0 0 0
+box 19 14 a 0 0 0
+box 21 14 b 0 0 0
+box 23 14 a 0 0 0
+penguin 1 2 1 1 1 5 0.03
+penguin 1 8 1 1 1 5 0.05
+penguin 14 2 1 1 1 5 0.03
+penguin 14 8 1 1 1 4 0.05
+penguin 26 2 1 1 1 5 0.03
+penguin 26 8 1 1 1 5 0.05
+penguin 6 1 1 1 0 4 0.04
+penguin 2 12 1 1 0 4 0.05
+penguin 20 1 1 1 0 4 0.05
+penguin 16 12 1 1 0 4 0.03
+penguin 4 4 1 1 1 4 0.05
+penguin 9 4 1 1 1 4 0.03
+penguin 4 9 1 1 0 5 0.05
+penguin 6 3 1 1 0 4 0.03
+penguin 19 4 1 1 1 4 0.05
+penguin 24 4 1 1 1 4 0.03
+penguin 19 9 1 1 0 5 0.05
+penguin 19 3 1 1 0 4 0.03
+level robot 2 90 25 2 8 26 8
+table 4 0 0 2 1
+table 12 6 0 1 2
+table 21 14 0 3 3
+box 20 0 a 0 0 0
+box 22 0 a 0 0 0
+box 5 14 b 0 0 0
+box 7 14 b 0 0 0
+pit 0 3 28 3
+pit 0 10 28 3
+platform 4 3 2 2 1 1 0.01
+platform 22 10 2 2 1 1 0.01
+fence 0 2 bottom
+fence 1 2 bottom
+fence 2 2 bottom
+fence 3 2 bottom
+fence 0 5 bottom
+fence 1 5 bottom
+fence 2 5 bottom
+fence 3 5 bottom
+fence 0 9 bottom
+fence 1 9 bottom
+fence 2 9 bottom
+fence 3 9 bottom
+fence 24 5 bottom
+fence 25 5 bottom
+fence 26 5 bottom
+fence 27 5 bottom
+fence 24 9 bottom
+fence 25 9 bottom
+fence 26 9 bottom
+fence 27 9 bottom
+fence 24 12 bottom
+fence 25 12 bottom
+fence 26 12 bottom
+fence 27 12 bottom
+level rocket 1 90 25 24 6 24 9
+table 4 1 1 1 1
+table 4 12 1 3 2
+table 24 1 0 3 3
+table 24 13 0 1 4
+box 26 5 b 1 0 0
+box 26 9 a 1 0 0
+ice 6 5 4 6
+pit 0 0 3 16
+pit 10 0 12 16
+penguin 8 3 1 1 1 9 0.05
+platform 10 2 2 2 1 10 0.06
+platform 12 2 2 2 1 10 0.04
+platform 14 2 2 2 1 10 0.06
+platform 16 2 2 2 1 10 0.04
+platform 18 2 2 2 1 10 0.06
+platform 20 2 2 2 1 10 0.04
+fence 3 0 left
+fence 3 1 left
+fence 3 2 left
+fence 3 3 left
+fence 3 4 left
+fence 3 11 left
+fence 3 12 left
+fence 3 13 left
+fence 3 14 left
+fence 3 15 left
+fence 9 0 right
+fence 9 1 right
+fence 9 2 right
+fence 9 3 right
+fence 9 4 right
+fence 9 5 right
+fence 9 10 right
+fence 9 11 right
+fence 9 12 right
+fence 9 13 right
+fence 9 14 right
+fence 9 15 right
+fence 26 7 bottom
+fence 27 7 bottom
+fence 22 0 left
+fence 22 1 left
+fence 22 2 left
+fence 22 3 left
+fence 22 12 left
+fence 22 13 left
+fence 22 14 left
+fence 22 15 left
+level rocket 1 60 25 14 2 12 14
+table 1 7 0 2 1
+table 24 7 0 1 2
+table 2 1 0 3 3
+table 25 12 1 2 4
+box 12 0 a 0 0 0
+box 14 14 b 0 0 0
+ice 0 0 8 5
+ice 20 11 8 5
+ice 5 10 3 6
+ice 20 0 3 6
+ice 11 0 6 3
+ice 11 13 6 3
+pit 0 11 5 5
+pit 23 0 5 5
+pit 8 3 12 3
+pit 8 10 12 3
+fence 0 5 top
+fence 1 5 top
+fence 2 5 top
+fence 3 5 top
+fence 4 5 top
+fence 5 5 top
+fence 22 11 top
+fence 23 11 top
+fence 24 11 top
+fence 25 11 top
+fence 26 11 top
+fence 27 11 top

@@ -8,6 +8,9 @@ Original software, tools, TV translations and documentation are licensed
 under Apache 2.0. Language packs include selected Google Web messages
 and story text organized by page. See languages-sources.json in the
 legal assets for source paths and checksums.
+Build & Bolt adapts Google Santa Tracker Web (Copyright 2020 Google LLC)
+for local play with TV remotes and gamepads. See buildandbolt-sources.json
+for the workshop, level definitions, character animations and recordings.
 The tree icon and the image elements of the TV banner use CC BY 4.0.
 The banner incorporates adapted village artwork by Google LLC.
 

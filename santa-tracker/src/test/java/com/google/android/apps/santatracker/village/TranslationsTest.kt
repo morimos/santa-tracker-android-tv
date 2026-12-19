@@ -16,7 +16,7 @@ class TranslationsTest {
         val village = VillageModel()
         repeat(5) { village.select(village.move(Way.DOWN)) }
         assertEquals(Stop.TRANSLATIONS, village.focus)
-        assertEquals(setOf(Stop.BUILD), kitchenPreviews)
+        assertEquals(Stop.TRANSLATIONS, kitchenCards[1])
         assertEquals("ar zh-CN zh-TW cs da nl elvish en fr de el hi hu it ja ko no pl pt ru sk es sv th tr",
             table.languages.joinToString(" "))
         assertEquals(listOf("Weihnachtsmann", "Ho Ho Ho", "Frohes neues Jahr", "Frohes Fest"),

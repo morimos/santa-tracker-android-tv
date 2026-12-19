@@ -89,6 +89,15 @@ unverändert übernommen. Die übrigen Stimmen stellt das Gerät bereit.
 Bilder und Ton unter CC BY 4.0, Code und Texte unter Apache 2.0.
 Quellen und Prüfsummen in translations-sources.json und languages-sources.json.
 
+In der Weihnachtswerkstatt · Google Santa Tracker Web, © 2020 Google LLC.
+static/scenes/buildandbolt, static/audio, Klang und _messages.
+Zehn Spielfelder ausgelesen, 97 SVG-Grafiken gerastert. Neun Lottie-Dateien,
+fünf PNG-Grafiken der Plattformen und 29 Ogg-Aufnahmen unverändert übernommen.
+Spielregeln und Bewegung für Kotlin und Android TV angepasst. Neue Steuerung
+für Fernbedienung und Gamepad, Geräteauswahl, Pausenmenü und TV-Hinweise.
+Bilder und Ton unter CC BY 4.0, Code, Texte und Animationsdaten unter Apache 2.0.
+Quellen und Prüfsummen in buildandbolt-sources.json und languages-sources.json.
+
 Schneeballsturm · Google Santa Tracker Web, © 2020 Google LLC.
 js/constants.js · Copyright 2018 Google Inc. All rights reserved.
 static/scenes/snowball, static/img/overlay, static/audio, Klang,

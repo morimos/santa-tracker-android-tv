@@ -24,7 +24,9 @@ class LanguagePacksTest(unittest.TestCase):
     def test_tv_copy_and_activity_words_are_complete(self):
         english = self.packs["en"]
         source = "\n".join(p.read_text() for p in (MAIN / "java").rglob("*.kt"))
-        keys = set(re.findall(r'\bui[\[(]"([\w-]+)"', source))
+        # A quoted prefix followed by + is only part of a key. The search
+        # test below checks each complete dynamic character and scene label.
+        keys = set(re.findall(r'\bui[\[(]"([\w-]+)"(?!\s*\+)', source))
         # Remote targets, actions and tools carry their labels via enum constructor arguments.
         for model in ("VillageModel", "SelfieGame", "CodeLabGame", "BounceWorld"):
             code = next((MAIN / "java").rglob(model + ".kt")).read_text()
@@ -43,6 +45,23 @@ class LanguagePacksTest(unittest.TestCase):
                 self.assertTrue(all(s.strip() for page in pages for s in page))
                 for key in ("codelab-result-too-many-blocks-success", "codelab-result-missing-block-success"):
                     self.assertIn("{{ideal}}", pack["google"][key])
+
+    def test_greenhouse_titles_search_and_remote_controls(self):
+        for tag, pack in self.packs.items():
+            with self.subTest(tag=tag):
+                tv, google = pack["tv"], pack["google"]
+                for key in ("scene_jetpack", "scene_santasearch", "scene_dash"):
+                    self.assertIn(google[key], tv["guide"])
+                for key in ("jetpack_controls", "search_controls", "search_zoom", "penguin_controls"):
+                    self.assertIn("OK", tv[key])
+                    self.assertIn(tv[key], tv["guide"])
+                self.assertIn(tv["greenhouse"], tv["back_greenhouse"])
+                for person in ("santa", "penguin", "gingerbread_man", "reindeer", "pegman", "mrs_claus"):
+                    self.assertTrue(google["santasearch_character_" + person].strip())
+                for scene in ("museum", "lab", "mountains", "beach"):
+                    self.assertTrue(google["santasearch_level_" + scene].strip())
+                self.assertTrue(google["santasearch_hint"].strip())
+        self.assertEqual("Rentier", self.packs["de"]["google"]["santasearch_character_reindeer"])
 
     def test_nursery_vocabulary_and_remote_controls(self):
         for tag, pack in self.packs.items():

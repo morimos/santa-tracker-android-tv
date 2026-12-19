@@ -6,7 +6,7 @@ Weihnachtsdorf TV is an independent, unofficial, non-commercial open-source proj
 
 ## Explore the village
 
-The `develop` branch currently contains `0.6.0`. The interface is in German. On first launch, **Spielen** has focus. Use the D-pad to move, **OK** to select and **Back** to return. **Home** remains a system action.
+The `develop` branch currently contains `0.7.0`. The interface is in German. On first launch, **Spielen** has focus. Use the D-pad to move, **OK** to select and **Back** to return. **Home** remains a system action.
 
 | Destination | From Spielen | What you can do |
 | --- | --- | --- |
@@ -16,9 +16,12 @@ The `develop` branch currently contains `0.6.0`. The interface is in German. On 
 | Weihnachtsmann-Selfie | Down twice, left card | Style the beard, place decorations and save a local portrait. |
 | Wichtelkiste | Down twice, middle card | Dress an elf and optionally save a portrait on the TV. |
 | Ollie im Meer | Down twice, right card | Read 22 illustrated pages and make ripples on selected pages. |
-| Forschungslabor | Down three times or choose it from the menu | Preview Code-Labor and Lolli-Flipper, or play Bimmelbahnfahrt on the right. |
+| Forschungslabor | Down three times or choose it from the menu | Play Code-Labor on the left, preview Lolli-Flipper in the middle or start Bimmelbahnfahrt on the right. |
+| Code-Labor | Down three times, left card, OK | Solve two picture puzzles and program an elf through twelve mazes using moves, loops and jumps. |
 
-Moving down from *Ollie im Meer* selects *Bimmelbahnfahrt*. Leaving the ride returns to that card. The two cards marked *Vorschau* show illustrated previews only. Press Down from any lab card and OK on *Zum Dorfanfang* to return to the entrance.
+In *Code-Labor*, use OK to pick up and place puzzle pieces. In the first maze, add a block with OK, then press Right twice and OK to run the program. The [Code Lab controls](docs/remote.md#code-labor-code-lab) explain how to edit a loop or correct a jump. Leaving the game ends the session.
+
+Moving down from *Ollie im Meer* selects *Bimmelbahnfahrt*. Leaving the ride returns to that card. Press Down from any lab card and OK on *Zum Dorfanfang* to return to the entrance.
 
 Sound is muted on first launch. Press Up, Right and OK from *Spielen* to toggle it. The [remote guide](docs/remote.md) covers every activity and uses the labels shown on the TV.
 

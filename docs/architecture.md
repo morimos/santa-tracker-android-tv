@@ -21,7 +21,8 @@ flowchart TD
     Entry --> Tools["Diagnostics"]
     Entry --> Railroad["RailroadActivity"]
     Entry --> Lab["Science Lab cards"]
-    Lab --> Preview["Code-Labor and Lolli-Flipper previews"]
+    Lab --> Code["CodeLabActivity"]
+    Lab --> Preview["Lolli-Flipper preview"]
     Lab --> Railroad
     Station --> Maker["MakerActivity"]
     Station --> Selfie["SelfieActivity"]
@@ -60,7 +61,17 @@ The lab follows the station in the same scrolling view. Its 1600 × 1440 surface
 
 The 35-frame loop advances at 15 fps while the lab is visible. Crossing frame 28 triggers one drop, even if a frame was skipped. `DorfAudio` prepares the longer ambience asynchronously, adjusts its volume with scroll progress and pauses it when leaving the lab or losing audio focus. The village mute setting covers both sounds.
 
-The left and middle cards open [SciencePreview](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/SciencePreview.kt), a local dialog with one focusable return button. The right card uses the same `RailroadActivity` as Play, the featured card and the menu. Neither path changes the saved village selection.
+The left card starts Code Lab. The middle card opens [SciencePreview](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/SciencePreview.kt), a local dialog for Lolli-Flipper. The right card uses the same `RailroadActivity` as Play, the featured card and the menu. Closing any of these restores the selected card.
+
+### Code-Labor
+
+[CodeLabActivity](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/CodeLabActivity.kt) translates remote events, manages SoundPool and pauses the animation clock when the window loses focus. It saves the current task, placed pieces, program, cursor, initial direction, result state and mute setting for Android recreation. A pending move is saved at its original position. An interrupted run reopens in the editor after recreation. Leaving the activity ends the session.
+
+[CodeLabGame](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/CodeLabGame.kt) handles the two picture puzzles and the block editor. Each editable list has an insertion point after its last block, even inside empty loops. Moving a loop moves its children together. The editor limits programs to 64 blocks and four nested loops. [CodeMaze](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/CodeMaze.kt) reads the twelve boards from [levels.txt](../santa-tracker/src/main/assets/codelab/levels.txt). It executes typed instructions locally, checking landing squares and stopping at the first obstacle or gift. A run that would exceed 256 movements returns an error before animation begins.
+
+[CodeLabView](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/CodeLabView.kt) draws a 1600 × 900 logical canvas. [CodeLabArt](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/CodeLabArt.kt) draws the board, sprites and motion between squares. The active instruction stays visible during playback. German D-pad hints and a native editor replace the web mouse tutorials and drag gestures. The app ships without Blockly or a JavaScript engine.
+
+[CodeLabTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/CodeLabTest.kt) solves all 14 tasks through the controller using arrows and OK. When updating the boards, check the solution sequences, locked starters, loop insertion points, jump distances, failure hints and optional shorter solutions.
 
 ### Bimmelbahnfahrt
 

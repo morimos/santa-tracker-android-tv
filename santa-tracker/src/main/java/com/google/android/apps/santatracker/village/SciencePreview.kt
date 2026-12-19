@@ -23,7 +23,6 @@ import kotlin.math.roundToInt
 /** A single native action keeps focus on the same village card on dismissal. */
 internal fun Activity.showSciencePreview(stop: Stop, artwork: Bitmap) {
     val hint = when (stop) {
-        Stop.CODE -> R.string.science_code_hint
         Stop.GUMBALL -> R.string.science_gumball_hint
         else -> error("No science preview for $stop")
     }

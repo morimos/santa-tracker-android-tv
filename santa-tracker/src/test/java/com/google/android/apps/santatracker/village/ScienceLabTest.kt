@@ -9,7 +9,7 @@ class ScienceLabTest {
         val model = VillageModel()
         repeat(3) { model.select(model.move(Way.DOWN)) }
         assertEquals(Stop.GUMBALL,model.focus)
-        assertEquals(listOf(Stop.CODE,Stop.GUMBALL),Stop.values().filter { it.isPreview })
+        assertEquals(listOf(Stop.GUMBALL),Stop.values().filter { it.isPreview })
         assertEquals(Stop.CODE,model.move(Way.LEFT))
         assertEquals(Stop.RAILROAD,model.move(Way.RIGHT))
         model.select(Stop.CODE)

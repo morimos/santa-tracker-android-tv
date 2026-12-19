@@ -5,6 +5,7 @@
     <application android:allowBackup="false" android:supportsRtl="false" android:usesCleartextTraffic="false"
         android:theme="@style/Theme.Weihnachtsdorf" android:label="@string/app_name"
         android:icon="@drawable/app_icon" android:banner="@drawable/tv_banner">
+        <activity android:name=".village.CodeLabActivity" android:exported="false"/>
         <activity android:name=".village.BookActivity" android:exported="false"/>
         <activity android:name=".village.SelfieActivity" android:exported="false"
             android:screenOrientation="landscape"/>

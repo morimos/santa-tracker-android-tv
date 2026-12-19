@@ -29,11 +29,28 @@ Press Down three times from *Spielen* or choose *Forschungslabor* from the villa
 
 | From the station, press Down on | Lab card | OK |
 | --- | --- | --- |
-| Weihnachtsmann-Selfie | Code-Labor | Show an illustrated preview. OK or Back closes it. |
+| Weihnachtsmann-Selfie | Code-Labor | Start the two picture puzzles and twelve mazes. |
 | Wichtelkiste | Lolli-Flipper | Show an illustrated preview. OK or Back closes it. |
 | Ollie im Meer | Bimmelbahnfahrt | Start the ride. Exiting the ride restores the lab selection. |
 
-The two previews have no playable levels yet. Up or Back on a lab card returns to its station card. Up or Back on *Zum Dorfanfang* restores the last lab selection.
+Lolli-Flipper is a preview. Up or Back on a lab card returns to its station card. Up or Back on *Zum Dorfanfang* restores the last lab selection.
+
+## Code-Labor (Code Lab)
+
+Focus the left card in *Forschungslabor* or choose *Code-Labor* in the village menu. Press OK on the card to start. The yellow outline marks the current focus. Every task works with the D-pad, OK and Back.
+
+| Where | Remote controls |
+| --- | --- |
+| Picture puzzle | Choose a piece with Up or Down, press OK to pick it up, choose a slot with Up or Down and press OK to drop. Pick up a placed piece and drop it on another to swap them. Back cancels the pickup. |
+| Toolbox on the left | Up and Down select a block. OK inserts it at the blue line or opens its settings. Right moves into the program. |
+| Program | Use Up and Down to select a block or an insertion point. Press Left to return to the toolbox or Right to reach *Start*. OK on an empty row opens the toolbox there. |
+| Existing block | OK opens the available actions. Choose *Bearbeiten* to edit, *Verschieben* to move a block with its contents, *Davor einfügen* to insert before it or *Löschen* to remove it. Select the destination with Up or Down and confirm with OK. The first maze has a fixed starter block. |
+| Move, loop or jump settings | Left and Right set a direction, a repeat count of 2–6 or a jump over 1–3 squares. For jumps, use Up and Down to switch between distance and direction. The elf lands one square beyond the skipped squares. OK confirms and Back cancels. |
+| Inside a loop | Adding a loop places the insertion point inside it. Add commands, press Right to enter the program, move Down to the next outer row and press Left to continue outside the loop. |
+| Start | OK runs the program. A Play or Play/Pause key also works from the editor. OK or Back stops a run and keeps the blocks. |
+| Result | OK continues or retries. Some successful solutions also offer a second try with fewer blocks. Back lets you try again. *Fertigstellen* returns to the village. |
+
+Back first cancels a pending action. From the puzzle tray or editor it opens the game menu. Resume, restart the current task, toggle sound or choose *Zurück zum Labor* to leave. Sound changes apply to the current session. Starting a new session begins with the first puzzle.
 
 ## Bimmelbahnfahrt (Railroad)
 

@@ -36,7 +36,7 @@ internal val films = listOf(Stop.LIGHT, Stop.LOG, Stop.PENGUIN)
 internal val stationCards = listOf(Stop.SELFIE, Stop.ELF, Stop.BOOK)
 internal val scienceCards = listOf(Stop.CODE, Stop.GUMBALL, Stop.RAILROAD)
 internal val animatedCards = listOf(Stop.SELFIE, Stop.ELF) + scienceCards
-internal val Stop.isPreview get() = this == Stop.CODE || this == Stop.GUMBALL
+internal val Stop.isPreview get() = this == Stop.GUMBALL
 
 internal class VillageModel(
     var focus:Stop = Stop.PLAY,

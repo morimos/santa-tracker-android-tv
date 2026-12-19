@@ -127,7 +127,8 @@ class VillageActivity : ComponentActivity() {
             Stop.CLOCK -> showDeparture()
             Stop.SOUND -> {audio.toggle(); village.syncLabels()}
             Stop.PLAY, Stop.PICK, Stop.RAILROAD -> railroad()
-            Stop.CODE, Stop.GUMBALL -> showSciencePreview(stop,village.previewImage(stop))
+            Stop.CODE -> startActivity(Intent(this,CodeLabActivity::class.java).putExtra("muted",audio.muted))
+            Stop.GUMBALL -> showSciencePreview(stop,village.previewImage(stop))
             Stop.SELFIE -> startActivity(Intent(this,SelfieActivity::class.java).putExtra("muted",audio.muted))
             Stop.ELF -> startActivity(Intent(this,MakerActivity::class.java).putExtra("muted",audio.muted))
             Stop.FAMILY -> guide()
@@ -153,7 +154,7 @@ class VillageActivity : ComponentActivity() {
     private fun menu() {
         choices("Weihnachtsdorf",listOf("Dorfanfang","Weihnachtskino","Wichtelbahnhof · Wichtelkiste",
             "Forschungslabor","Leitfaden für Familien","Techniktests","Quellen und Lizenzen",
-            "Bimmelbahnfahrt","Weihnachtsmann-Selfie","Ollie im Meer")) { i->
+            "Bimmelbahnfahrt","Weihnachtsmann-Selfie","Ollie im Meer","Code-Labor")) { i->
             when(i) {
                 0->village.choose(Stop.PLAY)
                 1->village.choose(films[model.column])
@@ -167,21 +168,22 @@ class VillageActivity : ComponentActivity() {
                 7->railroad()
                 8->village.choose(Stop.SELFIE)
                 9->village.choose(Stop.BOOK)
+                10->village.choose(Stop.CODE)
             }
         }
     }
     private fun guide() {
         AlertDialog.Builder(this).setTitle("Leitfaden für Familien")
-            .setMessage("Mit „Bimmelbahnfahrt“ startet ihr die Fahrt. OK wirft zum nächsten Wichtel ohne Geschenk. Mit den Pfeilen wechselt ihr das Ziel, mit Zurück pausiert ihr.\n\nMit ↑ und ↓ geht es vom Dorf über das Kino und den Bahnhof zum Forschungslabor. Mit ← und → wählt ihr eine Karte. OK öffnet sie. Zurück führt zum vorigen Abschnitt.\n\nMit OK auf dem Countdown seht ihr die Abflugzeit in eurer Zeitzone. Im Kino könnt ihr die Filmplakate ansehen. Die Wiedergabe ist deaktiviert. Die Bimmelbahnfahrt ist auch über das Menü erreichbar. Am Bahnhof öffnet die mittlere Karte die Wichtelkiste. Die Pfeile ändern das Aussehen. Mit OK wechselt ihr zwischen Kategorien, Farben und Varianten. ↑ oder Menü führt zur Kamera. Ein Foto wird erst nach Bestätigung auf dem TV gespeichert.\n\nDie linke Bahnhofskarte öffnet das Weihnachtsmann-Selfie. OK nimmt ein Werkzeug auf und schaltet es danach ein und aus. Die Pfeile bewegen es. Deko setzt ihr mit OK. Zurück legt das Werkzeug ab. Über Menü kommt ihr zum Foto.\n\nAuf der rechten Bahnhofskarte findet ihr „Ollie im Meer“. Mit ← und → blättert ihr. ↓ öffnet die Seitenwahl, ↑ schaltet den Ton um. Im Wasser schaltet OK zwischen Blättern und Wellen um. Menü zeigt die Hilfe.\n\nIm Forschungslabor startet ihr rechts die Bimmelbahnfahrt. Code-Labor und Lolli-Flipper zeigen eine Vorschau. OK oder Zurück schließt sie. Mit ↓ und OK geht es vom Labor zum Dorfanfang.\n\nDer Lautsprecher schaltet den Dorfton ein und aus.")
+            .setMessage("Mit „Bimmelbahnfahrt“ startet ihr die Fahrt. OK wirft zum nächsten Wichtel ohne Geschenk. Mit den Pfeilen wechselt ihr das Ziel, mit Zurück pausiert ihr.\n\nMit ↑ und ↓ geht es vom Dorf über das Kino und den Bahnhof zum Forschungslabor. Mit ← und → wählt ihr eine Karte. OK öffnet sie. Zurück führt zum vorigen Abschnitt.\n\nMit OK auf dem Countdown seht ihr die Abflugzeit in eurer Zeitzone. Im Kino könnt ihr die Filmplakate ansehen. Die Wiedergabe ist deaktiviert. Die Bimmelbahnfahrt ist auch über das Menü erreichbar. Am Bahnhof öffnet die mittlere Karte die Wichtelkiste. Die Pfeile ändern das Aussehen. Mit OK wechselt ihr zwischen Kategorien, Farben und Varianten. ↑ oder Menü führt zur Kamera. Ein Foto wird erst nach Bestätigung auf dem TV gespeichert.\n\nDie linke Bahnhofskarte öffnet das Weihnachtsmann-Selfie. OK nimmt ein Werkzeug auf und schaltet es danach ein und aus. Die Pfeile bewegen es. Deko setzt ihr mit OK. Zurück legt das Werkzeug ab. Über Menü kommt ihr zum Foto.\n\nAuf der rechten Bahnhofskarte findet ihr „Ollie im Meer“. Mit ← und → blättert ihr. ↓ öffnet die Seitenwahl, ↑ schaltet den Ton um. Im Wasser schaltet OK zwischen Blättern und Wellen um. Menü zeigt die Hilfe.\n\nIm Forschungslabor startet ihr rechts die Bimmelbahnfahrt. Links startet ihr das Code-Labor. Wählt mit den Pfeilen und OK die Puzzleteile oder Befehle. Mit → gelangt ihr zum Programm und weiter zu Start. Zurück öffnet das Spielmenü. Die mittlere Karte zeigt eine Vorschau von Lolli-Flipper. Mit ↓ und OK geht es vom Labor zum Dorfanfang.\n\nDer Lautsprecher schaltet den Dorfton ein und aus.")
             .setPositiveButton("Verstanden",null).show()
     }
     private fun credits() {
         val sources=listOf("NOTICE.txt","Google-Santa-Tracker-Web.txt","Google-Santa-Tracker.txt",
             "lobster-OFL.txt","googlesans-OFL.txt","googlesans-TRADEMARKS.md",
-            "libraries.txt","boost-LICENSE.txt","village-sources.json","railroad-sources.json","elfmaker-sources.json","selfie-sources.json","storybook-sources.json")
+            "libraries.txt","boost-LICENSE.txt","village-sources.json","railroad-sources.json","elfmaker-sources.json","selfie-sources.json","storybook-sources.json","codelab-sources.json")
         choices("Quellen und Lizenzen",listOf("Herkunft und Änderungen","Google Santa Tracker Web",
             "Google Santa Tracker Android","Lobster","Google Sans","Google Sans · Marken",
-            "Bibliotheken","Boost-Lizenz","Dorfdateien","Bimmelbahnfahrt","Wichtelkiste","Weihnachtsmann-Selfie","Ollie im Meer")){i->
+            "Bibliotheken","Boost-Lizenz","Dorfdateien","Bimmelbahnfahrt","Wichtelkiste","Weihnachtsmann-Selfie","Ollie im Meer","Code-Labor")){i->
             val content=assets.open("legal/"+sources[i]).bufferedReader().use {it.readText()}
             AlertDialog.Builder(this).setTitle(sources[i]).setMessage(content).setPositiveButton("Zurück",null).show()
         }

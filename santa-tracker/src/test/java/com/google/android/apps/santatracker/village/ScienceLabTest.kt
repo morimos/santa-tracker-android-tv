@@ -28,7 +28,7 @@ class ScienceLabTest {
             assertEquals(station,model.move(Way.UP))
             assertEquals(station,model.back())
             model.select(model.move(Way.DOWN))
-            assertEquals(if (lab == Stop.RAILROAD) Stop.SNOWBALL else Stop.PRESENT,model.focus)
+            assertEquals(workshopCards[stationCards.indexOf(station)],model.focus)
             assertEquals(lab,model.move(Way.UP))
             assertEquals(lab,model.back())
             model.select(Stop.PLAY)
@@ -36,13 +36,16 @@ class ScienceLabTest {
         }
     }
 
-    @Test fun selectedCardsFitBelowTheFixedControlsIncludingFocusRings() {
-        val centers = mapOf(Stop.CODE to 216,Stop.GUMBALL to 1080,Stop.RAILROAD to 446)
-        for ((stop,y) in centers) {
-            val model = VillageModel().apply { select(stop) }
-            val center = SCIENCE + y - model.camera()
-            assertTrue(stop.label,center-202 >= 85 && center+202 <= VH)
-        }
+    @Test fun changedColumnAppliesToBothAdjacentSections() {
+        val m = VillageModel().apply { select(Stop.GUMBALL) }
+        m.select(m.move(Way.RIGHT))
+        assertEquals(Stop.BOOK, m.move(Way.UP))
+        assertEquals(Stop.SNOWBALL, m.move(Way.DOWN))
+        assertEquals(Stop.BOOK, m.back())
+        m.select(m.move(Way.LEFT))
+        m.select(m.move(Way.LEFT))
+        assertEquals(Stop.SELFIE, m.move(Way.UP))
+        assertEquals(Stop.PRESENT, m.move(Way.DOWN))
     }
 
     @Test fun labScrollAndAmbienceFollowTheViewportInBothDirections() {

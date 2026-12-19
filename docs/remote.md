@@ -6,14 +6,21 @@ The village title is *Auf den Spuren des Weihnachtsmanns*. The labels in italics
 
 ## Village
 
-Start on *Spielen*. The focus outline tells you what OK will open. On a fresh launch, the middle column is selected. The village remembers your last column as you move between the cinema and the station.
+Start on *Spielen*. The focus outline tells you what OK will open. On a fresh launch, the middle column is selected. Each section shows three cards at once. Left and Right change the selected card without scrolling. Up and Down keep the current column. Choosing a section from the menu also keeps the column.
+
+| Section | Left | Middle | Right |
+| --- | --- | --- | --- |
+| Weihnachtskino | Knipst die Lichter aus! | Christklotz | Pinguin-Passwortschutz |
+| Wichtelbahnhof | Weihnachtsmann-Selfie | Wichtelkiste | Ollie im Meer |
+| Forschungslabor | Code-Labor | Lolli-Flipper | Bimmelbahnfahrt |
+| Spielzeugwerkstatt | Geschenkeautomat | Wichtel-Express | Schneeballsturm |
 
 | Button | Action |
 | --- | --- |
 | OK on *Spielen* | Start Bimmelbahnfahrt. |
 | Down | Move from the entrance through the cinema, station and science lab to the toy workshop. The return button is below the workshop. |
-| Up | Move to the previous section, or from *Wichtel-Express* to *Geschenkeautomat*. From *Spielen*, go up to *Menü*. Right selects sound and then the countdown. |
-| Left or Right | Move between cards. At the entrance, Left reaches *Leitfaden für Familien* and Right reaches the featured card. |
+| Up | Move to the previous section in the selected column. From *Spielen*, go up to *Menü*. Right selects sound and then the countdown. |
+| Left or Right | Move between adjacent cards. The focus stops at the outer edges. At the entrance, Left reaches *Leitfaden für Familien* and Right reaches the featured card. |
 | OK on the speaker | Toggle village sound. Sound starts muted and the app remembers the choice locally. |
 | OK on the countdown | Show the scheduled departure in the TV's time zone. |
 | OK on a poster | Open the local playback notice. Back returns to the selected poster. |
@@ -25,7 +32,7 @@ The left station card opens the salon, the middle card opens the elf editor and 
 
 ## Forschungslabor (Science Lab)
 
-Press Down three times from *Spielen* or choose *Forschungslabor* from the village menu. Both paths remember the column. Left and Right select cards, even when their illustrations sit at different heights.
+Press Down three times from *Spielen* or choose *Forschungslabor* from the village menu. The middle card is *Lolli-Flipper*. Left selects *Code-Labor* and Right selects *Bimmelbahnfahrt* from the middle.
 
 | From the station, press Down on | Lab card | OK |
 | --- | --- | --- |
@@ -37,16 +44,14 @@ Up or Back on a lab card returns to its station card. Down enters the toy worksh
 
 ## Spielzeugwerkstatt (Toy Workshop)
 
-Press Down four times from *Spielen* after a fresh start. *Code-Labor* and *Lolli-Flipper* lead to *Geschenkeautomat*. *Bimmelbahnfahrt* leads to *Schneeballsturm*. The menu opens the last workshop selection.
+Press Down four times from *Spielen* after a fresh start to select *Wichtel-Express*. Left selects *Geschenkeautomat* and Right selects *Schneeballsturm* from the middle card.
 
 | Button | Action |
 | --- | --- |
-| Down on *Geschenkeautomat* | Move to *Wichtel-Express* below it. Up returns to the upper card. |
-| Right on either left card | Select *Schneeballsturm*. Left returns to the same left card. |
 | OK | Open an illustrated preview. The three games are not yet playable. |
 | OK or Back in a preview | Close the preview and keep focus on its card. |
-| Back on a card | Return to the original lab column. Up on the upper left or right card also returns to the lab. |
-| Down on *Wichtel-Express* or *Schneeballsturm* | Select *Zum Dorfanfang*. OK returns to *Spielen*. Up or Back restores the previous workshop card. |
+| Up or Back on a card | Select the lab card in the same column, including after a horizontal move. |
+| Down on any card | Select *Zum Dorfanfang*. OK returns to *Spielen*. Up or Back restores the previous workshop card. Left and Right leave the button selected. |
 
 ## Lolli-Flipper (Gumball)
 

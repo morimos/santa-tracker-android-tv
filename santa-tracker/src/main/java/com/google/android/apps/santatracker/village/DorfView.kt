@@ -59,8 +59,7 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
     private var labDir = 1
     private val skyColor = 0xff27bdea.toInt()
     private val clip = Path()
-    // Poster badge coordinates are relative to the 280 × 210 card centre.
-    private val posterBadge = RectF(-80f, -85f, 4f, -55f)
+    private val posterBadge = RectF()
     private val cardShadow = LinearGradient(0f,0f,0f,210f,intArrayOf(0,0x22000000,0x99000000.toInt()),floatArrayOf(.18f,.52f,1f),Shader.TileMode.CLAMP)
     private val textLabels = art.words
     private val lines=textLabels.getString("village_explore").replace(" ganzen "," ganzen\n")
@@ -79,18 +78,12 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
         place(Stop.PLAY,800,342,148,148)
         place(Stop.FAMILY,193,835,265,54)
         place(Stop.PICK,1364,810,339,108)
-        films.forEachIndexed { i,k->place(k,468+i*332,MOVIES+434,280,210) }
-        place(Stop.SELFIE,296,TRANSIT+720,480,360)
-        place(Stop.ELF,800,TRANSIT+518,480,360)
-        place(Stop.BOOK,1304,TRANSIT+317,480,360)
-        place(Stop.CODE,272,SCIENCE+216,480,360)
-        place(Stop.GUMBALL,608,SCIENCE+1080,480,360)
-        place(Stop.RAILROAD,1296,SCIENCE+446,480,360)
-        // Original modvil percentages in a 1600 × 1440 module, rounded to the nearest pixel.
-        place(Stop.PRESENT,448,WORKSHOP+245,480,360)
-        place(Stop.EXPRESS,288,WORKSHOP+684,480,360)
-        place(Stop.SNOWBALL,1296,WORKSHOP+389,480,360)
-        place(Stop.TOP,800,RETURN_Y,290,64)
+        villageSections.forEach { section ->
+            section.cards.forEachIndexed { column, card ->
+                place(card, section.centerX(column), section.centerY(column), CARD_WIDTH, CARD_HEIGHT)
+            }
+        }
+        place(Stop.TOP,800,RETURN_Y,352,80)
         controls.getValue(Stop.PICK).contentDescription="Empfohlen · "+featured
         syncLabels()
         val loader = java.util.concurrent.Executors.newSingleThreadExecutor()
@@ -190,7 +183,7 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
             focusTime=time
         }
         model.select(k)
-        if (model.page >= 3) requestWorkshop()
+        if (model.page >= Stop.CODE.row) requestWorkshop()
         animator?.cancel()
         // Focus the new control before hiding the current row. This avoids Android
         // selecting an arbitrary visible button when the old view disappears.
@@ -462,8 +455,8 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
             c.save()
             c.translate(0f,MOVIES.toFloat())
             art.image(c,"movies_0.png",0f,0f,1600f,889f)
-            films.forEach {card(c,it,MOVIES)}
             animation(c,"movies_2",0f,0f,1600f,889f)
+            films.forEach {card(c,it,MOVIES)}
             c.restore()
         }
         if(camera+VH>2011 && camera<SCIENCE-DIVIDER_HEIGHT) {
@@ -471,9 +464,9 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
             c.save()
             c.translate(0f,TRANSIT.toFloat())
             art.image(c,"transithub_0.png",0f,0f,1600f,1440f)
-            stationCards.forEach {card(c,it,TRANSIT)}
             animation(c,"transithub_2",0f,0f,1600f,1440f)
             animation(c,"transithub_3",0f,0f,1600f,1440f,scrollProgress(camera,TRANSIT.toFloat(),1440f))
+            stationCards.forEach {card(c,it,TRANSIT)}
             c.restore()
         }
         if(camera+VH>SCIENCE-DIVIDER_HEIGHT && camera<SCIENCE) {
@@ -513,12 +506,14 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
         if (workshopReady) art.image(c,"toy_divider.webp",0f,(WORKSHOP+MODULE_HEIGHT).toFloat(),1600f,72f)
         c.save()
         c.translate(0f,RETURN_Y.toFloat())
-        shape(c,RectF(0f,-72f,1600f,72f),0f,0xff15528b)
-        val top = RectF(-145f,-32f,145f,32f)
-        c.translate(800f,0f)
-        shape(c,top,32f,0xff00798e)
-        label(c,Stop.TOP.label,0f,8f,23f,bold)
-        ring(c,Stop.TOP,top,32f)
+        val half = FOOTER_HEIGHT / 2f
+        shape(c,RectF(0f,-half,VW.toFloat(),half),0f,0xff15528b)
+        val button = bounds.getValue(Stop.TOP)
+        val top = RectF(button).apply { offset(-button.exactCenterX(), -button.exactCenterY()) }
+        c.translate(button.exactCenterX(),0f)
+        shape(c,top,40f,0xff00798e)
+        label(c,Stop.TOP.label,0f,10f,28f,bold)
+        ring(c,Stop.TOP,top,40f)
         c.restore()
     }
 
@@ -535,11 +530,7 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
         c.translate(b.exactCenterX(),b.exactCenterY()-start)
         val w=b.width()/2f
         val h=b.height()/2f
-        if (model.focus == k) {
-            // Expand away from the sound button above the upper-left workshop card.
-            if (k == Stop.PRESENT) c.scale(1.055f, 1.055f, -w, -h)
-            else c.scale(1.055f,1.055f)
-        }
+        if (model.focus == k) c.scale(CARD_FOCUS_SCALE, CARD_FOCUS_SCALE)
         val r=RectF(-w,-h,w,h)
         shape(c,RectF(-w-1,-h+6,w+1,h+7),21f,0x55001a2a)
         clip.rewind()
@@ -578,15 +569,14 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
                     paint.color = 0xe5163d53.toInt()
                     c.drawCircle(-w + 35f, -h + 35f, 22f, paint)
                     iconPlay(c, -w + 35f, -h + 35f, 10f)
-                    shape(c, posterBadge, 13f, 0xe5163d53)
-                    label(c, "Nur Bild", -38f, -64f, 15f, bold, 70f)
+                    posterBadge.set(-w+64f, -h+16f, -w+168f, -h+54f)
+                    shape(c, posterBadge, 19f, 0xe5163d53)
+                    label(c, "Nur Bild", posterBadge.centerX(), -h+42f, 19f, bold, 90f)
                 }
             }
         }
         c.restore()
-        if(k==Stop.PENGUIN) {
-            label(c,"Pinguin-",0f,h-39f,29f);label(c,"Passwortschutz",0f,h-12f,28f)
-        } else label(c,k.label,0f,h-33f,32f,lobster,2*w-17)
+        label(c,k.label,0f,h-33f,32f,lobster,2*w-24)
         ring(c,k,r,20f)
         c.restore()
     }

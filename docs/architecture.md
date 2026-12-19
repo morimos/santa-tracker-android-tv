@@ -40,7 +40,9 @@ flowchart TD
 
 **Example.** From the initial Play button press Down to select the middle poster. Move Right and then Down to reach the right station card. Back from that row selects the right poster. Another Back returns to Play. This path is covered in [VillageModelTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/VillageModelTest.kt).
 
-Keep the posters, station cards and lab cards in matching column order. The graph uses the order of `Way` values to index its directional choices. Adding a fourth column requires updating the model, geometry, animation indices and tests together.
+The ordered `villageSections` list supplies the section menu, navigation and card geometry. Each `VillageSection` declares three cards, one camera position and a small optional height offset for the middle card. The same 416 × 312 logical bounds place the artwork and Android buttons. At each edge the focus stops. Up, Down, Back and menu jumps use the currently selected column. Only the entrance, header and single return button have special directional rules.
+
+When adding a section, register its cards in left-to-right order, place the row between its neighbors and keep the footer below the final section. Run the grid tests for all paths, focus ring margins and column changes. Check the original artwork at each fixed camera position, including the foreground during transitions.
 
 ## Drawing and lifetime
 
@@ -57,7 +59,7 @@ Keep the posters, station cards and lab cards in matching column order. The grap
 
 ### Forschungslabor
 
-The lab follows the station in the same scrolling view. Its 1600 × 1440 surface starts after the station divider. The camera follows the selected card, leaving room for the fixed sound and menu controls. The workshop follows the lab divider. [ScienceLabTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/ScienceLabTest.kt) covers column changes, camera bounds and sound timing.
+The lab follows the station in the same scrolling view. Its 1600 × 1440 surface starts after the station divider. All three cards share a fixed camera position that leaves the characters and top controls visible. The workshop follows the lab divider. [ScienceLabTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/ScienceLabTest.kt) covers column changes and sound timing.
 
 `DorfView` draws the rasterized background, looping Lottie layer, scroll-controlled Lottie layer and three animated cards in the order specified by the Web module. The scroll calculation includes the 72-unit divider. At rest the lab, station and workshop reuse one full-size texture. While moving, the scroll layers draw directly. Card animations ease toward a pose on focus and reverse on blur.
 
@@ -69,7 +71,7 @@ The left card starts Code Lab. The middle card opens Gumball. The right card use
 
 The workshop follows the original desktop module. Two static backgrounds sit behind the scroll animation. Cards appear between that animation and the cropped foreground. Entering the lab or jumping directly to the workshop starts the bitmap decoder and requests the four Lottie compositions. The foreground starts at logical y = 840. The top 1,008 physical rows contain no artwork at 1080p and are omitted during import.
 
-The left cards are stacked. `workshopLeft` remembers which one led to the right card. `workshopFocus` records the return target for the footer and menu. Neither changes the lab column. The activity restores both selections and any open [preview](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/WorkshopPreview.kt) after recreation. The three activities currently have local illustrated previews only.
+The workshop uses the same three columns as the lab. Its footer occupies a separate row. Up and Back return to the workshop in the selected column. The activity restores the selected card and any open [preview](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/WorkshopPreview.kt) after recreation. The three activities currently have local illustrated previews only.
 
 The scroll position determines the frame of the 178-frame scene. The snowman and jump cues fire on crossings of frames 38 and 74 in either direction, with a one-second cooldown per cue. The workshop uses its own looping ambience, so it can fade in as the lab fades out. [WorkshopTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/WorkshopTest.kt) exercises the camera, directional paths, cue crossings and bundled previews.
 

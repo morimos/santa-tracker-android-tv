@@ -8,70 +8,65 @@ import java.io.File
 class WorkshopTest {
     private fun VillageModel.press(direction: Way) = select(move(direction))
 
-    @Test fun fourDownPressesReachTheUpperLeftCard() {
+    @Test fun fourDownPressesReachExpressFromTheVillageEntrance() {
         val m = VillageModel()
-        repeat(4) { m.press(Way.DOWN) }
-        assertEquals(Stop.PRESENT, m.focus)
-        assertEquals(Stop.PRESENT, m.move(Way.LEFT))
-        assertEquals(Stop.GUMBALL, m.move(Way.UP))
-        m.press(Way.DOWN)
-        assertEquals(Stop.EXPRESS, m.focus)
-        assertEquals(Stop.PRESENT, m.move(Way.UP))
-        assertEquals(Stop.GUMBALL, m.back())
-        assertEquals(Stop.TOP, m.move(Way.DOWN))
-    }
-
-    @Test fun rightAndLeftReturnToEitherLeftCardEvenAfterRecreation() {
-        for (left in listOf(Stop.PRESENT, Stop.EXPRESS)) {
-            val m = VillageModel()
-            m.select(left)
-            m.press(Way.RIGHT)
-            assertEquals(Stop.SNOWBALL, m.focus)
-            val restored = VillageModel(m.focus, m.page, m.column, m.workshopFocus, m.workshopLeft)
-            assertEquals(left, restored.move(Way.LEFT))
-            assertEquals(Stop.SNOWBALL, restored.move(Way.RIGHT))
-            assertEquals(Stop.GUMBALL, restored.move(Way.UP))
-            assertEquals(Stop.TOP, restored.move(Way.DOWN))
-        }
-    }
-
-    @Test fun backReturnsToTheOriginalLabCardAfterExploringTheWholeRoom() {
-        for (lab in scienceCards) {
-            val m = VillageModel()
-            m.select(lab)
+        for (expected in listOf(Stop.LOG, Stop.ELF, Stop.GUMBALL, Stop.EXPRESS)) {
             m.press(Way.DOWN)
-            for (stop in workshopCards) {
-                m.select(stop)
-                assertEquals(lab, m.back())
-                assertEquals(lab, scienceCards[m.column])
+            assertEquals(expected, m.focus)
+        }
+        assertEquals(Stop.PRESENT, m.move(Way.LEFT))
+        assertEquals(Stop.SNOWBALL, m.move(Way.RIGHT))
+        assertEquals(Stop.GUMBALL, m.move(Way.UP))
+    }
+
+    @Test fun leftAlwaysReturnsFromSnowballToExpressEvenAfterRecreation() {
+        val m = VillageModel().apply { select(Stop.PRESENT) }
+        m.press(Way.RIGHT)
+        assertEquals(Stop.EXPRESS, m.focus)
+        m.press(Way.RIGHT)
+        assertEquals(Stop.SNOWBALL, m.focus)
+        val restored = VillageModel(m.focus, m.page, m.column)
+        restored.press(Way.LEFT)
+        assertEquals(Stop.EXPRESS, restored.focus)
+        restored.press(Way.LEFT)
+        assertEquals(Stop.PRESENT, restored.focus)
+    }
+
+    @Test fun backAndUpUseTheSelectedColumnEvenAfterEnteringFromAnotherCard() {
+        for (lab in scienceCards) {
+            val m = VillageModel().apply { select(lab) }
+            m.press(Way.DOWN)
+            workshopCards.forEachIndexed { column, card ->
+                m.select(card)
+                assertEquals(scienceCards[column], m.move(Way.UP))
+                assertEquals(scienceCards[column], m.back())
                 m.select(Stop.MENU)
-                assertEquals(stop, m.move(Way.DOWN))
-                assertEquals(stop, m.back())
+                assertEquals(card, m.move(Way.DOWN))
+                assertEquals(card, m.back())
             }
         }
     }
 
-    @Test fun returnButtonRemembersItsSourceAndCanMoveToEitherSide() {
-        for (card in listOf(Stop.EXPRESS, Stop.SNOWBALL)) {
-            val m = VillageModel()
-            m.select(card)
+    @Test fun returnButtonRemembersEveryColumnAndIgnoresHorizontalKeys() {
+        for (card in workshopCards) {
+            val m = VillageModel().apply { select(card) }
             m.press(Way.DOWN)
             assertEquals(Stop.TOP, m.focus)
             assertEquals(card, m.move(Way.UP))
             assertEquals(card, m.back())
-            assertEquals(Stop.EXPRESS, m.move(Way.LEFT))
-            assertEquals(Stop.SNOWBALL, m.move(Way.RIGHT))
-            assertEquals(Stop.TOP, m.move(Way.DOWN))
-            assertEquals(WORKSHOP_END + 144f, m.camera() + VH, .001f)
+            for (dir in listOf(Way.LEFT, Way.RIGHT, Way.DOWN)) assertEquals(Stop.TOP, m.move(dir))
+            assertEquals((WORKSHOP_END + FOOTER_HEIGHT).toFloat(), m.camera() + VH, .001f)
+            val row = villageSections.last()
+            for (col in workshopCards.indices) {
+                assertTrue(row.centerY(col) + CARD_HEIGHT / 2 + 7 < m.camera())
+            }
         }
     }
 
-    @Test fun focusedCardsFitAndOnlyOneScrollTextureIsNeededAtRest() {
-        for ((stop, y) in mapOf(Stop.PRESENT to 245, Stop.EXPRESS to 684, Stop.SNOWBALL to 389)) {
-            val m = VillageModel().apply { select(stop) }
-            val center = WORKSHOP + y - m.camera()
-            assertTrue(stop.label, center >= 201 && center + 213 <= VH)
-            assertTrue(stop.label, m.camera() >= SCIENCE_END)
+    @Test fun workshopStartsBelowTheLabAndKeepsTheOriginalScrollCurve() {
+        for (card in workshopCards) {
+            val m = VillageModel().apply { select(card) }
+            assertTrue(m.camera() >= SCIENCE_END)
         }
         assertEquals(0f, workshopProgress(WORKSHOP - VH.toFloat()), .0001f)
         assertEquals(1f, workshopProgress(WORKSHOP_END.toFloat()), .0001f)

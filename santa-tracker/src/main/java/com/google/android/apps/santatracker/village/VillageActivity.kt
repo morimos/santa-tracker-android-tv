@@ -56,8 +56,6 @@ class VillageActivity : ComponentActivity() {
         savedInstanceState?.let {
             model.column=it.getInt("column",1)
             model.page=it.getInt("page")
-            model.workshopFocus = Stop.valueOf(it.getString("workshopFocus") ?: "PRESENT")
-            model.workshopLeft = Stop.valueOf(it.getString("workshopLeft") ?: "PRESENT")
             model.select(Stop.valueOf(it.getString("focus") ?: "PLAY"))
         }
         audio=DorfAudio(this)
@@ -84,8 +82,6 @@ class VillageActivity : ComponentActivity() {
         outState.putString("focus",model.focus.name)
         outState.putInt("page",model.page)
         outState.putInt("column",model.column)
-        outState.putString("workshopFocus", model.workshopFocus.name)
-        outState.putString("workshopLeft", model.workshopLeft.name)
         outState.putBoolean("workshopPreview", preview?.isShowing == true)
         super.onSaveInstanceState(outState)
     }
@@ -172,31 +168,29 @@ class VillageActivity : ComponentActivity() {
             .setNegativeButton("Zurück",null).show()
     }
     private fun menu() {
-        choices("Weihnachtsdorf",listOf("Dorfanfang","Weihnachtskino","Wichtelbahnhof · Wichtelkiste",
-            "Forschungslabor","Spielzeugwerkstatt","Leitfaden für Familien","Techniktests","Quellen und Lizenzen",
-            "Bimmelbahnfahrt","Weihnachtsmann-Selfie","Ollie im Meer","Code-Labor","Lolli-Flipper")) { i->
-            when(i) {
-                0->village.choose(Stop.PLAY)
-                1->village.choose(films[model.column])
-                2->village.choose(Stop.ELF)
-                3->village.choose(scienceCards[model.column])
-                4->village.choose(model.workshopFocus)
-                5->guide()
-                6->choices("Techniktests",listOf("Gewächshaus · Animationen","3D und Fernbedienung")) {
+        val sections = listOf("Dorfanfang") + villageSections.map { it.title }
+        val actions = listOf("Leitfaden für Familien", "Techniktests", "Quellen und Lizenzen",
+            "Bimmelbahnfahrt", "Weihnachtsmann-Selfie", "Ollie im Meer", "Code-Labor", "Lolli-Flipper")
+        choices("Weihnachtsdorf", sections + actions) { index ->
+            if (index < sections.size) {
+                village.choose(model.inPage(index))
+            } else when (index - sections.size) {
+                0 -> guide()
+                1 -> choices("Techniktests",listOf("Gewächshaus · Animationen","3D und Fernbedienung")) {
                     if(it==0)village.enterLab() else startActivity(Intent(this,GraphicsActivity::class.java))
                 }
-                7->credits()
-                8->railroad()
-                9->village.choose(Stop.SELFIE)
-                10->village.choose(Stop.BOOK)
-                11->village.choose(Stop.CODE)
-                12->village.choose(Stop.GUMBALL)
+                2 -> credits()
+                3 -> railroad()
+                4 -> village.choose(Stop.SELFIE)
+                5 -> village.choose(Stop.BOOK)
+                6 -> village.choose(Stop.CODE)
+                7 -> village.choose(Stop.GUMBALL)
             }
         }
     }
     private fun guide() {
         AlertDialog.Builder(this).setTitle("Leitfaden für Familien")
-            .setMessage("Mit „Bimmelbahnfahrt“ startet ihr die Fahrt. OK wirft zum nächsten Wichtel ohne Geschenk. Mit den Pfeilen wechselt ihr das Ziel, mit Zurück pausiert ihr.\n\nMit ↑ und ↓ geht es vom Dorf über Kino, Bahnhof und Forschungslabor zur Spielzeugwerkstatt. Mit ← und → wählt ihr eine Karte. OK öffnet sie. Zurück führt zum vorigen Abschnitt.\n\nMit OK auf dem Countdown seht ihr die Abflugzeit in eurer Zeitzone. Im Kino könnt ihr die Filmplakate ansehen. Die Wiedergabe ist deaktiviert. Die Bimmelbahnfahrt ist auch über das Menü erreichbar. Am Bahnhof öffnet die mittlere Karte die Wichtelkiste. Die Pfeile ändern das Aussehen. Mit OK wechselt ihr zwischen Kategorien, Farben und Varianten. ↑ oder Menü führt zur Kamera. Ein Foto wird erst nach Bestätigung auf dem TV gespeichert.\n\nDie linke Bahnhofskarte öffnet das Weihnachtsmann-Selfie. OK nimmt ein Werkzeug auf und schaltet es danach ein und aus. Die Pfeile bewegen es. Deko setzt ihr mit OK. Zurück legt das Werkzeug ab. Über Menü kommt ihr zum Foto.\n\nAuf der rechten Bahnhofskarte findet ihr „Ollie im Meer“. Mit ← und → blättert ihr. ↓ öffnet die Seitenwahl, ↑ schaltet den Ton um. Im Wasser schaltet OK zwischen Blättern und Wellen um. Menü zeigt die Hilfe.\n\nIm Forschungslabor startet ihr rechts die Bimmelbahnfahrt. Links startet ihr das Code-Labor. Wählt mit den Pfeilen und OK die Puzzleteile oder Befehle. Mit → gelangt ihr zum Programm und weiter zu Start. Zurück öffnet das Spielmenü. In der Mitte startet Lolli-Flipper. Haltet ← oder → gedrückt, um das Brett zu kippen. Lasst die Taste los, um es wieder gerade zu stellen. OK oder Zurück öffnet das Pausenmenü.\n\nIn der Spielzeugwerkstatt wechselt ihr links mit ↑ und ↓ zwischen Geschenkeautomat und Wichtel-Express. → führt zum Schneeballsturm, ← zurück zur letzten linken Karte. OK öffnet die Vorschau. OK oder Zurück schließt sie. Zurück führt von den Karten ins Labor. Unter dem Wichtel-Express oder dem Schneeballsturm kommt ihr mit ↓ und OK wieder zum Dorfanfang.\n\nDer Lautsprecher schaltet den Dorfton ein und aus.")
+            .setMessage("Mit „Bimmelbahnfahrt“ startet ihr die Fahrt. OK wirft zum nächsten Wichtel ohne Geschenk. Mit den Pfeilen wechselt ihr das Ziel, mit Zurück pausiert ihr.\n\nMit ← und → wählt ihr eine der drei Karten aus. Mit ↑ und ↓ wechselt ihr zwischen Kino, Wichtelbahnhof, Forschungslabor und Spielzeugwerkstatt und bleibt dabei in derselben Spalte. OK öffnet die Karte. Zurück führt zum vorigen Abschnitt.\n\nMit OK auf dem Countdown seht ihr die Abflugzeit in eurer Zeitzone. Im Kino könnt ihr die Filmplakate ansehen. Die Wiedergabe ist deaktiviert. Die Bimmelbahnfahrt ist auch über das Menü erreichbar. Am Bahnhof öffnet die mittlere Karte die Wichtelkiste. Die Pfeile ändern das Aussehen. Mit OK wechselt ihr zwischen Kategorien, Farben und Varianten. ↑ oder Menü führt zur Kamera. Ein Foto wird erst nach Bestätigung auf dem TV gespeichert.\n\nDie linke Bahnhofskarte öffnet das Weihnachtsmann-Selfie. OK nimmt ein Werkzeug auf und schaltet es danach ein und aus. Die Pfeile bewegen es. Deko setzt ihr mit OK. Zurück legt das Werkzeug ab. Über Menü kommt ihr zum Foto.\n\nAuf der rechten Bahnhofskarte findet ihr „Ollie im Meer“. Mit ← und → blättert ihr. ↓ öffnet die Seitenwahl, ↑ schaltet den Ton um. Im Wasser schaltet OK zwischen Blättern und Wellen um. Menü zeigt die Hilfe.\n\nIm Forschungslabor startet ihr rechts die Bimmelbahnfahrt. Links startet ihr das Code-Labor. Wählt mit den Pfeilen und OK die Puzzleteile oder Befehle. Mit → gelangt ihr zum Programm und weiter zu Start. Zurück öffnet das Spielmenü. In der Mitte startet Lolli-Flipper. Haltet ← oder → gedrückt, um das Brett zu kippen. Lasst die Taste los, um es wieder gerade zu stellen. OK oder Zurück öffnet das Pausenmenü.\n\nIn der Spielzeugwerkstatt findet ihr von links nach rechts Geschenkeautomat, Wichtel-Express und Schneeballsturm. OK öffnet eine Vorschau. OK oder Zurück schließt sie. Mit ↑ kommt ihr ins Labor, mit ↓ zu „Zum Dorfanfang“.\n\nDer Lautsprecher schaltet den Dorfton ein und aus.")
             .setPositiveButton("Verstanden",null).show()
     }
     private fun credits() {

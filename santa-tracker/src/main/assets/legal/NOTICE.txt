@@ -1,4 +1,4 @@
-Weihnachtsdorf TV · Test 0.9.0
+Weihnachtsdorf TV · Test 0.9.1
 Unabhängiges Open-Source-Projekt ohne kommerzielles Ziel.
 Kein offizielles Angebot von Google. Android is a trademark of Google LLC.
 Google, Google Sans und Android TV sind Marken von Google LLC.
@@ -25,6 +25,8 @@ beschnitten und skaliert. Das TV-Banner nutzt diese Ebenen mit neuem Text.
 Die MP3-Ausschnitte und Vorschauillustrationen stammen aus static/audio
 und static/img. Bewegungspfade wurden aus den SCSS-Stilen übertragen.
 Animationsdaten, Texte, Abläufe und Zuordnungen wurden für Android angepasst.
+Die TV-Fassung ordnet die Karten in drei festen Spalten an. Bildausschnitt,
+Kartenpositionen und Fokusführung sind auf die Fernbedienung abgestimmt.
 Weitere Dateien unter Apache 2.0 gemäß Google-Santa-Tracker-Web.txt.
 Originale und Prüfsummen stehen in village-sources.json.
 

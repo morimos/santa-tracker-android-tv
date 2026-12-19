@@ -38,13 +38,39 @@ Start on *Spielen*. The focus outline tells you what OK will open. On a fresh la
 | Up | Move to the previous section in the selected column. From *Spielen*, go up to *Menü*. Right selects sound and then the countdown. |
 | Left or Right | Move between adjacent cards. The focus stops at the outer edges. At the entrance, Left reaches *Leitfaden für Familien* and Right reaches the featured card. |
 | OK on the speaker | Toggle village sound. Sound starts muted and the app remembers the choice locally. |
-| OK on the countdown | Show the scheduled departure in the TV's time zone. |
+| OK on the countdown | Show the scheduled departure in the TV's time zone or reopen the tracker during the flight. |
 | OK on a poster | Open the local playback notice. Back returns to the selected poster. |
 | Menu | Open the village menu for language, navigation, help, *Techniktests* and *Quellen und Lizenzen*. |
 | Back | Dismiss a dialog or move up one section. Back from *Spielen* exits the village. |
 | Home | Return to Android. The village pauses audio and animation in the background. |
 
 The left station card opens the salon, the middle card opens the elf editor and the right card opens the book.
+
+## Offline Santa Tracker
+
+From 24 December at 10:00 UTC until 25 December at 11:00 UTC, the tracker follows the historical 2017 route. If a game is running at departure, finish or leave the game first. During travel, use the village menu or the red clock (*Weihnachtsmann orten*) to return to the map.
+
+| Button | Action |
+| --- | --- |
+| Left / Right | Start at the previous stop or at the North Pole, then move backward or forward through visited stops. |
+| Up / Down | Zoom in or out through five levels. |
+| OK | Return to the sleigh from a stop. When already following Santa, open options. |
+| Menu | Open the same options directly. Toggle the dashboard or sound, resume following or return to the village. |
+| Back | Close options, leave inspection or return to the village. |
+| Home | Suspend the app. When reopened, the clock and map catch up. |
+
+When inspecting a pin, the arrival time is local to the TV. The gift and distance totals continue to reflect the journey. The arrow beside a city name points to the next destination in the itinerary.
+
+## Debug journey preview
+
+In the village menu, select *Techniktests → Reise simulieren* (Technical tests → Simulate journey). This menu exists only in debug builds. No changes are made to the TV clock.
+
+- Choose **−60 s** for the last minute of the countdown, or start at takeoff.
+- Tokyo and New York begin 30 seconds before arrival. Berlin opens at arrival.
+- **−15 s** before landing tests the automatic return to the village.
+- **×1000** compresses the entire journey into 90 seconds, starting at world zoom with sound suppressed. It stops at landing.
+- **UTC** lets you select an hour, then a minute. Left and Right jump five entries. OK confirms.
+- Select *Fernsehuhr* (TV clock) to leave the preview. Stopping the debug process also clears it.
 
 ## Forschungslabor (Science Lab)
 

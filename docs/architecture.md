@@ -4,9 +4,9 @@
 
 ## Runtime boundary
 
-The Gradle settings include one application module, [`:santa-tracker`](../santa-tracker/build.gradle). The source namespace, `com.google.android.apps.santatracker`, follows the original Android project. It determines the package for generated resources and the fully qualified activity names. Android uses the application ID to identify an installation and its data. The installable ID is `io.github.morimos.santatrackertv`, with a `.debug` suffix for local debug builds. The [manifest](../santa-tracker/src/main/AndroidManifest.xml) targets Leanback devices, makes touch optional and exposes `VillageActivity` as the launcher. Android owns Home. Other activities are internal.
+The [application](../santa-tracker/build.gradle) depends on the [offline tracker library](../tracker/build.gradle). The source namespace, `com.google.android.apps.santatracker`, follows the original Android project. It determines the package for generated resources and the fully qualified activity names. Android uses the application ID to identify an installation and its data. The installable ID is `io.github.morimos.santatrackertv`, with a `.debug` suffix for local debug builds. The [manifest](../santa-tracker/src/main/AndroidManifest.xml) targets Leanback devices, makes touch optional and exposes `VillageActivity` as the launcher. Android owns Home. Other activities are internal.
 
-All game logic, rendering and input handling run in the Android process. Artwork and audio ship in the module. Optional Node scripts run on a developer machine during asset preparation. A standard build uses a JDK, the Gradle wrapper and the Android SDK.
+All game logic, rendering and input handling run in the Android process. Artwork and audio ship in both modules. Optional Node scripts run on a developer machine during asset preparation. A standard build uses a JDK, the Gradle wrapper and the Android SDK.
 
 ```mermaid
 flowchart TD
@@ -16,6 +16,11 @@ flowchart TD
     Art["DorfArt · bundled layers"] --> View
     Clock["VillageCountdown · UTC schedule"] --> View
     Entry --> Audio["DorfAudio"]
+    Entry --> Gate["JourneyEntry"]
+    Clock --> Gate
+    Gate --> Tracker["TrackerActivity · TV controls"]
+    Tracker --> Native["tracker · route, camera, markers, audio"]
+    Native --> Atlas["Natural Earth · bundled land.bin"]
     Entry --> Posters["Local poster dialog"]
     Entry --> Station["Station cards"]
     Entry --> Tools["Diagnostics"]
@@ -91,7 +96,7 @@ When adding a section, register its cards in left-to-right order, place the row 
 - The activity centers a 16∶9 village viewport. `VW` and `VH` define its 1600 × 900 logical coordinates. A single scale maps artwork and focusable controls to physical pixels. Scene cards use the camera translation, while the top controls remain fixed.
 - [DorfArt](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/DorfArt.kt) caches bitmaps and evaluates the imported motion tracks. The village prepares the entrance before the lower sections. Lottie supplies selected animations. Keep disk reads and decoding off the drawing path. Reuse buffers for expensive layers.
 - The village updates animations using elapsed uptime. It stops posting frames and silences sound on loss of foreground or window focus. [DorfAudio](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/DorfAudio.kt) remembers the local mute choice. The app starts muted and never changes the TV's system volume.
-- [VillageCountdown](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/VillageCountdown.kt) is a pure calculation from an `Instant`. Departure is 24 December, 10:00 UTC. The greeting changes at departure and after 25 hours. A new UTC year selects a new departure. The dialog formats the instant using the device's time zone. Clock callbacks start in `onStart` and are removed in `onStop`. Test this with fixed instants instead of changing the clock on a physical TV.
+- [VillageCountdown](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/VillageCountdown.kt) is a pure calculation from an `Instant`. Departure is 24 December, 10:00 UTC. The countdown becomes a tracker button at departure and a holiday greeting after 25 hours. A new UTC year selects a new departure. The dialog formats the instant using the device's time zone. Clock callbacks start in `onStart` and are removed in `onStop`. Test this with fixed instants instead of changing the clock on a physical TV.
 
 ## Scene implementation
 
@@ -304,8 +309,14 @@ Keep the calendar independent of rendering and focus. To review a change before 
 3. Review any new artwork, text and sounds against their pinned sources. Regenerate the relevant files and update the [manifests and credits](assets.md). Retest all affected remote paths and verify the merged application permissions.
 4. Update the seasonal description and current limitations in the [README](../README.md). Keep planned changes separate from the behavior available in this checkout.
 
-## Future journey
+## Native offline journey
 
-The current app has no tracker module or route client. Use the [original Google Android tracker at the shared base](https://github.com/google/santa-tracker-android/tree/ee84db8e0f58f5777bb10e4d576c73f9cbcba5c9/tracker) as the sole starting point for the native journey. It can be inspected locally with `git ls-tree -r ee84db8e -- tracker`.
+The [Android base](https://github.com/google/santa-tracker-android/tree/ee84db8e0f58f5777bb10e4d576c73f9cbcba5c9/tracker) supplies the original data model, route fixture, marker directions, gift animation and large-screen dashboard design. The library keeps time calculations and controls independent of Android views. The app supplies its own language pack, activity lifecycle and map data. This build has no Maps, Firebase, location, Cast or network dependency.
 
-The intended behavior is to open the village before departure, switch to the tracker as the trip begins and offer a deliberate way back to the village during the trip. A clock refresh must respect that choice. On landing return to the village. Review service access, map licensing, offline behavior and data handling before integrating the module.
+1. [JourneySchedule and SantaRoute](../tracker/src/main/java/com/google/android/apps/santatracker/tracker/SantaRoute.kt) use the UTC year and the first departure as the reference. The 25-hour interval includes departure and excludes landing. Only relative milliseconds are stored. The final arrival ends the trip. Direct lookup works after a seek or a suspended TV session.
+2. [JourneyEntry](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/JourneyEntry.kt) consumes an automatic launch once per season and simulation. The village saves the handled window across recreation. A game covering departure results in an offer on return. A focused dialog or technical scene defers the transition. Back keeps the current village selection. The red clock and menu remain available.
+3. [TrackerActivity](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/TrackerActivity.kt) owns focus, audio, controls and clock callbacks. Home suspends updates. On return the current time determines the frame. An open options dialog cannot keep the tracker alive past landing. Debug and release provide separate JourneyTime implementations. Only the debug source set contains the preview controls and elapsed-realtime offset.
+4. The original Android and Web algorithms use great-circle interpolation. Each leg distributes 30% of its gift increase in flight and 70% at the stop. Counts are 64-bit. At the exact departure millisecond the next flight starts, following the Android behavior. The historical route has 364 intermediate stops. Completed legs cross the date line three times.
+5. [JourneyMap](../tracker/src/main/java/com/google/android/apps/santatracker/tracker/JourneyMap.kt) converts the existing Mercator land outlines to a cylindrical map. It caches the overview and a padded detail bitmap, wraps longitudes at the date line and draws the sleigh, trail and pins separately. [JourneyControls](../tracker/src/main/java/com/google/android/apps/santatracker/tracker/JourneyControls.kt) keeps inspection separate from the moving journey. The dashboard shows the live totals even when browsing. The tracker inherits village mute at launch. Its own mute lasts for that visit.
+
+Test the map at takeoff, over the Pacific, at a city, around midnight in the TV time zone and at landing. Check all five zoom levels and verify that leaving for a game or the Android launcher does not reset route time. See [debug controls](remote.md#debug-journey-preview).

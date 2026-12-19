@@ -277,7 +277,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
     }
     fun showCountdown(clock: VillageCountdown) {
         remaining = countdown(clock.remainingMillis)
-        greeting = clock.greetingKey?.let { ui[it] }
+        greeting = if (clock.flying) ui["tracker_track"] else clock.greetingKey?.let { ui[it] }
         val button = controls.getValue(Stop.CLOCK)
         val label = greeting ?: ui("depart_at", clock.departureDate(ZoneId.systemDefault(), ui.locale))
         if (button.contentDescription != label) button.contentDescription = label
@@ -585,6 +585,10 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
                 label(c,names[i],x,75f,10f,bold,46f)
             }
         } else label(c,message,1417f,61f,27f,lobster,194f)
+        if (JourneyTime.preview) {
+            shape(c, RectF(1320f,92f,1518f,124f),12f,0xff103858)
+            label(c,ui["journey_simulate"],1419f,114f,18f,bold,178f)
+        }
         c.restore()
     }
     private fun animation(c:Canvas,key:String,x:Float,y:Float,w:Float,h:Float,progress:Float?=null) {

@@ -15,6 +15,19 @@ python3 tools/import_languages.py --check
 
 The verifier compares SHA-256 digests for generated assets, raw audio, fonts and the TV banner. The language check independently rebuilds each pack in memory using the [TV dictionaries](../translations) and the Google text recorded in the packs. See [Contributing translations](translations.md) for the offline edit cycle. It checks the source manifest's permission declarations and verifies that the three posters match the credited images. The tree icon is project-authored vector art. Its attribution is in [the XML](../santa-tracker/src/main/res/drawable/app_icon.xml) and [NOTICE](../NOTICE).
 
+## Android tracker sources
+
+The offline check includes both Android manifests and the library's 30 recorded outputs. The historical itinerary is a reduced copy of the Google Android test fixture. It excludes external links, photos, streams and service metadata. No route is downloaded. The [route manifest](../tracker/src/main/assets/legal/tracker-route.json) also pins the two Web references for time and spherical calculations. The [art manifest](../tracker/src/main/assets/legal/tracker-art.json) records the original Android files and renamed audio resources.
+
+For an extra comparison with the local Android Git history, use a clone containing commit `ee84db8e0f58f5777bb10e4d576c73f9cbcba5c9`. These commands never fetch missing Git objects.
+
+```sh
+python3 tools/import-tracker-route.py --check --verify-git --web santa-tracker-web-reference
+python3 tools/import-tracker-art.py --check --verify-git
+```
+
+To regenerate after approval, run the [route importer](../tools/import-tracker-route.py) with `--write --web santa-tracker-web-reference` and the [art importer](../tools/import-tracker-art.py) with `--write` in a disposable checkout. Check outputs, credits and both manifests together. A future remote itinerary requires separate review of rights, privacy and offline fallback behavior.
+
 ## Compare the official Web history
 
 The [approved revision](../tools/web-revision.txt) records the full Git SHA used by the [source manifests](../santa-tracker/src/main/assets/legal). Use Python 3.9+ and Git with partial clone support. These maintenance commands are separate from Gradle and the app.

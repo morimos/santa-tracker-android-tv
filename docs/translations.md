@@ -2,7 +2,7 @@
 
 [Overview](../README.md) · [Remote controls](remote.md) · [Architecture](architecture.md) · [Source and license notes](../LICENSES.md)
 
-The village and its 29 activities, including the storybook and village finale games, work offline along with the countdown. The TV's first language is used by default. From *Play*, press **Up**, **OK**, then **OK** on the first menu entry to pick a language. The first row restores automatic selection. See [Change the language](remote.md#change-the-language) for the controls.
+The village and its 29 activities, including the storybook and village finale games, work offline along with the countdown and tracker. The TV's first language is used by default. From *Play*, press **Up**, **OK**, then **OK** on the first menu entry to pick a language. The first row restores automatic selection. See [Change the language](remote.md#change-the-language) for the controls.
 
 ## Choose the right source
 
@@ -15,6 +15,8 @@ Snowball Storm keeps five original `snowball_` messages from each language catal
 Elf Express keeps all 27 original `elfexpress_` messages in each pack. The TV uses `express_nav`, `express_sort` and `express_ten` for controller instructions and the recycling limit. The shared templates combine localized button names with arrows and icons. To change the wording for a language, override those keys in its TV dictionary. Keep the two named fields in the original sleigh counter intact.
 
 The German launcher name, TV banner and the original language of the legal notices stay fixed. Artwork and sound are shared across languages.
+
+The tracker imports the Web `tracker_*` headings for flight, arrival and counters. Check the TV keys `journey_archive`, `journey_previous`, `journey_simulate`, `journey_clock` and `journey_hint`. The 2017 reference must remain visible. Original city names are stored in the separate offline route. German uses Tokio for Tokyo. Matching country names are localized by Android. The 46 interface packs do not contain 46 translated city lists.
 
 The last section uses `footer`, `scene_snowdodgeball` and `scene_presentdrop`. Translate `dodge_elf` and `dodge_avoid` in the TV dictionaries. Check `back_footer`, `dodge_select`, `dodge_throw`, `dodge_evade`, `dodge_controls` and `presentdrop_controls` on screen. The Web catalog supplies the match statistics and results. The TV displays remote instructions in place of the two mouse prompts.
 

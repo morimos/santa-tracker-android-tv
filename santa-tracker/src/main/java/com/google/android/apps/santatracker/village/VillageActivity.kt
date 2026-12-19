@@ -11,7 +11,6 @@ import android.view.Gravity
 import android.view.KeyEvent
 import android.widget.FrameLayout
 import androidx.activity.OnBackPressedCallback
-import java.time.Instant
 import java.time.ZoneId
 
 class VillageActivity : VillageScreen() {
@@ -19,10 +18,21 @@ class VillageActivity : VillageScreen() {
     private lateinit var audio:DorfAudio
     private val model=VillageModel()
     private var foreground=false
+    private var entry = JourneyEntry()
     private val clockTick = object : Runnable {
         override fun run() {
-            val now = Instant.now()
-            village.showCountdown(VillageCountdown.at(now))
+            val now = JourneyTime.now()
+            val clock = VillageCountdown.at(now)
+            village.showCountdown(clock)
+            val interactive = foreground && hasWindowFocus() && !village.lab && !isFinishing
+            when (entry.step(now, JourneyTime.session, interactive)) {
+                JourneyEntry.Action.OPEN -> openJourney(clock)
+                JourneyEntry.Action.OFFER -> AlertDialog.Builder(this@VillageActivity)
+                    .setTitle(ui["voyage"]).setMessage(ui["journey_label"])
+                    .setPositiveButton(ui["tracker_track"]) { _, _ -> showDeparture() }
+                    .setNegativeButton(ui["village"], null).show()
+                JourneyEntry.Action.NONE -> Unit
+            }
             village.postDelayed(this, 1_000L - Math.floorMod(now.toEpochMilli(), 1_000L))
         }
     }
@@ -33,12 +43,19 @@ class VillageActivity : VillageScreen() {
     }
 
     override fun onStop() {
+        entry.covered(JourneyTime.now(), JourneyTime.session)
         village.removeCallbacks(clockTick)
         super.onStop()
     }
 
+    private fun openJourney(clock: VillageCountdown) {
+        entry.mark(clock, JourneyTime.session)
+        startActivity(Intent(this, TrackerActivity::class.java).putExtra("muted", audio.muted))
+    }
+
     private fun showDeparture() {
-        val clock = VillageCountdown.at(Instant.now())
+        val clock = VillageCountdown.at(JourneyTime.now())
+        if (clock.flying) return openJourney(clock)
         val date = clock.departureDate(ZoneId.systemDefault(), ui.locale)
         val message = ui(if (clock.greetingKey == null) "departing" else "departed", date)
         AlertDialog.Builder(this).setTitle(clock.greetingKey?.let { ui[it] } ?: ui["countdown"])
@@ -48,6 +65,7 @@ class VillageActivity : VillageScreen() {
     override fun onCreate(savedInstanceState:Bundle?) {
         super.onCreate(savedInstanceState)
         savedInstanceState?.let {
+            entry = JourneyEntry(it.getString("handledJourney"))
             model.column=it.getInt("column",1)
             model.page=it.getInt("page")
             model.select(Stop.valueOf(it.getString("focus") ?: "PLAY"))
@@ -70,6 +88,7 @@ class VillageActivity : VillageScreen() {
     }
 
     override fun onSaveInstanceState(outState:Bundle) {
+        outState.putString("handledJourney", entry.handled)
         outState.putString("focus",model.focus.name)
         outState.putInt("page",model.page)
         outState.putInt("column",model.column)
@@ -178,18 +197,31 @@ class VillageActivity : VillageScreen() {
             ui["scene_railroad"], ui["scene_santaselfie"], ui["scene_ollieundersea"], ui["scene_codelab"], ui["scene_gumball"], ui["scene_presentbounce"], ui["scene_elfexpress"], ui["scene_snowball"]) +
             (kitchenCards + nurseryCards + greenhouseCards + wrappingCards + discoCards + gymCards + footerCards).map { ui[it.labelKey] }
         val language = if (ui.locale.language == "en") ui["language"] else ui["select_language"]
-        choices(ui["village"], listOf(language) + sections + actions) { selected ->
+        val tracking = if (VillageCountdown.at(JourneyTime.now()).flying) listOf(ui["tracker_track"]) else emptyList()
+        choices(ui["village"], listOf(language) + tracking + sections + actions) { selected ->
             if (selected == 0) {
                 chooseLanguage()
                 return@choices
             }
-            val index = selected - 1
+            if (selected == 1 && tracking.isNotEmpty()) {
+                showDeparture()
+                return@choices
+            }
+            val index = selected - 1 - tracking.size
             if (index < sections.size) {
                 village.choose(model.inPage(index))
             } else when (index - sections.size) {
                 0 -> guide()
-                1 -> choices(ui["technical"],listOf(ui["greenhouse_name"],ui["graphics"])) {
-                    if(it==0)village.enterLab() else startActivity(Intent(this,GraphicsActivity::class.java))
+                1 -> {
+                    val tools = mutableListOf(ui["greenhouse_name"], ui["graphics"])
+                    if (JourneyTime.hasControls) tools.add(ui["journey_simulate"])
+                    choices(ui["technical"], tools) {
+                        when (it) {
+                            0 -> village.enterLab()
+                            1 -> startActivity(Intent(this,GraphicsActivity::class.java))
+                            2 -> JourneyTime.configure(this)
+                        }
+                    }
                 }
                 2 -> credits()
                 3 -> railroad()
@@ -239,7 +271,8 @@ class VillageActivity : VillageScreen() {
             "wrapping-sources.json","elfski-sources.json","seasonofgiving-sources.json","racer-sources.json",
             "disco-sources.json","codeboogie-sources.json","jamband-sources.json","wrapbattle-sources.json",
             "gym-sources.json","mercator-sources.json","glider-sources.json","runner-sources.json",
-            "footer-sources.json","snowdodgeball-sources.json","presentdrop-sources.json")
+            "footer-sources.json","snowdodgeball-sources.json","presentdrop-sources.json",
+            "tracker-route.json","tracker-art.json")
         choices(ui["credits"],listOf(ui["notices"],"Google Santa Tracker Web",
             "Google Santa Tracker Android","Lobster","Google Sans",ui["trademarks"],
             ui["libraries"],ui["boost"],ui["files"],ui["scene_railroad"],ui["scene_elfmaker"],ui["scene_santaselfie"],ui["scene_ollieundersea"],ui["scene_codelab"],
@@ -249,7 +282,8 @@ class VillageActivity : VillageScreen() {
             ui["wrapping"],ui["scene_elfski"],ui["scene_seasonofgiving"],ui["scene_racer"],
             ui["disco"],ui["scene_codeboogie"],ui["scene_jamband"],ui["scene_wrap"],
             ui["gym"],ui["scene_mercator"],ui["scene_glider"],ui["scene_runner"],
-            ui["footer"],ui["scene_snowdodgeball"],ui["scene_presentdrop"])){i->
+            ui["footer"],ui["scene_snowdodgeball"],ui["scene_presentdrop"],
+            ui["journey_label"],ui["santatracker"])){i->
             val content=assets.open("legal/"+sources[i]).bufferedReader().use {it.readText()}
             AlertDialog.Builder(this).setTitle(sources[i]).setMessage(content).setPositiveButton(ui["back"],null).show()
         }

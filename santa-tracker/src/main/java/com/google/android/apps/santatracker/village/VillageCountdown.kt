@@ -2,9 +2,8 @@
  * Copyright 2020 Google LLC, static/scenes/modvil/elements/maputils.js. */
 package com.google.android.apps.santatracker.village
 
-import java.time.Duration
+import com.google.android.apps.santatracker.tracker.JourneySchedule
 import java.time.Instant
-import java.time.Month
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
@@ -24,17 +23,16 @@ internal data class VillageCountdown private constructor(
         return format.withZone(zone).format(departure)
     }
 
-    companion object {
-        private val JOURNEY = Duration.ofHours(25)
+    val flying get() = greetingKey == "voyage"
 
+    companion object {
         fun at(now: Instant): VillageCountdown {
             val year = now.atZone(ZoneOffset.UTC).year
-            val start = java.time.LocalDate.of(year, Month.DECEMBER, 24)
-                .atTime(10, 0).toInstant(ZoneOffset.UTC)
+            val start = JourneySchedule.start(year)
             val milliseconds = start.toEpochMilli() - now.toEpochMilli()
             val message = when {
                 now < start -> null
-                now < start.plus(JOURNEY) -> "voyage"
+                now < start.plusMillis(JourneySchedule.DURATION_MS) -> "voyage"
                 else -> "holidays"
             }
             return VillageCountdown(start, milliseconds.coerceAtLeast(0), message)

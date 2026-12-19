@@ -30,9 +30,20 @@ class ReferenceTests(unittest.TestCase):
         sources = ["static/scenes/modvil/card.svg", "static/img/card/next.json", "_messages/de.json"]
         self.manifest = self.root / "village-sources.json"
         self.manifest.write_text(json.dumps({"rev": self.base, "sourceSHA256": dict.fromkeys(sources)}))
-        overrides = patch.multiple(web, PIN=self.base, CHECKOUT=self.repo, LEGAL=self.root)
+        overrides = patch.multiple(web, PIN=self.base, CHECKOUT=self.repo, LEGAL=self.root,
+                                   TRACKER_LEGAL=self.root / "tracker")
         overrides.start()
         self.addCleanup(overrides.stop)
+
+    def test_tracker_web_references_exclude_android_inputs(self):
+        web.TRACKER_LEGAL.mkdir()
+        (web.TRACKER_LEGAL / "tracker-route.json").write_text(json.dumps({
+            "web": self.base, "sha256": {"static/src/api/spherical.js": "digest"},
+            "androidSHA256": {"tracker/src/androidTest/res/raw/santa.json": "fixture"}
+        }))
+        references, _, _ = web.inventory()
+        self.assertIn("tracker-route", references["static/src/api/spherical.js"])
+        self.assertNotIn("tracker/src/androidTest/res/raw/santa.json", references)
 
     def git(self, *args):
         return web.git(self.repo, *args)

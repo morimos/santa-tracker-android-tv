@@ -6,7 +6,7 @@ Christmas Village TV is an independent, unofficial, non-commercial community for
 
 ## Choose a language
 
-Version `0.23.0` on `develop` adds the **village finale** below the Reindeer Gym. Play a three-on-three game of Snow Dodgeball or aim gifts at passing chimneys in Present Drop. The village now has eleven sections and 29 playable activities. The app includes **46 language variants**. On first launch it follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
+Version `0.24.0` adds a [native offline Santa Tracker](docs/remote.md#offline-santa-tracker) alongside eleven village sections and 29 playable activities. The app includes **46 language variants**. On first launch it follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
 
 From **Play**, press **Up** and **OK** to open the village menu. Choose the first item, **Language**. Use **Up / Down** to move one row or **Left / Right** to skip five. **OK** saves the choice on this TV. **Back** cancels. The first row, **Use TV language**, restores automatic selection. See [Contributing translations](docs/translations.md) to improve a label or remote hint.
 
@@ -67,6 +67,14 @@ In *Build & Bolt*, one remote is enough for solo play. Move with the D-pad and p
 
 Village sound is muted on first launch. Press Up, Right and OK from *Play* to toggle it. In *Translations*, explicitly choosing Listen plays one phrase even with background music off. The [remote guide](docs/remote.md) covers every activity with German labels for reference.
 
+## Follow the Christmas journey
+
+The tracker opens on 24 December at 10:00 UTC and follows the sleigh for 25 hours. It returns to the village on 25 December at 11:00 UTC. During the trip, use **Back** to return to the village and **Track Santa** in the menu or on the red clock to reopen the map. A game in progress stays open at takeoff.
+
+The map replays the **historical 2017 Android test route** against the TV clock. Its 366 points include departure and return at the North Pole. Both the itinerary and the Natural Earth map are local. Google does not supply live positions to this build. No sign-in, Maps key, Firebase download or device location is required.
+
+Move **Left / Right** to inspect past stops. **Up / Down** changes the zoom. Press **OK** to follow the sleigh again. While following Santa, **OK** opens the map options. In a debug build, choose **Technical tests → Simulate journey** to [preview the flight](docs/remote.md#debug-journey-preview) at any time.
+
 ## Current limits and seasonal plans
 
 The village runs offline. It has no network permissions. Holiday Traditions uses [Natural Earth](LICENSES.md) outlines and Google's original pins, text and illustrations. Borders and zoom levels can differ from the Web map. Film streaming stays disabled until playback and hosting rights are clear. Some web activities and the full family guide remain unavailable.
@@ -83,9 +91,9 @@ The Disco works offline. Code Boogie and Elf Jamband omit online sharing. Wrap B
 
 Map Quiz draws the existing Natural Earth map offline. Borders can differ slightly from Google Maps. Both the pieces and their targets use the same Web level outlines. No map tiles, API keys or online services are required.
 
-The countdown uses the TV clock. On 24 December at 10:00 UTC, the English greeting changes to *Have a good trip!* for 25 hours, then to *Happy Holidays!* until the new year in UTC. There is no live map or route service yet.
+After the journey the village shows a holiday greeting until the next UTC year. Place names largely retain the original English spelling. Region names use the Android locale when a country name matches. No live photos, streams or postcards are included.
 
-Our goal is a maintainable native TV app that can adapt to future seasons. Contributors can review the dates, test the seasonal transitions and update artwork independently of remote navigation. We plan to modernize the original [Google Android tracker](https://github.com/google/santa-tracker-android/tree/ee84db8e0f58f5777bb10e4d576c73f9cbcba5c9/tracker), open it at departure, keep the village accessible during the journey and return there after landing.
+We are modernizing the [original Google Android tracker](https://github.com/google/santa-tracker-android/tree/ee84db8e0f58f5777bb10e4d576c73f9cbcba5c9/tracker) so contributors can review the dates, test the seasonal transitions and update the route and artwork independently. See the [seasonal architecture](docs/architecture.md#native-offline-journey) and [source checks](docs/assets.md#android-tracker-sources).
 
 ## Build and test
 
@@ -102,8 +110,8 @@ sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools"
 Run the tests and build from the repository root. The first build downloads dependencies. On Windows use `gradlew.bat`.
 
 ```sh
-./gradlew :santa-tracker:testDebugUnitTest :santa-tracker:assembleDebug
-./gradlew :santa-tracker:testReleaseUnitTest :santa-tracker:lintRelease
+./gradlew :tracker:testDebugUnitTest :santa-tracker:testDebugUnitTest :santa-tracker:assembleDebug
+./gradlew :tracker:testReleaseUnitTest :tracker:lintRelease :santa-tracker:testReleaseUnitTest :santa-tracker:lintRelease
 ```
 
 Use an Android TV device or emulator running Android 11 (API 30) or later. Railroad Ride requires OpenGL ES 3.0. With one authorized ADB target, install and launch your local debug build.

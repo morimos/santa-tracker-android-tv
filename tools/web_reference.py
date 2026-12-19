@@ -13,6 +13,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 LEGAL = ROOT / "santa-tracker/src/main/assets/legal"
+TRACKER_LEGAL = ROOT / "tracker/src/main/assets/legal"
 CHECKOUT = ROOT / "santa-tracker-web-reference"
 URL = "https://github.com/google/santa-tracker-web.git"
 BRANCH = "refs/remotes/origin/main"
@@ -108,10 +109,13 @@ def inventory():
     inputs = defaultdict(list)
     scenes = set()
     cards = set()
-    for file in sorted(LEGAL.glob("*-sources.json")):
+    files = sorted(LEGAL.glob("*-sources.json"))
+    # Only the route manifest in the Android library also cites Web code.
+    files.extend(TRACKER_LEGAL.glob("tracker-route.json"))
+    for file in files:
         data = json.loads(file.read_text(encoding="utf-8"))
         require(data.get("web", data.get("rev")) == PIN, f"Unexpected pin in {file.name}")
-        owner = file.name.removesuffix("-sources.json")
+        owner = file.stem.removesuffix("-sources")
         for path in data.get("sha256") or data["sourceSHA256"]:
             inputs[path].append(owner)
             if path.startswith("static/scenes/"):

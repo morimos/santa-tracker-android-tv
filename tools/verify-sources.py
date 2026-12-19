@@ -6,6 +6,8 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import subprocess
+import sys
 import xml.etree.ElementTree as ET
 
 from web_reference import PIN as WEB_REV, validate_source
@@ -30,6 +32,28 @@ def verify_file(root, name, expected):
 def merge(group, entries):
     for name, digest in entries.items():
         require(group.setdefault(name, digest) == digest, f"Conflicting hashes for {name}")
+
+
+def verify_tracker(sources):
+    main = ROOT / "tracker/src/main"
+    manifest = ET.parse(main / "AndroidManifest.xml")
+    require(not any(item.tag.startswith("uses-permission") for item in manifest.getroot()),
+            "Unexpected tracker permission")
+    expected = {}
+    for part in ("route", "art"):
+        subprocess.run([sys.executable, str(ROOT / f"tools/import-tracker-{part}.py"), "--check"],
+                       check=True, stdout=subprocess.DEVNULL)
+        data = json.loads((main / f"assets/legal/tracker-{part}.json").read_text(encoding="utf-8"))
+        if part == "route":
+            require(data["web"] == WEB_REV, "Tracker Web pin mismatch")
+            merge(sources, data["sha256"])
+        merge(expected, data["generated"])
+    for name, digest in expected.items():
+        verify_file(main, name, digest)
+    packaged = {item.relative_to(main).as_posix() for folder in ("assets/tracker", "res/raw")
+                for item in (main / folder).rglob("*") if item.is_file() and not item.name.startswith(".")}
+    require(packaged == set(expected), "Tracker assets differ from recorded outputs")
+    return len(expected)
 
 
 def verify(web):
@@ -341,7 +365,8 @@ def verify(web):
 
     for name, digest in outputs.items():
         verify_file(MAIN, name, digest)
-    print(f"Verified {len(outputs)} bundled files and the offline manifest.")
+    tracker_files = verify_tracker(sources)
+    print(f"Verified {len(outputs) + tracker_files} bundled files and both offline manifests.")
 
     require((ROOT / "LICENSE").read_bytes() == (LEGAL / "Google-Santa-Tracker.txt").read_bytes(),
             "Bundled Android license differs from the original.")

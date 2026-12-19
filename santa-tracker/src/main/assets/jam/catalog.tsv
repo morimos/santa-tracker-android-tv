@@ -1,0 +1,142 @@
+i	background-mountains	0	13916
+i	background-trees	13916	27762
+i	stage	41678	68884
+i	stage-arrow	110562	7108
+i	crowd1	117670	78522
+i	crowd2	196192	72688
+i	random	268880	942
+i	ceiling-light--green	269822	23940
+i	ceiling-light--red	293762	24132
+i	ceiling-light	317894	12818
+i	ceiling	330712	3104
+i	floor-light--green	333816	4512
+i	floor-light--red	338328	4580
+i	floor-light	342908	3008
+i	floor	345916	842
+i	floorBracket	346758	124
+i	stage-blue--on	346882	3624
+i	stage-blue	350506	1426
+i	stage-green--on	351932	3408
+i	stage-green	355340	1450
+i	stage-red--on	356790	6012
+i	stage-red	362802	2270
+p	bass	215.391	35
+i	bass-body	365072	1706
+a	bass-body	-1	366778	0	0	0
+i	bass-foot	366778	678
+a	bass-foot	-1	367456	15	15	15
+i	bass-guitar	368536	7302
+a	bass-guitar	-1	375838	0	15	15
+i	bass-head	376558	3618
+a	bass-head	-1	380176	0	15	15
+p	drums	201.188	6
+i	drums-arm--left	380896	1758
+a	drums-arm--left	-1	382654	0	0	30
+i	drums-arm--right	383374	1700
+a	drums-arm--right	-1	385074	0	0	15
+i	drums-body	385434	9602
+a	drums-body	-1	395036	0	0	0
+i	drums-head	395036	3562
+a	drums-head	-1	398598	15	15	15
+i	drums-hihat	399678	350
+a	drums-hihat	-1	400028	0	15	15
+i	drums-kick	400748	4786
+a	drums-kick	-1	405534	0	15	15
+p	bell	132.094	56
+i	bell-body	406254	2962
+a	bell-body	-1	409216	0	0	0
+i	bell-bell	409216	1030
+a	bell-bell	-1	410246	0	30	30
+i	bell-arm--left	411686	1916
+a	bell-arm--left	-1	413602	0	60	30
+i	bell-head	415762	3992
+a	bell-head	-1	419754	0	15	15
+i	bell-foot	420474	668
+a	bell-foot	-1	421142	15	15	15
+p	boombox	146.688	36
+i	boombox-arm--left	422222	1482
+a	boombox-arm--left	-1	423704	0	15	15
+i	boombox-body	424424	3326
+a	boombox-body	-1	427750	0	0	0
+i	boombox-foot	427750	696
+a	boombox-foot	-1	428446	15	15	15
+i	boombox-head	429526	3670
+a	boombox-head	-1	433196	0	15	15
+i	boombox-arm--right	433916	1592
+a	boombox-arm--right	-1	435508	0	0	0
+p	guitar	205	30
+i	guitar-arm--right	435508	970
+a	guitar-arm--right	-1	436478	0	60	60
+i	guitar-body	439358	7878
+a	guitar-body	-1	447236	0	0	0
+i	guitar-foot	447236	704
+a	guitar-foot	-1	447940	15	15	15
+i	guitar-arm--left	449020	1618
+a	guitar-arm--left	-1	450638	0	30	30
+i	guitar-hand	452078	548
+a	guitar-hand	-1	452626	0	60	60
+i	guitar-head	455506	4958
+a	guitar-head	-1	460464	0	15	15
+p	rap	148.391	23
+i	rap-arm--left	461184	1424
+a	rap-arm--left	-1	462608	0	0	30
+i	rap-body	463328	3248
+a	rap-body	-1	466576	0	0	0
+i	rap-foot	466576	676
+a	rap-foot	-1	467252	15	15	15
+i	rap-head	468332	4630
+a	rap-head	-1	472962	0	15	15
+i	rap-arm--right	473682	1874
+a	rap-arm--right	-1	475556	0	0	60
+p	sax	118.797	55
+i	sax-base	476996	706
+a	sax-base	-1	477702	0	0	0
+i	sax-body	477702	6360
+a	sax-body	-1	484062	0	120	120
+i	sax-hand	489822	1760
+a	sax-hand	1	491582	0	0	0
+i	sax-sax	491582	3392
+a	sax-sax	1	494974	0	90	90
+i	sax-sax-mouth	499294	860
+a	sax-sax-mouth	3	500154	0	60	60
+i	sax-foot	503034	646
+a	sax-foot	-1	503680	15	15	15
+p	synth	146.688	36
+i	synth-body	504760	3582
+a	synth-body	-1	508342	0	0	0
+i	synth-foot	508342	682
+a	synth-foot	-1	509024	15	15	15
+i	synth-keyboard	510104	246
+a	synth-keyboard	-1	510350	0	0	15
+i	synth-arm--left	510710	1366
+a	synth-arm--left	-1	512076	0	15	15
+i	synth-arm--right	512796	1312
+a	synth-arm--right	-1	514108	0	15	15
+i	synth-head	514828	4642
+a	synth-head	-1	519470	0	15	15
+p	tamb	198	50
+i	tamb-arm	520190	4626
+a	tamb-arm	-1	524816	0	15	15
+i	tamb-body	525536	2984
+a	tamb-body	-1	528520	0	0	0
+i	tamb-head	528520	4492
+a	tamb-head	-1	533012	0	15	15
+i	tamb-foot	533732	706
+a	tamb-foot	-1	534438	15	15	15
+p	xylo	228.891	-7
+i	xylo-body	535518	1668
+a	xylo-body	-1	537186	0	0	0
+i	xylo-board	537186	2086
+a	xylo-board	-1	539272	0	0	15
+i	xylo-arm--left	539632	1702
+a	xylo-arm--left	-1	541334	0	30	30
+i	xylo-stick--left	542774	736
+a	xylo-stick--left	2	543510	0	15	15
+i	xylo-arm--right	544230	1656
+a	xylo-arm--right	-1	545886	0	30	30
+i	xylo-stick--right	547326	750
+a	xylo-stick--right	4	548076	0	15	15
+i	xylo-head	548796	4300
+a	xylo-head	-1	553096	0	15	15
+i	xylo-foot	553816	702
+a	xylo-foot	-1	554518	15	15	15

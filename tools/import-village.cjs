@@ -81,19 +81,33 @@ async function run(browser) {
   for(const {name,w,h} of [...sprites,{name:'elfchair-wheel',w:30,h:30}]){
     await grab(name,w,h,'background:url('+village(names[name]||name)+') center/contain no-repeat');
   }
-  for(const [name,file] of [['divider','village/divider'],['movies_divider','modules/movies/divider'],['hub_divider','modules/transithub/divider']]){
+  for(const [name,file] of [['divider','village/divider'],['movies_divider','modules/movies/divider'],
+      ['hub_divider','modules/transithub/divider'],['science_divider','modules/sciencelab/divider']]){
     await grab(name,1600,72,'background:#eee url('+dataUri(file)+') center/auto 72px repeat-x');
   }
   await grab('ornament',450,250,'background:url('+dataUri('ornament')+') center/contain no-repeat');
   write('assets/dorf/family.png',read(scene+'img/family-icon.png'));
   const films=['likealight','yulelog','penguinproof'];
-  // Track card order and calendar constants without evaluating the web app.
-  read(scene+'index.html');
+  // Track card order, motion, color and sound cues without evaluating the web app.
+  const villageHtml=read(scene+'index.html').toString();
   read(scene+'elements/maputils.js');
+  const lab=villageHtml.match(/<modvil-module id="sciencelab"[^>]*>([\s\S]*?)<\/modvil-module>/)[1];
+  const scienceCards=Array.from(lab.matchAll(/<santa-card id="(\w+)"/g),m=>m[1]);
+  assert.deepEqual(scienceCards,['codelab','gumball','railroad']);
+  for(const file of ['index.scss','elements/modvil-module.js','elements/modvil-module.scss','animationSoundTriggers.js']){
+    read(scene+file);
+  }
+  for(const file of ['santa-card.js','santa-card.scss','santa-card-player.js'])read('static/src/elements/'+file);
+  read('static/third_party/lib/klang/config.js');
+  await grab('sciencelab_0',1600,1440,'background:#3499ff url('+dataUri('modules/sciencelab/0')+') center/cover no-repeat');
+  for(const i of [1,2])write('assets/dorf/sciencelab_'+i+'.json',mod('sciencelab/'+i+'.json'));
+  for(const key of ['codelab','gumball']){
+    write('assets/dorf/'+key+'_preview.png',read('static/img/scenes/'+key+'_2x.png'));
+  }
   // The social preview artwork has no embedded player branding.
   for(const key of films) write('assets/dorf/'+key+'.png',read('prod/images/og/'+key+'.png'));
   write('assets/dorf/storybook.png',read('static/img/scenes/storybook_2x.png'));
-  for(const key of ['elfmaker','santaselfie'])write('assets/dorf/'+key+'.json',read('static/img/card/'+key+'.json'));
+  for(const key of ['elfmaker','santaselfie',...scienceCards])write('assets/dorf/'+key+'.json',read('static/img/card/'+key+'.json'));
   for(const name of ['movies','transithub','greenhouse']){
     for(const file of fs.readdirSync(path.join(web,scene+'img/modules/'+name))){
       if(!/^\d+\.(png|json)$/.test(file))continue;
@@ -103,7 +117,8 @@ async function run(browser) {
       else write(key,bytes);
     }
   }
-  const sounds={village_music:13662,village_tap:842,village_fountain:14885,village_skier:14904,village_bike:14907};
+  const sounds={village_music:13662,village_tap:842,village_fountain:14885,village_skier:14904,village_bike:14907,
+    science_drip:14801,science_ambience:14802};
   const audio=fs.readdirSync(path.join(web,'static/audio'));
   for(const [key,prefix] of Object.entries(sounds)){
     const file=audio.find(s=>s.startsWith(prefix+'_')&&s.endsWith('.mp3'));

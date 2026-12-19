@@ -11,7 +11,7 @@ Start on *Spielen*. The focus outline tells you what OK will open. On a fresh la
 | Button | Action |
 | --- | --- |
 | OK on *Spielen* | Start Bimmelbahnfahrt. |
-| Down | Move from the entrance to the cinema, then to the station. Press Down once more and OK on *Zum Dorfanfang* to return to the entrance. |
+| Down | Move from the entrance to the cinema, station and science lab in turn. Press Down from the lab and OK on *Zum Dorfanfang* to return to the entrance. |
 | Up | Move to the previous section. From *Spielen*, go up to *Menü*. Right selects sound and then the countdown. |
 | Left or Right | Move between cards. At the entrance, Left reaches *Leitfaden für Familien* and Right reaches the featured card. |
 | OK on the speaker | Toggle village sound. Sound starts muted and the app remembers the choice locally. |
@@ -22,6 +22,18 @@ Start on *Spielen*. The focus outline tells you what OK will open. On a fresh la
 | Home | Return to Android. The village pauses audio and animation in the background. |
 
 The left station card opens the salon, the middle card opens the elf editor and the right card opens the book.
+
+## Forschungslabor (Science Lab)
+
+Press Down three times from *Spielen* or choose *Forschungslabor* from the village menu. Both paths remember the column. Left and Right select cards, even when their illustrations sit at different heights.
+
+| From the station, press Down on | Lab card | OK |
+| --- | --- | --- |
+| Weihnachtsmann-Selfie | Code-Labor | Show an illustrated preview. OK or Back closes it. |
+| Wichtelkiste | Lolli-Flipper | Show an illustrated preview. OK or Back closes it. |
+| Ollie im Meer | Bimmelbahnfahrt | Start the ride. Exiting the ride restores the lab selection. |
+
+The two previews have no playable levels yet. Up or Back on a lab card returns to its station card. Up or Back on *Zum Dorfanfang* restores the last lab selection.
 
 ## Bimmelbahnfahrt (Railroad)
 

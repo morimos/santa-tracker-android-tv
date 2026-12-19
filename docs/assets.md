@@ -47,6 +47,7 @@ git diff --stat
 | Importer | Inputs and outputs |
 | --- | --- |
 | [Village](../tools/import-village.cjs) | Rasterizes SVG and SCSS layers, extracts motion tracks, copies audio and social preview PNGs, and composes the TV banner. The two font files are local inputs. |
+| [Science Lab](../tools/import-village.cjs) | The same village import rasterizes the lab and divider SVGs. It copies two Lottie layers, three card animations, two preview images and the drop and ambience clips unchanged. The verifier compares those nine files with their source digests. |
 | [Bimmelbahnfahrt](../tools/import-railroad.cjs) | Converts the workshop, camera tracks, target visibility and gift geometry to a binary scene. Copies sprite and sound files and rasterizes overlay artwork. |
 | [Wichtelkiste](../tools/import-elfmaker.cjs) | Builds the sprite catalog, lossless layer archive, background files and sounds. It verifies the hashes of two local JavaScript templates before evaluating them. |
 | [Weihnachtsmann-Selfie](../tools/import-selfie.cjs) | Rasterizes tools and face components and copies animation strips, masks, decorations and sound effects. |

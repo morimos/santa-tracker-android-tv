@@ -32,7 +32,7 @@ class VillageModelTest {
             val m=VillageModel()
             m.select(films[i])
             m.select(m.move(Way.DOWN))
-            assertEquals(previews[i],m.focus)
+            assertEquals(stationCards[i],m.focus)
             assertEquals(films[i],m.back())
             assertEquals(films[i],m.move(Way.UP))
         }
@@ -40,10 +40,12 @@ class VillageModelTest {
     @Test fun lastSectionHasReturnButton() {
         val m=VillageModel()
         m.select(Stop.BOOK)
+        assertEquals(Stop.RAILROAD,m.move(Way.DOWN))
+        m.select(Stop.RAILROAD)
         assertEquals(Stop.TOP,m.move(Way.DOWN))
         m.select(Stop.TOP)
-        assertEquals(Stop.BOOK,m.move(Way.UP))
-        assertEquals(TRANSIT+540f,m.camera())
+        assertEquals(Stop.RAILROAD,m.move(Way.UP))
+        assertEquals(RETURN_Y+72f,m.camera()+VH)
         m.select(Stop.PLAY)
         assertEquals(0f,m.camera())
     }

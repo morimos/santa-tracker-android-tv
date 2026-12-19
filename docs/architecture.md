@@ -20,6 +20,9 @@ flowchart TD
     Entry --> Station["Station cards"]
     Entry --> Tools["Diagnostics"]
     Entry --> Railroad["RailroadActivity"]
+    Entry --> Lab["Science Lab cards"]
+    Lab --> Preview["Code-Labor and Lolli-Flipper previews"]
+    Lab --> Railroad
     Station --> Maker["MakerActivity"]
     Station --> Selfie["SelfieActivity"]
     Station --> Book["BookActivity"]
@@ -34,7 +37,7 @@ flowchart TD
 
 **Example.** From the initial Play button press Down to select the middle poster. Move Right and then Down to reach the right station card. Back from that row selects the right poster. Another Back returns to Play. This path is covered in [VillageModelTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/VillageModelTest.kt).
 
-Keep the three posters and three station entries in matching column order. The graph uses the order of `Way` values to index its directional choices. Adding a fourth column requires updating the model, geometry, animation indices and tests together.
+Keep the posters, station cards and lab cards in matching column order. The graph uses the order of `Way` values to index its directional choices. Adding a fourth column requires updating the model, geometry, animation indices and tests together.
 
 ## Drawing and lifetime
 
@@ -48,6 +51,16 @@ Keep the three posters and three station entries in matching column order. The g
 ### Cinema
 
 `DorfArt` preloads three local PNG posters. The TV layer draws a white triangle inside a dark circle. OK opens an explanation in the same activity. There is no playback service, remote configuration switch, hidden URL or player dependency. Keep the posters independent of any later decision on film rights. A new dependency can add permissions via manifest merging. Verify the built manifest as well as the source manifest.
+
+### Forschungslabor
+
+The lab follows the station in the same scrolling view. Its 1600 × 1440 surface starts after the station divider. The camera follows the selected card, leaving room for the fixed sound and menu controls. The return button lives below the lab divider. [ScienceLabTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/ScienceLabTest.kt) covers column changes, camera bounds and sound timing.
+
+`DorfView` draws the rasterized background, looping Lottie layer, scroll-controlled Lottie layer and three animated cards in the order specified by the Web module. The scroll calculation includes the 72-unit divider. At rest the lab and station reuse one full-size texture. While moving, both scroll layers draw directly. Card animations ease toward a pose on focus and reverse on blur.
+
+The 35-frame loop advances at 15 fps while the lab is visible. Crossing frame 28 triggers one drop, even if a frame was skipped. `DorfAudio` prepares the longer ambience asynchronously, adjusts its volume with scroll progress and pauses it when leaving the lab or losing audio focus. The village mute setting covers both sounds.
+
+The left and middle cards open [SciencePreview](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/SciencePreview.kt), a local dialog with one focusable return button. The right card uses the same `RailroadActivity` as Play, the featured card and the menu. Neither path changes the saved village selection.
 
 ### Bimmelbahnfahrt
 

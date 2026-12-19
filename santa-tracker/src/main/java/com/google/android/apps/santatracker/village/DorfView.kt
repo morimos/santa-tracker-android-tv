@@ -26,13 +26,14 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
     private val bold = Typeface.create(sans,790,false)
     private val controls = mutableMapOf<Stop,View>()
     private val animations = HashMap<String,LottieDrawable>()
-    // Some TV GPUs are slow at issuing hundreds of vector draws in the station.
-    // Keep a single texture per complex layer, repainting only a changed frame.
+    // The station and lab share one scroll texture. They never rest in the
+    // viewport together, and moving layers render directly during a transition.
     // The elevator's composition is only 252 × 360 of the 1440 × 1300 source.
     private class Texture(val area:Rect) {
         val bitmap=Bitmap.createBitmap(area.width(),area.height(),Bitmap.Config.ARGB_8888)
         val buffer=Canvas(bitmap).apply { translate(-area.left.toFloat(),-area.top.toFloat()) }
-        var frame=Int.MIN_VALUE
+        var position=Float.NaN
+        var source=""
     }
     private val buffers=mutableMapOf<String,Texture>()
     private val texturePaint=Paint(Paint.FILTER_BITMAP_FLAG)
@@ -44,7 +45,8 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
     private var active = false
     private var last = 0L
     private var time = 0L
-    private val poseStart=FloatArray(2)
+    private val poseStart=FloatArray(animatedCards.size)
+    private var scienceTime=0L
     private var focusTime=0L
     private var remaining = countdown(0)
     private var greeting: String? = null
@@ -63,6 +65,7 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
     private val names=arrayOf("TAGE","STD.","MIN.","SEK.")
     private val chromeButtons=listOf(Stop.MENU,Stop.SOUND)
     private val featured = "Bimmelbahnfahrt"
+    private val previewLabel = resources.getString(R.string.science_preview)
 
     init {
         setWillNotDraw(false)
@@ -78,7 +81,10 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
         place(Stop.SELFIE,296,TRANSIT+720,480,360)
         place(Stop.ELF,800,TRANSIT+518,480,360)
         place(Stop.BOOK,1304,TRANSIT+317,480,360)
-        place(Stop.TOP,800,TRANSIT+1356,244,56)
+        place(Stop.CODE,272,SCIENCE+216,480,360)
+        place(Stop.GUMBALL,608,SCIENCE+1080,480,360)
+        place(Stop.RAILROAD,1296,SCIENCE+446,480,360)
+        place(Stop.TOP,800,RETURN_Y,290,64)
         controls.getValue(Stop.PICK).contentDescription="Empfohlen · "+featured
         syncLabels()
         val loader = java.util.concurrent.Executors.newSingleThreadExecutor()
@@ -88,7 +94,8 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
             art.prepareSections()
             post {
                 sectionsReady=true
-                listOf("movies_2","transithub_2","transithub_3","elfmaker","santaselfie").forEach(::loadAnimation)
+                listOf("movies_2","transithub_2","transithub_3","sciencelab_1","sciencelab_2").forEach(::loadAnimation)
+                animatedCards.forEach { loadAnimation(it.asset) }
                 invalidate()
             }
         }
@@ -112,7 +119,11 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
             background=null
             stateListAnimator=null
             text=""
-            contentDescription=if (k in films) k.label + " · Nur Filmplakat" else k.label
+            contentDescription=when {
+                k in films -> k.label + " · Nur Filmplakat"
+                k.isPreview -> k.label + " · " + previewLabel
+                else -> k.label
+            }
             isFocusable=true
             isSoundEffectsEnabled=false
             importantForAccessibility=IMPORTANT_FOR_ACCESSIBILITY_YES
@@ -158,7 +169,7 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
     }
     fun choose(k:Stop,animate:Boolean=true) {
         if(model.focus!=k) {
-            for(i in 0..1) poseStart[i]=pose(i)
+            for(i in poseStart.indices) poseStart[i]=pose(i)
             focusTime=time
         }
         model.select(k)
@@ -169,7 +180,13 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
         val goal=model.camera()
         if(animate && camera!=goal) {
             animator=ValueAnimator.ofFloat(camera,goal).apply {
-                duration=if(kotlin.math.abs(camera-goal)>500f) 540 else 325
+                val distance = kotlin.math.abs(camera-goal)
+                duration=when {
+                    distance > 2500f -> 900L
+                    distance > 1200f -> 720L
+                    distance > 500f -> 540L
+                    else -> 325L
+                }
                 interpolator=AccelerateDecelerateInterpolator()
                 addUpdateListener { camera=it.animatedValue as Float; position(); invalidate() }
                 start()
@@ -178,6 +195,7 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
         position()
         invalidate()
     }
+    fun previewImage(stop: Stop) = art.preview(stop)
     fun enterLab() {
         animator?.end()
         lab=true
@@ -208,6 +226,11 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
                 labScroll=(labScroll+labDir*delta/4500f).coerceIn(0f,1f)
                 if(labScroll==0f || labScroll==1f) labDir= -labDir
             } else if(ready && camera<450f)audio.effects(before,time)
+            if (!lab && sectionsReady && camera+VH>SCIENCE && camera<SCIENCE_END) {
+                val previous = scienceTime
+                scienceTime += delta
+                audio.science(scienceGain(scienceProgress(camera)), scienceDrip(previous, scienceTime))
+            } else audio.science(0f, false)
             invalidate()
             postOnAnimationDelayed(this,18)
         }
@@ -391,16 +414,21 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
         a.setBounds(0,0,w.roundToInt(),h.roundToInt())
         val buffer=when(key) {
             "transithub_2" -> buffers.getOrPut(key){Texture(Rect(402,844,687,1250))}
-            "transithub_3" -> if(animator?.isRunning==true) null
-                else buffers.getOrPut(key){Texture(Rect(0,0,1600,1440))}
-            "elfmaker","santaselfie" -> buffers.getOrPut(key){Texture(Rect(0,0,w.roundToInt(),h.roundToInt()))}
+            "transithub_3","sciencelab_2" -> if(animator?.isRunning==true) null
+                else buffers.getOrPut("scroll"){Texture(Rect(0,0,VW,MODULE_HEIGHT))}
+            "elfmaker","santaselfie","codelab","gumball","railroad" ->
+                buffers.getOrPut(key){Texture(Rect(0,0,w.roundToInt(),h.roundToInt()))}
             else -> null
         }
         if(buffer==null) a.draw(c) else {
-            if(buffer.frame!=a.frame) {
+            // Eased poses can reach their last whole frame before the artwork
+            // stops moving. Keep the exact position for focus and scroll layers.
+            val position = progress ?: a.frame.toFloat()
+            if(buffer.position!=position || buffer.source!=key) {
                 buffer.bitmap.eraseColor(Color.TRANSPARENT)
                 a.draw(buffer.buffer)
-                buffer.frame=a.frame
+                buffer.position=position
+                buffer.source=key
             }
             c.drawBitmap(buffer.bitmap,null,buffer.area,texturePaint)
         }
@@ -416,25 +444,53 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
             animation(c,"movies_2",0f,0f,1600f,889f)
             c.restore()
         }
-        if(camera+VH>2011) {
+        if(camera+VH>2011 && camera<SCIENCE-DIVIDER_HEIGHT) {
             art.image(c,"movies_divider.webp",0f,2011f,1600f,72f)
             c.save()
             c.translate(0f,TRANSIT.toFloat())
             art.image(c,"transithub_0.png",0f,0f,1600f,1440f)
-            previews.forEach {card(c,it,TRANSIT)}
+            stationCards.forEach {card(c,it,TRANSIT)}
             animation(c,"transithub_2",0f,0f,1600f,1440f)
             animation(c,"transithub_3",0f,0f,1600f,1440f,scrollProgress(camera,TRANSIT.toFloat(),1440f))
-            val top=RectF(678f,1328f,922f,1384f)
-            shape(c,top,29f,0xff00798e)
-            label(c,Stop.TOP.label,800f,1364f,20f,bold)
-            ring(c,Stop.TOP,top,29f)
             c.restore()
         }
+        if(camera+VH>SCIENCE-DIVIDER_HEIGHT && camera<SCIENCE) {
+            art.image(c,"hub_divider.webp",0f,(SCIENCE-DIVIDER_HEIGHT).toFloat(),1600f,72f)
+        }
+        if(camera+VH>SCIENCE) scienceLab(c)
     }
-    private fun pose(i:Int) = cardPose(time-focusTime,poseStart[i],if(model.focus==previews[i])1f else 0f)
+
+    private fun scienceLab(c: Canvas) {
+        c.save()
+        c.translate(0f, SCIENCE.toFloat())
+        c.clipRect(0, 0, VW, MODULE_HEIGHT)
+        art.image(c,"sciencelab_0.webp",0f,0f,1600f,1440f)
+        animation(c,"sciencelab_1",0f,0f,1600f,1440f,scienceLoopProgress(scienceTime))
+        animation(c,"sciencelab_2",0f,0f,1600f,1440f,scienceProgress(camera))
+        scienceCards.forEach { card(c,it,SCIENCE) }
+        c.restore()
+        if (camera + VH <= SCIENCE + MODULE_HEIGHT) return
+        art.image(c,"science_divider.webp",0f,(SCIENCE+MODULE_HEIGHT).toFloat(),1600f,72f)
+        c.save()
+        c.translate(0f,RETURN_Y.toFloat())
+        shape(c,RectF(0f,-72f,1600f,72f),0f,0xff15528b)
+        val top = RectF(-145f,-32f,145f,32f)
+        c.translate(800f,0f)
+        shape(c,top,32f,0xff00798e)
+        label(c,Stop.TOP.label,0f,8f,23f,bold)
+        ring(c,Stop.TOP,top,32f)
+        c.restore()
+    }
+
+    private fun pose(i:Int): Float {
+        val card = animatedCards[i]
+        val duration = if (card == Stop.RAILROAD) 11_000f/24 else 500f
+        return cardPose(time-focusTime,poseStart[i],if(model.focus==card)1f else 0f,duration)
+    }
 
     private fun card(c:Canvas,k:Stop,start:Int) {
         val b=bounds.getValue(k)
+        if (b.bottom+24 < camera || b.top-24 > camera+VH) return
         c.save()
         c.translate(b.exactCenterX(),b.exactCenterY()-start)
         if(model.focus==k)c.scale(1.055f,1.055f)
@@ -447,9 +503,22 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
         c.save()
         c.clipPath(clip)
         when(k) {
-            Stop.SELFIE,Stop.ELF -> {
-                c.drawColor(if(k==Stop.SELFIE)0xff6bb4fd.toInt() else 0xff3399ff.toInt())
-                animation(c,k.asset,-w*.85f,-h*.7f,w*1.7f,h*1.2f,pose(previews.indexOf(k)))
+            in animatedCards -> {
+                val background = when(k) {
+                    Stop.CODE -> 0xff2a57ad
+                    Stop.GUMBALL -> 0xffbf8f68
+                    Stop.RAILROAD -> 0xff8053fa
+                    Stop.SELFIE -> 0xff6bb4fd
+                    else -> 0xff3399ff
+                }
+                c.drawColor(background.toInt())
+                // Fit the web player's 1024 × 800 art into its 85% × 60% slot.
+                val width = if (k in scienceCards) h*1.2f*1024/800 else w*1.7f
+                animation(c,k.asset,-width/2,-h*.7f,width,h*1.2f,pose(animatedCards.indexOf(k)))
+                if (k.isPreview) {
+                    shape(c,RectF(-w+16,-h+16,-w+144,-h+53),19f,0xe5163d53)
+                    label(c,previewLabel,-w+80,-h+41,19f,bold)
+                }
             }
             else -> {
                 art.image(c,k.asset+".png",-w,-h,w*2,h*2,true)

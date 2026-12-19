@@ -53,6 +53,21 @@ def verify(web):
         require(original in sources and outputs.get(f"assets/dorf/{title}.png") == sources[original],
                 f"Expected an unchanged poster for {title}")
 
+    lab = "static/scenes/modvil/img/modules/sciencelab"
+    unchanged = {
+        "assets/dorf/sciencelab_1.json": f"{lab}/1.json",
+        "assets/dorf/sciencelab_2.json": f"{lab}/2.json",
+        **{f"assets/dorf/{k}.json": f"static/img/card/{k}.json" for k in ("codelab", "gumball", "railroad")},
+        **{f"assets/dorf/{k}_preview.png": f"static/img/scenes/{k}_2x.png" for k in ("codelab", "gumball")},
+    }
+    for suffix, prefix in (("drip", "14801"), ("ambience", "14802")):
+        clips = [s for s in sources if s.startswith(f"static/audio/{prefix}_") and s.endswith(".mp3")]
+        require(len(clips) == 1, f"Expected one Science Lab clip for {suffix}")
+        unchanged[f"res/raw/science_{suffix}.mp3"] = clips[0]
+    for output, original in unchanged.items():
+        require(original in sources and outputs.get(output) == sources[original],
+                f"Expected an unchanged Science Lab source for {output}")
+
     for folder in ("assets", "res/raw", "res/font", "res/drawable-xhdpi"):
         for file in (MAIN / folder).rglob("*"):
             if file.is_file() and LEGAL not in file.parents and not file.name.startswith("."):

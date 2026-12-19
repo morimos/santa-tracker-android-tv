@@ -41,7 +41,8 @@ internal class DorfArt(private val ctx: Context) {
         val file = name+".webp"
     }
     private val actors = JSONArray(text("motion.json")).let { a -> List(a.length()){Actor(a.getJSONObject(it))} }
-    val sections = listOf("movies_0.png","movies_divider.webp","transithub_0.png","hub_divider.webp")
+    private val sections = listOf("movies_0.png","movies_divider.webp","transithub_0.png","hub_divider.webp",
+        "sciencelab_0.webp","science_divider.webp")
     fun prepare() {
         listOf("sky.webp","layer3.webp","layer4.webp","elfchair-wheel.webp","ornament.webp",
             "divider.webp","family.png").forEach { load(it) }
@@ -50,7 +51,9 @@ internal class DorfArt(private val ctx: Context) {
     fun prepareSections() {
         sections.forEach { load(it) }
         (films+Stop.BOOK).forEach { load(it.asset+".png") }
+        scienceCards.filter { it.isPreview }.forEach { preview(it) }
     }
+    fun preview(stop: Stop): Bitmap = load(stop.asset + "_preview.png")
 
     fun image(c:Canvas,key:String,x:Float,y:Float,w:Float,h:Float,cover:Boolean=false) {
         val bmp = load(key)

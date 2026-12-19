@@ -1,0 +1,24 @@
+// Copyright 2019 Google LLC. Apache-2.0. Offline Android TV edition of the tracker.
+plugins {
+    id 'com.android.library'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    namespace 'com.google.android.apps.santatracker.tracker'
+    compileSdk 34
+    defaultConfig {
+        minSdk 30
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions { jvmTarget = '17' }
+}
+
+dependencies {
+    // Only the standalone vector PathParser is needed. The host already includes AndroidX.
+    implementation('androidx.core:core:1.9.0') { transitive = false }
+    testImplementation 'junit:junit:4.13.2'
+}

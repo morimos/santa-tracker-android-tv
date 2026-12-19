@@ -1,4 +1,4 @@
-Weihnachtsdorf TV · Test 0.9.1
+Weihnachtsdorf TV · Test 0.10.0
 Unabhängiges Open-Source-Projekt ohne kommerzielles Ziel.
 Kein offizielles Angebot von Google. Android is a trademark of Google LLC.
 Google, Google Sans und Android TV sind Marken von Google LLC.
@@ -45,6 +45,17 @@ Scrollanimation, drei Karten, drei Vorschaubilder und fünf Tondateien
 (14805 und 14823 bis 14826) unverändert übernommen. Eigene Vorschautexte,
 TV-Fokus und Tonauslösung. Quellen und Prüfsummen in village-sources.json.
 Es gelten die oben genannten Lizenzen des Weihnachtsdorfs.
+
+Geschenkeautomat · Google Santa Tracker Web, © 2020 Google LLC.
+Copyright 2015 Google Inc. All rights reserved.
+static/scenes/presentbounce, _shared, static/audio und Klang-Konfiguration.
+Zehn Level ausgelesen, Hintergrund und SVG-Ebenen gerastert, vier Farbpaare
+aus dem Stylesheet übernommen. Dreizehn OGG-Töne unverändert übernommen.
+Musik und weitere Töne werden mit Bimmelbahnfahrt, Code-Labor und
+Lolli-Flipper geteilt. Spiellogik, Physik und Animationen für Kotlin und
+JBox2D angepasst. Neue Steuerung und Hinweise für die TV-Fernbedienung.
+Es gelten die oben genannten Web-Lizenzen. Siehe presentbounce-sources.json
+und jbox2d-LICENSE.txt unter „Quellen und Lizenzen“.
 
 Code-Labor · Google Santa Tracker Web, © 2020 Google LLC.
 Copyright 2015 Google Inc. All rights reserved.

@@ -92,6 +92,16 @@ def verify(web):
         clips = [s for s in sources if s.startswith(f"static/audio/{prefix}_") and s.endswith(".ogg")]
         require(len(clips) == 1, f"Expected one Gumball clip for {suffix}")
         unchanged[f"res/raw/gum_{suffix}.ogg"] = clips[0]
+    bounce_clips = {"wall4": 8054, "wall3": 8055, "wall2": 8056, "wall1": 8057,
+                    "spring2": 8058, "spring1": 8059, "button": 8082, "belt": 8083,
+                    "fall": 8176, "error": 8177, "reverse": 8178, "bounce": 8180, "goal": 13624}
+    for suffix, prefix in bounce_clips.items():
+        clips = [s for s in sources if s.startswith(f"static/audio/{prefix}_") and s.endswith(".ogg")]
+        require(len(clips) == 1, f"Expected one Present Bounce clip for {suffix}")
+        unchanged[f"res/raw/pb_{suffix}.ogg"] = clips[0]
+    for config in ("levels", "materials", "styles"):
+        require(f"static/scenes/presentbounce/js/config/{config}.js" in sources,
+                f"Missing Present Bounce input for {config}")
     for output, original in unchanged.items():
         require(original in sources and outputs.get(output) == sources[original],
                 f"Expected an unchanged source for {output}")

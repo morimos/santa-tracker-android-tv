@@ -23,7 +23,6 @@ import kotlin.math.roundToInt
 /** Keep the original illustration intact and put the TV controls below it. */
 internal fun Activity.workshopPreview(stop: Stop): Dialog {
     val hint = when (stop) {
-        Stop.PRESENT -> R.string.toy_present_hint
         Stop.EXPRESS -> R.string.toy_express_hint
         Stop.SNOWBALL -> R.string.toy_snowball_hint
         else -> error("No workshop preview for $stop")

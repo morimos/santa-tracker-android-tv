@@ -21,7 +21,8 @@ flowchart TD
     Entry --> Tools["Diagnostics"]
     Entry --> Railroad["RailroadActivity"]
     Entry --> Workshop["Toy Workshop cards"]
-    Workshop --> Preview["Local preview dialog"]
+    Workshop --> Bounce["BounceActivity"]
+    Workshop --> Preview["Two local preview dialogs"]
     Entry --> Lab["Science Lab cards"]
     Lab --> Code["CodeLabActivity"]
     Lab --> Gumball["GumballActivity"]
@@ -71,9 +72,17 @@ The left card starts Code Lab. The middle card opens Gumball. The right card use
 
 The workshop follows the original desktop module. Two static backgrounds sit behind the scroll animation. Cards appear between that animation and the cropped foreground. Entering the lab or jumping directly to the workshop starts the bitmap decoder and requests the four Lottie compositions. The foreground starts at logical y = 840. The top 1,008 physical rows contain no artwork at 1080p and are omitted during import.
 
-The workshop uses the same three columns as the lab. Its footer occupies a separate row. Up and Back return to the workshop in the selected column. The activity restores the selected card and any open [preview](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/WorkshopPreview.kt) after recreation. The three activities currently have local illustrated previews only.
+The workshop uses the same three columns as the lab. Its footer occupies a separate row. Up and Back return to the workshop in the selected column. The activity restores the selected card and any open [preview](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/WorkshopPreview.kt) after recreation. The left card launches Present Bounce. Only Wichtel-Express and Schneeballsturm use the preview dialog.
 
 The scroll position determines the frame of the 178-frame scene. The snowman and jump cues fire on crossings of frames 38 and 74 in either direction, with a one-second cooldown per cue. The workshop uses its own looping ambience, so it can fade in as the lab fades out. [WorkshopTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/WorkshopTest.kt) exercises the camera, directional paths, cue crossings and bundled previews.
+
+### Geschenkeautomat
+
+[BounceActivity](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/BounceActivity.kt) reads the [ten boards](../santa-tracker/src/main/assets/presentbounce/levels.txt) in the original order. Each row describes the gift type and position, pipe, sack, inventory and groups of four fields for beam artwork, X, Y and rotation. [BounceGame](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/BounceGame.kt) separates remote input, editing and level progression. Key repeats accelerate movement and rotation only. Drafts are separate from the confirmed inventory, so Back can discard an edit. Losing focus pauses the game. Android instance state preserves the layout, edit, time and score. A live throw is reconstructed from up to 600 simulation steps. Exiting to the village ends the session.
+
+[BounceWorld](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/BounceWorld.kt) maps 30 artwork pixels to one metre. The 60 Hz simulation applies a force of 150 to the gift, so the circle and square accelerate differently. The solver uses eight velocity and eight position iterations. The JBox2D contact tangent drives the belts. Only the inner floor of the sack awards points. The clock counts up per level. The score uses 1,500 divided by elapsed seconds plus 50 per initially supplied tool, rounded once as in the Web implementation.
+
+[BounceView](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/BounceView.kt) places the 1600 × 900 board on a 1920 × 1080 reference canvas. [BounceArt](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/BounceArt.kt) draws the individual Web layers. [BounceSound](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/BounceSound.kt) handles shared music, local effects and audio focus. The Web mouse tutorial is replaced by German key hints. Exact trajectories can differ from Box2DWeb. Rotated pieces are checked against the board at placement, with extra guards for the pipe and sack. [BounceTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/BounceTest.kt) runs a complete solution for each board through the key handler and physics engine.
 
 ### Lolli-Flipper
 

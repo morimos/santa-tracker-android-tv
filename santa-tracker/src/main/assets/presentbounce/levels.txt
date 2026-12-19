@@ -1,0 +1,10 @@
+presentBall 400 0 480 63 800 810 1 0 straightBeam 1280 360 0 straightBeamInvertedShadow 640 720 270
+presentBall 320 135 400 90 1200 810 2 1 straightBeam 880 225 45 straightBeamInvertedShadow 960 675 270 straightBeamInvertedShadow 560 630 270 angledBeam 240 675 0
+presentBall 560 135 640 90 1200 810 2 2 angledBeamInvertedShadow 240 765 180 straightBeamInvertedShadow 672 342 -45 straightBeamInvertedShadow 784 648 -45 straightBeamInvertedShadow 1280 540 225
+presentBall 1200 0 1280 63 400 810 1 2 straightBeam 1120 720 35 straightBeam 864 540 35 straightBeam 448 270 35 angledBeamInvertedShadow2 160 225 -90
+presentBall 480 135 560 90 1200 810 1 1 angledBeamInvertedShadow 288 540 180 straightBeamInvertedShadow 800 225 270 straightBeamInvertedShadow 800 675 270 angledBeam 1280 585 0
+presentBall 1200 135 1280 90 320 495 2 2 straightBeam 1120 540 315 straightBeam 800 405 0 straightBeam 800 765 0
+presentSquare 400 135 480 90 400 810 2 2 straightBeam 320 630 315 straightBeam 640 540 0 angledBeamInvertedShadow 1280 270 180
+presentSquare 240 135 320 90 720 810 2 2 straightBeam 560 180 315 straightBeam 640 540 315 straightBeamInvertedShadow 400 720 270 straightBeam 960 405 0
+presentSquare 800 135 880 90 320 810 2 2 straightBeamInvertedShadow 560 360 270 straightBeam 800 540 0
+presentSquare 400 0 480 270 1280 450 2 2 straightBeam 400 720 0 straightBeamInvertedShadow 960 450 270

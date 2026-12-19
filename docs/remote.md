@@ -48,10 +48,25 @@ Press Down four times from *Spielen* after a fresh start to select *Wichtel-Expr
 
 | Button | Action |
 | --- | --- |
-| OK | Open an illustrated preview. The three games are not yet playable. |
+| OK | Start *Geschenkeautomat* on the left or open the *Wichtel-Express* or *Schneeballsturm* preview. |
 | OK or Back in a preview | Close the preview and keep focus on its card. |
 | Up or Back on a card | Select the lab card in the same column, including after a horizontal move. |
 | Down on any card | Select *Zum Dorfanfang*. OK returns to *Spielen*. Up or Back restores the previous workshop card. Left and Right leave the button selected. |
+
+## Geschenkeautomat (Present Bounce)
+
+Guide each gift from the pipe into the red sack. On level one, press OK to pick up the conveyor. Place its left end under the pipe with the right end pointing towards the sack. Press OK to put it down. Press Up to select the green arrow and OK to drop a gift. You can try again without rebuilding the level.
+
+| State | Controls |
+| --- | --- |
+| Choosing a tool | Left and Right cycle through available tools, placed parts and the drop button. Up jumps to the button. Down advances to the next item. OK picks up a new part or opens the selected part’s actions. |
+| Moving | Tap an arrow for a fine step or hold to accelerate. OK places the part. Red indicates a blocked location. Back cancels the edit and preserves the previous layout. |
+| Editing a placed part | Select *Verschieben* to move it or *Drehen* to rotate it. Left and Right adjust the angle by one degree per tap. Confirm with OK or cancel with Back. On a conveyor, *Richtung wechseln* reverses the belt. |
+| Dropping a gift | OK on the green arrow replaces any gift still in flight. Editing a part also clears the current throw. Hitting the inside of the sack advances the level. |
+| Pause | Back outside an edit or the Menu button opens the pause menu. Resume, retry this level, restart the game, toggle sound or return to the workshop. Home remains a system action. |
+| After level ten | Play again or return to the workshop. The village keeps the left card selected. |
+
+The clock counts up. Quicker solutions earn more points. There is no time limit. Levels 7–10 use square gifts, which slide and tumble differently from round ones.
 
 ## Lolli-Flipper (Gumball)
 

@@ -102,6 +102,7 @@ class WorkshopTest {
         val village = File("src/main/assets/dorf")
         val labels = village.resolve("de.json").readText()
         assertEquals(listOf("presentbounce","elfexpress","snowball"), workshopCards.map { it.asset })
+        assertEquals(listOf(Stop.EXPRESS,Stop.SNOWBALL), previewCards)
         for (stop in workshopCards) {
             assertTrue(stop in animatedCards)
             assertTrue(labels.contains("\"scene_" + stop.asset + "\":\"" + stop.label + "\""))

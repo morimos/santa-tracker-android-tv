@@ -131,7 +131,7 @@ internal class DorfView(ctx:Context, val model:VillageModel, val audio:DorfAudio
             text=""
             contentDescription=when {
                 k in films -> k.label + " · Nur Filmplakat"
-                k in workshopCards -> k.label + " · Vorschau"
+                k in previewCards -> k.label + " · Vorschau"
                 else -> k.label
             }
             isFocusable=true

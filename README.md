@@ -6,7 +6,7 @@ Weihnachtsdorf TV is an independent, unofficial, non-commercial open-source proj
 
 ## Explore the village
 
-The `develop` branch currently contains `0.9.1`. The interface is in German. On first launch, **Spielen** has focus. Use **Left and Right** to select a card. **Up and Down** move between sections in the same column. **OK** opens the selected card and **Back** returns. **Home** remains a system action.
+The `develop` branch currently contains `0.10.0`. The interface is in German. On first launch, **Spielen** has focus. Use **Left and Right** to select a card. **Up and Down** move between sections in the same column. **OK** opens the selected card and **Back** returns. **Home** remains a system action.
 
 | Destination | From Spielen | What you can do |
 | --- | --- | --- |
@@ -19,7 +19,8 @@ The `develop` branch currently contains `0.9.1`. The interface is in German. On 
 | Forschungslabor | Down three times or choose it from the menu | Play Code-Labor on the left, Lolli-Flipper in the middle or Bimmelbahnfahrt on the right. |
 | Code-Labor | Down three times, left card, OK | Solve two picture puzzles and program an elf through twelve mazes using moves, loops and jumps. |
 | Lolli-Flipper | Down three times, middle card, OK | Tilt the board and guide 59 candies into the funnel across 17 levels. |
-| Spielzeugwerkstatt | Down four times or choose it from the menu | Preview Geschenkeautomat on the left, Wichtel-Express in the middle and Schneeballsturm on the right. These three games are not yet playable. |
+| Spielzeugwerkstatt | Down four times or choose it from the menu | Play Geschenkeautomat on the left. Wichtel-Express in the middle and Schneeballsturm on the right have illustrated previews. |
+| [Geschenkeautomat](docs/remote.md#geschenkeautomat-present-bounce) | Down four times, Left, OK | Move and rotate conveyors and springs to guide round and square gifts into a sack across ten levels. |
 
 In *Code-Labor*, use OK to pick up and place puzzle pieces. In the first maze, add a block with OK, then press Right twice and OK to run the program. The [Code Lab controls](docs/remote.md#code-labor-code-lab) explain how to edit a loop or correct a jump. Leaving the game ends the session.
 

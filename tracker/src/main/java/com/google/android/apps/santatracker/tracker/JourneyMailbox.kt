@@ -94,11 +94,13 @@ class PostcardDelivery {
     private var showAt = 0L
     private var leaveAt: Long? = null
 
-    fun update(frame: JourneyFrame, now: Long, enabled: Boolean) {
+    fun update(frame: JourneyFrame, now: Long, enabled: Boolean, countryPreview: Boolean = false) {
         val last = frame.visitedThrough
         if (last != lastVisited) {
             stop = if (enabled && frame.visiting) last else 0
-            showAt = now + if (lastVisited >= 0 && last == lastVisited + 1) 5000 else 600
+            // A viewer joining at touchdown can also see a four-second country card.
+            val landed = lastVisited >= 0 && last == lastVisited + 1
+            showAt = now + if (landed || countryPreview) 5000 else 600
             lastVisited = last
             leaveAt = null
         }

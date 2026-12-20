@@ -32,6 +32,7 @@ internal class TrackerView(
     private val controls: JourneyControls,
     private val mail: JourneyMailbox,
     private val journal: JourneyJournal,
+    private val facts: JourneyFacts,
     private val departure: Instant,
     private val forecast: JourneyForecast
 ) : View(activity) {
@@ -58,6 +59,7 @@ internal class TrackerView(
     var homeIndex: Int? = null
         private set
     private val mailbox = TrackerMailbox(activity, route, mail, places, departure)
+    val factPanel = FactsPanel(context, ui)
     private val reviewPanel by lazy { ReviewPanel(activity, route, mail, departure) }
     private var review: JourneyReview? = null
     private var automaticEnding = false
@@ -107,6 +109,7 @@ internal class TrackerView(
     }
 
     override fun onDetachedFromWindow() {
+        factPanel.close()
         mailbox.close()
         if (journal.open) journalPanel.close()
         art.pause()
@@ -132,8 +135,8 @@ internal class TrackerView(
         targets = nearby
         val time = SystemClock.uptimeMillis()
         val waiting = next.stopIndex == 0
-        if (!waiting) mailbox.update(next, journal.open || point != null ||
-            controls.returning != null || controls.selected != null, time)
+        if (!waiting) mailbox.update(next, journal.open || facts.open || point != null ||
+            controls.returning != null || controls.selected != null, time, facts.preview(time) != null)
         val second = if (waiting || controls.compact) (next.remainingMs - 1L) / 1000L else -1L
         val tick = second != clockSecond
         if (tick && waiting) digits = countdown(next.remainingMs)
@@ -236,12 +239,18 @@ internal class TrackerView(
             }
         }
         val text = when {
+            facts.open -> factDescription()
             controls.orbiting -> ui["journey_orbit"] + " · " + ui["journey_greeting"]
             !waiting && mail.open -> mailbox.description
             else -> mapDescription
         }
         if (contentDescription != text) contentDescription = text
         invalidate()
+    }
+
+    private fun factDescription(): String {
+        factPanel.prepare(facts)
+        return factPanel.description
     }
 
     /** A finished season has no next flight, delivery preview or timed return to the sleigh. */
@@ -258,6 +267,7 @@ internal class TrackerView(
         landingProgress = progress
         mailbox.update(landing, true, SystemClock.uptimeMillis())
         val description = when {
+            facts.open -> factDescription()
             mail.open -> mailbox.description
             journal.open -> {
                 val city = route.stops[journal.selected]
@@ -283,6 +293,7 @@ internal class TrackerView(
             automatic = false, presents = false, journal = journal.open, explorer = center,
             homecoming = landingProgress)
         when {
+            facts.open -> factPanel.draw(c, facts, null)
             mail.open -> mailbox.draw(c, map.focusPoint(), time)
             journal.open -> {
                 journalPanel.draw(c, journal, current, homeIndex)
@@ -324,11 +335,16 @@ internal class TrackerView(
         val compact = controls.compact && !journal.open
         val sidebar = center == null && (journal.open || (controls.panel && !compact))
         map.draw(canvas, current, focus, controls.zoom, sidebar, time, homeIndex,
-            automatic = effects && controls.autoFollowing, presents = effects && !mail.open,
+            automatic = effects && controls.autoFollowing, presents = effects && !mail.open && !facts.open,
             showPole = !finale, journal = journal.open, explorer = center, returning = returning,
             bearing = if (effects) controls.bearing else 0f,
             dynamic = effects && controls.dynamicFollowing && hasWindowFocus() &&
-                !mail.open && !journal.open, compact = compact)
+                !mail.open && !journal.open && !facts.open, compact = compact)
+        if (facts.open) {
+            factPanel.draw(canvas, facts, null)
+            canvas.restore()
+            return
+        }
         val anchor = map.focusPoint()
         if (!finale && center == null && returning == null) {
             val pending = journal.open && !journal.readable(mail)
@@ -368,6 +384,7 @@ internal class TrackerView(
             if (!launch.draw(canvas, current.remainingMs, clockBounds, effects)) compactClock(canvas)
         } else if (mail.open || (!journal.open && center == null && returning == null)) {
             mailbox.draw(canvas, anchor, time)
+            facts.preview(time)?.let { factPanel.draw(canvas, facts, it) }
         }
         canvas.restore()
     }

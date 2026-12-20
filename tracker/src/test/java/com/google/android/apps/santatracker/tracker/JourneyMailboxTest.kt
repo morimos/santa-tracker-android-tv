@@ -120,6 +120,19 @@ class JourneyMailboxTest {
         assertEquals(0, delivery.stop)
     }
 
+    @Test fun joiningAtFirstLandingGivesTheCountryCardItsOwnTimeSlot() {
+        val delivery = PostcardDelivery()
+        val facts = JourneyFacts(route, setOf("de"))
+        val frame = route.at(arrival)
+        facts.update(frame, 0, true)
+        delivery.update(frame, 0, true, facts.preview(0) != null)
+        assertEquals("de", facts.preview(3999))
+        assertEquals(0f, delivery.arriving(3999), 0f)
+        assertNull(facts.preview(4000))
+        assertEquals(0f, delivery.arriving(5000), 0f)
+        assertTrue(delivery.arriving(5010) > 0)
+    }
+
     @Test fun joiningMidStopHasAShortDelayAndOpeningMailCancelsPreview() {
         val delivery = PostcardDelivery()
         val frame = route.at(arrival + 2000)

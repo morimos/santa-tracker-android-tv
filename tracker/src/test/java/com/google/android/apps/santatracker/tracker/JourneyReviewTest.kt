@@ -11,13 +11,14 @@ class JourneyReviewTest {
     private val journal = JourneyJournal(route)
     private val mail = JourneyMailbox(route, data.resolve("postcards/index.tsv").inputStream())
     private val explorer = JourneyExplorer()
-    private val review = JourneyReview(route, journal, mail, explorer)
+    private val facts = JourneyFacts(route, setOf("de", "uk", "nz"))
+    private val review = JourneyReview(route, journal, mail, explorer, facts)
     private val landing = route.at(JourneySchedule.DURATION_MS)
     private val lastCity = route.stops.lastIndex - 1
 
     private fun restore() {
         review.restore(landing, review.focus, review.zoom, journal.selected, explorer.center,
-            mail.selected, mail.flipped)
+            mail.selected, mail.flipped, facts.selected)
     }
 
     @Test fun noEarlyReviewOrCarryOverOfLiveSelections() {
@@ -114,7 +115,7 @@ class JourneyReviewTest {
 
     @Test fun mapKeepsItsCenterAndZoomUnderALetterAndReturnsToExplore() {
         review.start(landing)
-        repeat(3) { review.move(1, 0) }
+        repeat(2) { review.move(1, 0) }
         review.confirm()
         assertFalse(review.confirm())
         assertEquals(route.mapPoints[lastCity], explorer.center)
@@ -139,6 +140,31 @@ class JourneyReviewTest {
         assertTrue(review.back())
         assertTrue(review.summary)
         assertEquals(JourneyReview.EXPLORE, review.focus)
+        assertFalse(review.back())
+    }
+
+    @Test fun landingClosesLiveFactsAndRecapRestoresTheReaderAndItsButton() {
+        facts.update(route.at(route.stops[218].arrival), 100L, true)
+        facts.show()
+        assertEquals("de", facts.selected)
+        review.start(landing)
+        assertTrue(review.summary)
+        assertFalse(facts.open)
+        repeat(4) { review.move(1, 0) }
+        assertEquals(JourneyReview.FACTS, review.focus)
+        restore()
+        assertTrue(review.summary)
+        assertTrue(review.confirm())
+        assertFalse(review.summary)
+        assertEquals("uk", facts.selected)
+        review.move(1, 0)
+        restore()
+        assertEquals("de", facts.selected)
+        assertTrue(review.confirm())
+        assertEquals("de", facts.selected)
+        assertTrue(review.back())
+        assertTrue(review.summary)
+        assertEquals(JourneyReview.FACTS, review.focus)
         assertFalse(review.back())
     }
 

@@ -1,15 +1,19 @@
 # SPDX-License-Identifier: Apache-2.0
 """Offline verification of TV text, the original German material and the generated packs."""
+import csv
 import re
 import unittest
 
 from import_languages import MAIN, MANIFEST, PACKS, TV, compile_packs, read, resolve
+from web_reference import ROOT
 
 
 class LanguagePacksTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.packs = {file.stem: read(file) for file in PACKS.glob("*.json")}
+        countries = MAIN / "assets/traditions/countries.txt"
+        cls.traditions = [row.split()[0] for row in countries.read_text().splitlines()]
 
     def test_packs_match_sources_without_a_web_checkout(self):
         for path, data in compile_packs().items():
@@ -316,12 +320,33 @@ class LanguagePacksTest(unittest.TestCase):
                 self.assertIn(pack["tv"]["tr_shuffle"], pack["tv"]["tr_options"])
                 self.assertTrue(pack["tv"]["tr_unavailable"].strip())
 
-    def test_traditions_text_and_controls(self):
-        codes = [row.split()[0] for row in (MAIN / "assets/traditions/countries.txt").read_text().splitlines()]
-        self.assertEqual(20, len(set(codes)))
+    def test_journey_facts_and_first_available_country(self):
+        self.assertEqual(20, len(self.traditions))
+        self.assertEqual(20, len(set(self.traditions)))
+        for code in self.traditions:
+            self.assertGreater((MAIN / f"assets/traditions/{code}.png").stat().st_size, 0, code)
+
+        # The empty collection hint names New Zealand in each language.
+        regions = {"GB" if code == "uk" else code.upper() for code in self.traditions}
+        with (ROOT / "tools/route/stops.tsv").open(encoding="utf-8", newline="") as stream:
+            visits = [row["region"] for row in csv.DictReader(stream, delimiter="\t")]
+        self.assertTrue(regions <= set(visits))
+        self.assertEqual("NZ", next(region for region in visits if region in regions))
         for tag, pack in self.packs.items():
             with self.subTest(tag=tag):
-                for code in codes:
+                self.assertTrue(pack["google"]["tracker_world_facts"].strip())
+                hint = pack["tv"]["journey_facts_empty"]
+                self.assertTrue(hint.strip())
+                regional = TV / (tag + ".json")
+                dictionary = regional if regional.exists() else TV / (tag.split("-")[0] + ".json")
+                self.assertEqual(read(dictionary)["journey_facts_empty"], hint)
+        self.assertEqual("Schon gewusst?", self.packs["de"]["google"]["tracker_world_facts"])
+        self.assertIn("Neuseeland", self.packs["de"]["tv"]["journey_facts_empty"])
+
+    def test_traditions_text_and_controls(self):
+        for tag, pack in self.packs.items():
+            with self.subTest(tag=tag):
+                for code in self.traditions:
                     self.assertTrue(pack["google"][code + "_country_name"].strip())
                     self.assertTrue(pack["google"][code + "_tradition"].strip())
                 for key in ("traditions-world", "traditions-prev", "traditions-next"):

@@ -16,6 +16,7 @@ import com.google.android.apps.santatracker.tracker.JourneyCameraMode
 import com.google.android.apps.santatracker.tracker.JourneyControls
 import com.google.android.apps.santatracker.tracker.JourneyDataMode
 import com.google.android.apps.santatracker.tracker.JourneyExplorer
+import com.google.android.apps.santatracker.tracker.JourneyFacts
 import com.google.android.apps.santatracker.tracker.JourneyForecast
 import com.google.android.apps.santatracker.tracker.JourneyFrame
 import com.google.android.apps.santatracker.tracker.JourneyJournal
@@ -38,7 +39,9 @@ class TrackerActivity : VillageScreen() {
     private val targets by lazy { JourneyTargets(route) }
     private lateinit var mail: JourneyMailbox
     private lateinit var journal: JourneyJournal
-    private val review by lazy { JourneyReview(route, journal, mail, explorer) }
+    private lateinit var facts: JourneyFacts
+    private val review by lazy { JourneyReview(route, journal, mail, explorer, facts) }
+    private var flightShown = false
     private var ending: Homecoming? = null
     private lateinit var picker: HomePicker
     private lateinit var forecast: JourneyForecast
@@ -81,6 +84,8 @@ class TrackerActivity : VillageScreen() {
         val frame = route.at(now.toEpochMilli() - departure.toEpochMilli())
         mail.update(frame)
         journal = JourneyJournal(route)
+        val traditions = Tradition.read(assets.open("traditions/countries.txt"))
+        facts = JourneyFacts(route, traditions.map { it.id }.toSet())
         if (clock.reviewAvailable) {
             val saved = restored?.takeIf { it.containsKey("review") }
             ending = Homecoming(saved?.takeIf { it.containsKey("landing") }?.getLong("landing"))
@@ -89,14 +94,20 @@ class TrackerActivity : VillageScreen() {
                 val center = if (saved.containsKey("mapLat"))
                     GeoPoint(saved.getDouble("mapLat"), saved.getDouble("mapLng")) else null
                 review.restore(frame, saved.getInt("review"), saved.getInt("zoom"),
-                    saved.getInt("journal"), center, saved.getInt("letter"), saved.getBoolean("flipped"))
+                    saved.getInt("journal"), center, saved.getInt("letter"), saved.getBoolean("flipped"),
+                    saved.getString("fact"))
             }
         } else if (clock.flying && restored != null && !restored.containsKey("review")) {
             restored.getInt("journal").takeIf { it > 0 }?.let { journal.show(frame, it) }
             if (restored.getBoolean("reading")) mail.show(restored.getInt("letter"), restored.getBoolean("flipped"))
+            facts.update(frame, SystemClock.uptimeMillis(), allowPreview = false)
+            if (restored.containsKey("fact")) facts.show(restored.getString("fact"))
         }
         forecast = JourneyForecast(route)
-        screen = TrackerView(this, route, controls, mail, journal, departure, forecast)
+        screen = TrackerView(this, route, controls, mail, journal, facts, departure, forecast)
+        if (facts.open && facts.selected == restored?.getString("fact")) {
+            screen.factPanel.scroll = restored?.getInt("factScroll") ?: 0
+        }
         picker = HomePicker(this, route, screen.places) { city ->
             screen.selectHome(city)
             refresh()
@@ -135,7 +146,13 @@ class TrackerActivity : VillageScreen() {
             journal.update(frame)
             val uptime = SystemClock.uptimeMillis()
             val greet = controls.updateOrbit(uptime, visible)
-            controls.updateIdle(uptime, visible && !mail.open && !journal.open)
+            val mapActive = visible && !mail.open && !journal.open && !facts.open
+            controls.updateIdle(uptime, mapActive)
+            // The first onResume can precede window focus. After that, consume hidden
+            // arrivals too so coming back never replays a queue of country cards.
+            if (visible) flightShown = true
+            if (flightShown) facts.update(frame, uptime, allowPreview = mapActive &&
+                controls.canOrbit && !controls.orbiting && JourneyTime.rate == 1)
             if (!controls.exploring && explorer.open) explorer.close()
             if (visible) screen.display(frame, muted, elapsed, explorer.center, nearby(frame))
             sound.sync(visible && JourneyTime.rate == 1, muted, frame, elapsed, manualGreeting = greet)
@@ -234,6 +251,10 @@ class TrackerActivity : VillageScreen() {
             outState.putBoolean("reading", mail.open)
             outState.putInt("letter", if (mail.open) mail.selected else 0)
             outState.putBoolean("flipped", mail.flipped)
+            if (facts.open) {
+                outState.putString("fact", facts.selected.orEmpty())
+                outState.putInt("factScroll", screen.factPanel.scroll)
+            }
         }
         super.onSaveInstanceState(outState)
     }
@@ -241,6 +262,7 @@ class TrackerActivity : VillageScreen() {
     private fun back() {
         when {
             ending != null -> if (!review.back()) return finish()
+            facts.open -> facts.close()
             controls.orbiting -> controls.cancelOrbit()
             mail.open -> {
                 mail.close()
@@ -277,6 +299,10 @@ class TrackerActivity : VillageScreen() {
         }
         if (!controls.waiting) {
             item(ui["journey_journal"]) { journal.show(route.at(elapsed()), controls.selected) }
+            item(ui["tracker_world_facts"] + "  ·  ${facts.count}/${facts.total}") {
+                screen.factPanel.scroll = 0
+                facts.show()
+            }
             item(ui["journey_explore"]) {
                 explorer.start(route, controls.selected, route.at(elapsed()))
                 controls.explore(SystemClock.uptimeMillis(), screen.zoomLevel)
@@ -415,6 +441,30 @@ class TrackerActivity : VillageScreen() {
 
     override fun onKeyDown(code: Int, event: KeyEvent): Boolean {
         if (!::screen.isInitialized || isFinishing) return super.onKeyDown(code, event)
+        if (facts.open) {
+            val first = event.repeatCount == 0
+            when (code) {
+                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> if (event.repeatCount % 4 == 0) {
+                    val previous = facts.selected
+                    val step = if (code == KeyEvent.KEYCODE_DPAD_LEFT) -1 else 1
+                    if (ending == null) facts.step(step) else review.move(step, 0)
+                    if (facts.selected != previous) screen.factPanel.scroll = 0
+                }
+                KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> if (event.repeatCount % 3 == 0) {
+                    screen.factPanel.move(if (code == KeyEvent.KEYCODE_DPAD_UP) -3 else 3)
+                }
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_ESCAPE, KeyEvent.KEYCODE_MENU,
+                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> {
+                    if (first) back()
+                    return true
+                }
+                KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER,
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_SPACE -> return true
+                else -> return super.onKeyDown(code, event)
+            }
+            refresh()
+            return true
+        }
         ending?.let { return reviewKey(it, code, event) }
         // Mail keeps its normal flip and carousel controls in both browsing modes.
         if (controls.exploring && !mail.open) {
@@ -499,6 +549,7 @@ class TrackerActivity : VillageScreen() {
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER,
             KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_SPACE -> if (repeat == 0) {
                 if (finale.automatic) finale.stay() else if (!review.confirm()) inspectMap()
+                else if (facts.open) screen.factPanel.scroll = 0
             }
             KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE ->
                 if (repeat == 0) {

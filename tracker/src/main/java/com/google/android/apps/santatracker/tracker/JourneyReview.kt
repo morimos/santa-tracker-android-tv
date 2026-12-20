@@ -6,14 +6,15 @@ class JourneyReview(
     private val route: SantaRoute,
     private val journal: JourneyJournal,
     private val mail: JourneyMailbox,
-    private val explorer: JourneyExplorer
+    private val explorer: JourneyExplorer,
+    private val facts: JourneyFacts
 ) {
     private var landing: JourneyFrame? = null
     var focus = JOURNAL
         private set
     var zoom = DEFAULT_ZOOM
         private set
-    val summary get() = landing != null && !mail.open && !journal.open && !explorer.open
+    val summary get() = landing != null && !mail.open && !journal.open && !explorer.open && !facts.open
 
     /** Discard live selections on landing, including a card left open during the return. */
     fun start(frame: JourneyFrame) {
@@ -25,17 +26,20 @@ class JourneyReview(
         explorer.close()
         mail.close()
         mail.update(frame)
+        facts.close()
+        facts.update(frame, 0L, allowPreview = false)
     }
 
     fun restore(
         frame: JourneyFrame, focus: Int, zoom: Int, journalStop: Int,
-        center: GeoPoint?, letter: Int, flipped: Boolean
+        center: GeoPoint?, letter: Int, flipped: Boolean, fact: String? = null
     ) {
         start(frame)
-        if (!frame.finished || focus !in JOURNAL..EXPLORE) return
+        if (!frame.finished || focus !in JOURNAL..FACTS) return
         this.focus = focus
         when (focus) {
             JOURNAL -> if (mail.delivered(journalStop)) journal.show(frame, journalStop, review = true)
+            FACTS -> if (fact != null) facts.show(fact)
             EXPLORE -> if (center != null) {
                 explorer.show(center)
                 if (explorer.open) this.zoom = zoom.coerceIn(0, 4)
@@ -54,8 +58,9 @@ class JourneyReview(
             mail.open -> if (dx != 0 && repeat % 4 == 0) mail.step(dx)
             explorer.open -> explorer.move(dx, dy, repeat, zoom)
             repeat % 4 != 0 -> return
+            facts.open -> if (dx != 0) facts.step(dx)
             journal.open -> journal.move(if (dx != 0) dx * 10 else dy)
-            else -> focus = (focus + dx).coerceIn(JOURNAL, EXPLORE)
+            else -> focus = (focus + dx).coerceIn(JOURNAL, FACTS)
         }
     }
 
@@ -63,11 +68,13 @@ class JourneyReview(
     fun confirm(): Boolean {
         val frame = landing ?: return true
         when {
+            facts.open -> return true
             mail.open -> mail.flip()
             journal.open -> if (journal.readable(mail)) mail.show(journal.selected)
             explorer.open -> return false
             focus == JOURNAL -> journal.show(frame, review = true)
             focus == MAILBOX -> mail.show()
+            focus == FACTS -> facts.show()
             else -> explorer.start(route, route.stops.lastIndex - 1, frame)
         }
         return true
@@ -83,6 +90,7 @@ class JourneyReview(
     fun back(): Boolean {
         if (landing == null) return false
         when {
+            facts.open -> facts.close()
             mail.open -> mail.close()
             journal.open -> journal.close()
             explorer.open -> {
@@ -98,6 +106,7 @@ class JourneyReview(
         const val JOURNAL = 0
         const val MAILBOX = 1
         const val EXPLORE = 2
+        const val FACTS = 3
         private const val DEFAULT_ZOOM = 2
     }
 }

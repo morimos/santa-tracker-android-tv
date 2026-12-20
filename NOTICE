@@ -28,6 +28,11 @@ camera uses the offline schedule and projects the bundled map locally.
 The travel journal adapts the destination list and side panel from Google
 Santa Tracker Android (Copyright 2019 Google LLC) to the local itinerary,
 TV remote and bundled postcard illustrations.
+Holiday fact cards follow the card format in Google Santa Tracker Android
+(Copyright 2019 Google LLC). The TV collection uses existing Holiday
+Traditions illustrations and messages from Google Santa Tracker Web
+(Copyright 2015 Google Inc. and 2020 Google LLC). See traditions-sources.json
+and languages-sources.json for the credited files.
 The compact dashboard and screen timer adapt card_dashboard.xml,
 TrackerViewModel and TrackerActivity from Google Santa Tracker Android
 (Copyright 2019 Google LLC). The colors and offline arrival estimates

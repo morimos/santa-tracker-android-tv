@@ -50,13 +50,13 @@ internal class TrackerMailbox(
 
     fun close() = images.close()
 
-    fun update(frame: JourneyFrame, inspecting: Boolean, now: Long) {
+    fun update(frame: JourneyFrame, inspecting: Boolean, now: Long, countryPreview: Boolean = false) {
         val changed = count != mail.count
         if (changed) {
             count = mail.count
             total = count.toString()
         }
-        delivery.update(frame, now, !mail.open && !inspecting && JourneyTime.rate == 1)
+        delivery.update(frame, now, !mail.open && !inspecting && JourneyTime.rate == 1, countryPreview)
         val index = if (mail.open) mail.selected else delivery.stop
         val key = mail.picture(index)
         images.request(key)

@@ -6,7 +6,7 @@ Christmas Village TV is an independent, unofficial, non-commercial community for
 
 ## Choose a language
 
-Version `0.36.0` includes a [native offline Santa Tracker](docs/remote.md#offline-santa-tracker) with a [North Pole countdown](docs/remote.md#north-pole-and-takeoff), a 600-stop itinerary, [personal arrival forecasts](docs/remote.md#my-location-and-arrival-time), a [travel journal](docs/remote.md#travel-journal), a [map you can explore](docs/remote.md#explore-the-map), a postcard mailbox and a [journey recap](docs/remote.md#journey-recap) alongside eleven village sections and 29 playable activities. The app includes **46 language variants**. On first launch it follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
+Version `0.37.0` includes a [native offline Santa Tracker](docs/remote.md#offline-santa-tracker) with a [North Pole countdown](docs/remote.md#north-pole-and-takeoff), a 600-stop itinerary, [personal arrival forecasts](docs/remote.md#my-location-and-arrival-time), a [travel journal](docs/remote.md#travel-journal), a [map you can explore](docs/remote.md#explore-the-map), a postcard mailbox, [20 holiday fact cards](docs/remote.md#holiday-fact-cards) and a [journey recap](docs/remote.md#journey-recap) alongside eleven village sections and 29 playable activities. The app includes **46 language variants**. On first launch it follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
 
 From **Play**, press **Up** and **OK** to open the village menu. Choose the first item, **Language**. Use **Up / Down** to move one row or **Left / Right** to skip five. **OK** saves the choice on this TV. **Back** cancels. The first row, **Use TV language**, restores automatic selection. See [Contributing translations](docs/translations.md) to improve a label or remote hint.
 
@@ -97,6 +97,8 @@ At the North Pole or during the flight, choose **OK → My location** to see a s
 Choose **OK → Explore map** during the flight. Use the arrows to move, **OK** to inspect a city and **Menu** to zoom. **Back** takes you to the sleigh. With the automatic camera on, the last five seconds of inactivity show a countdown before the camera returns.
 
 During the journey, choose **OK → Travel journal** to see where Santa has been and where he is heading. The map follows the highlighted city. Move **Up / Down** one stop or **Left / Right** ten at a time. **OK** opens the city's postcard or note once Santa arrives. **Back** returns to the list, then to the sleigh.
+
+Choose **OK → [Did you know?](docs/remote.md#holiday-fact-cards)** to discover how people celebrate Christmas in 20 countries. The first card unlocks when Santa lands in Auckland. Each card pairs an illustration with a story from the village kitchen's Holiday Traditions activity. The journey recap includes the complete collection, even if you missed the flight.
 
 ## Current limits and seasonal plans
 

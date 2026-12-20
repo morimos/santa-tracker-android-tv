@@ -76,13 +76,14 @@ internal class ReviewPanel(
     private val title = ui["journey_review"]
     private val greeting = ui["holidays"]
     private val tracker = ui["santatracker"]
-    private val actions = listOf(ui["journey_journal"], ui["postcard_mailbox_label"], ui["journey_explore"])
-    // Allocate the same total width in every language, with room for two 14-unit gaps.
+    private val actions = listOf(ui["journey_journal"], ui["postcard_mailbox_label"],
+        ui["journey_explore"], ui["tracker_world_facts"])
+    // Reserve the gaps and padding before sizing the labels in the TV language.
     private val actionWidths = run {
         paint.typeface = bold
         paint.textSize = 26f
         val widths = actions.map { maxOf(180f, paint.measureText(it)) }
-        val scale = (980f - 28f - 32f * widths.size) / widths.sum()
+        val scale = (980f - 14f * widths.lastIndex - 32f * widths.size) / widths.sum()
         widths.map { it * scale + 32f }
     }
     private val select = ui["select"]

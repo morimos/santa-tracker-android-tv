@@ -400,6 +400,14 @@ The return timer uses Android uptime. The badge counts down the last five second
 
 [JournalPanel](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/JournalPanel.kt) draws a window of rows next to the map. Only delivered illustrations are eligible for thumbnails. The highlighted stop controls the map focus independently of the live countdown. Use the Tokyo preview to test the transition from a translucent destination to readable mail, then jump back to an older city and leave the list open over the next departure.
 
+### Holiday fact cards
+
+The Android [card adapter](https://github.com/google/santa-tracker-android/blob/ee84db8e0f58f5777bb10e4d576c73f9cbcba5c9/tracker/src/main/java/com/google/android/apps/santatracker/tracker/ui/CardAdapter.kt#L75-L102) had a separate fact card type. The TV version pairs the first landing in each eligible country with its [Holiday Traditions](#holiday-traditions) story. It does not fetch a stream. The tracker and kitchen read the same images, text and country IDs.
+
+[JourneyFacts](../tracker/src/main/java/com/google/android/apps/santatracker/tracker/JourneyFacts.kt) indexes the route once, mapping GeoNames `GB` to the scene's `uk`. Each frame uses the last visited stop to recover the count. The current story keeps its country ID through recreation and stays selected as new countries unlock. No viewing history is stored. Landing at the pole closes the live reader and makes the full collection available in the recap.
+
+[FactsPanel](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/FactsPanel.kt) measures the body with Android text layout and scrolls by whole lines. A worker decodes the requested illustration and caches at most two countries. A brief preview shares the right edge with postcard delivery. An eligible landing reserves the first four seconds for a fact and delays the postcard until the fifth second, including when a viewer joins at touchdown. Opening other views, losing focus or accelerating the journey suppresses previews without affecting the collection.
+
 ### Homecoming and recap
 
 The [Web tracker](https://github.com/google/santa-tracker-web/blob/569b9e8837739e4e230c7afdd753fae9d7f60674/static/scenes/modvil/elements/modvil-tracker.js#L194-L200) zooms out on the return to the pole and [clears the trail](https://github.com/google/santa-tracker-web/blob/569b9e8837739e4e230c7afdd753fae9d7f60674/static/scenes/modvil/elements/maputils.js#L543-L565). The TV adaptation adds an offline recap with remote navigation. It uses the same route, illustrations and mailbox as the flight.

@@ -157,6 +157,14 @@ A translucent pin marks the next destination when it is in view. A thin line con
 4. Press **OK** to read the selected city's [postcard or note](#postcards). A preview of the next destination has no mail until the moment Santa lands there. The same row then becomes readable.
 5. Press **Back** to close the mail and return to the highlighted row. Press **Back** again to follow the sleigh. On the flight home the list starts with Pago Pago, the last of the 600 cities.
 
+### Holiday fact cards
+
+1. While following Santa, press **OK**, choose **Did you know?** (*Schon gewusst?*) and press **OK**. The number beside the title counts unlocked countries. Until Santa reaches Auckland, the collection shows where to look for the first card.
+2. Press **Right** for an older tradition or **Left** for a newer one. Both directions wrap. A white ring marks the current card. New arrivals leave the story you are reading in place.
+3. Use **Down / Up** to scroll longer stories. **Back** returns to the map or the recap. The flight continues while you read.
+
+The first landing in each of 20 countries unlocks one card. On the live map, a four-second preview appears before any postcard. It leaves the controls with you. If you join later, the tracker works out which countries Santa has reached from the offline schedule. The kitchen still offers all 20 traditions throughout the year.
+
 ### Postcards
 
 The mailbox counter shows how many illustrated stops Santa has reached. A preview appears beside the map five seconds after an illustrated arrival. If you enter during a stop, the preview appears after a short delay. It flies into the mailbox at departure. A preview never takes focus. It stays hidden while you inspect a stop or read a card.
@@ -180,6 +188,7 @@ Use **Left / Right** to choose a view and **OK** to open it.
 | [Travel journal](#travel-journal) | Start at Pago Pago, stop 600. Move one row with Up / Down or ten with Left / Right. Press OK to read a greeting or postcard. |
 | [Postcards](#postcards) | Start with Hilo, the most recent of 190 pictures. OK flips the card. Right moves to older pictures and Left to newer ones. Find the 410 text greetings in the journal or on the map. |
 | [Explore map](#explore-the-map) | Move the crosshair with the arrows. OK opens mail or a list of nearby cities. Menu opens the five zoom levels. OK over open water also opens zoom. |
+| [Did you know?](#holiday-fact-cards) | Start with the United States. Left goes to New Zealand and Right goes to Canada. Back returns to the same button. |
 
 **Back** closes a letter or dialog first, then returns from the journal or map to the recap. From the recap, **Back** returns to the village.
 
@@ -189,6 +198,7 @@ In the village menu, select *Techniktests → Reise simulieren* (Technical tests
 
 - Choose **−60 s** to watch the last minute in the village or open the red clock to watch from the North Pole. You can also start at takeoff.
 - Tokyo and New York begin 30 seconds before arrival. Berlin opens at arrival.
+- For the first fact card, select **UTC**, then **24 Dec 10:00 UTC** and **24 Dec 10:37 UTC**. Auckland unlocks ten seconds later. Berlin unlocks card 9, Guatemala City (stop 485) unlocks card 17 and Buffalo (stop 516) completes the collection.
 - **−15 s** before landing tests the pullback, timed totals and return to the village. Repeat and press OK during the totals to stay.
 - **×1000** keeps the compact gift counter visible to avoid rapid switching. It compresses the entire journey into 90 seconds, starting at world zoom with sound, automatic zoom and flying parcels suppressed. It stops at landing.
 - **UTC** lets you select an hour, then a minute. Left and Right jump five entries. OK confirms.

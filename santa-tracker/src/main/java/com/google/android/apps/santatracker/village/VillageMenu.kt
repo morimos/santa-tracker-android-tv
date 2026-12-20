@@ -249,7 +249,7 @@ internal class VillageMenu(
         } else if (way == Way.UP) {
             controls.getValue(Header.OPTIONS).requestFocus()
         } else return
-        village.audio.click()
+        village.audio.focus(if (header == null) grid.focused.stop else null)
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {

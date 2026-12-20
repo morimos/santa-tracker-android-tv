@@ -233,3 +233,12 @@ Run `node tools/import-family-guide.cjs santa-tracker-web-reference` to copy the
 illustration and the Elf Maker and Santa Selfie previews. The other eight pictures
 already ship with the village. Append `--check` to compare files and the
 [manifest](../santa-tracker/src/main/assets/legal/family-guide-sources.json) without writing.
+
+### Card focus sounds
+
+Run `node tools/import-village-focus.cjs santa-tracker-web-reference` to regenerate the
+[focus manifest](../santa-tracker/src/main/assets/legal/village-focus-sources.json)
+and copy 25 matching Web cues and one fallback recording. Add `--check` for a read-only comparison.
+`VillageFocusSound` delays a single move by 90 ms and waits for 250 ms of quiet during
+rapid navigation. Controls without artwork keep the short tap. Confirmation, leaving the
+screen and muting cancel pending feedback.

@@ -152,6 +152,7 @@ class VillageActivity : VillageScreen() {
                     if (!launched) cancelCurtain()
                     return
                 }
+                audio.cancelFocusSound()
                 if (family != null) closeFamily()
                 else if (menuView != null) closeMenu()
                 else if (journey.open) {
@@ -269,7 +270,7 @@ class VillageActivity : VillageScreen() {
         }
         family?.let { guide ->
             when {
-                way != null -> if (event.repeatCount % 4 == 0 && guide.move(way)) audio.click()
+                way != null -> if (event.repeatCount % 4 == 0 && guide.move(way)) audio.focus(guide.selected)
                 code == KeyEvent.KEYCODE_BUTTON_B || code == KeyEvent.KEYCODE_ESCAPE ||
                     code == KeyEvent.KEYCODE_MENU || code == KeyEvent.KEYCODE_BUTTON_START ->
                     if (event.repeatCount == 0) closeFamily()
@@ -302,7 +303,10 @@ class VillageActivity : VillageScreen() {
                 refresh()
             } else if(event.repeatCount==0 || event.repeatCount%4==0) {
                 val k=model.move(way, recommendations.featured != null)
-                if(k!=model.focus) {audio.click();village.choose(k)}
+                if (k != model.focus) {
+                    audio.focus(k)
+                    village.choose(k)
+                }
             }
             return true
         }
@@ -438,6 +442,7 @@ class VillageActivity : VillageScreen() {
     }
 
     private fun openMenu(saved: Bundle? = null) {
+        audio.cancelFocusSound()
         val surface = VillageMenu(this, village, saved, ::activate, ::options)
         menuView = surface
         refresh()
@@ -449,6 +454,7 @@ class VillageActivity : VillageScreen() {
     }
 
     private fun closeMenu() {
+        audio.cancelFocusSound()
         val surface = menuView ?: return
         menuView = null
         (village.parent as FrameLayout).removeView(surface)
@@ -491,6 +497,7 @@ class VillageActivity : VillageScreen() {
     private fun guide() = showFamily(null)
 
     private fun showFamily(saved: Bundle?) {
+        audio.cancelFocusSound()
         val surface = FamilyGuideView(this, saved)
         family = surface
         menuView?.cover(true)
@@ -503,6 +510,7 @@ class VillageActivity : VillageScreen() {
     }
 
     private fun closeFamily() {
+        audio.cancelFocusSound()
         val surface = family ?: return
         family = null
         (village.parent as FrameLayout).removeView(surface)
@@ -527,7 +535,7 @@ class VillageActivity : VillageScreen() {
             "gym-sources.json","mercator-sources.json","glider-sources.json","runner-sources.json",
             "footer-sources.json","snowdodgeball-sources.json","presentdrop-sources.json",
             "playroom-sources.json","boatload-sources.json","matching-sources.json","postcard-sources.json","latlong-sources.json",
-            "tracker-route.json","tracker-art.json","tracker-map.json","village-details-sources.json","family-guide-sources.json")
+            "tracker-route.json","tracker-art.json","tracker-map.json","village-details-sources.json","family-guide-sources.json","village-focus-sources.json")
         menuChoices(ui["credits"],listOf(ui["notices"],"Google Santa Tracker Web",
             "Google Santa Tracker Android","Lobster","Google Sans",ui["trademarks"],
             ui["libraries"],ui["boost"],ui["files"],ui["scene_railroad"],ui["scene_elfmaker"],ui["scene_santaselfie"],ui["scene_ollieundersea"],ui["scene_codelab"],
@@ -539,7 +547,7 @@ class VillageActivity : VillageScreen() {
             ui["gym"],ui["scene_mercator"],ui["scene_glider"],ui["scene_runner"],
             ui["footer"],ui["scene_snowdodgeball"],ui["scene_presentdrop"],
             ui["playroom"],ui["scene_boatload"],ui["scene_matching"],ui["scene_postcard"],ui["scene_latlong"],
-            ui["journey_label"],ui["santatracker"],ui["santatracker"] + " · Web",ui["village"] + " · Web",ui["scene_family"])){i->
+            ui["journey_label"],ui["santatracker"],ui["santatracker"] + " · Web",ui["village"] + " · Web",ui["scene_family"],ui["village"] + " · MP3")){i->
             val content=assets.open("legal/"+sources[i]).bufferedReader().use {it.readText()}
             menuMessage(sources[i],content,ui["back"])
         }

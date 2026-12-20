@@ -5,6 +5,9 @@ package com.google.android.apps.santatracker.village
 
 import android.content.Context
 import android.media.*
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import com.google.android.apps.santatracker.R
 
 /** Start muted on first launch. Changing the village sound never changes system volume. */
@@ -17,6 +20,18 @@ internal class DorfAudio(context:Context) : AutoCloseable {
     private val pool=SoundPool.Builder().setAudioAttributes(attributes).setMaxStreams(4).build()
     private val transition = pool.load(app, R.raw.village_transition_in, 1)
     private val tap=pool.load(app,R.raw.village_tap,1)
+    private val focusSound = VillageFocusSound()
+    private val focusClips = mutableMapOf<Stop?, Int>()
+    private val handler = Handler(Looper.getMainLooper())
+    private var feedback = 0
+    private val playFocusSound = Runnable {
+        val stop = focusSound.take() ?: return@Runnable
+        if (audible) {
+            val id = focusClips[stop] ?: focusClips.getValue(null)
+            val level = VillageFocusSound.volume(stop)
+            feedback = pool.play(id, level, level, 2, 0, 1f)
+        }
+    }
     private val squareCues = VillageSquareCues()
     private val skier = SquareSound(.24f, R.raw.village_skier, R.raw.village_skier2, R.raw.village_skier3)
     private val surprise = SquareSound(.25f, R.raw.village_surprise1, R.raw.village_surprise2, R.raw.village_surprise3)
@@ -90,6 +105,7 @@ internal class DorfAudio(context:Context) : AutoCloseable {
                 setVolume(.26f,.26f)
             }
             music?.start()
+            if (focusClips.isEmpty()) loadFocusClips()
         } else {
             music?.pause()
             pauseScenes()
@@ -97,6 +113,7 @@ internal class DorfAudio(context:Context) : AutoCloseable {
     }
     // The village menu can stop the frame clock without losing window focus.
     fun pauseScenes() {
+        cancelFocusSound()
         tracks.forEach { it.release() }
         squareCues.reset()
         skier.update(0f, false)
@@ -110,8 +127,66 @@ internal class DorfAudio(context:Context) : AutoCloseable {
     private fun play(id:Int,level:Float) {
         if(audible) pool.play(id,level,level,1,0,1f)
     }
-    fun click()=play(tap,.3f)
-    fun curtain() = play(transition, .19f)
+    private fun loadFocusClips() {
+        // Match the exact Web scene IDs. "buildandbolt" has no "menu_buildandbolt_over".
+        fun load(stop: Stop?, raw: Int) { focusClips[stop] = pool.load(app, raw, 1) }
+        load(null, R.raw.village_focus_generic)
+        load(Stop.BOATLOAD, R.raw.village_focus_boatload)
+        load(Stop.BOOGIE, R.raw.village_focus_codeboogie)
+        load(Stop.CODE, R.raw.village_focus_codelab)
+        load(Stop.ELF, R.raw.village_focus_elfmaker)
+        load(Stop.SKI, R.raw.village_focus_elfski)
+        load(Stop.GLIDER, R.raw.village_focus_glider)
+        load(Stop.GUMBALL, R.raw.village_focus_gumball)
+        load(Stop.JAM, R.raw.village_focus_jamband)
+        load(Stop.JETPACK, R.raw.village_focus_jetpack)
+        load(Stop.MERCATOR, R.raw.village_focus_mercator)
+        load(Stop.DASH, R.raw.village_focus_penguindash)
+        load(Stop.PRESENT, R.raw.village_focus_presentbounce)
+        load(Stop.DROP, R.raw.village_focus_presentdrop)
+        load(Stop.RACER, R.raw.village_focus_racer)
+        load(Stop.RUNNER, R.raw.village_focus_runner)
+        load(Stop.CANVAS, R.raw.village_focus_santascanvas)
+        load(Stop.SEARCH, R.raw.village_focus_santasearch)
+        load(Stop.SELFIE, R.raw.village_focus_santaselfie)
+        load(Stop.GIVING, R.raw.village_focus_seasonofgiving)
+        load(Stop.SNOWBALL, R.raw.village_focus_snowball)
+        load(Stop.SNOWBOX, R.raw.village_focus_snowbox)
+        load(Stop.SKETCH, R.raw.village_focus_speedsketch)
+        load(Stop.TRADITIONS, R.raw.village_focus_traditions)
+        load(Stop.TRANSLATIONS, R.raw.village_focus_translations)
+        load(Stop.BATTLE, R.raw.village_focus_wrapbattle)
+    }
+
+    fun focus(stop: Stop?) {
+        if (!audible) return
+        if (stop == null || stop.asset.isEmpty()) return click()
+        val delay = focusSound.move(stop, SystemClock.uptimeMillis()) ?: return
+        stopFeedback()
+        handler.postDelayed(playFocusSound, delay)
+    }
+
+    private fun stopFeedback() {
+        handler.removeCallbacks(playFocusSound)
+        if (feedback != 0) pool.stop(feedback)
+        feedback = 0
+    }
+
+    fun cancelFocusSound() {
+        stopFeedback()
+        focusSound.cancel()
+    }
+
+    fun click() {
+        cancelFocusSound()
+        if (audible) feedback = pool.play(tap, .3f, .3f, 2, 0, 1f)
+    }
+
+    fun curtain() {
+        cancelFocusSound()
+        play(transition, .19f)
+    }
+
     fun entrance(camera: Float, before: Long, now: Long, squareReady: Boolean, sectionsReady: Boolean) {
         if (!audible) return
         val gain = if (squareReady) villageSquareGain(camera) else 0f

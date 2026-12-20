@@ -70,6 +70,62 @@ class JourneyEntryTest {
         assertEquals(JourneyEntry.Action.NONE, entry.step(start.plusSeconds(9), 0, true))
     }
 
+    @Test fun aGameCoveringTakeoffSurvivesRecreationBeforeAndDuringTheOffer() {
+        entry.covered(start.minusMillis(1), 0)
+        // A hidden tick or a late onStop must not overwrite the pending departure.
+        entry.step(start.minusMillis(1), 0, false)
+        entry.covered(start.plusMillis(1), 0)
+        val restored = JourneyEntry(entry.handled, entry.pending)
+        restored.resumed(start)
+        assertEquals(JourneyEntry.Action.NONE, restored.step(start, 0, false))
+        assertEquals(JourneyEntry.Action.OFFER, restored.step(start, 0, true))
+        assertEquals(JourneyEntry.Action.NONE, restored.step(start, 0, true))
+
+        val reopened = JourneyEntry(restored.handled, restored.pending)
+        assertEquals(JourneyEntry.Action.OFFER, reopened.step(start, 0, true))
+        assertTrue(reopened.answer(VillageCountdown.at(start), 0))
+        assertFalse(reopened.answer(VillageCountdown.at(start), 0))
+        assertNull(reopened.pending)
+        val answered = JourneyEntry(reopened.handled, reopened.pending)
+        assertEquals(JourneyEntry.Action.NONE, answered.step(start.plusSeconds(5), 0, true))
+    }
+
+    @Test fun landingInvalidatesAnOfferEvenBeforeTheNextHiddenTick() {
+        entry.covered(start.minusSeconds(1), 0)
+        val last = end.minusMillis(1)
+        assertEquals(JourneyEntry.Action.OFFER, entry.step(last, 0, true))
+        assertTrue(entry.offers(VillageCountdown.at(last), 0))
+        assertFalse(entry.answer(VillageCountdown.at(end), 0))
+        assertFalse(entry.offers(VillageCountdown.at(end), 0))
+        assertEquals(JourneyEntry.Action.NONE, entry.step(end, 0, false))
+        assertNull(entry.pending)
+        assertEquals(JourneyEntry.Action.OPEN, entry.step(JourneySchedule.start(2027), 0, true))
+    }
+
+    @Test fun aDifferentPreviewOrClockRewindCannotAcceptTheOldOffer() {
+        val before = start.minusMillis(1)
+        entry.covered(before, 42)
+        assertEquals(JourneyEntry.Action.OFFER, entry.step(start, 42, true))
+        assertFalse(entry.answer(VillageCountdown.at(start), 43))
+        assertFalse(entry.answer(VillageCountdown.at(before), 42))
+        assertEquals(JourneyEntry.Action.NONE, entry.step(before, 42, false))
+        assertNull(entry.pending)
+        assertEquals(JourneyEntry.Action.OPEN, entry.step(start, 42, true))
+
+        val fresh = JourneyEntry()
+        fresh.covered(before, 42)
+        assertEquals(JourneyEntry.Action.OPEN, fresh.step(start, 43, true))
+    }
+
+    @Test fun returningFromTheGameBeforeTakeoffRearmsAutomaticEntry() {
+        val before = start.minusMillis(1)
+        entry.covered(before, 0)
+        val restored = JourneyEntry(entry.handled, entry.pending)
+        restored.resumed(before)
+        assertNull(restored.pending)
+        assertEquals(JourneyEntry.Action.OPEN, restored.step(start, 0, true))
+    }
+
     @Test fun launchingDuringTravelAndEachNewPreviewOpenImmediately() {
         assertEquals(JourneyEntry.Action.OPEN, entry.step(end.minusMillis(1), 0, true))
         assertEquals(JourneyEntry.Action.OPEN, entry.step(start.plusSeconds(2), 42, true))

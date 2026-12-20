@@ -43,21 +43,30 @@ class VillageActivity : VillageScreen() {
     }
 
     private var entry = JourneyEntry()
+    private var journeyOffer: AlertDialog? = null
     private val picks by lazy { getSharedPreferences("village-picks", MODE_PRIVATE) }
     private lateinit var recommendations: VillageRecommendations
     private var calendarDay: java.time.LocalDate? = null
+    private var calendarSession = Long.MIN_VALUE
+    private var previewPlayed: String? = null
 
     private fun updateCalendar(now: java.time.Instant, state: Bundle? = null) {
         val today = now.atZone(java.time.ZoneId.systemDefault()).toLocalDate()
-        if (today == calendarDay) return
+        val session = JourneyTime.session
+        if (today == calendarDay && calendarSession == session) return
         val date = today.toString()
-        if (!::recommendations.isInitialized) {
-            val recent = state?.getStringArray("recent").orEmpty().map { Stop.valueOf(it) }
-            val play = state?.takeIf { it.getString("day") == date }?.getString("play")?.let(Stop::valueOf)
+        // The simulated day may match the real one. Keep its Play state local to that preview.
+        if (calendarSession != session) {
+            calendarSession = session
+            val saved = state?.takeIf { it.getLong("calendarSession") == session }
+            previewPlayed = saved?.getString("previewPlayed")
+            val recent = saved?.getStringArray("recent").orEmpty().map { Stop.valueOf(it) }
+            val play = saved?.takeIf { it.getString("day") == date }?.getString("play")?.let(Stop::valueOf)
             recommendations = VillageRecommendations(recent = recent, initialPlay = play)
         }
         calendarDay = today
-        recommendations.update(today, picks.getString("played", null) == date)
+        val played = if (JourneyTime.preview) previewPlayed else picks.getString("played", null)
+        recommendations.update(today, played == date)
         village.suggestions(recommendations.featured, recommendations.play)
     }
 
@@ -69,13 +78,12 @@ class VillageActivity : VillageScreen() {
             syncJourney(clock)
             village.showCountdown(clock)
             menuView?.syncHeader()
-            val interactive = foreground && !openingGame && hasWindowFocus() && !village.lab && menuView == null && family == null && !isFinishing
+            if (journeyOffer != null && !entry.offers(clock, JourneyTime.session)) dismissJourneyOffer()
+            val interactive = foreground && !openingGame && hasWindowFocus() && !village.lab &&
+                menuView == null && family == null && leaderboard == null && journeyOffer == null && !isFinishing
             when (entry.step(now, JourneyTime.session, interactive)) {
                 JourneyEntry.Action.OPEN -> openJourney(clock)
-                JourneyEntry.Action.OFFER -> AlertDialog.Builder(this@VillageActivity)
-                    .setTitle(ui["voyage"]).setMessage(ui["journey_label"])
-                    .setPositiveButton(ui["tracker_track"]) { _, _ -> showDeparture() }
-                    .setNegativeButton(ui["village"], null).show()
+                JourneyEntry.Action.OFFER -> offerJourney()
                 JourneyEntry.Action.NONE -> Unit
             }
             village.postDelayed(this, 1_000L - Math.floorMod(now.toEpochMilli(), 1_000L))
@@ -95,6 +103,32 @@ class VillageActivity : VillageScreen() {
         village.removeCallbacks(clockTick)
         menuView?.cover(true)
         super.onStop()
+    }
+
+    private fun offerJourney() {
+        val offer = AlertDialog.Builder(this)
+            .setTitle(ui["voyage"]).setMessage(ui["journey_label"])
+            .setPositiveButton(ui["tracker_track"]) { source, _ ->
+                val clock = VillageCountdown.at(JourneyTime.now())
+                if (source === journeyOffer && foreground && !isFinishing &&
+                    entry.offers(clock, JourneyTime.session)) openJourney(clock)
+            }
+            .setNegativeButton(ui["village"], null).create()
+        journeyOffer = offer
+        offer.setOnDismissListener {
+            if (journeyOffer === it) {
+                journeyOffer = null
+                // Choosing the village or pressing Back counts as a decision too.
+                entry.answer(VillageCountdown.at(JourneyTime.now()), JourneyTime.session)
+            }
+        }
+        offer.show()
+    }
+
+    private fun dismissJourneyOffer() {
+        val old = journeyOffer
+        journeyOffer = null
+        old?.dismiss()
     }
 
     private fun restoreMap(state: Bundle?) {
@@ -122,7 +156,7 @@ class VillageActivity : VillageScreen() {
     override fun onCreate(savedInstanceState:Bundle?) {
         super.onCreate(savedInstanceState)
         savedInstanceState?.let {
-            entry = JourneyEntry(it.getString("handledJourney"))
+            entry = JourneyEntry(it.getString("handledJourney"), it.getString("pendingJourney"))
             model.column=it.getInt("column",1)
             model.playroomInner=it.getInt("playroomInner",1).coerceIn(1,2)
             model.page=it.getInt("page")
@@ -170,7 +204,10 @@ class VillageActivity : VillageScreen() {
         outState.putString("day", calendarDay.toString())
         outState.putString("play", recommendations.play.name)
         outState.putStringArray("recent", recommendations.recent.map { it.name }.toTypedArray())
+        outState.putLong("calendarSession", calendarSession)
+        outState.putString("previewPlayed", previewPlayed)
         outState.putString("handledJourney", entry.handled)
+        outState.putString("pendingJourney", entry.pending)
         menuView?.let { outState.putBundle("menu", it.save()) }
         leaderboard?.let { outState.putInt("records", it.pageIndex) }
         family?.let { outState.putBundle("family", it.save()) }
@@ -208,6 +245,7 @@ class VillageActivity : VillageScreen() {
         super.onPause()
     }
     override fun onDestroy() {
+        dismissJourneyOffer()
         releasePreview()
         audio.close()
         super.onDestroy()
@@ -436,6 +474,8 @@ class VillageActivity : VillageScreen() {
             Stop.DASH -> PenguinActivity::class.java
             Stop.BOOK -> BookActivity::class.java
         }
+        // The closing curtain can straddle takeoff before onStop is delivered.
+        entry.covered(JourneyTime.now(), JourneyTime.session)
         val origin = GameReturn.from(request, leaderboard != null, family != null, menuView != null)
         val intent = Intent(this, screen).putExtra("muted", audio.muted)
             .putExtra(GameReturn.EXTRA, origin.name)
@@ -462,7 +502,8 @@ class VillageActivity : VillageScreen() {
         } else startActivity(intent)
 
         if (recommendations.launched(stop)) {
-            picks.edit().putString("played", calendarDay.toString()).apply()
+            if (JourneyTime.preview) previewPlayed = calendarDay.toString()
+            else picks.edit().putString("played", calendarDay.toString()).apply()
         }
         village.suggestions(recommendations.featured, recommendations.play)
     }

@@ -4,14 +4,21 @@ package com.google.android.apps.santatracker.village
 import java.time.Instant
 
 /** One automatic entry per launch window. Ignore timer ticks behind games and dialogs. */
-internal class JourneyEntry(var handled: String? = null) {
+internal class JourneyEntry(handled: String? = null, pending: String? = null) {
     enum class Action { NONE, OPEN, OFFER }
-    private var awaySince: Instant? = null
-    private var awaySession = 0L
+
+    // Both keys survive activity recreation. The actual dialog belongs to this window only.
+    var handled = handled
+        private set
+    var pending = pending
+        private set
+    private var showing = false
+
+    private fun key(clock: VillageCountdown, session: Long) = "${clock.departure.epochSecond}/$session"
 
     fun covered(now: Instant, session: Long) {
-        awaySince = now
-        awaySession = session
+        val clock = VillageCountdown.at(now)
+        if (clock.waiting) pending = key(clock, session).takeUnless { it == handled }
     }
 
     // Opening the pole marks the journey so that returning after launch cannot open it
@@ -19,23 +26,42 @@ internal class JourneyEntry(var handled: String? = null) {
     fun resumed(now: Instant) {
         if (VillageCountdown.at(now).waiting) {
             handled = null
-            awaySince = null
+            clearOffer()
         }
     }
 
     fun mark(clock: VillageCountdown, session: Long) {
-        handled = "${clock.departure.epochSecond}/$session"
+        handled = key(clock, session)
+        clearOffer()
+    }
+
+    private fun clearOffer() {
+        showing = false
+        pending = null
+    }
+
+    fun offers(clock: VillageCountdown, session: Long) =
+        showing && clock.flying && pending == key(clock, session)
+
+    // Recheck at button press, even between two ticks or immediately after waking the TV.
+    fun answer(clock: VillageCountdown, session: Long): Boolean {
+        if (!offers(clock, session)) return false
+        mark(clock, session)
+        return true
     }
 
     fun step(now: Instant, session: Long, visible: Boolean): Action {
-        if (!visible) return Action.NONE
-        val before = awaySince
-        awaySince = null
         val clock = VillageCountdown.at(now)
-        if (!clock.flying || handled == "${clock.departure.epochSecond}/$session") return Action.NONE
+        val flight = key(clock, session)
+        if (pending != flight || clock.reviewAvailable || clock.waiting && (visible || showing)) {
+            clearOffer()
+        }
+        if (!visible || !clock.flying || handled == flight || showing) return Action.NONE
+        if (pending == flight) {
+            showing = true
+            return Action.OFFER
+        }
         mark(clock, session)
-        // If a game covered departure, let the player choose when they return.
-        return if (before != null && awaySession == session && before.isBefore(clock.departure)) Action.OFFER
-        else Action.OPEN
+        return Action.OPEN
     }
 }

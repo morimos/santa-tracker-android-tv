@@ -166,6 +166,7 @@
   "max_blocks": "Enintään 64 lohkoa tasoa kohti.",
   "max_depth": "Enintään neljä sisäkkäistä silmukkaa.",
   "menu": "Valikko",
+  "menu_options": "Valinnat",
   "miss": "Siirrä koriste lähemmäs hiuksia.",
   "no_space": "Ei tilaa",
   "notices": "Alkuperä ja muutokset",

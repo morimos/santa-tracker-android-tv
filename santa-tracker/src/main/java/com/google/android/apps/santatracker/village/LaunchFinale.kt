@@ -92,11 +92,12 @@ internal class LaunchClock(
     }
 
     /** True requests another ribbon frame. The final ten seconds use the existing launch loop. */
-    fun draw(c: Canvas, remainingMs: Long, animate: Boolean, focused: Boolean = false): Boolean {
+    fun draw(c: Canvas, remainingMs: Long, animate: Boolean, focused: Boolean = false,
+             expand: Boolean = true): Boolean {
         update(remainingMs)
         if (bounds.isEmpty) return false
         finale.clockFocused = focused
-        if (finale.draw(c, remainingMs, bounds, animate)) return false
+        if (expand && finale.draw(c, remainingMs, bounds, animate)) return false
         val progress = if (animate) roll.progress(remainingMs) else 1f
         val eased = step.getInterpolation(progress)
         c.save()

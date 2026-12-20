@@ -151,6 +151,7 @@
   "max_blocks": "每關最多使用 64 個積木。",
   "max_depth": "循環最多嵌套四層。",
   "menu": "選單",
+  "menu_options": "選項",
   "miss": "請將裝飾放在靠近頭髮的地方。",
   "no_space": "空間不足",
   "notices": "來源和修改",

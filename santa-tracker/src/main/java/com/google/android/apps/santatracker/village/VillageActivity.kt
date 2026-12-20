@@ -26,6 +26,7 @@ class VillageActivity : VillageScreen() {
         }
     }
     private var preview: VillageJourneyView? = null
+    private var menuView: VillageMenu? = null
     private var letter: VillageLetter? = null
     private var foreground=false
     private var entry = JourneyEntry()
@@ -35,7 +36,8 @@ class VillageActivity : VillageScreen() {
             val clock = VillageCountdown.at(now)
             syncJourney(clock)
             village.showCountdown(clock)
-            val interactive = foreground && hasWindowFocus() && !village.lab && !isFinishing
+            menuView?.syncHeader()
+            val interactive = foreground && hasWindowFocus() && !village.lab && menuView == null && !isFinishing
             when (entry.step(now, JourneyTime.session, interactive)) {
                 JourneyEntry.Action.OPEN -> openJourney(clock)
                 JourneyEntry.Action.OFFER -> AlertDialog.Builder(this@VillageActivity)
@@ -51,12 +53,14 @@ class VillageActivity : VillageScreen() {
     override fun onStart() {
         super.onStart()
         entry.resumed(JourneyTime.now())
+        menuView?.cover(false)
         clockTick.run()
     }
 
     override fun onStop() {
         entry.covered(JourneyTime.now(), JourneyTime.session)
         village.removeCallbacks(clockTick)
+        menuView?.cover(true)
         super.onStop()
     }
 
@@ -106,9 +110,11 @@ class VillageActivity : VillageScreen() {
         stage.addView(village, FrameLayout.LayoutParams(w,w*VH/VW,Gravity.CENTER))
         setContentView(stage)
         village.choose(model.focus,false)
+        savedInstanceState?.getBundle("menu")?.let(::openMenu)
         onBackPressedDispatcher.addCallback(this,object:OnBackPressedCallback(true){
             override fun handleOnBackPressed() {
-                if (journey.open) {
+                if (menuView != null) closeMenu()
+                else if (journey.open) {
                     if (preview?.closeLetter() != true && !journey.leaveSelection()) leaveJourney()
                 } else if(village.lab) village.exitLab()
                 else model.back()?.let { village.choose(it) } ?: finish()
@@ -118,6 +124,7 @@ class VillageActivity : VillageScreen() {
 
     override fun onSaveInstanceState(outState:Bundle) {
         outState.putString("handledJourney", entry.handled)
+        menuView?.let { outState.putBundle("menu", it.save()) }
         outState.putString("focus",model.focus.name)
         outState.putInt("page",model.page)
         outState.putInt("column",model.column)
@@ -149,8 +156,8 @@ class VillageActivity : VillageScreen() {
         if (journey.open) journey.sync(VillageCountdown.at(JourneyTime.now()))
         if (!journey.open || !foreground || (!show && preview?.showingDialog != true)) releasePreview()
         if (!journey.open) letter = null
-        village.playing(show && !journey.open)
-        village.showJourney(journey.open)
+        village.playing(show && !journey.open && menuView == null)
+        village.showOverlay(journey.open, menuView != null)
         if (show && journey.open && preview == null) {
             journey.interact(SystemClock.uptimeMillis())
             val surface = VillageJourneyView(this, journey, letter) {
@@ -259,7 +266,7 @@ class VillageActivity : VillageScreen() {
         when(stop) {
             Stop.MENU -> menu()
             Stop.CLOCK -> showDeparture()
-            Stop.SOUND -> {audio.toggle(); village.syncLabels()}
+            Stop.SOUND -> {audio.toggle(); village.syncLabels(); menuView?.syncHeader()}
             Stop.PLAY, Stop.PICK, Stop.RAILROAD -> railroad()
             Stop.CODE -> startActivity(Intent(this,CodeLabActivity::class.java).putExtra("muted",audio.muted))
             Stop.GUMBALL -> startActivity(Intent(this,GumballActivity::class.java).putExtra("muted",audio.muted))
@@ -298,89 +305,65 @@ class VillageActivity : VillageScreen() {
         startActivity(Intent(this,RailroadActivity::class.java).putExtra("muted",audio.muted))
     }
     private fun film(k: Stop) {
-        AlertDialog.Builder(this)
-            .setTitle(ui[k.labelKey])
-            .setMessage(ui["poster_message"])
-            .setPositiveButton(ui["back_cinema"], null)
-            .show()
+        menuMessage(ui[k.labelKey], ui["poster_message"], ui[if (menuView == null) "back_cinema" else "back"])
     }
-    private fun choices(title:String,items:List<String>,action:(Int)->Unit) {
-        AlertDialog.Builder(this).setTitle(title).setItems(items.toTypedArray()){_,pos->action(pos)}
-            .setNegativeButton(ui["back"],null).show()
-    }
+
     private fun menu() {
-        val sections = listOf(ui["home"]) + villageSections.map { ui[it.titleKey] }
-        val actions = listOf(ui["scene_family"], ui["technical"], ui["credits"],
-            ui["scene_railroad"], ui["scene_santaselfie"], ui["scene_ollieundersea"], ui["scene_codelab"], ui["scene_gumball"], ui["scene_presentbounce"], ui["scene_elfexpress"], ui["scene_snowball"]) +
-            (kitchenCards + nurseryCards + greenhouseCards + wrappingCards + discoCards + gymCards + footerCards).map { ui[it.labelKey] }
+        if (menuView == null) openMenu() else closeMenu()
+    }
+
+    private fun openMenu(saved: Bundle? = null) {
+        val surface = VillageMenu(this, village, saved, ::activate, ::options)
+        menuView = surface
+        refresh()
+        // Select before attaching. Otherwise Android can focus the first poster on restore.
+        surface.focusSelection()
+        (village.parent as FrameLayout).addView(surface, FrameLayout.LayoutParams(village.layoutParams).apply {
+            gravity = Gravity.CENTER
+        })
+    }
+
+    private fun closeMenu() {
+        val surface = menuView ?: return
+        menuView = null
+        (village.parent as FrameLayout).removeView(surface)
+        refresh()
+    }
+
+    private fun options() {
         val language = if (ui.locale.language == "en") ui["language"] else ui["select_language"]
-        val clock = VillageCountdown.at(JourneyTime.now())
-        val tracking = when {
-            clock.flying -> listOf(ui["tracker_track"])
-            clock.reviewAvailable -> listOf(ui["journey_review"])
-            else -> emptyList()
-        }
-        choices(ui["village"], listOf(language) + tracking + sections + actions) { selected ->
-            if (selected == 0) {
-                chooseLanguage()
-                return@choices
-            }
-            if (selected == 1 && tracking.isNotEmpty()) {
-                showDeparture()
-                return@choices
-            }
-            val index = selected - 1 - tracking.size
-            if (index < sections.size) {
-                village.choose(model.inPage(index))
-            } else when (index - sections.size) {
-                0 -> guide()
+        val choices = listOf(language, ui["village"], ui["scene_family"], ui["technical"], ui["credits"])
+        menuChoices(ui["menu_options"], choices) { index ->
+            when (index) {
+                0 -> chooseLanguage()
                 1 -> {
-                    val tools = mutableListOf(ui["greenhouse_name"], ui["graphics"])
-                    if (JourneyTime.hasControls) tools.add(ui["journey_simulate"])
-                    choices(ui["technical"], tools) {
-                        when (it) {
-                            0 -> village.enterLab()
-                            1 -> startActivity(Intent(this,GraphicsActivity::class.java))
-                            2 -> JourneyTime.configure(this)
-                        }
+                    val sections = listOf(ui["home"]) + villageSections.map { ui[it.titleKey] }
+                    menuChoices(ui["village"], sections, model.page) { page ->
+                        closeMenu()
+                        village.choose(model.inPage(page))
                     }
                 }
-                2 -> credits()
-                3 -> railroad()
-                4 -> village.choose(Stop.SELFIE)
-                5 -> village.choose(Stop.BOOK)
-                6 -> village.choose(Stop.CODE)
-                7 -> village.choose(Stop.GUMBALL)
-                8 -> village.choose(Stop.PRESENT)
-                9 -> village.choose(Stop.EXPRESS)
-                10 -> village.choose(Stop.SNOWBALL)
-                11 -> village.choose(Stop.TRADITIONS)
-                12 -> village.choose(Stop.TRANSLATIONS)
-                13 -> village.choose(Stop.BUILD)
-                14 -> village.choose(Stop.SKETCH)
-                15 -> village.choose(Stop.CANVAS)
-                16 -> village.choose(Stop.SNOWBOX)
-                17 -> village.choose(Stop.JETPACK)
-                18 -> village.choose(Stop.SEARCH)
-                19 -> village.choose(Stop.DASH)
-                20 -> village.choose(Stop.SKI)
-                21 -> village.choose(Stop.GIVING)
-                22 -> village.choose(Stop.RACER)
-                23 -> village.choose(Stop.BOOGIE)
-                24 -> village.choose(Stop.JAM)
-                25 -> village.choose(Stop.BATTLE)
-                26 -> village.choose(Stop.MERCATOR)
-                27 -> village.choose(Stop.GLIDER)
-                28 -> village.choose(Stop.RUNNER)
-                29 -> village.choose(Stop.DODGE)
-                30 -> village.choose(Stop.DROP)
+                2 -> guide()
+                3 -> tools()
+                4 -> credits()
             }
         }
     }
+
+    private fun tools() {
+        val tools = mutableListOf(ui["greenhouse_name"], ui["graphics"])
+        if (JourneyTime.hasControls) tools.add(ui["journey_simulate"])
+        menuChoices(ui["technical"], tools) {
+            when (it) {
+                0 -> { closeMenu(); village.enterLab() }
+                1 -> startActivity(Intent(this,GraphicsActivity::class.java))
+                2 -> { closeMenu(); JourneyTime.configure(this) }
+            }
+        }
+    }
+
     private fun guide() {
-        AlertDialog.Builder(this).setTitle(ui["scene_family"])
-            .setMessage(ui["guide"])
-            .setPositiveButton(ui["read_ok"],null).show()
+        menuMessage(ui["scene_family"], ui["guide"], ui["read_ok"])
     }
     private fun credits() {
         val sources=listOf("NOTICE.txt","Google-Santa-Tracker-Web.txt","Google-Santa-Tracker.txt",
@@ -395,7 +378,7 @@ class VillageActivity : VillageScreen() {
             "gym-sources.json","mercator-sources.json","glider-sources.json","runner-sources.json",
             "footer-sources.json","snowdodgeball-sources.json","presentdrop-sources.json",
             "tracker-route.json","tracker-art.json","tracker-map.json")
-        choices(ui["credits"],listOf(ui["notices"],"Google Santa Tracker Web",
+        menuChoices(ui["credits"],listOf(ui["notices"],"Google Santa Tracker Web",
             "Google Santa Tracker Android","Lobster","Google Sans",ui["trademarks"],
             ui["libraries"],ui["boost"],ui["files"],ui["scene_railroad"],ui["scene_elfmaker"],ui["scene_santaselfie"],ui["scene_ollieundersea"],ui["scene_codelab"],
             ui["scene_gumball"],ui["scene_presentbounce"],ui["scene_elfexpress"],ui["scene_snowball"],ui["jbox"],ui["language"],ui["scene_traditions"],ui["scene_translations"],ui["scene_build"],
@@ -407,7 +390,7 @@ class VillageActivity : VillageScreen() {
             ui["footer"],ui["scene_snowdodgeball"],ui["scene_presentdrop"],
             ui["journey_label"],ui["santatracker"],ui["santatracker"] + " · Web")){i->
             val content=assets.open("legal/"+sources[i]).bufferedReader().use {it.readText()}
-            AlertDialog.Builder(this).setTitle(sources[i]).setMessage(content).setPositiveButton(ui["back"],null).show()
+            menuMessage(sources[i],content,ui["back"])
         }
     }
 }

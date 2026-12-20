@@ -1,11 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 package com.google.android.apps.santatracker.village
 
-import android.app.AlertDialog
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Paint
-import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import org.json.JSONObject
 import java.util.Locale
@@ -66,30 +64,14 @@ abstract class VillageScreen : ComponentActivity() {
         val items = listOf("" to automatic) + languages
         val previous = settings.getString(LANGUAGE, null)
         val current = items.indexOfFirst { it.first == previous }.coerceAtLeast(0)
-        val dialog = AlertDialog.Builder(this).setTitle(ui["select-language"])
-            .setSingleChoiceItems(items.map { it.second }.toTypedArray(), current) { d, index ->
-                d.dismiss()
-                val choice = items[index].first.takeIf { it.isNotEmpty() }
-                if (choice != previous) {
-                    settings.edit().putString(LANGUAGE, choice).apply()
-                    recreate()
-                }
-            }.create()
-        dialog.setOnKeyListener { _, code, event ->
-            val jump = when (code) {
-                KeyEvent.KEYCODE_DPAD_LEFT -> -5
-                KeyEvent.KEYCODE_DPAD_RIGHT -> 5
-                else -> return@setOnKeyListener false
+        val labels = items.mapIndexed { index, (_, label) -> if (index == current) "✓  $label" else label }
+        menuChoices(ui["select-language"], labels, current, pageJump = true) { index ->
+            val choice = items[index].first.takeIf { it.isNotEmpty() }
+            if (choice != previous) {
+                settings.edit().putString(LANGUAGE, choice).apply()
+                recreate()
             }
-            if (event.action == KeyEvent.ACTION_DOWN) {
-                val list = dialog.listView
-                list.setSelection((list.selectedItemPosition + jump).coerceIn(items.indices))
-            }
-            true
         }
-        dialog.show()
-        dialog.listView.requestFocus()
-        dialog.listView.setSelection(current)
     }
 }
 

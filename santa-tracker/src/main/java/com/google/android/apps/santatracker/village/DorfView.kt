@@ -277,10 +277,13 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
     }
     private var mapHint: String? = null
     private var embedded = false
+    private var menuOpen = false
 
-    fun showJourney(visible: Boolean) {
-        if (embedded == visible) return
-        embedded = visible
+    fun showOverlay(map: Boolean, menu: Boolean) {
+        if (embedded == map && menuOpen == menu) return
+        embedded = map
+        menuOpen = menu
+        val visible = map || menu
         importantForAccessibility = if (visible) IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
             else IMPORTANT_FOR_ACCESSIBILITY_AUTO
         descendantFocusability = if (visible) FOCUS_BLOCK_DESCENDANTS else FOCUS_BEFORE_DESCENDANTS
@@ -303,7 +306,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             else greeting ?: ui("depart_at", clock.departureDate(ZoneId.systemDefault(), ui.locale))
         val description = if (reviewAvailable) "$label · " + ui["journey_review"] else label
         if (button.contentDescription != description) button.contentDescription = description
-        invalidate()
+        if (!menuOpen) invalidate()
     }
     private fun position() {
         val scale = width.toFloat()/VW
@@ -480,7 +483,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
                 footer(c)
                 c.restore()
             }
-            chrome(c)
+            if (!menuOpen) chrome(c, model.focus)
         }
         c.restore()
     }
@@ -504,8 +507,8 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         c.drawRoundRect(r,radius,radius,paint)
         paint.style=Paint.Style.FILL
     }
-    private fun ring(c:Canvas,k:Stop,r:RectF,round:Float) {
-        if(model.focus!=k)return
+    private fun ring(c:Canvas,k:Stop,r:RectF,round:Float,focus:Stop? = model.focus) {
+        if (focus != k || (menuOpen && k.row >= 0)) return
         val out=RectF(r)
         out.inset(-6f,-6f)
         shape(c,out,round+6f,0xAA073661,11f)
@@ -566,8 +569,11 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         clip.moveTo(x-r*.64f,y-r);clip.lineTo(x+r,y);clip.lineTo(x-r*.64f,y+r);clip.close()
         c.drawPath(clip,paint)
     }
-    private fun chrome(c:Canvas) {
-        if (mapHint != null && model.focus.row == -1) {
+    fun headerLabel(stop: Stop): CharSequence = controls.getValue(stop).contentDescription
+
+    // Both layers use the same controls and the same clock, including after takeoff.
+    fun chrome(c: Canvas, focus: Stop?): Boolean {
+        if (!menuOpen && mapHint != null && model.focus.row == -1) {
             shape(c, RectF(219f, 29f, 609f, 71f), 21f, 0xff103959)
             label(c, "↑  " + mapHint, 414f, 58f, 23f, bold, 362f)
         }
@@ -579,7 +585,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             c.drawCircle(x+2,53f,25f,paint)
             paint.color=if(k==Stop.MENU)0xffff3636.toInt() else 0xffb000ae.toInt()
             c.drawCircle(x,48f,24f,paint)
-            ring(c,k,RectF(x-24,24f,x+24,72f),24f)
+            ring(c,k,RectF(x-24,24f,x+24,72f),24f,focus)
             paint.color=Color.WHITE
             paint.strokeWidth=2.8f
             if(k==Stop.MENU){
@@ -600,23 +606,22 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         // The village already draws moving scenery. Sample the deadline on its frames so
         // a delayed activity tick cannot prolong the last second or repeat a digit.
         val until = if (greeting == null) launchDeadline - JourneyTime.now().toEpochMilli() else 0L
-        if (until > 0L) {
-            val animate = active && JourneyTime.rate == 1 && ValueAnimator.areAnimatorsEnabled()
-            launch.draw(c, until, animate, model.focus == Stop.CLOCK)
-        }
+        val animate = (active || menuOpen) && JourneyTime.rate == 1 && ValueAnimator.areAnimatorsEnabled()
+        val rolling = until > 0L && launch.draw(c, until, animate, focus == Stop.CLOCK, expand = !menuOpen)
         c.save()
         c.translate(8f,-5f)
-        if (until <= 0L) journeyButton(c, greeting ?: ui["tracker_track"])
-        if (JourneyTime.preview) {
+        if (until <= 0L) journeyButton(c, greeting ?: ui["tracker_track"], focus)
+        if (JourneyTime.preview && !menuOpen) {
             shape(c, RectF(1320f,92f,1518f,124f),12f,0xff103858)
             label(c,ui["journey_simulate"],1419f,114f,18f,bold,178f)
         }
         c.restore()
+        return rolling
     }
-    private fun journeyButton(c: Canvas, message: String) {
+    private fun journeyButton(c: Canvas, message: String, focus: Stop?) {
         shape(c,RectF(1320f,26f,1522f,92f),13f,0x3505233a)
         shape(c,clockSign,11f,0xffff3937)
-        ring(c,Stop.CLOCK,clockSign,11f)
+        ring(c,Stop.CLOCK,clockSign,11f,focus)
         if (reviewAvailable) {
             label(c,message,1417f,49f,25f,lobster,194f)
             label(c,ui["journey_review"],1417f,75f,16f,bold,190f)

@@ -7,11 +7,21 @@ Christmas Village TV works with a D-pad, OK and Back. The examples below use the
 ## Change the language
 
 1. From *Play*, press Up and OK on the menu icon. A dedicated Menu key also works in the village.
-2. Select the first entry, *Language* (*Sprache · Language* in German). Each language appears under its own name.
-3. Press Up or Down to move one row. Left and Right jump five rows. OK saves the selection locally and returns to the village. Back dismisses the picker without changing the saved setting.
+2. Press Up to reach *Options* (*Optionen*) and OK to open it. Select the first entry, *Language* (*Sprache · Language* in German). Each language appears under its own name.
+3. Press Up or Down to move one row. Left and Right jump five rows. OK saves the selection locally and returns to the village menu. Back dismisses the picker without changing the saved setting.
 4. To follow the TV again, select the first row, *Use TV language* (*Fernsehsprache verwenden*). It shows which language will be used. An unsupported TV language selects English.
 
-If you selected an unfamiliar language, open the first menu entry and press Left repeatedly to reach the top. English and German are the next two rows.
+If you selected an unfamiliar language, press Up from the top card row, then OK twice. Press Left repeatedly to reach the top. English and German are the next two rows.
+
+## Village menu
+
+The village menu opens over the current scene. From *Spielen*, press **Up** then **OK**. You can also press the remote's **Menu** button while browsing a section.
+
+- The white outline starts on the current card, or on *Weihnachtsmann-Selfie* at the entrance. **Left / Right** moves one card in the row. **Up / Down** keeps your column even across a double-width poster or the shorter final row.
+- Press **OK** to start any of the 29 activities. Leaving the game restores its menu card. The three film posters open a local notice. There is no streaming.
+- Press **Up** from the first row for *Optionen*. Move **Left** for sound and left again to close the menu. Move **Right** from *Optionen* for the countdown, tracker or journey recap. **Down** restores the last selected card.
+- Choose *Optionen → Weihnachtsdorf* to jump to a section. *Optionen* also holds language, family help, technical tests and credits. Scroll long text with **Up / Down** or page with **Left / Right**.
+- **Back** dismisses an open panel. **Back** or **Menu** from the grid returns to the original village position.
 
 ## Village
 
@@ -42,7 +52,7 @@ Select an activity in the table for its controls. The titles match the German TV
 | OK on the speaker | Toggle village sound. Sound starts muted and the app remembers the choice locally. |
 | OK on the countdown | Visit the [North Pole](#north-pole-and-takeoff) before takeoff, reopen the tracker during the flight or open the [journey recap](#journey-recap) after landing. |
 | OK on a poster | Open the local playback notice. Back returns to the selected poster. |
-| Menu | Open the village menu for language, navigation, help, *Techniktests* and *Quellen und Lizenzen*. |
+| Menu | Toggle the [village menu](#village-menu) for direct game access and *Optionen*. |
 | Back | Dismiss a dialog or move up one section. Back from *Spielen* exits the village. |
 | Home | Return to Android. The village pauses audio and animation in the background. |
 
@@ -253,7 +263,7 @@ The collection follows the journey even when the app is closed. Returning from t
 
 At 11:00 UTC on 25 December, Santa lands at the North Pole. If you are watching the flight, the camera pulls back for three seconds and the totals stay on screen for ten more seconds. **OK** keeps the recap open. **Back** skips straight to the village. With no input you return to the village automatically.
 
-From the village, select the red clock under **Happy Holidays!** or choose **Journey recap** (*Reiserückblick*) in the menu. This opens the recap without a timer. It works even on a first visit after landing. The next countdown replaces it at 00:00 UTC on 1 January.
+From the village, select the red clock under **Happy Holidays!** or open the village menu and select its red clock (*Reiserückblick*). This opens the recap without a timer. It works even on a first visit after landing. The next countdown replaces it at 00:00 UTC on 1 January.
 
 Use **Left / Right** to choose a view and **OK** to open it.
 
@@ -268,7 +278,7 @@ Use **Left / Right** to choose a view and **OK** to open it.
 
 ## Debug journey preview
 
-In the village menu, select *Techniktests → Reise simulieren* (Technical tests → Simulate journey). This menu exists only in debug builds. No changes are made to the TV clock.
+In the village menu, select *Optionen → Techniktests → Reise simulieren* (Options → Technical tests → Simulate journey). Simulation exists only in debug builds. No changes are made to the TV clock.
 
 - Choose **−60 s** to watch the last minute in the village or open the red clock to watch from the North Pole. You can also start at takeoff.
 - Tokyo and New York begin 30 seconds before arrival. Berlin opens at arrival.
@@ -283,7 +293,7 @@ In the village menu, select *Techniktests → Reise simulieren* (Technical tests
 
 ## Forschungslabor (Science Lab)
 
-Press Down three times from *Spielen* or choose *Forschungslabor* from the village menu. The middle card is *Lolli-Flipper*. Left selects *Code-Labor* and Right selects *Bimmelbahnfahrt* from the middle.
+Press Down three times from *Spielen* or choose *Optionen → Weihnachtsdorf → Forschungslabor* from the village menu. The middle card is *Lolli-Flipper*. Left selects *Code-Labor* and Right selects *Bimmelbahnfahrt* from the middle.
 
 | From the station, press Down on | Lab card | OK |
 | --- | --- | --- |

@@ -166,6 +166,7 @@
   "max_blocks": "每关最多使用 64 个积木。",
   "max_depth": "循环最多嵌套四层。",
   "menu": "菜单",
+  "menu_options": "选项",
   "miss": "请将装饰放在靠近头发的地方。",
   "no_space": "空间不足",
   "notices": "来源和修改",

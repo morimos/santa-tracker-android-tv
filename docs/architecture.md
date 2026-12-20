@@ -12,6 +12,9 @@ All game logic, rendering and input handling run in the Android process. Artwork
 flowchart TD
     Remote["D-pad / OK / Back"] --> Entry["VillageActivity"]
     Entry --> State["VillageModel · focus, page, column"]
+    Entry --> Tiles["VillageMenu · cards and header"]
+    Tiles --> Grid["VillageMenuGrid · row, column and span"]
+    Tiles --> Options["VillageOptions · language, sections, help and credits"]
     State --> View["DorfView · controls, scroll, Canvas"]
     Art["DorfArt · bundled layers"] --> View
     Clock["VillageCountdown · UTC schedule"] --> View
@@ -74,7 +77,7 @@ flowchart TD
 
 [VillageScreen and TvText](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/TvText.kt) attach an activity-local configuration and read one bundled language pack per screen. Dialogs, accessibility descriptions, countdown dates and Canvas views use that selection. The app leaves the system language and clock settings alone. The German launcher label and original legal materials are independent of this setting.
 
-The village menu opens a single-choice list. OK writes the chosen tag to the private `appearance` preferences or removes the override for automatic mode. A changed setting recreates the village. It restores the selected card, page and column through saved state. Back cancels without writing. Navigation and game models use identifiers that stay stable across translations.
+The language control under **Menu → Options** opens a single-choice list. OK writes the chosen tag to the private `appearance` preferences or removes the override for automatic mode. A changed setting recreates the village. It restores the selected card, page and column through saved state. Back cancels without writing. Navigation and game models use identifiers that stay stable across translations.
 
 The [translation guide](translations.md) describes the two text sources and offline generation. [LanguageTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/LanguageTest.kt) covers system and manual selection and localized dates. [Pack tests](../tools/test_languages.py) check keys, story layout and retained German copy.
 
@@ -90,6 +93,16 @@ The [translation guide](translations.md) describes the two text sources and offl
 The ordered `villageSections` list supplies the section menu, navigation and card geometry. Each `VillageSection` declares two or three cards, one camera position and a small optional height offset for the middle card. The same 416 × 312 logical bounds place the artwork and Android buttons. At each edge the focus stops. Up, Down, Back and menu jumps use the currently selected column. In a two-card row, horizontal movement uses the actual card index. The model remembers the logical column separately so a round trip through the middle column works even across activity recreation.
 
 When adding a section, register its cards in left-to-right order, place the row between its neighbors and keep the return button below the finale. Run the grid tests for all paths, focus ring margins and column changes. Check the original artwork at each fixed camera position, including the foreground during transitions.
+
+## Village menu
+
+[VillageMenu](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/VillageMenu.kt) overlays the current scene at the same 1600 × 900 design size. It reuses the village header and clock. The countdown stays in the corner during the last ten seconds so the cards remain usable. The village stops drawing animation frames and blocks input to its underlying controls. Automatic tracker entry waits until the menu closes.
+
+[VillageMenuGrid](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/VillageMenuGrid.kt) arranges the available activities and posters in a fixed offline order based on the Web menu. Each row has six 200-unit cells with 20-unit gaps. A film takes two cells. The model remembers the preferred column across a wide poster or the short bottom row. The focused card, first visible row and selected header control survive activity recreation. Selecting a card calls the same activity launcher as the village. Only an explicit section jump changes the underlying page.
+
+[VillageMenuCard](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/VillageMenuCard.kt) draws a localized title, poster, storybook cover or Lottie preview. Only visible rows, including the partial row, request artwork. Focus animates the selected card. Leaving the screen releases the card drawables. [VillageOptions](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/VillageOptions.kt) provides the TV controls in place of the Web install prompt. It also displays offline notices and licenses.
+
+For future ports, add a launcher, bundled art, translations and a tested return path before enabling a tile. The pending Web scenes are `boatload` (Geschenkeschleuder), `matching` (Memory), `postcard` (Postkarten vom Weihnachtsmann) and `latlong` (Geschenkepost). The postcard activity is separate from the tracker's mailbox. Check [grid navigation](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/VillageMenuGridTest.kt) whenever the catalog changes.
 
 ## Drawing and lifetime
 

@@ -2,7 +2,7 @@
 
 [Overview](../README.md) · [Remote controls](remote.md) · [Architecture](architecture.md) · [Source and license notes](../LICENSES.md)
 
-The village and its 29 activities, including the storybook and village finale games, work offline along with the countdown and tracker. The TV's first language is used by default. From *Play*, press **Up**, **OK**, then **OK** on the first menu entry to pick a language. The first row restores automatic selection. See [Change the language](remote.md#change-the-language) for the controls.
+The village and its 29 activities, including the storybook and village finale games, work offline along with the countdown and tracker. The TV's first language is used by default. From *Play*, press **Up**, **OK**, then **Up** to focus **Options**. Press **OK** twice to pick a language. Check that the localized `menu_options` label fits the pill and the game titles fit their cards. The first row restores automatic selection. See [Change the language](remote.md#change-the-language) for the controls.
 
 ## Choose the right source
 

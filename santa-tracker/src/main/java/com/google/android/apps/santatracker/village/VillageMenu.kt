@@ -1,0 +1,255 @@
+/* Licensed under Apache-2.0.
+ * Native TV adaptation of Google Santa Tracker Web, Copyright 2020 Google LLC.
+ * See static/src/elements/santa-cardnav.js and santa-cardnav.scss. */
+package com.google.android.apps.santatracker.village
+
+import android.animation.ValueAnimator
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Rect
+import android.graphics.Typeface
+import android.os.Bundle
+import android.view.Gravity
+import android.view.KeyEvent
+import android.view.View
+import android.view.animation.DecelerateInterpolator
+import android.widget.FrameLayout
+import com.google.android.apps.santatracker.R
+import kotlin.math.roundToInt
+
+/** A separate focus scope. Launching an activity leaves this grid and the village beneath it intact. */
+@android.annotation.SuppressLint("ViewConstructor")
+internal class VillageMenu(
+    screen: VillageScreen,
+    private val village: DorfView,
+    saved: Bundle?,
+    private val activate: (Stop) -> Unit,
+    options: () -> Unit
+) : FrameLayout(screen) {
+    private enum class Header(val stop: Stop?) {
+        CLOSE(Stop.MENU), SOUND(Stop.SOUND), OPTIONS(null), CLOCK(Stop.CLOCK)
+    }
+
+    private val grid = VillageMenuGrid(saved?.getString("tile")?.let(Stop::valueOf) ?: village.model.focus)
+    private var header = saved?.getString("header")?.let(Header::valueOf)
+    private var firstRow = saved?.getInt("firstRow") ?: (grid.focused.row - 2).coerceAtLeast(0)
+    private val scale = village.layoutParams.width.toFloat() / VW
+    private val cards = grid.tiles.associate { it.stop to VillageMenuCard(screen, it.stop) }
+    private val controls = Header.values().associateWith { View(screen) }
+    private val rows = FrameLayout(screen)
+    private val interpolator = DecelerateInterpolator()
+    private val caption = screen.ui["menu_options"].uppercase(screen.ui.locale)
+    private val ink = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        typeface = Typeface.create(resources.getFont(R.font.sans), 700, false)
+        textLocale = screen.ui.locale
+        textSize = 16f
+        letterSpacing = .14f
+        textSize *= minOf(1f, 179f / measureText(caption))
+    }
+    private val labelWidth = ink.measureText(caption)
+    private var covered = false
+
+    private fun px(value: Int) = (value * scale).roundToInt()
+
+    private fun box(x: Int, y: Int, w: Int, h: Int) =
+        LayoutParams(px(w), px(h), Gravity.TOP or Gravity.START).apply {
+            leftMargin = px(x)
+            topMargin = px(y)
+        }
+
+    init {
+        layoutDirection = LAYOUT_DIRECTION_LTR
+        setBackgroundColor(0xf24803b8.toInt())
+        // Clip the scroll window, but leave the raised card and its white outline intact.
+        val window = FrameLayout(screen)
+        window.clipBounds = Rect(0, 0, px(VW), px(VH - 94))
+        addView(window, box(0, 94, VW, VH - 94))
+        rows.clipChildren = false
+        rows.clipToPadding = false
+        window.addView(rows, box(0, 0, VW, grid.rowCount * 220 + 16))
+        rows.translationY = -px(firstRow * 220).toFloat()
+        for (tile in grid.tiles) {
+            val card = cards.getValue(tile.stop)
+            rows.addView(card, box(150 + tile.column * 220, 16 + tile.row * 220, tile.span * 220 - 20, 200))
+            card.setOnFocusChangeListener { _, focused ->
+                if (focused) {
+                    grid.select(tile.stop)
+                    header = null
+                    reveal()
+                    highlight()
+                }
+            }
+            card.setOnClickListener {
+                card.requestFocus()
+                activate(tile.stop)
+            }
+        }
+        for ((key, button) in controls) {
+            button.isFocusable = true
+            button.setDefaultFocusHighlightEnabled(false)
+            button.isSoundEffectsEnabled = false
+            button.contentDescription = key.stop?.let(village::headerLabel) ?: screen.ui["menu_options"]
+            button.setOnFocusChangeListener { _, focused ->
+                if (focused) {
+                    header = key
+                    highlight()
+                }
+            }
+            button.setOnClickListener {
+                button.requestFocus()
+                if (key.stop == null) options() else activate(key.stop)
+            }
+            addView(button, when (key) {
+                Header.CLOSE -> box(76, 24, 48, 48)
+                Header.SOUND -> box(138, 24, 48, 48)
+                Header.OPTIONS -> box(674, 24, 252, 48)
+                Header.CLOCK -> box(1305, 14, 224, 68)
+            })
+        }
+        loadWindow()
+        if (saved == null && ValueAnimator.areAnimatorsEnabled()) {
+            var delay = 0L
+            for (tile in grid.tiles) {
+                if (tile.row !in firstRow..firstRow + 3) continue
+                val card = cards.getValue(tile.stop)
+                card.alpha = 0f
+                card.translationY = px(32).toFloat()
+                card.animate().alpha(1f).translationY(0f).setStartDelay(delay)
+                    .setDuration(200).setInterpolator(interpolator).start()
+                delay += 18L
+            }
+        }
+    }
+
+    fun save() = Bundle().apply {
+        putString("tile", grid.focused.stop.name)
+        putString("header", header?.name)
+        putInt("firstRow", firstRow)
+    }
+
+    private fun selected(): View = header?.let(controls::getValue) ?: cards.getValue(grid.focused.stop)
+
+    fun focusSelection() {
+        selected().requestFocus()
+        highlight()
+    }
+
+    private fun highlight() {
+        for ((stop, card) in cards) card.active(header == null && stop == grid.focused.stop)
+        invalidate()
+    }
+
+    fun syncHeader() {
+        for ((key, button) in controls) {
+            val label = village.headerLabel(key.stop ?: continue)
+            if (button.contentDescription != label) button.contentDescription = label
+        }
+        invalidate()
+    }
+
+    fun cover(value: Boolean) {
+        if (covered == value) return
+        covered = value
+        loadWindow()
+    }
+
+    private fun loadWindow(previous: Int = firstRow) {
+        for (tile in grid.tiles) {
+            val card = cards.getValue(tile.stop)
+            val shown = tile.row in firstRow..firstRow + 3
+            card.importantForAccessibility = if (shown) IMPORTANT_FOR_ACCESSIBILITY_YES else IMPORTANT_FOR_ACCESSIBILITY_NO
+            // Keep the outgoing row painted until it has scrolled out of the window.
+            card.visibleInGrid(!covered && (shown || tile.row in previous..previous + 3))
+        }
+    }
+
+    private fun reveal() {
+        val next = firstRow.coerceIn(grid.focused.row - 2, grid.focused.row)
+        if (next == firstRow) return
+        val previous = firstRow
+        firstRow = next
+        rows.animate().cancel()
+        val offset = -px(firstRow * 220).toFloat()
+        if (ValueAnimator.areAnimatorsEnabled()) {
+            loadWindow(previous)
+            rows.animate().translationY(offset).setDuration(170).setInterpolator(interpolator)
+                .withEndAction { loadWindow() }.start()
+        } else {
+            loadWindow()
+            rows.translationY = offset
+        }
+    }
+
+    private fun move(way: Way) {
+        val top = header
+        if (top != null) {
+            val target = when (way) {
+                Way.DOWN -> cards.getValue(grid.focused.stop)
+                Way.LEFT, Way.RIGHT -> {
+                    val step = if (way == Way.LEFT) -1 else 1
+                    val key = Header.values().getOrNull(top.ordinal + step) ?: return
+                    controls.getValue(key)
+                }
+                Way.UP -> return
+            }
+            target.requestFocus()
+        } else if (grid.move(way)) {
+            cards.getValue(grid.focused.stop).requestFocus()
+        } else if (way == Way.UP) {
+            controls.getValue(Header.OPTIONS).requestFocus()
+        } else return
+        village.audio.click()
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val way = when (event.keyCode) {
+            KeyEvent.KEYCODE_DPAD_LEFT -> Way.LEFT
+            KeyEvent.KEYCODE_DPAD_RIGHT -> Way.RIGHT
+            KeyEvent.KEYCODE_DPAD_UP -> Way.UP
+            KeyEvent.KEYCODE_DPAD_DOWN -> Way.DOWN
+            else -> null
+        }
+        if (way != null) {
+            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount % 4 == 0) move(way)
+            return true
+        }
+        when (event.keyCode) {
+            KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_ESCAPE -> {
+                if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) activate(Stop.MENU)
+                return true
+            }
+            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER,
+            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_BUTTON_A -> {
+                if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) selected().performClick()
+                return true
+            }
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        canvas.save()
+        canvas.scale(scale, scale)
+        if (village.chrome(canvas, header?.stop) && !covered) postInvalidateOnAnimation()
+        // The native app is already installed. Use the Web install slot for TV options.
+        val focused = header == Header.OPTIONS
+        ink.style = Paint.Style.STROKE
+        ink.strokeWidth = if (focused) 4f else 2f
+        ink.color = if (focused) Color.WHITE else 0x540f003c
+        canvas.drawRoundRect(674f, 24f, 926f, 72f, 24f, 24f, ink)
+        ink.color = Color.WHITE
+        ink.strokeWidth = 2f
+        val left = 800f - (labelWidth + 32f) / 2f
+        for (i in 0..2) {
+            val y = 42f + i * 6f
+            val x = left + if (i == 1) 13f else 5f
+            canvas.drawLine(left, y, x - 2f, y, ink)
+            canvas.drawCircle(x, y, 2f, ink)
+            canvas.drawLine(x + 2f, y, left + 18f, y, ink)
+        }
+        ink.style = Paint.Style.FILL
+        canvas.drawText(caption, left + 32f, 48f - (ink.ascent() + ink.descent()) / 2f, ink)
+        canvas.restore()
+    }
+}

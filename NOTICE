@@ -8,6 +8,10 @@ Original software, tools, TV translations and documentation are licensed
 under Apache 2.0. Language packs include selected Google Web messages
 and story text organized by page. See languages-sources.json in the
 legal assets for source paths and checksums.
+The village menu adapts santa-cardnav, santa-card and santa-card-player
+from Google Santa Tracker Web (Copyright 2020 Google LLC, Apache 2.0).
+The native grid adds D-pad navigation, local options and offline poster
+notices. It uses the bundled village previews and translations.
 The tracker adapts the nearest-stop calculation and time zone fallback
 from Google Santa Tracker Web (Copyright 2020 Google LLC). Viewers select
 a point with the TV remote to find the nearest city on the offline route.

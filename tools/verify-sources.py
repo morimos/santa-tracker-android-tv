@@ -66,6 +66,43 @@ def verify_tracker_map(data):
             "Tracker map input digests differ from the approved Web sources")
 
 
+def verify_tracker_postcards(data):
+    """Verify all approved postcard inputs and the exact offline selection."""
+    require(data["web"] == WEB_REV, "Tracker postcard Web pin mismatch")
+    require(data["artworkLicense"] == "CC-BY-4.0" and data["codeLicense"] == "Apache-2.0"
+            and "Google LLC" in data["credit"] and "GeoNames" in data["index"]["credit"]
+            and data["changes"], "Missing tracker postcard attribution")
+    sources, outputs = data["sha256"], data["generated"]
+    folder = "assets/tracker/postcards/"
+    images = "static/img/postcards/"
+    index = "tools/route/postcards.tsv"
+    expected = "866ed3d595d43ba87337ee3660fa107b25fb775f875b3ba1bd81f3b2d828a1f2"
+    require(data["index"]["source"] == index and data["index"]["sourceSHA256"] == expected
+            and outputs.get(folder + "index.tsv") == expected, "Unexpected tracker postcard index")
+    verify_file(ROOT, index, expected)
+    rows = (ROOT / index).read_text(encoding="utf-8").splitlines()[1:]
+    cards = {row.split("\t")[-1] for row in rows}
+    require(len(cards) == len(rows) == data["index"]["postcards"], "Unexpected postcard count")
+    copies = {folder + n + ".webp": images + n + "_1200.webp" for n in cards}
+    copies.update({folder + n: images + n for n in ("mailbox.png", "postcard_postmark.png")})
+    vectors = {"postcard_stamp", "sticker_cookie", "sticker_santa", "sticker_reindeer",
+               "sticker_sleigh", "sticker_presents"}
+    references = {"LICENSE"}
+    references.update("static/scenes/modvil/elements/" + n for n in (
+        "postcards-data.js", "modvil-tracker.js", "modvil-tracker-mailbox.js",
+        "modvil-tracker-mailbox.scss", "modvil-tracker-postcard.js", "modvil-tracker-postcard.scss"))
+    require(set(sources) == references | set(copies.values()) | {images + n + ".svg" for n in vectors},
+            "Unexpected tracker postcard input catalog")
+    require(set(outputs) == {folder + "index.tsv"} | set(copies) | {folder + n + ".png" for n in vectors},
+            "Unexpected tracker postcard output catalog")
+    for output, original in copies.items():
+        require(outputs[output] == sources[original], f"Expected an unchanged source for {output}")
+    verify_file(LEGAL, "Google-Santa-Tracker-Web.txt", sources["LICENSE"])
+    inputs = json.dumps(sources, sort_keys=True, separators=(",", ":")).encode("ascii")
+    require(hashlib.sha256(inputs).hexdigest() == "85e1bfb74aed683c4c1c68f9764c761e5b292c1a3c0e0019825aba6ed6c75160",
+            "Tracker postcard input digests differ from the approved Web sources")
+
+
 def verify_tracker(sources):
     main = ROOT / "tracker/src/main"
     manifest = ET.parse(main / "AndroidManifest.xml")
@@ -80,10 +117,11 @@ def verify_tracker(sources):
             require(data["web"] == WEB_REV, "Tracker Web pin mismatch")
             merge(sources, data["sha256"])
         merge(expected, data["generated"])
-    map_data = json.loads((main / "assets/legal/tracker-map.json").read_text(encoding="utf-8"))
-    verify_tracker_map(map_data)
-    merge(sources, map_data["sha256"])
-    merge(expected, map_data["generated"])
+    for part, check in (("map", verify_tracker_map), ("postcards", verify_tracker_postcards)):
+        data = json.loads((main / f"assets/legal/tracker-{part}.json").read_text(encoding="utf-8"))
+        check(data)
+        merge(sources, data["sha256"])
+        merge(expected, data["generated"])
     for name, digest in expected.items():
         verify_file(main, name, digest)
     packaged = {item.relative_to(main).as_posix() for folder in ("assets/tracker", "res/raw")
@@ -108,6 +146,10 @@ def verify(web):
         # The village importer predates the shorter field names used by the activity importers.
         merge(sources, data.get("sha256") or data["sourceSHA256"])
         merge(outputs, data.get("generated") or data["androidSHA256"])
+
+    languages = {Path(p).name for p in sources if p.startswith("_messages/")}
+    postcards = {Path(p).name for p in sources if p.startswith("_messages_postcards/")}
+    require(len(languages) == 46 and postcards == languages, "Incomplete postcard language coverage")
 
     for title in ("likealight", "yulelog", "penguinproof"):
         original = f"prod/images/og/{title}.png"

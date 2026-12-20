@@ -54,9 +54,9 @@ From 24 December at 10:00 UTC until 25 December at 11:00 UTC, the tracker follow
 | --- | --- |
 | Left / Right | Start at the previous stop or at the North Pole, then move backward or forward through visited stops. |
 | Up / Down | Zoom in or out through five levels. |
-| OK | Return to the sleigh from a stop. When already following Santa, open options. |
-| Menu | Open the same options directly. Toggle the dashboard or sound, resume following or return to the village. |
-| Back | Close options, leave inspection or return to the village. |
+| OK | Open options while following the sleigh. Read the selected city's card or note. At the North Pole, return to the sleigh. |
+| Menu | Open options directly. Read postcards, resume following, toggle the dashboard or sound, or return to the village. |
+| Back | Close the mailbox or options, leave inspection or return to the village. |
 | Home | Suspend the app. When reopened, the clock and map catch up. |
 
 The city panel shows the destination number and country. The upper left clock shows the current date and time at that destination. The upper right clock uses the TV time zone. At the North Pole the center clock uses UTC.
@@ -64,6 +64,16 @@ The city panel shows the destination number and country. The upper left clock sh
 When inspecting a pin, the upper left clock shows the scheduled arrival in the town's time zone. The arrival row shows that same instant in the TV time zone. The gift and distance totals continue to reflect the journey. The arrow before a city name identifies the next destination. The sleigh itself faces the direction of travel.
 
 The green line shows the part of the current flight already covered and up to 20 recent flights. Gift pins appear at visited stops. Nearby pins are hidden at lower zoom levels, but Left and Right still visit every stop in order. The selected pin stays visible. Its information panel turns purple. The ice floe marks the North Pole.
+
+### Postcards
+
+The mailbox counter shows how many illustrated stops Santa has reached. A preview appears beside the map five seconds after an illustrated arrival. If you enter during a stop, the preview appears after a short delay. It flies into the mailbox at departure. A preview never takes focus. It stays hidden while you inspect a stop or read a card.
+
+1. While following the sleigh, press **OK** twice to open the newest picture. Until the first illustrated arrival in Apia, the collection is empty.
+2. Press **Right** for older postcards and **Left** for newer ones. The list wraps at either end. **OK** turns a picture over and back.
+3. **Back** returns to the same map view. From the map, use **Left / Right** and **OK** to read any visited city's mail. Stops without pictures open a single-sided note. From a note, the arrows jump to the nearest collected picture in that direction.
+
+The collection follows the journey even when the app is closed. Returning from the village restores all pictures due at that time. The mailbox closes when the sleigh returns to the pole.
 
 ## Debug journey preview
 

@@ -110,8 +110,8 @@ def inventory():
     scenes = set()
     cards = set()
     files = sorted(LEGAL.glob("*-sources.json"))
-    # The route and TV map use Web sources. tracker-art.json is Android-only.
-    for name in ("tracker-route.json", "tracker-map.json"):
+    # tracker-art.json is Android-only.
+    for name in ("tracker-route.json", "tracker-map.json", "tracker-postcards.json"):
         files.extend(TRACKER_LEGAL.glob(name))
     for file in files:
         data = json.loads(file.read_text(encoding="utf-8"))
@@ -169,15 +169,16 @@ def compare(repo, base, tip, *, online=False):
         changes.append(dict(path=path, status=status.get(path, "history-only"),
                             inputs=inputs.get(path, []), categories=categories))
 
-    messages = "_messages/de.json"
-    keys = []
-    if messages in status:
+    keys = set()
+    for messages in ("_messages/de.json", "_messages_postcards/de.json"):
+        if messages not in status:
+            continue
         def read(rev):
             return json.loads(git(repo, "show", f"{rev}:{messages}", online=online))
         before = {} if status[messages] == "A" else read(base)
         after = {} if status[messages] == "D" else read(tip)
-        keys = sorted(k for k in before.keys() | after.keys()
-                      if k not in before or k not in after or before[k] != after[k])
+        keys.update(k for k in before.keys() | after.keys()
+                    if k not in before or k not in after or before[k] != after[k])
 
     commits = []
     for line in git(repo, "log", "--format=%H%x09%s", span, "--").splitlines():
@@ -185,7 +186,7 @@ def compare(repo, base, tip, *, online=False):
         signal = bool(re.search(LEGAL_TEXT + r"|legal|rights", subject, re.I))
         commits.append(dict(sha=sha, subject=subject, legal_signal=signal))
     return dict(pin=base, tip=tip, commits=commits, net=Counter(status.values()),
-                recorded_inputs=len(inputs), german_keys=keys, changes=changes)
+                recorded_inputs=len(inputs), german_keys=sorted(keys), changes=changes)
 
 
 def summary(report):

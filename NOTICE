@@ -8,6 +8,9 @@ Original software, tools, TV translations and documentation are licensed
 under Apache 2.0. Language packs include selected Google Web messages
 and story text organized by page. See languages-sources.json in the
 legal assets for source paths and checksums.
+The tracker mailbox adapts Google Santa Tracker Web (Copyright 2026 Google LLC).
+The TV version uses the project's route, native postcard layouts and a reindeer
+stamp. See tracker-postcards.json for image credits and the city index.
 Build & Bolt adapts Google Santa Tracker Web (Copyright 2020 Google LLC)
 for local play with TV remotes and gamepads. See buildandbolt-sources.json
 for the workshop, level definitions, character animations and recordings.

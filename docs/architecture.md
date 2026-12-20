@@ -332,3 +332,13 @@ The map uses the palette in Google's `mapstyles.json` as a reference for water, 
 - [JourneyDashboard](../tracker/src/main/java/com/google/android/apps/santatracker/tracker/JourneyDashboard.kt) uses four bundled village illustrations in a deterministic rotation. Accelerated preview keeps one image to prevent rapid changes. The statistics card uses darker greens than the Web panel for TV contrast. The local illustrations are independent of the schedule.
 
 Test the map at takeoff, over the Pacific, at a city, around midnight in the TV time zone and at landing. Check all five zoom levels and verify that leaving for a game or the Android launcher does not reset route time. See [debug controls](remote.md#debug-journey-preview).
+
+### Offline postcards
+
+[JourneyMailbox](../tracker/src/main/java/com/google/android/apps/santatracker/tracker/JourneyMailbox.kt) validates each GeoNames ID, city and region against the bundled route. It derives the number of pictures from the last visited stop. The collection needs no account, persisted history, network or background job. A card unlocks at arrival. A clock rewind removes future cards and a new arrival leaves the current selection on screen. The selected route index and side survive activity recreation. The two polar markers have no mail.
+
+The [index](../tools/route/postcards.tsv) matches 190 cities to Web illustrations. The other 410 have note-only stationery. The unsigned Java string hash of the GeoNames ID modulo five selects a stable message and sticker pair. Postmarks use the date at the city at scheduled arrival. The next city comes from the same itinerary as the map. The last city omits that line.
+
+[TrackerMailbox](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/TrackerMailbox.kt) draws on the existing tracker canvas. A normal arrival starts a five-second timer. Joining during a stop uses 600 ms. The preview travels from the sleigh to the right margin, then tucks into the mailbox on departure. Inspection, reading and accelerated simulation suppress automatic previews. Disabling system animations also disables the flight and flip transitions. The trip clock continues while a card is open.
+
+[PostcardArt](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/PostcardArt.kt) draws both sides with local fonts and Android text layout. A single worker decodes pictures on demand with a three-picture cache. Only the requested ID can be drawn. The view shuts down the worker when detached. For regression checks, try takeoff with an empty mailbox, Tokyo before arrival, Berlin at arrival, a pin without a picture, fast scrolling and landing with a card open.

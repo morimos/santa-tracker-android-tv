@@ -1,4 +1,4 @@
-Weihnachtsdorf TV · Test 0.26.0
+Weihnachtsdorf TV · Test 0.27.0
 Unabhängiges Open-Source-Projekt ohne kommerzielles Ziel.
 Kein offizielles Angebot von Google. Android is a trademark of Google LLC.
 Google, Google Home, Google Sans und Android TV sind Marken von Google LLC.
@@ -34,6 +34,16 @@ Geschenkmarke, Nordpol, vier Dorfmotive und zwei Schornstein-Animationen
 unverändert übernommen, auf dem Fernseher skaliert und teilweise beschnitten.
 24 Schlittenebenen und Effekte aus SVG in verlustfreies WebP umgewandelt.
 Farben, Flugspur, Bewegung und Infotafel für die Offline-TV-Karte angepasst.
+
+Postkarten · Google Santa Tracker Web, Copyright 2026 Google LLC.
+https://github.com/google/santa-tracker-web/tree/569b9e8837739e4e230c7afdd753fae9d7f60674/static/img/postcards
+190 Stadtbilder, Briefkasten und Poststempel unverändert übernommen.
+Briefmarkenrahmen und fünf Sticker von SVG in PNG umgewandelt.
+Bilder skaliert, Briefmarke mit Rentier, Stempel mit Stadt und Datum.
+Bildmaterial unter CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Texte und Vorlagen für den Briefkasten unter Apache 2.0. Bedienung,
+Darstellung und Zuordnung zur eigenen GeoNames-Route für Android TV angepasst.
+Quellen und Prüfsummen in tracker-postcards.json und languages-sources.json.
 
 Kino · Filmplakate von Google LLC unter CC BY 4.0
 prod/images/og/likealight.png, yulelog.png und penguinproof.png.

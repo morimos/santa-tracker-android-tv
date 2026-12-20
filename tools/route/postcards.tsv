@@ -1,0 +1,191 @@
+id	city	region	postcard
+4035413	Apia	WS	apia
+2198148	Suva	FJ	suva
+2193733	Auckland	NZ	auckland
+2179537	Wellington	NZ	wellington
+2192362	Christchurch	NZ	christchurch
+6204696	Queenstown	NZ	queenstown
+2163355	Hobart	AU	hobart
+2158177	Melbourne	AU	melbourne
+2078025	Adelaide	AU	adelaide
+2172517	Canberra	AU	canberra
+2147714	Sydney	AU	sydney
+2174003	Brisbane	AU	brisbane
+2139521	Nouméa	NC	noumea
+2088122	Port Moresby	PG	port_moresby
+2172797	Cairns	AU	cairns
+2146142	Townsville	AU	townsville
+2073124	Darwin	AU	darwin
+4044012	Hagåtña	GU	hagatna
+2110394	Funafuti	TV	funafuti
+2110257	Tarawa	KI	tarawa
+2113779	Majuro	MH	majuro
+2122104	Petropavlovsk-Kamchatsky	RU	petropavlovsk-kamchatsky
+2013159	Yakutsk	RU	yakutsk
+2013348	Vladivostok	RU	vladivostok
+2111149	Sendai	JP	sendai
+1850147	Tokyo	JP	tokyo
+1848354	Yokohama	JP	yokohama
+1857910	Kyoto	JP	kyoto
+1863967	Fukuoka	JP	fukuoka
+1838524	Busan	KR	busan
+1835848	Seoul	KR	seoul
+1871859	Pyongyang	KP	pyongyang
+1816670	Beijing	CN	beijing
+1796236	Shanghai	CN	shanghai
+1668341	Taipei	TW	taipei
+1701668	Manila	PH	manila
+1717512	Cebu City	PH	cebu
+2075720	Broome	AU	broome
+2063523	Perth	AU	perth
+2078127	Flying Fish Cove	CX	the_settlement
+1645528	Denpasar	ID	denpasar
+1642911	Jakarta	ID	jakarta
+1880252	Singapore	SG	singapore
+1735161	Kuala Lumpur	MY	kuala_lumpur
+1609350	Bangkok	TH	bangkok
+1581130	Hanoi	VN	hanoi
+1815577	Changsha	CN	changsha
+1814906	Chongqing	CN	chongqing
+1790630	Xi’an	CN	xian
+1280737	Lhasa	CN	lhasa
+1275004	Kolkata	IN	kolkata
+1185241	Dhaka	BD	dhaka
+1298824	Yangon	MM	yangon
+1282027	Male	MV	maldives
+1275339	Mumbai	IN	mumbai
+1279259	Agra	IN	taj_mahal
+1261481	New Delhi	IN	new_delhi
+1174872	Karachi	PK	karachi
+1176615	Islamabad	PK	islamabad
+1221874	Dushanbe	TJ	dushanbe
+1526273	Astana	KZ	astana
+1216265	Samarkand	UZ	samarkand
+162183	Ashgabat	TM	ashgabat
+112931	Tehran	IR	tehran
+290030	Doha	QA	doha
+285787	Kuwait City	KW	kuwait_city
+281184	Jerusalem	IL	jerusalem
+276781	Beirut	LB	beirut
+170654	Damascus	SY	damascus
+98182	Baghdad	IQ	baghdad
+587084	Baku	AZ	baku
+611717	Tbilisi	GE	tbilisi
+616052	Yerevan	AM	yerevan
+745044	Istanbul	TR	istanbul
+683506	Bucharest	RO	bucharest
+681290	Cluj-Napoca	RO	cluj_napoca
+698740	Odesa	UA	odessa
+524901	Moscow	RU	moscow
+456172	Riga	LV	riga
+498817	Saint Petersburg	RU	st_petersburg
+658225	Helsinki	FI	helsinki
+638936	Rovaniemi	FI	rovaniemi
+3133880	Trondheim	NO	trondheim
+2673730	Stockholm	SE	stockholm
+2618425	Copenhagen	DK	copenhagen
+2950159	Berlin	DE	berlin
+2911298	Hamburg	DE	hamburg
+2861650	Nuremberg	DE	nuremberg
+2759794	Amsterdam	NL	netherlands
+2650225	Edinburgh	GB	edinburgh
+2655984	Belfast	GB	belfast
+2964574	Dublin	IE	dublin
+2644210	Liverpool	GB	liverpool
+2643743	London	GB	london
+2803138	Antwerp	BE	antwerp
+2960316	Luxembourg	LU	luxembourg
+2988507	Paris	FR	paris
+3128026	Bilbao	ES	bilbao
+2267057	Lisbon	PT	lisbon
+2510911	Sevilla	ES	seville
+3117735	Madrid	ES	madrid
+3128760	Barcelona	ES	barcelona
+2972315	Toulouse	FR	toulouse
+2766824	Salzburg	AT	salzburg
+3067696	Prague	CZ	prague
+3060972	Bratislava	SK	bratislava
+3196359	Ljubljana	SI	ljubljana
+3190261	Split	HR	split
+792680	Belgrade	RS	belgrade
+3183875	Tirana	AL	tirana
+727011	Sofia	BG	sofia
+734077	Thessaloníki	GR	thessaloniki
+3169070	Rome	IT	rome
+2523920	Palermo	IT	palermo
+2464470	Tunis	TN	tunis
+361058	Alexandria	EG	alexandria
+184745	Nairobi	KE	nairobi
+935264	Saint-Denis (Réunion)	RE	saint-denis
+1070940	Antananarivo	MG	antananarivo
+993800	Johannesburg	ZA	johannesburg
+3369157	Cape Town	ZA	cape_town
+2240449	Luanda	AO	luanda
+2352778	Abuja	NG	abuja
+2332459	Lagos	NG	lagos
+2306104	Accra	GH	accra
+2253354	Dakar	SN	dakar
+3451190	Rio de Janeiro	BR	rio_de_janeiro
+3448439	São Paulo	BR	sao_paulo
+3441575	Montevideo	UY	montevideo
+3435910	Buenos Aires	AR	buenos_aires
+3860259	Córdoba (Argentina)	AR	cordoba
+3874787	Punta Arenas	CL	punta_arenas
+3465038	Cuiabá	BR	cuiaba
+3663517	Manaus	BR	manaus
+3378644	Georgetown	GY	georgetown
+3646738	Caracas	VE	caracas
+3936456	Lima	PE	lima
+3657509	Guayaquil	EC	guayaquil
+3688689	Bogotá	CO	bogota
+3621849	San José (Costa Rica)	CR	san_jose
+3577887	Kingstown	VC	kingstown
+3576812	Castries	LC	castries
+4568127	San Juan	PR	san_juan
+3492908	Santo Domingo	DO	santo_domingo
+3421319	Nuuk	GL	nuuk
+6325494	Québec	CA	quebec_city
+6077243	Montréal	CA	montreal
+6094817	Ottawa	CA	ottawa
+6167865	Toronto	CA	toronto
+4930956	Boston	US	boston
+5128581	New York City	US	new_york
+4347778	Baltimore	US	baltimore
+4140963	Washington	US	washington
+4487042	Raleigh	US	raleigh
+4574324	Charleston (South Carolina)	US	charleston
+4167147	Orlando	US	orlando
+4180439	Atlanta	US	atlanta
+4644585	Nashville	US	nashville
+4335045	New Orleans	US	new_orleans
+3530597	Mexico City	MX	mexico_city
+4005539	Guadalajara	MX	guadalajara
+3995465	Monterrey	MX	monterrey
+4684888	Dallas	US	dallas
+4407066	St. Louis	US	st_louis
+4259418	Indianapolis	US	indianapolis
+4299276	Louisville	US	louisville
+4509177	Columbus	US	columbus
+4990729	Detroit	US	detroit
+4887398	Chicago	US	chicago
+5263045	Milwaukee	US	milwaukee
+5037649	Minneapolis	US	minneapolis
+6183235	Winnipeg	CA	winnipeg
+6141256	Saskatoon	CA	saskatoon
+5946768	Edmonton	CA	edmonton
+5913490	Calgary	CA	calgary
+5417598	Colorado Springs	US	colorado_springs
+5520993	El Paso	US	el_paso
+5318313	Tucson	US	tucson
+5308655	Phoenix	US	phoenix
+5391811	San Diego	US	san_diego
+5368361	Los Angeles	US	los_angeles
+5391959	San Francisco	US	san_francisco
+5506956	Las Vegas	US	las_vegas
+5780993	Salt Lake City	US	salt_lake_city
+5586437	Boise	US	boise
+5746545	Portland (Oregon)	US	portland
+5809844	Seattle	US	seattle
+6173331	Vancouver	CA	vancouver
+5879400	Anchorage	US	anchorage
+5855927	Hilo	US	hilo

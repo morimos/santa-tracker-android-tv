@@ -32,6 +32,14 @@ scene_snowdodgeball scene_presentdrop
 tracker_arrival tracker_arriving_in tracker_current_stop tracker_departing_in tracker_distance_travelled
 tracker_gifts_delivered tracker_next_stop tracker_see_route tracker_stats tracker_track tracker_travelogue
 """.split()
+# Keep the offline mailbox separate from sharing, downloads and branded stamps.
+POSTCARD_UI = """
+postcard_mailbox_label postcard_mailbox_empty postcard_journal_title postcard_close_mailbox
+postcard_flip postcard_flip_to_back postcard_flip_to_front postcard_previous postcard_next
+postcard_view_all postcard_back_to_carousel postcard_next_stop postcard_recipient_name
+postcard_recipient_street postcard_recipient_city postcard_santa_signature
+""".split()
+POSTCARD_FALLBACKS = [f"postcard_fallback_note_{i}" for i in range(1, 6)]
 REFERENCE = re.compile(r"(?<!\{)\{([a-z][a-zA-Z0-9_-]*)\}(?!\})")
 
 
@@ -76,6 +84,13 @@ def web_inputs(repo):
         raise ValueError("Review changed Translations language selectors")
     messages = {f.stem: json.loads(load("_messages/" + f.name))
                 for f in sorted((repo / "_messages").glob("*.json"))}
+    if {f.stem for f in (repo / "_messages_postcards").glob("*.json")} != messages.keys():
+        raise ValueError("Review postcard language coverage before importing")
+    postcards = {tag: json.loads(load(f"_messages_postcards/{tag}.json"), object_pairs_hook=unique)
+                 for tag in messages}
+    notes = [key for key in postcards["en"] if key.startswith("postcard_note_")]
+    if len(notes) != 301:
+        raise ValueError("Review the postcard city list before importing")
     english = messages["en"]
     sketch = load("static/scenes/speedsketch/js/constants.js")
     words = json.loads(re.search(r"WORDS:\s*(\[[^\]]+\])", sketch)[1])
@@ -110,6 +125,13 @@ def web_inputs(repo):
                 return english[key]["message"]
             return value
         pack = {key: text(key) for key in keys}
+        # Resolve {city} on the TV from our own itinerary, not in the TV template expander.
+        for key in POSTCARD_UI + POSTCARD_FALLBACKS + notes:
+            value = postcards[tag].get(key, {}).get("message")
+            city = key == "postcard_next_stop" or key in POSTCARD_FALLBACKS
+            if not isinstance(value, str) or not value.strip() or value.count("{city}") != int(city):
+                raise ValueError(f"{tag}: missing or invalid postcard message {key}")
+            pack[key] = value
         for key, fallback in snow.items():
             pack.setdefault(key, data.get(key, {}).get("message") or fallback)
         pack["pages"] = [[text(key) for key in page] for page in pages]

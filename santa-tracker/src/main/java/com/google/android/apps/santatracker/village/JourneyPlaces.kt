@@ -31,15 +31,17 @@ internal class JourneyPlaces(
             ?: region.getDisplayCountry(Locale.ENGLISH).ifBlank { stop.region }
     }
 
+    fun zone(stop: RouteStop): ZoneId = zones.getOrPut(stop.zone) {
+        // Some Android TV 11 devices still use the earlier IANA spellings.
+        zoneOrNull(stop.zone) ?: when (stop.zone) {
+            "Europe/Kyiv" -> zoneOrNull("Europe/Kiev")
+            "America/Nuuk" -> zoneOrNull("America/Godthab")
+            else -> null
+        } ?: ZoneOffset.UTC
+    }
+
     fun clock(stop: RouteStop, instant: Instant): String {
-        val zone = zones.getOrPut(stop.zone) {
-            // Some Android TV 11 devices still use the earlier IANA spellings.
-            zoneOrNull(stop.zone) ?: when (stop.zone) {
-                "Europe/Kyiv" -> zoneOrNull("Europe/Kiev")
-                "America/Nuuk" -> zoneOrNull("America/Godthab")
-                else -> null
-            } ?: ZoneOffset.UTC
-        }
+        val zone = zone(stop)
         val label = if (stop.region == "ZZ" || zone == ZoneOffset.UTC) "UTC" else localLabel
         return label + "  " + format.format(instant.atZone(zone))
     }

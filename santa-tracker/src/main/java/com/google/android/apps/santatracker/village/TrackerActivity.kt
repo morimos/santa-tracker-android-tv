@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.view.KeyEvent
 import androidx.activity.OnBackPressedCallback
 import com.google.android.apps.santatracker.tracker.JourneyControls
+import com.google.android.apps.santatracker.tracker.JourneyMailbox
 import com.google.android.apps.santatracker.tracker.JourneySchedule
 import com.google.android.apps.santatracker.tracker.SantaRoute
 import com.google.android.apps.santatracker.tracker.TrackerSound
@@ -21,6 +22,7 @@ class TrackerActivity : VillageScreen() {
     private lateinit var route: SantaRoute
     private lateinit var departure: Instant
     private lateinit var controls: JourneyControls
+    private lateinit var mail: JourneyMailbox
     private var muted = true
     private var resumed = false
     private var options: AlertDialog? = null
@@ -38,7 +40,12 @@ class TrackerActivity : VillageScreen() {
         )
         muted = savedInstanceState?.getBoolean("muted") ?: intent.getBooleanExtra("muted", true)
         sound = TrackerSound(this)
-        screen = TrackerView(this, route, controls)
+        mail = JourneyMailbox(route, assets.open("tracker/postcards/index.tsv"))
+        mail.update(route.at(elapsed()))
+        if (savedInstanceState?.getBoolean("reading") == true) {
+            mail.show(savedInstanceState.getInt("letter"), savedInstanceState.getBoolean("flipped"))
+        }
+        screen = TrackerView(this, route, controls, mail, departure)
         setContentView(screen)
         screen.requestFocus()
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -60,6 +67,7 @@ class TrackerActivity : VillageScreen() {
             }
             val visible = hasWindowFocus() && options == null
             val frame = route.at(elapsed)
+            mail.update(frame)
             if (visible) screen.display(frame, muted)
             sound.sync(visible && JourneyTime.rate == 1, muted, frame.visiting)
             screen.postDelayed(this, if (visible) 33L else 250L)
@@ -88,17 +96,23 @@ class TrackerActivity : VillageScreen() {
             outState.putInt("zoom", controls.zoom)
             outState.putBoolean("panel", controls.panel)
             outState.putBoolean("muted", muted)
+            outState.putBoolean("reading", mail.open)
+            outState.putInt("letter", mail.selected)
+            outState.putBoolean("flipped", mail.flipped)
         }
         super.onSaveInstanceState(outState)
     }
 
     private fun back() {
-        if (controls.follow()) refresh() else finish()
+        if (mail.open) mail.close()
+        else if (!controls.follow()) return finish()
+        refresh()
     }
 
     private fun menu() {
         if (options != null || isFinishing) return
         val items = listOf(
+            ui["postcard_mailbox_label"] + "  ·  " + mail.count,
             ui["tracker_track"],
             ui["journey_data"] + " · " + ui[if (controls.panel) "off" else "on"],
             ui[if (muted) "unmute_sound" else "mute_sound"],
@@ -107,31 +121,47 @@ class TrackerActivity : VillageScreen() {
         options = AlertDialog.Builder(this).setTitle(ui["santatracker"])
             .setItems(items.toTypedArray()) { _, i ->
                 when (i) {
-                    0 -> controls.follow()
-                    1 -> controls.panel = !controls.panel
-                    2 -> muted = !muted
-                    3 -> finish()
+                    0 -> mail.show(controls.selected ?: 0)
+                    1 -> controls.follow()
+                    2 -> controls.panel = !controls.panel
+                    3 -> muted = !muted
+                    4 -> finish()
                 }
             }.setNegativeButton(ui["back"], null)
             .setOnDismissListener { options = null; refresh() }.create()
         options?.show()
+        options?.listView?.requestFocus()
+        options?.listView?.setSelection(0)
     }
 
     override fun onKeyDown(code: Int, event: KeyEvent): Boolean {
         if (!::screen.isInitialized || isFinishing) return super.onKeyDown(code, event)
         when (code) {
             KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                if (event.repeatCount % 4 == 0) controls.browse(route.at(elapsed()),
-                    if (code == KeyEvent.KEYCODE_DPAD_LEFT) -1 else 1)
+                if (event.repeatCount % 4 == 0) {
+                    val direction = if (code == KeyEvent.KEYCODE_DPAD_LEFT) -1 else 1
+                    if (mail.open) mail.step(direction) else controls.browse(route.at(elapsed()), direction)
+                }
             }
             KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> {
-                if (event.repeatCount % 5 == 0) controls.zoomBy(if (code == KeyEvent.KEYCODE_DPAD_UP) 1 else -1)
+                if (!mail.open && event.repeatCount % 5 == 0) {
+                    controls.zoomBy(if (code == KeyEvent.KEYCODE_DPAD_UP) 1 else -1)
+                }
             }
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER,
             KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_SPACE ->
-                if (event.repeatCount == 0 && !controls.follow()) menu()
+                if (event.repeatCount == 0) {
+                    when {
+                        mail.open -> mail.flip()
+                        controls.selected == 0 -> controls.follow()
+                        controls.selected != null -> mail.show(requireNotNull(controls.selected))
+                        else -> menu()
+                    }
+                }
             KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE ->
-                if (event.repeatCount == 0) menu()
+                if (event.repeatCount == 0) {
+                    if (mail.open) mail.close() else menu()
+                }
             KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_ESCAPE -> if (event.repeatCount == 0) back()
             else -> return super.onKeyDown(code, event)
         }

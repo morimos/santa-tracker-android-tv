@@ -17,9 +17,19 @@ The verifier compares SHA-256 digests for generated assets, raw audio, fonts and
 
 ## Android tracker sources
 
-The offline check covers all three tracker manifests and the library's 63 recorded outputs. The project's [600 selected GeoNames rows and schedule](../tools/route/stops.tsv) are the sole itinerary input. The table stores integer seconds since takeoff and GeoNames population snapshots. Its 23 stages and both place name columns are reviewed in Git. Neither the app nor the build downloads a route or population dump. The [route manifest](../tracker/src/main/assets/legal/tracker-route.json) also pins the two Web references for time and spherical calculations. The [art manifest](../tracker/src/main/assets/legal/tracker-art.json) records the original Android files and renamed audio resources.
+The offline check covers all four tracker manifests and the library's 262 recorded outputs. The project's [600 selected GeoNames rows and schedule](../tools/route/stops.tsv) are the sole itinerary input. The table stores integer seconds since takeoff and GeoNames population snapshots. Its 23 stages and both place name columns are reviewed in Git. Neither the app nor the build downloads a route or population dump. The [route manifest](../tracker/src/main/assets/legal/tracker-route.json) also pins the two Web references for time and spherical calculations. The [art manifest](../tracker/src/main/assets/legal/tracker-art.json) records the original Android files and renamed audio resources.
 
 The [TV map manifest](../tracker/src/main/assets/legal/tracker-map.json) records 43 Web inputs, including the license and reference code, and 33 image outputs. The [map importer](../tools/import-tracker-map.cjs) preserves both markers, the two 36-frame chimney GIFs and the four local illustrations. It converts 24 layered sleigh SVGs and the effects SVG to transparent lossless WebP. Five back layers are intentionally empty. Keep the full canvas for each layer so that the rider and sleigh align. Only the artwork importer needs Sharp. Both Gradle and the Python offline verifier use the bundled files.
+
+The [postcard importer](../tools/import-tracker-postcards.cjs) joins the [reviewed index](../tools/route/postcards.tsv) to both the local itinerary and the Web registry by stable IDs. Check the region and landmarks in the picture and message before adding an entry. For example, the Web card for Manchester, New Hampshire does not match Manchester in England. A missing or ambiguous match uses a note. Keep the table in travel order and preserve the route itself.
+
+The [postcard manifest](../tracker/src/main/assets/legal/tracker-postcards.json) records 205 Web inputs and 199 outputs. The importer copies 190 original 1,200-pixel WebP files, two PNG files and the index. It converts the stamp frame and five SVG stickers to PNG with Sharp 0.35.6. A reindeer sticker replaces the separate brand symbol at runtime. To compare all output bytes in memory, run the following command with Sharp available.
+
+```sh
+node tools/import-tracker-postcards.cjs santa-tracker-web-reference --check
+```
+
+Omit `--check` only for an approved regeneration in a disposable checkout. Review the manifest and any obsolete files, run the offline verifier and update the language packs and credits together. No importer runs during a build.
 
 For an extra comparison with the local Android Git history, use a clone containing commit `ee84db8e0f58f5777bb10e4d576c73f9cbcba5c9`. These commands never fetch missing Git objects.
 

@@ -28,7 +28,7 @@ class JourneyControls(selected: Int? = null, zoom: Int = 2, var panel: Boolean =
 
     fun zoomBy(delta: Int) { zoom = (zoom + delta).coerceIn(0, 4) }
 
-    /** OK and Back first return to Santa. A second press opens options or exits. */
+    /** Back clears the inspected pin before it can exit the tracker. */
     fun follow(): Boolean {
         if (selected == null) return false
         selected = null

@@ -64,6 +64,14 @@ class ReferenceTests(unittest.TestCase):
         self.assertIn("cached", report["source"])
         self.assertEqual((report["changes"], report["commits"], report["german_keys"]), ([], [], []))
 
+    def test_postcard_translations_are_included_in_the_german_key_review(self):
+        self.write("_messages_postcards/de.json", '{"postcard_flip":{"message":"Wenden"}}')
+        self.write("_messages/de.json", '{"old":2}')
+        tip = self.commit("Translate the postcard action")
+        report = web.compare(self.repo, self.base, tip)
+        self.assertEqual(report["german_keys"], ["postcard_flip", "same"])
+        self.assertTrue(all("translations" in change["categories"] for change in report["changes"]))
+
     def test_history_includes_moves_transient_files_and_new_scene_content(self):
         self.git("mv", "static/scenes/modvil/card.svg", "moved.svg")
         self.write("static/scenes/modvil/new.js", "new scene code")

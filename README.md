@@ -6,7 +6,7 @@ Christmas Village TV is an independent, unofficial, non-commercial community for
 
 ## Choose a language
 
-Version `0.26.0` includes a [native offline Santa Tracker](docs/remote.md#offline-santa-tracker) with a 600-stop itinerary alongside eleven village sections and 29 playable activities. The app includes **46 language variants**. On first launch it follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
+Version `0.27.0` includes a [native offline Santa Tracker](docs/remote.md#offline-santa-tracker) with a 600-stop itinerary and a postcard mailbox alongside eleven village sections and 29 playable activities. The app includes **46 language variants**. On first launch it follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
 
 From **Play**, press **Up** and **OK** to open the village menu. Choose the first item, **Language**. Use **Up / Down** to move one row or **Left / Right** to skip five. **OK** saves the choice on this TV. **Back** cancels. The first row, **Use TV language**, restores automatic selection. See [Contributing translations](docs/translations.md) to improve a label or remote hint.
 
@@ -77,7 +77,9 @@ The schedule repeats each year. The TV calculates the sleigh's position from its
 
 The map combines the offline coastline and borders with [original Google Santa Tracker Web artwork](tracker/src/main/assets/legal/tracker-map.json). Follow the sleigh in eight directions, look for the chimney at a stop and find the North Pole by its ice floe. The green trail fades over the last 20 flights. Gift pins mark places already visited. Zoom in to separate nearby stops. The panel illustrations are from the village. No online map tiles, place photos or tracking services are used.
 
-Move **Left / Right** to inspect past stops. **Up / Down** changes the zoom. Press **OK** to follow the sleigh again. While following Santa, **OK** opens the map options. In a debug build, choose **Technical tests → Simulate journey** to [preview the flight](docs/remote.md#debug-journey-preview) at any time.
+Move **Left / Right** to inspect past stops. **Up / Down** changes the zoom. Press **OK** on a visited city to read its postcard or note. **Back** closes the card, then returns to the sleigh. In a debug build, choose **Technical tests → Simulate journey** to [preview the flight](docs/remote.md#debug-journey-preview) at any time.
+
+While following Santa, press **OK** and choose the first option to [open the mailbox](docs/remote.md#postcards). Collect up to **190 original Google illustrations** as the sleigh visits the corresponding cities. **Left / Right** browses the collection, **OK** flips a card and **Back** returns to the map. The other 410 cities have personal notes with stickers, accessible from their pins. The trip continues while you read. All pictures, greetings and controls work offline in every supported language.
 
 ## Current limits and seasonal plans
 

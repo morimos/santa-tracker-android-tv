@@ -10,6 +10,7 @@ import android.view.View
 import com.google.android.apps.santatracker.R
 import com.google.android.apps.santatracker.tracker.*
 import java.text.NumberFormat
+import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import kotlin.math.roundToLong
@@ -19,7 +20,9 @@ import kotlin.math.roundToLong
 internal class TrackerView(
     activity: VillageScreen,
     private val route: SantaRoute,
-    private val controls: JourneyControls
+    private val controls: JourneyControls,
+    private val mail: JourneyMailbox,
+    departure: Instant
 ) : View(activity) {
     private val ui = activity.ui
     private val art = SantaArt(context)
@@ -36,6 +39,7 @@ internal class TrackerView(
     private val red = 0xffe72948.toInt()
     private val teal = 0xff00785a.toInt()
     private val places = JourneyPlaces(ui.locale, ui["journey_pole"], ui["journey_local"])
+    private val mailbox = TrackerMailbox(activity, route, mail, places, departure)
     private val destinations = route.stops.size - 2
     private var placeClock = ""
     private var frame: JourneyFrame? = null
@@ -45,7 +49,7 @@ internal class TrackerView(
     private var lastPanel = true
     private var muted = false
     private var date = ""
-    private var description = ""
+    private var mapDescription = ""
     private val hints = arrayOf("← →" to ui["journey_places"], "↑ ↓" to ui["box_zoom"],
         "OK" to ui["menu"], ui["back"] to ui["village"])
 
@@ -57,6 +61,7 @@ internal class TrackerView(
     }
 
     override fun onDetachedFromWindow() {
+        mailbox.close()
         art.pause()
         super.onDetachedFromWindow()
     }
@@ -64,6 +69,7 @@ internal class TrackerView(
     fun display(next: JourneyFrame, soundOff: Boolean) {
         controls.reconcile(next)
         val time = SystemClock.uptimeMillis()
+        mailbox.update(next, controls.selected != null, time)
         val previous = frame
         frame = next
         muted = soundOff
@@ -100,9 +106,11 @@ internal class TrackerView(
                 // Avoid rapid illustration changes in the accelerated debug journey.
                 if (JourneyTime.rate > 1) 3 else index % 4)
             date = localDate.format(now)
-            val text = "$heading · $location · ${ui["journey_hint"]}"
-            if (description != text) { description = text; contentDescription = text }
+            val hint = if (browsing && index != 0) "OK · " + ui["postcard_mailbox_label"] else ui["journey_hint"]
+            mapDescription = "$heading · $location · $hint"
         }
+        val text = if (mail.open) mailbox.description else mapDescription
+        if (contentDescription != text) contentDescription = text
         invalidate()
     }
 
@@ -126,8 +134,11 @@ internal class TrackerView(
         pill(canvas, x, y, w, 53f, Color.WHITE)
         text(canvas, mark, x, y, 26f, w - 24f, if (data.browsing) teal else navy)
         if (controls.panel) dashboard.draw(canvas, data)
-        header(canvas)
-        footer(canvas, data.browsing)
+        if (!mail.open) {
+            header(canvas)
+            footer(canvas, data.browsing)
+        }
+        mailbox.draw(canvas, anchor, time)
         canvas.restore()
     }
 
@@ -152,7 +163,11 @@ internal class TrackerView(
         for ((i, pair) in hints.withIndex()) {
             val x = 245f + i * 370f
             val key = pair.first
-            val action = if (i >= 2 && browsing) ui["journey_follow"] else pair.second
+            val action = when {
+                i == 2 && browsing && controls.selected != 0 -> ui["read"]
+                i >= 2 && browsing -> ui["journey_follow"]
+                else -> pair.second
+            }
             pill(c, x - 112f, 816f, 99f, 51f, if (i == 2) red else teal)
             text(c, key, x - 112f, 816f, 25f, 83f, Color.WHITE)
             text(c, action, x + 53f, 816f, 25f, 202f, navy)

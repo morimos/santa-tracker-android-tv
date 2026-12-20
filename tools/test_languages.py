@@ -15,7 +15,8 @@ class LanguagePacksTest(unittest.TestCase):
         for path, data in compile_packs().items():
             self.assertEqual(path.read_bytes(), data, path.name)
         self.assertEqual(46, len(self.packs))
-        google_files = {f"_messages/{tag}.json" for tag in self.packs}
+        google_files = {f"{folder}/{tag}.json" for tag in self.packs
+                        for folder in ("_messages", "_messages_postcards")}
         self.assertEqual(google_files | {"static/scenes/storybook/js/model.js", "static/scenes/traditions/index.html",
                                         "static/scenes/translations/index.html", "static/scenes/speedsketch/js/constants.js",
                                         "static/scenes/mercator/index.html", "en_src_messages.json"},
@@ -45,6 +46,23 @@ class LanguagePacksTest(unittest.TestCase):
                 self.assertTrue(all(s.strip() for page in pages for s in page))
                 for key in ("codelab-result-too-many-blocks-success", "codelab-result-missing-block-success"):
                     self.assertIn("{{ideal}}", pack["google"][key])
+
+    def test_offline_postcards_and_city_placeholders(self):
+        templates = {"postcard_next_stop"} | {f"postcard_fallback_note_{i}" for i in range(1, 6)}
+        excluded = {"postcard_download", "postcard_share", "postcard_made_with_gemini"}
+        for tag, pack in self.packs.items():
+            with self.subTest(tag=tag):
+                cards = {k: v for k, v in pack["google"].items() if k.startswith("postcard_")}
+                self.assertEqual(322, len(cards))
+                self.assertEqual(301, sum(k.startswith("postcard_note_") for k in cards))
+                self.assertTrue(cards.keys().isdisjoint(excluded))
+                self.assertTrue(templates <= cards.keys())
+                for key, message in cards.items():
+                    self.assertTrue(message.strip(), key)
+                    self.assertEqual(["{city}"] if key in templates else [],
+                                     re.findall(r"\{[^}]*\}", message), key)
+        self.assertEqual("Postkarten des Weihnachtsmanns", self.packs["de"]["google"]["postcard_mailbox_label"])
+        self.assertIn("Apia", self.packs["en"]["google"]["postcard_note_apia"])
 
     def test_journey_labels_and_guide(self):
         for tag, pack in self.packs.items():

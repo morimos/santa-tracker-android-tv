@@ -87,9 +87,13 @@ class PictureShowActivity : VillageScreen() {
             val result = try { PictureStore.list(app) } catch (_: Exception) { null }
             mainExecutor.execute update@{
                 if (ticket != generation) return@update
-                catalog = result.orEmpty().associateBy { it.id }
-                if (catalog.isEmpty()) lobby(if (result == null) "gallery_error" else "gallery_empty")
-                else project()
+                catalog = result.orEmpty().filter { it.size.bytes != null }.associateBy { it.id }
+                when {
+                    result == null -> lobby("gallery_error")
+                    result.isEmpty() -> lobby("gallery_empty")
+                    catalog.isEmpty() -> lobby("gallery_unavailable")
+                    else -> project()
+                }
             }
         }
     }

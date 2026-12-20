@@ -3,6 +3,7 @@ package com.google.android.apps.santatracker.village
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -62,6 +63,41 @@ class PicturePolicyTest {
         assertFalse(owns("Wichtel2-1797600000000.png"))
         assertFalse(owns("Unknown-1797600000000.png"))
         assertFalse(owns(mime = null))
+    }
+
+    @Test fun interruptedExportsKeepTheSameStrictOwnerFolderAndFormatChecks() {
+        fun managed(name: String, pending: Int = 1, owner: String = "app",
+                    path: String = PicturePolicy.PATH, mime: String = "image/png") =
+            PicturePolicy.owns("app", owner, path, pending, name, mime, includePending = true)
+
+        val name = "Postkarte-1797600000000 (1).png"
+        val temporary = ".pending-1798204800-$name"
+        assertTrue(managed(name))
+        assertTrue(managed(temporary))
+        assertFalse(managed(temporary, pending = 0))
+        assertFalse(managed(name, pending = 2))
+        assertFalse(managed(temporary, owner = "app.debug"))
+        assertFalse(managed(temporary, path = "Pictures/Other/"))
+        assertFalse(managed(temporary, mime = "image/jpeg"))
+        assertFalse(managed(".pending-1798204800-copy.png"))
+        assertFalse(managed(".trashed-1798204800-$name"))
+    }
+
+    @Test fun unavailableRowsBlockWritesButLeaveAllOtherPicturesViewable() {
+        val before = PictureSize(12L, false)
+        val after = PictureSize(34L, false)
+        for (invalid in listOf(PictureSize(null, false), PictureSize(-1, false), PictureSize(0, false),
+            PictureSize(null, true), PictureSize(55, true))) {
+            val rows = listOf(before, invalid, after)
+            assertNull(PicturePolicy.usedBytes(rows))
+            assertEquals(listOf(before, after), rows.filter { it.bytes != null })
+            assertEquals(46L, PicturePolicy.usedBytes(rows - invalid))
+        }
+    }
+
+    @Test fun totalSizeNeverWrapsEvenWithBrokenProviderMetadata() {
+        assertEquals(0L, PicturePolicy.usedBytes(emptyList()))
+        assertNull(PicturePolicy.usedBytes(listOf(PictureSize(Long.MAX_VALUE, false), PictureSize(1, false))))
     }
 
     @Test fun duplicateRequiresExactBytesAndEndOfStream() {

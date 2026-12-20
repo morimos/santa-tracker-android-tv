@@ -4,7 +4,12 @@ package com.google.android.apps.santatracker.village
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
 
-internal enum class PictureResult { SAVED, WARNING, DUPLICATE, LIMIT, LOW_SPACE, ERROR }
+internal enum class PictureResult { SAVED, WARNING, DUPLICATE, LIMIT, LOW_SPACE, UNAVAILABLE, ERROR }
+
+/** Keep the provider's raw value for a conditional delete. A partial write has no reliable size. */
+internal data class PictureSize(val reported: Long?, val pending: Boolean) {
+    val bytes = reported?.takeIf { !pending && it > 0 }
+}
 
 internal object PicturePolicy {
     const val MAX_COUNT = 50
@@ -28,11 +33,31 @@ internal object PicturePolicy {
     // The original exporters used epoch milliseconds. MediaStore can append a collision number.
     private val filename = Regex("""([A-Za-z]+)-[0-9]+(?: \([0-9]+\))?\.([a-z]+)""")
 
-    fun owns(packageName: String, owner: String?, path: String?, pending: Int, name: String, mime: String?): Boolean {
-        if (owner != packageName || path != PATH || pending != 0) return false
-        val (prefix, extension) = filename.matchEntire(name)?.destructured ?: return false
+    // Some MediaStore versions expose the provider's temporary filename until publication.
+    private val pendingPrefix = Regex("""^\.pending-[0-9]+-""")
+
+    fun owns(packageName: String, owner: String?, path: String?, pending: Int, name: String,
+             mime: String?, includePending: Boolean = false): Boolean {
+        if (owner != packageName || path != PATH) return false
+        val original = when {
+            pending == 0 -> name
+            pending == 1 && includePending -> name.replaceFirst(pendingPrefix, "")
+            else -> return false
+        }
+        val (prefix, extension) = filename.matchEntire(original)?.destructured ?: return false
         val expected = format(prefix) ?: return false
         return extension == expected.extension && mime == expected.mime
+    }
+
+    /** Unknown usage blocks new writes, never reading or deleting the other pictures. */
+    fun usedBytes(sizes: List<PictureSize>): Long? {
+        var total = 0L
+        for (size in sizes) {
+            val bytes = size.bytes ?: return null
+            if (bytes > Long.MAX_VALUE - total) return null
+            total += bytes
+        }
+        return total
     }
 
     fun check(count: Int, bytes: Long, added: Long, usable: Long): PictureResult = when {

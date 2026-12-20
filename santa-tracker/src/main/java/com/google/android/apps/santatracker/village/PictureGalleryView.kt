@@ -37,7 +37,12 @@ internal class PictureGalleryView(screen: VillageScreen, private val nav: Pictur
     }
 
     val thumbnails = mutableMapOf<Long, Bitmap?>()
+    private var usedBytes: Long? = 0L
     var pictures = emptyList<Picture>()
+        set(value) {
+            field = value
+            usedBytes = PicturePolicy.usedBytes(value.map { it.size })
+        }
     var busy = true
     var failed = false
     var unavailable = false
@@ -126,11 +131,11 @@ internal class PictureGalleryView(screen: VillageScreen, private val nav: Pictur
     }
 
     private fun Canvas.quota() {
-        val used = pictures.sumOf { it.bytes }
+        val used = usedBytes
         val count = pictures.size
         val limits = PicturePolicy
-        val full = count >= limits.MAX_COUNT || used >= limits.MAX_BYTES
-        val warning = count >= limits.WARN_COUNT || used >= limits.WARN_BYTES
+        val full = count >= limits.MAX_COUNT || used == null || used >= limits.MAX_BYTES
+        val warning = count >= limits.WARN_COUNT || used == null || used >= limits.WARN_BYTES
         val tone = if (full) 0xffff987e.toInt() else if (warning) gold else mint
         fun meter(x: Float, text: String, fraction: Float) {
             label(text, x + 140f, 59f, 28f, 280f)
@@ -138,8 +143,16 @@ internal class PictureGalleryView(screen: VillageScreen, private val nav: Pictur
             if (fraction > 0) pill(x, 90f, 280f * minOf(fraction, 1f), 12f, tone)
         }
         meter(900f, "$count  /  ${limits.MAX_COUNT}", count.toFloat() / limits.MAX_COUNT)
-        meter(1226f, "${mb.format(used / 1e6)}  /  ${mb.format(limits.MAX_BYTES / 1e6)} MB", used.toFloat() / limits.MAX_BYTES)
-        if (warning) label(if (full) ui["gallery_full"] else ui["gallery_warning"], 94f, 165f, 32f, 560f, tone, left = true)
+        val amount = if (used == null) "?" else mb.format(used / 1e6)
+        meter(1226f, "$amount  /  ${mb.format(limits.MAX_BYTES / 1e6)} MB", (used ?: 0L).toFloat() / limits.MAX_BYTES)
+        if (warning) {
+            val message = when {
+                used == null -> ui["gallery_unavailable"]
+                full -> ui["gallery_full"]
+                else -> ui["gallery_warning"]
+            }
+            label(message, 94f, 165f, 32f, 560f, tone, left = true)
+        }
     }
 
     private fun Canvas.grid() {

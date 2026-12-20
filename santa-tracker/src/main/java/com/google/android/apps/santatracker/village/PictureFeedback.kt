@@ -21,10 +21,11 @@ internal fun VillageScreen.pictureFeedback(result: PictureResult, savedKey: Stri
         PictureResult.DUPLICATE -> ui["gallery_duplicate"]
         PictureResult.LIMIT -> ui["gallery_full"]
         PictureResult.LOW_SPACE -> ui["gallery_space"]
+        PictureResult.UNAVAILABLE -> ui["gallery_title"] + "\n" + ui["gallery_unavailable"]
         PictureResult.ERROR -> ui["save_error"]
     }
     val offerGallery = result == PictureResult.WARNING || result == PictureResult.LIMIT ||
-        result == PictureResult.LOW_SPACE
+        result == PictureResult.LOW_SPACE || result == PictureResult.UNAVAILABLE
     if (offerGallery && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
         menuChoices(message, listOf(ui["back"], ui["gallery_manage"])) {
             if (it == 1) openPictureGallery()

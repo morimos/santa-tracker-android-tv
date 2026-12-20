@@ -228,14 +228,17 @@ class PictureGalleryActivity : VillageScreen() {
     }
 
     private fun <T> decode(item: Picture, width: Int, height: Int,
-                           read: (ImageDecoder.Source, ImageDecoder.OnHeaderDecodedListener) -> T): T? = try {
-        read(ImageDecoder.createSource(contentResolver, item.uri)) { decoder, info, _ ->
-            val size = info.size
-            val scale = minOf(width.toFloat() / size.width, height.toFloat() / size.height)
-            if (scale < 1f) decoder.setTargetSize(
-                (size.width * scale).roundToInt().coerceAtLeast(1),
-                (size.height * scale).roundToInt().coerceAtLeast(1)
-            )
-        }
-    } catch (_: Exception) { null }
+                           read: (ImageDecoder.Source, ImageDecoder.OnHeaderDecodedListener) -> T): T? {
+        if (item.size.bytes == null) return null
+        return try {
+            read(ImageDecoder.createSource(contentResolver, item.uri)) { decoder, info, _ ->
+                val size = info.size
+                val scale = minOf(width.toFloat() / size.width, height.toFloat() / size.height)
+                if (scale < 1f) decoder.setTargetSize(
+                    (size.width * scale).roundToInt().coerceAtLeast(1),
+                    (size.height * scale).roundToInt().coerceAtLeast(1)
+                )
+            }
+        } catch (_: Exception) { null }
+    }
 }

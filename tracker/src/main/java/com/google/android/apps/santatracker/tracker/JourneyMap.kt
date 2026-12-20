@@ -107,7 +107,7 @@ class JourneyMap(
     ) {
         // The selected pin stays at its true position under the freely moving reticle.
         val target = selectedIndex?.let { route.mapPoints[it] } ?: explorer ?: frame.position
-        val view = if (villagePreview) camera.villageFrame(frame, selectedIndex, zoom, automatic, timeMs)
+        val view = if (villagePreview) camera.villageFrame(frame, selectedIndex, zoom, automatic, timeMs, explorer)
             else camera.frame(frame, selectedIndex, zoom, panelVisible, automatic, timeMs, explorer, returning,
                 dynamic, bearing, journal, homecoming, compact)
         focus.set(view.x(target), view.y(target))
@@ -172,7 +172,7 @@ class JourneyMap(
         pins.draw pin@{ index, px, py, scale ->
             if (villagePreview && underVillageControls(px, py, 22f * scale, selectedIndex != null)) return@pin
             // The village focus ring is wider than the gift reserved by JourneyPins.
-            if (villagePreview && selectedIndex != null &&
+            if (villagePreview && explorer == null && selectedIndex != null &&
                 abs(px - focus.x) < 55f && abs(py - focus.y) < 62f) return@pin
             val covered = if (index == 0) next?.pole == true else next?.overlaps(px, py, scale) == true
             if (fixedNext && index == (if (flyingHome) 0 else frame.stopIndex)) {
@@ -207,7 +207,7 @@ class JourneyMap(
         }
         // The journal and explorer can focus the flight target before it has been visited.
         if (selectedIndex != null) {
-            if (villagePreview) {
+            if (villagePreview && explorer == null) {
                 // Keep the original marker on top of nearby gifts and the sleigh tether.
                 c.drawCircle(focus.x, focus.y - 23f, 39f, villageRing)
                 c.drawCircle(focus.x, focus.y - 23f, 34f, tether)

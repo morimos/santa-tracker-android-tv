@@ -138,6 +138,7 @@
   "journey_jump": "10 kirjet",
   "journey_label": "600 sihtkohta",
   "journey_local": "Kohalik aeg",
+  "journey_map_hold": "Valikute kuvamiseks hoia OK all",
   "journey_news_continent": "Tere, {0}! Minu esimene peatus sellel mandril!",
   "journey_news_gifts": "Olen juba {0} kingitust kohale viinud!",
   "journey_news_home": "Ho-ho-hoo! Jõudsin sinu juurde! Tere, {0}!",

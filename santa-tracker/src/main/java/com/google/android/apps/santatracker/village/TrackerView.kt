@@ -73,6 +73,7 @@ internal class TrackerView(
     private var targets = emptyList<Int>()
     private var sample = departure
     private val exploreKeys = arrayOf("←↑↓→", "OK", ui["menu"], ui["back"])
+    var returnToVillageMap = false
     private val launch = LaunchFinale(context, ui)
     private val clockBounds = RectF(1116f, 128f, 1540f, 236f)
     private val units = listOf("days", "hours", "minutes", "seconds").map {
@@ -443,7 +444,11 @@ internal class TrackerView(
                 0 -> ui["move"]
                 1 -> exploreAction()
                 2 -> ui["box_zoom"]
-                else -> ui[if (review != null) "journey_review" else "journey_return"]
+                else -> when {
+                    review != null -> ui["journey_review"]
+                    returnToVillageMap -> ui["village"]
+                    else -> ui["journey_return"]
+                }
             }
             pill(c, x - 112f, 816f, 106f, 51f, if (i == 1) red else teal)
             text(c, exploreKeys[i], x - 112f, 816f, 24f, 91f, Color.WHITE)

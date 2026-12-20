@@ -34,6 +34,7 @@ internal class ExplorePanel(
     private val navy = 0xff103959.toInt()
     private val teal = 0xff00785a.toInt()
     private val gold = 0xffffdc6a.toInt()
+    private val reticle = ExplorerReticle()
     private var selected = -1
     private var second = Long.MIN_VALUE
     private var count = 0
@@ -44,7 +45,7 @@ internal class ExplorePanel(
     private var arrival = ""
 
     fun draw(canvas: Canvas, targets: List<Int>, frame: JourneyFrame, now: Instant) {
-        reticle(canvas, targets.isNotEmpty())
+        reticle.draw(canvas, 440f, targets.isNotEmpty())
         val index = targets.firstOrNull() ?: return
         val stop = route.stops[index]
         if (index != selected || now.epochSecond != second) {
@@ -103,11 +104,18 @@ internal class ExplorePanel(
         paint.color = color
         c.drawText(value, x, y - (paint.ascent() + paint.descent()) / 2f, paint)
     }
+}
 
-    private fun reticle(c: Canvas, focused: Boolean) {
+/** Village and Fullscreen use the very same radius as JourneyTargets.nearby. */
+internal class ExplorerReticle {
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND }
+    private val navy = 0xff103959.toInt()
+    private val gold = 0xffffdc6a.toInt()
+
+    fun draw(c: Canvas, y: Float, focused: Boolean) {
         val r = JourneyTargets.RADIUS
         c.save()
-        c.translate(800f, 440f)
+        c.translate(800f, y)
         paint.style = Paint.Style.STROKE
         // Gaps on the axes leave the pin and its anchor unobstructed.
         for (pass in 0..1) {

@@ -13,7 +13,8 @@ from Google Santa Tracker Web (Copyright 2020 Google LLC). Viewers select
 a point with the TV remote to find the nearest city on the offline route.
 See tracker-route.json for the source path and checksum of maputils.js.
 The embedded map adapts the village and tracker layout of Google Santa
-Tracker Web (Copyright 2020 Google LLC) for the TV remote. The light strip
+Tracker Web (Copyright 2020 Google LLC) for the TV remote. It adapts panning,
+zoom and fullscreen changes to the offline map and D-pad. The light strip
 from divider-tracker.svg is rasterized to PNG and repeated horizontally
 under CC BY 4.0. See tracker-map.json and languages-sources.json.
 The village stats draw the two inline icons from modvil-tracker-stats.js

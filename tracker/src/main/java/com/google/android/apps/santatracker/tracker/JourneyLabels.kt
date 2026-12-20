@@ -51,7 +51,7 @@ internal class LabelSpace {
         val y = (focusY + 110f).coerceIn(173f, if (journal) 710f else 740f)
         calloutX = if (journal) focusX.coerceIn(870f, 1326f)
             else calloutCenter(focusX, focusY, panel, home)
-        if (exploring) reserve(800f, 440f, 84f, 92f)
+        if (exploring) reserve(800f, if (villagePreview) 330f else 440f, 84f, 92f)
         else reserve(calloutX, y, 208f, 38f)
         reserve(santaX, santaY + 30f, 90f, 118f)
         reserve(focusX, focusY, 62f, 60f)
@@ -119,7 +119,7 @@ internal class JourneyLabels(
         val sy = view.y(frame.position)
         val displaced = selected != null && abs(sx - x) < 100f && abs(sy - y) < 108f
         val santaX = if (!displaced) sx else if (sx >= x) x + 124f else x - 124f
-        val sidebar = if (exploring) selected != null else panel
+        val sidebar = if (exploring) selected != null && !villagePreview else panel
         space.reset(sidebar, x, y, santaX, sy, home != null, badge, next,
             waiting = frame.stopIndex == 0, journal = journal, exploring = exploring, compact = compact,
             villagePreview = villagePreview, villageSelection = villagePreview && selected != null)

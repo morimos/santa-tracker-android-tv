@@ -12,12 +12,19 @@ import android.view.Gravity
 import android.view.KeyEvent
 import android.widget.FrameLayout
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 
 class VillageActivity : VillageScreen() {
     private lateinit var village:DorfView
     private lateinit var audio:DorfAudio
     private val model=VillageModel()
     private val journey = VillageJourneyNav()
+    private val mapFullscreen = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (it.resultCode == RESULT_OK) {
+            journey.sync(VillageCountdown.at(JourneyTime.now()))
+            restoreMap(it.data?.extras)
+        }
+    }
     private var preview: VillageJourneyView? = null
     private var letter: VillageLetter? = null
     private var foreground=false
@@ -53,11 +60,24 @@ class VillageActivity : VillageScreen() {
         super.onStop()
     }
 
+    private fun restoreMap(state: Bundle?) {
+        val view = VillageMapPosition.read(state, journey.departure) ?: return
+        journey.explore(view.center, view.zoom, SystemClock.uptimeMillis())
+    }
+
     private fun openJourney(clock: VillageCountdown) {
         entry.mark(clock, JourneyTime.session)
+        val tracker = Intent(this, TrackerActivity::class.java).putExtra("muted", audio.muted)
+        val center = journey.center
         // Release the small map before TrackerActivity builds the full-screen map.
         releasePreview()
-        startActivity(Intent(this, TrackerActivity::class.java).putExtra("muted", audio.muted))
+        if (center != null && clock.flying && clock.departure.epochSecond == journey.departure) {
+            val position = VillageMapPosition(center, journey.zoom)
+            tracker.putExtra(VillageMapPosition.KEY, position.bundle(journey.departure))
+            // If Fullscreen resumes following the sleigh, discard the previous free view.
+            journey.leaveSelection()
+            mapFullscreen.launch(tracker)
+        } else startActivity(tracker)
     }
 
     private fun showDeparture() = openJourney(VillageCountdown.at(JourneyTime.now()))
@@ -71,7 +91,8 @@ class VillageActivity : VillageScreen() {
             model.select(Stop.valueOf(it.getString("focus") ?: "PLAY"))
             journey.restore(model.focus, VillageCountdown.at(JourneyTime.now()),
                 it.getLong("inlineDeparture"), it.getBoolean("inlineMailbox"), it.getInt("inlinePicture"),
-                it.getInt("inlineStop"), SystemClock.uptimeMillis())
+                it.getInt("inlineStop"), SystemClock.uptimeMillis(), it.getBoolean("inlineExplore"))
+            restoreMap(it)
             if (journey.open && it.containsKey("inlineLetter")) {
                 letter = VillageLetter(it.getInt("inlineLetter"), it.getBoolean("inlineFlipped"))
             }
@@ -102,6 +123,10 @@ class VillageActivity : VillageScreen() {
         outState.putInt("column",model.column)
         outState.putLong("inlineDeparture", journey.departure)
         outState.putBoolean("inlineMailbox", journey.mailboxFocused)
+        outState.putBoolean("inlineExplore", journey.exploreFocused)
+        journey.center?.let {
+            outState.putBundle(VillageMapPosition.KEY, VillageMapPosition(it, journey.zoom).bundle(journey.departure))
+        }
         outState.putInt("inlinePicture", journey.lastPicture)
         journey.selectedIndex?.let { outState.putInt("inlineStop", it) }
         (preview?.letter ?: letter)?.let {
@@ -122,12 +147,17 @@ class VillageActivity : VillageScreen() {
         if(!::village.isInitialized)return
         val show=foreground && hasWindowFocus()
         if (journey.open) journey.sync(VillageCountdown.at(JourneyTime.now()))
-        if (!show || !journey.open) releasePreview()
+        if (!journey.open || !foreground || (!show && preview?.showingDialog != true)) releasePreview()
         if (!journey.open) letter = null
         village.playing(show && !journey.open)
         village.showJourney(journey.open)
         if (show && journey.open && preview == null) {
-            val surface = VillageJourneyView(this, journey, letter)
+            journey.interact(SystemClock.uptimeMillis())
+            val surface = VillageJourneyView(this, journey, letter) {
+                val clock = VillageCountdown.at(JourneyTime.now())
+                syncJourney(clock)
+                if (journey.center != null) openJourney(clock)
+            }
             letter = null
             preview = surface
             (village.parent as FrameLayout).addView(surface, FrameLayout.LayoutParams(village.layoutParams).apply {
@@ -168,8 +198,8 @@ class VillageActivity : VillageScreen() {
             if (journey.open) {
                 // A held vertical key must not skip the preview actions on the way in or out.
                 val horizontal = way == Way.LEFT || way == Way.RIGHT
-                if (event.repeatCount == 0 || (horizontal && event.repeatCount % 4 == 0)) {
-                    preview?.move(way)
+                if (event.repeatCount == 0 || preview?.exploring == true || (horizontal && event.repeatCount % 4 == 0)) {
+                    preview?.move(way, event.repeatCount)
                     if (!journey.open) refresh()
                 }
             } else if(village.lab) {
@@ -186,6 +216,10 @@ class VillageActivity : VillageScreen() {
         }
         if(code==KeyEvent.KEYCODE_MENU || code==KeyEvent.KEYCODE_BUTTON_START) {
             if(event.repeatCount==0 && !village.lab) {
+                if (preview?.exploring == true) {
+                    preview?.mapOptions()
+                    return true
+                }
                 if (journey.open) leaveJourney()
                 menu()
             }
@@ -193,13 +227,17 @@ class VillageActivity : VillageScreen() {
         }
         if(code in listOf(KeyEvent.KEYCODE_BUTTON_A,KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
                 KeyEvent.KEYCODE_DPAD_CENTER,KeyEvent.KEYCODE_ENTER,KeyEvent.KEYCODE_NUMPAD_ENTER)){
+            if (preview?.exploring == true) {
+                preview?.mapPress(event)
+                return true
+            }
             if(event.repeatCount==0) {
                 when {
                     journey.open -> {
                         val clock = VillageCountdown.at(JourneyTime.now())
                         syncJourney(clock)
                         if (journey.open) {
-                            if (journey.selectedIndex != null || journey.mailboxFocused) {
+                            if (journey.selectedIndex != null || journey.mailboxFocused || journey.exploreFocused) {
                                 preview?.openOrFlip()
                             } else openJourney(clock)
                         }
@@ -211,6 +249,10 @@ class VillageActivity : VillageScreen() {
             return true
         }
         return super.onKeyDown(code,event)
+    }
+    override fun onKeyUp(code: Int, event: KeyEvent): Boolean {
+        if (preview?.mapRelease(event) == true) return true
+        return super.onKeyUp(code, event)
     }
     private fun activate(stop:Stop) {
         audio.click()

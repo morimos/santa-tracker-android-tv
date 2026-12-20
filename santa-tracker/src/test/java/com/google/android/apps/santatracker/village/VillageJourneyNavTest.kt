@@ -1,6 +1,7 @@
 // Copyright 2026 Christmas Village TV contributors. SPDX-License-Identifier: Apache-2.0
 package com.google.android.apps.santatracker.village
 
+import com.google.android.apps.santatracker.tracker.GeoPoint
 import com.google.android.apps.santatracker.tracker.JourneySchedule
 import org.junit.Assert.*
 import org.junit.Test
@@ -14,6 +15,118 @@ class VillageJourneyNavTest {
     private val nextSeason = VillageCountdown.at(JourneySchedule.start(2027))
     private val headers = listOf(Stop.MENU, Stop.SOUND, Stop.CLOCK)
     private val nav = VillageJourneyNav()
+
+    @Test fun fullscreenStaysBetweenExploreAndMailboxAndUpStillBrowsesPins() {
+        nav.enter(Stop.MENU, flying)
+        assertFalse(nav.exploreFocused)
+        assertFalse(nav.mailboxFocused)
+        repeat(2) { nav.move(Way.LEFT) }
+        assertTrue(nav.exploreFocused)
+        assertFalse(nav.mailboxFocused)
+        assertNull(nav.center)
+        nav.move(Way.UP, 3)
+        assertEquals(3, nav.selectedIndex)
+        nav.move(Way.DOWN, 3)
+        assertTrue(nav.exploreFocused)
+        nav.move(Way.RIGHT)
+        assertFalse(nav.exploreFocused)
+        assertFalse(nav.mailboxFocused)
+        repeat(2) { nav.move(Way.RIGHT) }
+        assertTrue(nav.mailboxFocused)
+        nav.move(Way.LEFT)
+        assertFalse(nav.exploreFocused)
+        assertFalse(nav.mailboxFocused)
+    }
+
+    @Test fun allFourArrowsPanBeforeTheFirstDeliveryAndBackKeepsExploreFocused() {
+        val start = GeoPoint(0.0, 0.0)
+        nav.enter(Stop.SOUND, flying)
+        nav.explore(start, 4, 0L)
+        nav.move(Way.DOWN)
+        assertTrue(nav.open)
+        assertTrue(nav.center!!.lat < 0)
+        nav.move(Way.UP, through = 1)
+        assertNull(nav.selectedIndex)
+        assertEquals(0.0, nav.center!!.lat, 1e-8)
+        nav.move(Way.RIGHT)
+        val tap = nav.center!!.lng
+        assertTrue(tap > 0)
+        nav.move(Way.LEFT, repeat = 10)
+        assertTrue(nav.center!!.lng < 0)
+        assertTrue(nav.leaveSelection())
+        assertNull(nav.center)
+        assertTrue(nav.exploreFocused)
+        assertFalse(nav.leaveSelection())
+        nav.move(Way.DOWN)
+        assertFalse(nav.open)
+        assertFalse(nav.exploreFocused)
+    }
+
+    @Test fun zoomKeepsTheCenterAndPanWrapsAtTheDateLineAndStopsAtThePole() {
+        nav.enter(Stop.CLOCK, flying)
+        nav.explore(GeoPoint(90.0, 179.99), 7, 0L)
+        assertEquals(4, nav.zoom)
+        nav.move(Way.RIGHT)
+        assertTrue(nav.center!!.lng in -180.0..-179.0)
+        val center = nav.center
+        nav.move(Way.UP)
+        assertEquals(center, nav.center)
+        for (level in 4 downTo 0) {
+            nav.setZoom(level, 100L)
+            assertEquals(level, nav.zoom)
+            assertEquals(center, nav.center)
+        }
+        nav.setZoom(-1, 200L)
+        assertEquals(0, nav.zoom)
+    }
+
+    @Test fun countdownWarnsForFiveSecondsAndResetsForPanningZoomAndReading() {
+        nav.enter(Stop.MENU, flying)
+        nav.explore(GeoPoint(1.0, 2.0), 2, 100L)
+        nav.updateSelection(1, 15_099L, false)
+        assertEquals(0, nav.countdownSeconds)
+        for (i in 0..4) {
+            nav.updateSelection(2, 15_100L + i * 1000, false)
+            assertEquals(5 - i, nav.countdownSeconds)
+        }
+        nav.move(Way.UP, 2, 20_099L)
+        assertEquals(0, nav.countdownSeconds)
+        nav.updateSelection(3, 40_098L, false)
+        assertEquals(1, nav.countdownSeconds)
+        nav.setZoom(1, 40_098L)
+        assertEquals(0, nav.countdownSeconds)
+        nav.updateSelection(4, 60_097L, false)
+        assertEquals(1, nav.countdownSeconds)
+        nav.updateSelection(5, 120_000L, true)
+        assertEquals(0, nav.countdownSeconds)
+        nav.updateSelection(5, 139_999L, false)
+        assertNotNull(nav.center)
+        assertEquals(1, nav.countdownSeconds)
+        nav.updateSelection(5, 140_000L, false)
+        assertNull(nav.center)
+        assertEquals(0, nav.countdownSeconds)
+        assertTrue(nav.exploreFocused)
+    }
+
+    @Test fun aRestoredPointRequiresTheSameFlightAndDoesNotSurviveLanding() {
+        val point = GeoPoint(52.52, 13.405)
+        nav.restore(Stop.CLOCK, flying, start.epochSecond, false, exploreFocused = true)
+        assertTrue(nav.exploreFocused)
+        nav.explore(point, 3, 123L)
+        assertEquals(point, nav.center)
+        assertEquals(3, nav.zoom)
+        nav.sync(landing)
+        assertNull(nav.center)
+        assertFalse(nav.exploreFocused)
+        nav.restore(Stop.CLOCK, nextSeason, start.epochSecond, false, exploreFocused = true)
+        nav.explore(point, 3, 123L)
+        assertNull(nav.center)
+        assertFalse(nav.open)
+        nav.enter(Stop.CLOCK, nextSeason)
+        nav.explore(GeoPoint(Double.NaN, 0.0), 3, 123L)
+        assertNull(nav.center)
+        assertFalse(nav.exploreFocused)
+    }
 
     @Test fun onlyUpFromTheHeaderCanEnterDuringTheFlight() {
         for (stop in Stop.values()) {

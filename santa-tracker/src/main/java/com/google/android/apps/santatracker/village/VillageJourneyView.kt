@@ -9,6 +9,7 @@
 package com.google.android.apps.santatracker.village
 
 import android.animation.ValueAnimator
+import android.app.AlertDialog
 import android.graphics.BitmapFactory
 import android.graphics.BitmapShader
 import android.graphics.Canvas
@@ -16,9 +17,11 @@ import android.graphics.Paint
 import android.graphics.PointF
 import android.graphics.Shader
 import android.os.SystemClock
+import android.view.KeyEvent
 import android.view.View
 import com.google.android.apps.santatracker.tracker.JourneyFrame
 import com.google.android.apps.santatracker.tracker.JourneyMailbox
+import com.google.android.apps.santatracker.tracker.JourneyTargets
 import java.time.Instant
 
 /** An open letter is the only reader state that survives releasing the preview. */
@@ -27,13 +30,21 @@ internal data class VillageLetter(val stop: Int, val flipped: Boolean)
 /** Attached only while the flight is visible. The village supplies the bottom of the screen. */
 @android.annotation.SuppressLint("ViewConstructor")
 internal class VillageJourneyView(
-    activity: VillageScreen, private val nav: VillageJourneyNav, restored: VillageLetter?
+    private val activity: VillageScreen, private val nav: VillageJourneyNav, restored: VillageLetter?,
+    private val fullscreen: () -> Unit
 ) : View(activity) {
     private val departure = Instant.ofEpochSecond(nav.departure)
     private val route = JourneyData.route(activity)
     private val places = JourneyPlaces(activity.ui.locale, activity.ui["journey_pole"], activity.ui["journey_local"])
     private val mail = JourneyMailbox(route, activity.assets.open("tracker/postcards/index.tsv"))
-    private val map = VillageJourneyMap(activity, route)
+    private val map = VillageJourneyMap(activity, route, places)
+    private val targets = JourneyTargets(route)
+    private val ui = activity.ui
+    private var dialog: AlertDialog? = null
+    val showingDialog get() = dialog != null
+    val exploring get() = nav.center != null && !mail.open
+    private val press = VillageMapPress()
+    private val hold = Runnable { if (press.hold() && exploring && hasWindowFocus()) mapOptions() }
     private val arrival = VillageArrival(activity, route)
     private val panel = VillageJourneyPanel(activity, route, mail, places, departure, nav.lastPicture)
     private val reader = lazy { TrackerMailbox(activity, route, mail, places, departure) }
@@ -54,7 +65,7 @@ internal class VillageJourneyView(
         if (restored != null) {
             mail.update(sample())
             nav.updateSelection(mail.deliveredThrough, SystemClock.uptimeMillis(), reading = true)
-            if (nav.selectedIndex != null) mail.showDelivered(restored.stop, restored.flipped)
+            if (nav.selectedIndex != null || nav.center != null) mail.showDelivered(restored.stop, restored.flipped)
             else if (nav.mailboxFocused) mail.show(restored.stop, restored.flipped)
         }
     }
@@ -67,8 +78,9 @@ internal class VillageJourneyView(
         val letter = mail.selected
         mail.update(frame)
         // When the clock rewinds, do not silently replace a pin's letter with another picture.
-        if (pin != null && mail.open && (!mail.delivered(pin) || !mail.delivered(letter))) mail.close()
-        nav.updateSelection(mail.deliveredThrough, now, mail.open)
+        if (mail.open && (pin != null || nav.center != null) &&
+            ((pin != null && !mail.delivered(pin)) || !mail.delivered(letter))) mail.close()
+        nav.updateSelection(mail.deliveredThrough, now, mail.open || showingDialog || !hasWindowFocus())
     }
 
     fun closeLetter(): Boolean {
@@ -81,25 +93,117 @@ internal class VillageJourneyView(
         return true
     }
 
-    fun move(way: Way) {
+    fun move(way: Way, repeat: Int) {
+        cancelPress()
         val now = SystemClock.uptimeMillis()
         sync(sample(), now)
         if (mail.open) {
             if (way == Way.LEFT) mail.step(-1)
             if (way == Way.RIGHT) mail.step(1)
-        } else nav.move(way, mail.deliveredThrough, now)
+        } else nav.move(way, mail.deliveredThrough, now, repeat)
         invalidate()
     }
 
     fun openOrFlip() {
         val pin = nav.selectedIndex
-        sync(sample(), SystemClock.uptimeMillis())
+        val frame = sample()
+        val now = SystemClock.uptimeMillis()
+        sync(frame, now)
         when {
             mail.open -> mail.flip()
+            pin == null && nav.exploreFocused -> nav.explore(frame.position, map.zoomLevel, now)
             pin == null -> mail.show()
             pin == nav.selectedIndex -> mail.showDelivered(pin)
         }
         invalidate()
+    }
+
+    private fun nearby(frame: JourneyFrame) =
+        nav.center?.let { targets.nearby(it, nav.zoom, frame) }.orEmpty()
+
+    private fun cancelPress() {
+        removeCallbacks(hold)
+        press.cancel()
+    }
+
+    fun mapPress(event: KeyEvent) {
+        if (event.repeatCount == 0) {
+            cancelPress()
+            nav.interact(SystemClock.uptimeMillis())
+            press.begin(event.keyCode, event.deviceId, event.downTime)
+            postDelayed(hold, (event.downTime + VillageMapPress.HOLD_MS - SystemClock.uptimeMillis()).coerceAtLeast(0))
+        } else if (event.isLongPress && press.matches(event.keyCode, event.deviceId)) {
+            hold.run()
+        }
+    }
+
+    fun mapRelease(event: KeyEvent): Boolean {
+        if (!press.matches(event.keyCode, event.deviceId)) return false
+        removeCallbacks(hold)
+        val held = press.release(event.eventTime)
+        if (!exploring || !hasWindowFocus() || event.isCanceled) return true
+        if (held) mapOptions() else {
+            val hits = nearby(sample())
+            when (hits.size) {
+                0 -> mapOptions()
+                1 -> inspect(hits.first())
+                else -> choose(ui["home_choose"], hits.map {
+                    val stop = route.stops[it]
+                    places.name(stop) + "  ·  " + places.country(stop)
+                }, 0) { inspect(hits[it]) }
+            }
+        }
+        return true
+    }
+
+    /** Recheck delivery after the chooser closes, even if the sleigh moved or time rewound. */
+    private fun inspect(index: Int) {
+        val frame = sample()
+        mail.update(frame)
+        if (frame.finished || index !in nearby(frame)) return
+        if (mail.delivered(index)) {
+            mail.showDelivered(index)
+        } else if (index == frame.stopIndex) {
+            val stop = route.stops[index]
+            show(AlertDialog.Builder(activity).setTitle(places.name(stop))
+                .setMessage(places.country(stop) + "\n" + ui["tracker_arrival"] + "  ·  " +
+                    places.clock(stop, departure.plusMillis(stop.arrival)))
+                .setPositiveButton(ui["back"], null).create())
+        }
+    }
+
+    fun mapOptions() {
+        cancelPress()
+        if (!exploring || showingDialog) return
+        val levels = (1..5).map { ui["box_zoom"] + "  ·  $it / 5" }
+        choose(ui["journey_explore"], levels + ui["fullscreen"] + ui["journey_return"], nav.zoom) {
+            when (it) {
+                in levels.indices -> nav.setZoom(it, SystemClock.uptimeMillis())
+                levels.size -> fullscreen()
+                else -> nav.leaveSelection()
+            }
+        }
+    }
+
+    private fun choose(title: String, items: List<String>, initial: Int, action: (Int) -> Unit) {
+        val window = AlertDialog.Builder(activity).setTitle(title)
+            .setItems(items.toTypedArray()) { _, i ->
+                if (isAttachedToWindow && exploring && !activity.isFinishing) action(i)
+            }.setNegativeButton(ui["back"], null).create()
+        show(window)
+        window.listView.requestFocus()
+        window.listView.setSelection(initial)
+    }
+
+    private fun show(window: AlertDialog) {
+        dialog = window
+        window.setOnDismissListener {
+            if (dialog === window) {
+                dialog = null
+                nav.interact(SystemClock.uptimeMillis())
+            }
+        }
+        window.show()
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -111,11 +215,12 @@ internal class VillageJourneyView(
         val effects = JourneyTime.rate == 1 && ValueAnimator.areAnimatorsEnabled()
         sync(frame, now)
         val pin = nav.selectedIndex
+        val hits = nearby(frame)
         canvas.save()
         canvas.scale(width.toFloat() / VW, height.toFloat() / VH)
-        map.draw(canvas, frame, now, effects, anchor, pin)
-        panel.draw(canvas, frame, now, nav.mailboxFocused, arrival.estimate(elapsedMs, frame),
-            effects && !mail.open && pin == null, anchor, pin)
+        map.draw(canvas, frame, now, effects, anchor, pin, nav.center, nav.zoom, hits)
+        panel.draw(canvas, frame, now, nav, arrival.estimate(elapsedMs, frame),
+            effects && !mail.open && pin == null && nav.center == null, anchor, hits)
         nav.lastPicture = mail.latestPicture
         canvas.save()
         canvas.translate(0f, 642f)
@@ -132,6 +237,9 @@ internal class VillageJourneyView(
     }
 
     override fun onDetachedFromWindow() {
+        cancelPress()
+        dialog?.dismiss()
+        dialog = null
         if (reader.isInitialized()) reader.value.close()
         panel.close()
         map.close()

@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  *
  * Native TV adaptation of modvil-tracker, modvil-tracker-stats and modvil-arrow.
- * Two remote actions replace the Web buttons. The latest local postcard takes
+ * Three remote actions replace the Web buttons. The latest local postcard takes
  * the place of external media. Postcard artwork © 2026 Google LLC, CC BY 4.0.
  * See assets/legal/tracker-postcards.json for artwork sources and changes.
  */
@@ -62,7 +62,8 @@ internal class VillageJourneyPanel(
     }
     private val number = NumberFormat.getIntegerInstance(ui.locale)
     private val date = DateTimeFormatter.ofPattern("dd MMM", ui.locale)
-    private val title = ui["santatracker"]
+    private val exploreMap = ui["journey_explore"]
+    private val levels = (1..5).map { ui["box_zoom"] + "  ·  $it / 5" }
     private val fullscreen = ui["fullscreen"]
     private val explore = ui["explore"]
     private val cards = ui["journey_cards"]
@@ -84,6 +85,10 @@ internal class VillageJourneyPanel(
     private var visiting = false
     private var lastCount = -1
     private var reading = false
+    private var exploreFocused = false
+    private var freeZoom = -1
+    private var target = -1
+    private var actionLabel = ""
     private var city = ""
     private var country = ""
     private var heading = ""
@@ -131,7 +136,9 @@ internal class VillageJourneyPanel(
         displayed = null
     }
 
-    private fun update(frame: JourneyFrame, now: Long, mailboxFocused: Boolean, estimate: String?, pin: Int?) {
+    private fun update(frame: JourneyFrame, now: Long, nav: VillageJourneyNav, estimate: String?, hits: List<Int>) {
+        val pin = nav.selectedIndex
+        val mailboxFocused = nav.mailboxFocused
         val moved = index != frame.stopIndex || visiting != frame.visiting
         val delivered = lastCount != mail.count
         if (delivered) updatePostcard()
@@ -154,10 +161,29 @@ internal class VillageJourneyPanel(
             distance = number.format(frame.distanceKm.roundToLong()) + " km"
         }
         // Keep the description stable while the one-second clock and gift counter run.
-        if (moved || delivered || reading != mailboxFocused || caption != estimate || selected != pin) {
+        val zoom = if (nav.center != null) nav.zoom else -1
+        val hit = hits.firstOrNull() ?: -1
+        val action = when {
+            hit < 0 -> ui["box_zoom"]
+            hits.size > 1 -> ui["home_choose"]
+            mail.delivered(hit) -> ui["read"]
+            else -> ui["tracker_arrival"]
+        }
+        if (moved || delivered || reading != mailboxFocused || caption != estimate || selected != pin ||
+            exploreFocused != nav.exploreFocused || zoom != freeZoom || hit != target || action != actionLabel) {
             reading = mailboxFocused
+            exploreFocused = nav.exploreFocused
+            freeZoom = zoom
+            target = hit
+            actionLabel = action
             caption = estimate
             selected = pin
+            if (zoom >= 0) {
+                val location = if (hit < 0) "" else places.name(route.stops[hit]) + " · "
+                description = "$exploreMap · ${levels[zoom]} · ${location}OK · $actionLabel · " +
+                    ui["journey_map_hold"] + " · " + ui["back"] + " · $follow"
+                return
+            }
             if (pin != null) {
                 val destination = route.stops[pin]
                 pinName = places.name(destination)
@@ -167,42 +193,51 @@ internal class VillageJourneyPanel(
                 description = "$visited · $pinCount · $pinName · $pinCountry · OK · $letter · ↓ $follow"
                 return
             }
-            val action = when {
+            val button = when {
+                exploreFocused -> exploreMap
                 !reading -> fullscreen
                 mail.count == 0 -> ui["postcard_mailbox_empty"]
                 else -> ui["postcard_mailbox_label"] + " · $count · $postcardCity"
             }
             val personal = estimate?.let { " · $it" }.orEmpty()
             val hint = if (mail.deliveredThrough > 0) " · ↑ $visited" else ""
-            description = "$heading · $city$personal · OK · $action$hint · ↓ $explore"
+            description = "$heading · $city$personal · OK · $button$hint · ↓ $explore"
         }
     }
 
-    fun draw(canvas: Canvas, frame: JourneyFrame, now: Long, mailboxFocused: Boolean,
-             estimate: String?, motion: Boolean, anchor: PointF, pin: Int?) {
-        update(frame, now, mailboxFocused, estimate, pin)
+    fun draw(canvas: Canvas, frame: JourneyFrame, now: Long, nav: VillageJourneyNav,
+             estimate: String?, motion: Boolean, anchor: PointF, hits: List<Int>) {
+        update(frame, now, nav, estimate, hits)
         flight.update(frame, now, mail.latestPicture, motion, anchor.x, anchor.y)
         paint.color = Color.WHITE
         paint.shader = header
         canvas.drawRect(0f, 0f, 1600f, 185f, paint)
         paint.shader = null
-        val top = if (pin != null) visited else title
-        val y = if (mail.deliveredThrough > 0) 69f else 87f
-        text(canvas, top, 800f, y + 4f, 738f, 49f, 0x72103959, script)
-        text(canvas, top, 800f, y, 738f, 49f, Color.WHITE, script)
+        stats.draw(canvas, estimate, distance, gifts, visiting, city, country, timer)
+        postcard(canvas)
+        if (freeZoom >= 0) {
+            explorationHints(canvas, nav.countdownSeconds)
+            return
+        }
+        val pin = nav.selectedIndex
+        if (pin == null) {
+            action(canvas, 75f, 475f, exploreMap, exploreFocused, false)
+            action(canvas, 628f, 972f, fullscreen, !exploreFocused && !reading, false)
+        } else {
+            text(canvas, visited, 800f, 73f, 728f, 49f, 0x72103959, script)
+            text(canvas, visited, 800f, 69f, 728f, 49f, Color.WHITE, script)
+            pinLabel(canvas, pin)
+        }
+        action(canvas, 1190f, 1517f, cards, pin == null && reading, true)
         if (mail.deliveredThrough > 0) {
             val hint = if (pin == null) "↑  $visited" else pinCount
+            val y = if (pin == null) 158f else 126f
             paint.typeface = bold
             paint.textSize = 24f
             val half = paint.measureText(hint).coerceAtMost(560f) / 2f + 22f
-            rect(canvas, 800f - half, 105f, 800f + half, 147f, 22f, navy)
-            text(canvas, hint, 800f, 126f, 560f, 24f, Color.WHITE)
+            rect(canvas, 800f - half, y - 21f, 800f + half, y + 21f, 22f, navy)
+            text(canvas, hint, 800f, y, 560f, 24f, Color.WHITE)
         }
-        action(canvas, 75f, 385f, fullscreen, pin == null && !mailboxFocused, false)
-        action(canvas, 1190f, 1517f, cards, pin == null && mailboxFocused, true)
-        if (pin != null) pinLabel(canvas, pin)
-        stats.draw(canvas, estimate, distance, gifts, visiting, city, country, timer)
-        postcard(canvas)
         // Down returns one level at a time.
         paint.color = 0x3213314b
         canvas.drawCircle(332f, 515f, 47f, paint)
@@ -217,6 +252,18 @@ internal class VillageJourneyPanel(
         paint.style = Paint.Style.FILL
         canvas.restore()
         text(canvas, if (pin == null) explore else follow, 332f, 583f, 231f, 28f, navy)
+    }
+
+    private fun explorationHints(c: Canvas, seconds: Int) {
+        rect(c, 66f, 44f, 449f, 142f, 27f, navy)
+        text(c, "←↑↓→   " + ui["move"], 257f, 73f, 348f, 27f, Color.WHITE)
+        text(c, levels[freeZoom], 257f, 112f, 343f, 24f, gold)
+        rect(c, 523f, 44f, 1077f, 142f, 27f, Color.WHITE)
+        text(c, "OK  ·  $actionLabel", 800f, 73f, 510f, 28f, navy)
+        text(c, ui["journey_map_hold"], 800f, 112f, 517f, 24f, 0xff007453.toInt())
+        rect(c, 1151f, 44f, 1534f, 142f, 27f, navy)
+        text(c, if (seconds == 0) ui["back"] else seconds.toString(), 1343f, 73f, 340f, 28f, gold)
+        text(c, follow, 1343f, 112f, 340f, 24f, Color.WHITE)
     }
 
     /** Keep the selected city distinct from the live stop in the green dashboard. */
@@ -247,6 +294,13 @@ internal class VillageJourneyPanel(
             paint.color = 0xff007453.toInt()
             c.drawCircle(right - 2, 68f, 25f, paint)
             text(c, count, right - 2, 68f, 40f, 22f, Color.WHITE)
+        } else if (label == exploreMap) {
+            paint.color = ink
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = 5f
+            c.drawCircle(left + 37f, 86f, 14f, paint)
+            c.drawLine(left + 47f, 96f, left + 60f, 109f, paint)
+            paint.style = Paint.Style.FILL
         } else {
             // The four corners of the Web fullscreen glyph.
             paint.color = ink

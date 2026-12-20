@@ -79,6 +79,67 @@ class JourneyCameraTest {
         }
     }
 
+    @Test fun villageExplorerKeepsTheFullscreenScaleAndCursorThroughPanAndZoom() {
+        val camera = JourneyCamera(route)
+        val frame = route.at(route.stops[218].arrival)
+        val centers = listOf(GeoPoint(90.0, 180.0), GeoPoint(-90.0, -180.0),
+            GeoPoint(-18.14, -179.9), frame.position)
+        for (center in centers) for (zoom in 0..4) {
+            val view = camera.villageFrame(frame, null, zoom, true, zoom * 30L, center)
+            val full = JourneyProjection.explore(center, zoom)
+            assertEquals(zoom, camera.level)
+            assertEquals(800f, view.x(center), .001f)
+            assertEquals(250f, view.y(center) - 80f, .001f)
+            assertEquals(full.scale, view.scale, 0f)
+            assertEquals(full.x(frame.position), view.x(frame.position), .001f)
+            assertEquals(full.y(frame.position) - 110f, view.y(frame.position), .001f)
+        }
+    }
+
+    @Test fun villageExplorerPinsAgreeWithHitsAtTheDateLineAndInAnOverlappingPair() {
+        val camera = JourneyCamera(route)
+        val targets = JourneyTargets(route)
+        val berlin = route.stops.indexOfFirst { it.city == "Berlin" }
+        val frame = route.at(route.stops[berlin].departure)
+        val suva = route.stops.indexOfFirst { it.city == "Suva" }
+        for (point in listOf(route.mapPoints[suva].copy(lng = -179.9), route.mapPoints[berlin])) {
+            val hits = targets.nearby(point, 2, frame)
+            if (point.lng < 0) assertEquals(suva, hits.first())
+            else assertEquals(listOf(berlin, berlin + 1), hits.take(2))
+            val view = camera.villageFrame(frame, hits.first(), 2, true, 10L, point)
+            for (i in 1..frame.stopIndex) {
+                val city = route.mapPoints[i]
+                val dx = view.x(city) - 800f
+                val dy = view.y(city) - 330f
+                assertEquals(i in hits, dx * dx + dy * dy <= JourneyTargets.RADIUS * JourneyTargets.RADIUS)
+            }
+        }
+    }
+
+    @Test fun villageExplorerGlidesBackToTheMovingSleighAndCanInterruptAPan() {
+        val camera = JourneyCamera(route)
+        val reference = JourneyCamera(route)
+        val start = route.stops[400].arrival - 400L
+        val frame = route.at(start)
+        camera.villageFrame(frame, 2, 2, true, 0L)
+        camera.villageFrame(frame, null, 2, true, 10L)
+        val point = route.mapPoints[1]
+        val free = camera.villageFrame(frame, 1, 4, true, 20L, point)
+        assertEquals(800f, free.x(point), .001f)
+        assertEquals(330f, free.y(point), .001f)
+        for (t in 0L..900L step 50L) {
+            val journey = route.at(start + t)
+            val live = reference.villageFrame(journey, null, 2, true, 30 + t)
+            val view = camera.villageFrame(journey, null, 2, true, 30 + t)
+            if (t == 0L) assertEquals(free, view)
+            if (t == 400L) assertEquals((free.lat + live.lat) / 2, view.lat, .001)
+            if (t >= 800L) assertEquals(live, view)
+        }
+        camera.villageFrame(frame, null, 1, false, 1_000L, point)
+        val instant = camera.villageFrame(frame, null, 2, false, 1_010L)
+        assertEquals(JourneyCamera(route).villageFrame(frame, null, 2, false, 1_010L), instant)
+    }
+
     @Test fun overviewCruiseApproachAndVisitUseTheLegClock() {
         val arrival = route.stops[1].arrival
         val camera = JourneyCamera(route)

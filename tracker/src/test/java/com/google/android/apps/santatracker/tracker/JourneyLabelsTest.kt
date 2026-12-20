@@ -39,6 +39,15 @@ class JourneyLabelsTest {
         assertTrue(space.place(307f, 638f, 94f, pins))
     }
 
+    @Test fun villageExplorationProtectsTheCroppedCursorAndCityLabel() {
+        space.reset(false, 1300f, 260f, 1300f, 260f, exploring = true, compact = true, villagePreview = true)
+        assertFalse(space.place(800f, 305f, 72f, pins))
+        assertTrue(space.place(305f, 305f, 72f, pins))
+        space.reset(false, 800f, 330f, 924f, 330f, exploring = true, compact = true,
+            villagePreview = true, villageSelection = true)
+        assertFalse(space.place(590f, 431f, 65f, pins))
+    }
+
     @Test fun journalReservesTheWiderSidebarAndTallerRemoteHints() {
         space.reset(true, 785f, 440f, 911f, 440f, journal = true)
         assertTrue(space.calloutX >= 870f)

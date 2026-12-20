@@ -76,20 +76,37 @@ The mailbox count changes immediately at an illustrated stop. Five seconds later
 
 | Button | Action |
 | --- | --- |
-| Left / Right | Select **Fullscreen** (*Vollbild*) or the picture mailbox (*Bildpostkarten*). |
+| Left / Right | Start on **Fullscreen** (*Vollbild*). Move left for **Explore map** (*Karte erkunden*) or right for the picture mailbox (*Bildpostkarten*). |
+| OK on Explore map | [Move around the map](#explore-above-the-village) while the green panel follows Santa. |
 | OK on Fullscreen | Open the [full tracker](#during-the-flight). Back from normal follow mode returns to the preview. |
 | OK on the mailbox | Open the newest delivered picture. Before Apia, the mailbox is empty. Press Left or Right to browse and OK to flip a postcard. Back closes the reader. |
-| Up from either button | Select the most recently visited city. **Travelogue** (*Besuchte Orte*) appears after the first arrival. Release Up before pressing it again. |
+| Up from any button | Select the most recently visited city. **Travelogue** (*Besuchte Orte*) appears after the first arrival. Release Up before pressing it again. |
 | Left / Right on a pin | Select the previous or next visited city in route order, even where pins overlap. The counter shows your position among the cities reached so far. |
 | OK on a pin | Read that city's greeting or picture postcard. OK flips a picture. Back closes the reader and restores the original pin. |
 | Down or Back on a pin | Follow the sleigh again and restore the previous button. |
-| Down or Back from either button | Return to the same header control. Down again enters the village. |
+| Down or Back from any button | Return to the same header control. Down again enters the village. |
 
 The purple label shows your selection. The green panel continues to show Santa’s progress. New arrivals extend the list without moving your selection. After 20 seconds without input the camera returns to the sleigh. An open letter pauses the timer. Closing it gives you another 20 seconds.
 
 Try the [Berlin preview](#debug-journey-preview). Select **Travelogue**, press **OK** to open Berlin’s picture, then **Back**, **Left** and **OK** to read the greeting from Poznań (*Posen*).
 
 The countdown before takeoff and the recap after landing still use the red clock. The embedded section disappears at landing. The zoom buttons in the full tracker keep their usual function.
+
+### Explore above the village
+
+During the flight, open the embedded map and press **Left**, then **OK**. The crosshair starts on the sleigh. The purple label identifies the city under the crosshair. The green panel still shows the live trip.
+
+| Button | Action |
+| --- | --- |
+| Arrows | Move in any direction. Hold to move faster. East and west wrap across the date line. |
+| OK on a stop | Read a delivered postcard or greeting. For the next stop, see the local arrival time until Santa lands. |
+| OK on a cluster | A yellow **+** shows the number of additional stops. Select a city with **Up / Down**, then press **OK**. |
+| Hold OK, press Menu or press OK over open space | Open the options. Select a zoom level from 1 to 5, **Fullscreen** or **Back to Santa**. Press **OK** to confirm. |
+| Back | Close the current letter or menu first. From the free village map, follow the sleigh again with **Explore map** focused. |
+
+Opening **Fullscreen** from these options keeps the same point and zoom. Move or zoom there, then press **Back** while still exploring to bring that view back to the village. If you have resumed following Santa, you return to the village in follow mode. Opening the tracker from the regular **Fullscreen** button still starts on the sleigh.
+
+After 20 seconds of inactivity the village map follows Santa again. The last five seconds appear in the upper right. Reading a letter or using a menu pauses the countdown. Returning to the map gives you another 20 seconds. Moving the map leaves [My location](#my-location-and-arrival-time) unchanged.
 
 ### During the flight
 

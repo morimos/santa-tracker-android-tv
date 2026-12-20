@@ -43,13 +43,22 @@ internal class JourneyCamera(private val route: SantaRoute) {
     private var villageView: JourneyProjection? = null
     private var villagePan: JourneyReturn? = null
 
-    /** Keep following in the background so the return meets the sleigh even after a new arrival.
-     * A quick second press starts at the frame currently on screen. */
+    /** A quick second press starts at the frame currently on screen. Only the return
+     * glides in free exploration. Panning or zooming must match hit testing immediately. */
     fun villageFrame(journey: JourneyFrame, selected: Int?, zoom: Int, motion: Boolean,
-                     timeMs: Long): JourneyProjection {
+                     timeMs: Long, explorer: GeoPoint? = null): JourneyProjection {
+        if (explorer != null) {
+            villagePan = null
+            // Same point and scale as Fullscreen, shifted up to clear the village stats.
+            val free = frame(journey, null, zoom, false, motion, timeMs, explorer)
+            val view = free.copy(lat = free.lat - 110.0 / free.scale)
+            villageView = view
+            return view
+        }
+        val leavingExplorer = wasExploring
         val live = frame(journey, null, zoom, false, motion, timeMs, compact = true)
             .forVillage(journey.position)
-        if (selected != villageStop) {
+        if (leavingExplorer || selected != villageStop) {
             villageStop = selected
             villagePin = selected?.let {
                 val city = route.mapPoints[it]

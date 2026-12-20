@@ -7,6 +7,7 @@ package com.google.android.apps.santatracker.village
 
 import android.animation.ValueAnimator
 import android.app.AlertDialog
+import android.content.Intent
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.KeyEvent
@@ -53,6 +54,7 @@ class TrackerActivity : VillageScreen() {
     private var resumed = false
     private var options: AlertDialog? = null
     private var zoomUntil = 0L
+    private var fromVillageMap = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -75,9 +77,18 @@ class TrackerActivity : VillageScreen() {
         controls.selectCamera(JourneyCameraMode.fromSaved(
             cameraSettings.getString("mode", null), cameraSettings.getBoolean("automatic", true)
         ))
-        if (clock.flying && restored?.containsKey("mapLat") == true && !restored.containsKey("review")) {
-            explorer.show(GeoPoint(restored.getDouble("mapLat"), restored.getDouble("mapLng")))
-            controls.explore(SystemClock.uptimeMillis(), restored.getInt("mapZoom"))
+        if (clock.flying) {
+            val initial = VillageMapPosition.read(intent.extras, departure.epochSecond)
+            // A recreated activity may already have returned to following the sleigh.
+            if (restored?.containsKey("mapLat") == true && !restored.containsKey("review")) {
+                explorer.show(GeoPoint(restored.getDouble("mapLat"), restored.getDouble("mapLng")))
+                controls.explore(SystemClock.uptimeMillis(), restored.getInt("mapZoom"))
+                fromVillageMap = initial != null && restored.getBoolean("inlineMap")
+            } else if (savedInstanceState == null && initial != null) {
+                explorer.show(initial.center)
+                controls.explore(SystemClock.uptimeMillis(), initial.zoom)
+                fromVillageMap = true
+            }
         }
         muted = savedInstanceState?.getBoolean("muted") ?: intent.getBooleanExtra("muted", true)
         sound = TrackerSound(this, route)
@@ -160,7 +171,11 @@ class TrackerActivity : VillageScreen() {
             if (visible) flightShown = true
             if (flightShown) facts.update(frame, uptime, allowPreview = mapActive &&
                 controls.canOrbit && !controls.orbiting && JourneyTime.rate == 1)
-            if (!controls.exploring && explorer.open) explorer.close()
+            if (!controls.exploring && explorer.open) {
+                explorer.close()
+                fromVillageMap = false
+            }
+            screen.returnToVillageMap = fromVillageMap
             if (visible) screen.display(frame, muted, elapsed, explorer.center, nearby(frame))
             sound.sync(visible && JourneyTime.rate == 1, muted, frame, elapsed, manualGreeting = greet)
             // Before the finale the overview is still. Wake for each second or zoom,
@@ -242,6 +257,7 @@ class TrackerActivity : VillageScreen() {
     override fun onSaveInstanceState(outState: Bundle) {
         if (::controls.isInitialized) {
             outState.putBoolean("waiting", controls.waiting)
+            outState.putBoolean("inlineMap", fromVillageMap)
             outState.putLong("departure", departure.epochSecond)
             outState.putLong("session", JourneyTime.session)
             outState.putInt("stop", controls.selected ?: -1)
@@ -284,6 +300,13 @@ class TrackerActivity : VillageScreen() {
             journal.open -> {
                 journal.close()
                 controls.follow()
+            }
+            fromVillageMap && controls.exploring -> {
+                explorer.center?.let {
+                    val position = VillageMapPosition(it, controls.zoom)
+                    setResult(RESULT_OK, Intent().putExtra(VillageMapPosition.KEY, position.bundle(departure.epochSecond)))
+                }
+                return finish()
             }
             !controls.follow() -> return finish()
         }

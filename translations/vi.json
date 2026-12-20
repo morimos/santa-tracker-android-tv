@@ -15,7 +15,7 @@
   "blocks": "Khối",
   "blue": "Xanh dương",
   "body": "Cơ thể",
-  "boogie_controls": "↔  {blocks} · Nhảy · {start}    ↕  {select}    OK  {insert} / {edit}    {back}  {pause_label}",
+  "boogie_controls": "↔  {blocks} · Nhảy    ↕  {select}    ↓  {start}    OK  {insert} / {edit}    {back}  {pause_label}",
   "bow": "Nơ",
   "box_arch": "Vòm",
   "box_camera": "Máy ảnh",

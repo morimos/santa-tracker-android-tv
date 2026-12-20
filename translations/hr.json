@@ -15,7 +15,7 @@
   "blocks": "Blokovi",
   "blue": "Plava",
   "body": "Tijelo",
-  "boogie_controls": "↔  {blocks} · Ples · {start}    ↕  {select}    OK  {insert} / {edit}    {back}  {pause_label}",
+  "boogie_controls": "↔  {blocks} · Ples    ↕  {select}    ↓  {start}    OK  {insert} / {edit}    {back}  {pause_label}",
   "bow": "Mašna",
   "box_arch": "Luk",
   "box_camera": "Kamera",

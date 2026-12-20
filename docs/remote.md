@@ -359,9 +359,9 @@ From *Spielen*, press Down nine times. Elf Jamband is in the middle, Code Boogie
 | --- | --- |
 | Mode | Choose Dance Class or Freestyle with the arrows and OK. Back leaves. |
 | Dance Class | Watch the teacher. OK skips the demonstration. Match the steps to advance through nine lessons. |
-| Editor | Left and Right move between the blocks, program and Start. Up and Down choose a tool or row. OK inserts a block or opens its actions. |
+| Editor | Left and Right switch between the blocks and the dance sequence. Up and Down select a block or row. OK inserts a block or opens its actions. |
 | Repeat | Set the repetition count with the arrows and OK. Place the steps to repeat inside the group. Back cancels editing. |
-| Start | OK runs the routine. In Freestyle, use up to 32 steps after expanding repeats. |
+| Start | Press Down from the last block on the left or the final **+ Insert** row in the sequence. Right from any sequence row is a shortcut. Press OK to dance or Up to return to the same selection. In Freestyle, use up to 32 steps after expanding repeats. |
 | Pause | Back opens the options. Use the arrows and OK to continue, restart, change sound, choose a mode or return to the Disco. |
 
 ## Elf Jamband

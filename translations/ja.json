@@ -15,7 +15,7 @@
   "blocks": "ブロック",
   "blue": "青",
   "body": "体",
-  "boogie_controls": "↔  {blocks} · ダンス · {start}    ↕  {select}    OK  {insert} / {edit}    {back}  {pause_label}",
+  "boogie_controls": "↔  {blocks} · ダンス    ↕  {select}    ↓  {start}    OK  {insert} / {edit}    {back}  {pause_label}",
   "bow": "リボン",
   "box_arch": "アーチ",
   "box_camera": "カメラ",

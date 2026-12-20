@@ -15,7 +15,7 @@
   "blocks": "Blokke",
   "blue": "Blou",
   "body": "Lyf",
-  "boogie_controls": "↔  {blocks} · Dans · {start}    ↕  {select}    OK  {insert} / {edit}    {back}  {pause_label}",
+  "boogie_controls": "↔  {blocks} · Dans    ↕  {select}    ↓  {start}    OK  {insert} / {edit}    {back}  {pause_label}",
   "bow": "Strik",
   "box_arch": "Boog",
   "box_camera": "Kamera",

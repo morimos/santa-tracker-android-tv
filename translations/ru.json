@@ -15,7 +15,7 @@
   "blocks": "Блоки",
   "blue": "Синий",
   "body": "Тело",
-  "boogie_controls": "↔  {blocks} · Танец · {start}    ↕  {select}    OK  {insert} / {edit}    {back}  {pause_label}",
+  "boogie_controls": "↔  {blocks} · Танец    ↕  {select}    ↓  {start}    OK  {insert} / {edit}    {back}  {pause_label}",
   "bow": "Бант",
   "box_arch": "Арка",
   "box_camera": "Камера",

@@ -15,7 +15,7 @@
   "blocks": "ബ്ലോക്കുകൾ",
   "blue": "നീല",
   "body": "ശരീരം",
-  "boogie_controls": "↔  {blocks} · നൃത്തം · {start}    ↕  {select}    OK  {insert} / {edit}    {back}  {pause_label}",
+  "boogie_controls": "↔  {blocks} · നൃത്തം    ↕  {select}    ↓  {start}    OK  {insert} / {edit}    {back}  {pause_label}",
   "bow": "റിബൺ",
   "box_arch": "കമാനം",
   "box_camera": "ക്യാമറ",

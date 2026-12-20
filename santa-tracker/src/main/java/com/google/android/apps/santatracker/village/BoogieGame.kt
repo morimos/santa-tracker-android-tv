@@ -64,6 +64,7 @@ internal class BoogieGame(
         private set
     private var adding = false
     private var previous = BoogieMode.TOOLS
+    private var startOrigin = BoogieMode.PROGRAM
     private var original: CodeRow? = null
     var moving: CodeBlock? = null
         private set
@@ -197,6 +198,11 @@ internal class BoogieGame(
         }
     }
 
+    private fun focusStart() {
+        startOrigin = mode
+        mode = BoogieMode.START
+    }
+
     private fun pause() {
         previous = mode
         option = 0
@@ -240,25 +246,29 @@ internal class BoogieGame(
                 else if (delta != 0) freestyle = delta > 0
             BoogieMode.TOOLS -> when (k) {
                 LabKey.RIGHT -> mode = BoogieMode.PROGRAM
+                LabKey.DOWN -> if (tool == lesson.tools.lastIndex) focusStart() else tool++
+                LabKey.UP -> if (tool > 0) tool--
                 LabKey.OK -> {
                     val type = lesson.tools[tool]
                     if (type == 'R') edit(null) else insert(CodeBlock(type))
                 }
-                else -> tool = (tool + k.dy).coerceIn(lesson.tools.indices)
+                else -> Unit
             }
             BoogieMode.PROGRAM -> when (k) {
                 LabKey.LEFT -> mode = BoogieMode.TOOLS
-                LabKey.RIGHT -> mode = BoogieMode.START
+                LabKey.RIGHT -> focusStart()
+                LabKey.DOWN -> if (row == rows.lastIndex) focusStart() else row++
+                LabKey.UP -> if (row > 0) row--
                 LabKey.OK -> {
                     option = 0
                     mode = if (rows[row].block == null) BoogieMode.TOOLS else BoogieMode.ACTION
                 }
-                else -> row = (row + k.dy).coerceIn(rows.indices)
+                else -> Unit
             }
             BoogieMode.START -> when (k) {
                 LabKey.LEFT -> mode = BoogieMode.PROGRAM
+                LabKey.UP -> mode = startOrigin
                 LabKey.OK -> begin()
-                LabKey.DOWN -> pause()
                 else -> Unit
             }
             BoogieMode.ACTION -> if (confirm) action() else option = (option+delta).coerceIn(actions.indices)

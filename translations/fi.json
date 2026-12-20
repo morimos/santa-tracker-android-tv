@@ -15,7 +15,7 @@
   "blocks": "Lohkot",
   "blue": "Sininen",
   "body": "Keho",
-  "boogie_controls": "↔  {blocks} · Tanssi · {start}    ↕  {select}    OK  {insert} / {edit}    {back}  {pause_label}",
+  "boogie_controls": "↔  {blocks} · Tanssi    ↕  {select}    ↓  {start}    OK  {insert} / {edit}    {back}  {pause_label}",
   "bow": "Rusetti",
   "box_arch": "Kaari",
   "box_camera": "Kamera",

@@ -13,7 +13,7 @@
   "blocks": "積木",
   "blue": "藍色",
   "body": "身體",
-  "boogie_controls": "↔  {blocks} · 舞蹈 · {start}    ↕  {select}    OK  {insert} / {edit}    {back}  {pause_label}",
+  "boogie_controls": "↔  {blocks} · 舞蹈    ↕  {select}    ↓  {start}    OK  {insert} / {edit}    {back}  {pause_label}",
   "bow": "蝴蝶結",
   "box_arch": "拱門",
   "box_camera": "相機",

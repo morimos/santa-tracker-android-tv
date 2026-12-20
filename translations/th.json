@@ -15,7 +15,7 @@
   "blocks": "บล็อก",
   "blue": "น้ำเงิน",
   "body": "ร่างกาย",
-  "boogie_controls": "↔  {blocks} · เต้น · {start}    ↕  {select}    OK  {insert} / {edit}    {back}  {pause_label}",
+  "boogie_controls": "↔  {blocks} · เต้น    ↕  {select}    ↓  {start}    OK  {insert} / {edit}    {back}  {pause_label}",
   "bow": "โบ",
   "box_arch": "ซุ้มโค้ง",
   "box_camera": "กล้อง",

@@ -15,7 +15,7 @@
   "blocks": "Plokid",
   "blue": "Sinine",
   "body": "Keha",
-  "boogie_controls": "↔  {blocks} · Tants · {start}    ↕  {select}    OK  {insert} / {edit}    {back}  {pause_label}",
+  "boogie_controls": "↔  {blocks} · Tants    ↕  {select}    ↓  {start}    OK  {insert} / {edit}    {back}  {pause_label}",
   "bow": "Lehv",
   "box_arch": "Kaar",
   "box_camera": "Kaamera",

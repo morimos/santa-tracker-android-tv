@@ -15,7 +15,7 @@
   "blocks": "Блокове",
   "blue": "Синьо",
   "body": "Тяло",
-  "boogie_controls": "↔  {blocks} · Танц · {start}    ↕  {select}    OK  {insert} / {edit}    {back}  {pause_label}",
+  "boogie_controls": "↔  {blocks} · Танц    ↕  {select}    ↓  {start}    OK  {insert} / {edit}    {back}  {pause_label}",
   "bow": "Панделка",
   "box_arch": "Арка",
   "box_camera": "Камера",

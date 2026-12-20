@@ -15,7 +15,7 @@
   "blocks": "ब्लॉक",
   "blue": "नीला",
   "body": "शरीर",
-  "boogie_controls": "↔  {blocks} · नाच · {start}    ↕  {select}    OK  {insert} / {edit}    {back}  {pause_label}",
+  "boogie_controls": "↔  {blocks} · नाच    ↕  {select}    ↓  {start}    OK  {insert} / {edit}    {back}  {pause_label}",
   "bow": "रिबन",
   "box_arch": "मेहराब",
   "box_camera": "कैमरा",

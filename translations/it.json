@@ -15,7 +15,7 @@
   "blocks": "Blocchi",
   "blue": "Blu",
   "body": "Corpo",
-  "boogie_controls": "↔  {blocks} · Ballo · {start}    ↕  {select}    OK  {insert} / {edit}    {back}  {pause_label}",
+  "boogie_controls": "↔  {blocks} · Ballo    ↕  {select}    ↓  {start}    OK  {insert} / {edit}    {back}  {pause_label}",
   "bow": "Fiocco",
   "box_arch": "Arco",
   "box_camera": "Fotocamera",

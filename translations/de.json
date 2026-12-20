@@ -32,7 +32,7 @@
   "body": "Körper",
   "bolt_controls": "↔ ↕   Laufen      OK   Teile nehmen oder Spielzeug abgeben      Zurück   Pause",
   "bolt_join": "{0} · Drücke OK oder A auf deinem eigenen Gerät.",
-  "boogie_controls": "↔  {blocks} · Tanz · {start}    ↕  {select}    OK  {insert} / {edit}    {back}  {pause_label}",
+  "boogie_controls": "↔  {blocks} · Tanz    ↕  {select}    ↓  {start}    OK  {insert} / {edit}    {back}  {pause_label}",
   "book_error": "Seite konnte nicht geladen werden. OK  Erneut versuchen",
   "book_hint": "← →  Blättern      OK  Wasser      ↓  Seitenwahl      ↑  Ton",
   "book_leave": "Zurück  Zum Bahnhof        Menü  Hilfe schließen",

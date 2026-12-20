@@ -15,7 +15,7 @@
   "blocks": "Blokeak",
   "blue": "Urdina",
   "body": "Gorputza",
-  "boogie_controls": "↔  {blocks} · Dantza · {start}    ↕  {select}    OK  {insert} / {edit}    {back}  {pause_label}",
+  "boogie_controls": "↔  {blocks} · Dantza    ↕  {select}    ↓  {start}    OK  {insert} / {edit}    {back}  {pause_label}",
   "bow": "Begizta",
   "box_arch": "Arkua",
   "box_camera": "Kamera",

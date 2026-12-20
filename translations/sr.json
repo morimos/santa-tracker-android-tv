@@ -15,7 +15,7 @@
   "blocks": "Блокови",
   "blue": "Плава",
   "body": "Тело",
-  "boogie_controls": "↔  {blocks} · Плес · {start}    ↕  {select}    OK  {insert} / {edit}    {back}  {pause_label}",
+  "boogie_controls": "↔  {blocks} · Плес    ↕  {select}    ↓  {start}    OK  {insert} / {edit}    {back}  {pause_label}",
   "bow": "Машна",
   "box_arch": "Лук",
   "box_camera": "Камера",

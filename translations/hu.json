@@ -15,7 +15,7 @@
   "blocks": "Blokkok",
   "blue": "Kék",
   "body": "Test",
-  "boogie_controls": "↔  {blocks} · Tánc · {start}    ↕  {select}    OK  {insert} / {edit}    {back}  {pause_label}",
+  "boogie_controls": "↔  {blocks} · Tánc    ↕  {select}    ↓  {start}    OK  {insert} / {edit}    {back}  {pause_label}",
   "bow": "Masni",
   "box_arch": "Boltív",
   "box_camera": "Kamera",

@@ -15,7 +15,7 @@
   "blocks": "Μπλοκ",
   "blue": "Μπλε",
   "body": "Σώμα",
-  "boogie_controls": "↔  {blocks} · Χορός · {start}    ↕  {select}    OK  {insert} / {edit}    {back}  {pause_label}",
+  "boogie_controls": "↔  {blocks} · Χορός    ↕  {select}    ↓  {start}    OK  {insert} / {edit}    {back}  {pause_label}",
   "bow": "Φιόγκος",
   "box_arch": "Αψίδα",
   "box_camera": "Κάμερα",

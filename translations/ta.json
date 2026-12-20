@@ -15,7 +15,7 @@
   "blocks": "கட்டங்கள்",
   "blue": "நீலம்",
   "body": "உடல்",
-  "boogie_controls": "↔  {blocks} · நடனம் · {start}    ↕  {select}    OK  {insert} / {edit}    {back}  {pause_label}",
+  "boogie_controls": "↔  {blocks} · நடனம்    ↕  {select}    ↓  {start}    OK  {insert} / {edit}    {back}  {pause_label}",
   "bow": "ரிப்பன்",
   "box_arch": "வளைவு",
   "box_camera": "கேமரா",

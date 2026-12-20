@@ -15,7 +15,7 @@
   "blocks": "Blocos",
   "blue": "Azul",
   "body": "Corpo",
-  "boogie_controls": "↔  {blocks} · Dança · {start}    ↕  {select}    OK  {insert} / {edit}    {back}  {pause_label}",
+  "boogie_controls": "↔  {blocks} · Dança    ↕  {select}    ↓  {start}    OK  {insert} / {edit}    {back}  {pause_label}",
   "bow": "Laço",
   "box_arch": "Arco",
   "box_camera": "Câmera",

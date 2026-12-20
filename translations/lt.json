@@ -15,7 +15,7 @@
   "blocks": "Blokai",
   "blue": "Mėlyna",
   "body": "Kūnas",
-  "boogie_controls": "↔  {blocks} · Šokis · {start}    ↕  {select}    OK  {insert} / {edit}    {back}  {pause_label}",
+  "boogie_controls": "↔  {blocks} · Šokis    ↕  {select}    ↓  {start}    OK  {insert} / {edit}    {back}  {pause_label}",
   "bow": "Kaspinas",
   "box_arch": "Arka",
   "box_camera": "Kamera",

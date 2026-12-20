@@ -52,6 +52,50 @@ class BoogieGameTest {
         assertEquals(BoogieMode.CHOOSE,game.mode)
     }
 
+    @Test fun downFromLastToolReachesStartAndHoldingDownNeverPauses() {
+        keys(OK,OK)
+        applyCode("AB")
+        keys(DOWN)
+        assertEquals(BoogieMode.START,game.mode)
+        keys(DOWN,DOWN)
+        assertEquals(BoogieMode.START,game.mode)
+        keys(BACK)
+        assertEquals(BoogieMode.OPTIONS,game.mode)
+        keys(OK,UP)
+        assertEquals(BoogieMode.TOOLS,game.mode)
+        assertEquals('B',game.lesson.tools[game.tool])
+        keys(DOWN,OK)
+        assertEquals(BoogieMode.RUN,game.mode)
+        assertTrue(game.won)
+    }
+
+    @Test fun downPassesTheInnerRepeatSlotBeforeReachingStartInFreestyle() {
+        keys(RIGHT,OK)
+        add('R')
+        keys(OK)
+        applyCode("AB")
+        keys(RIGHT)
+        assertEquals(1,game.rows[game.row].depth)
+        keys(DOWN)
+        assertEquals(BoogieMode.PROGRAM,game.mode)
+        assertEquals(game.rows.lastIndex,game.row)
+        keys(DOWN)
+        assertEquals(BoogieMode.START,game.mode)
+        keys(MENU)
+        assertEquals(BoogieMode.OPTIONS,game.mode)
+        keys(MENU,UP)
+        assertEquals(BoogieMode.PROGRAM,game.mode)
+        assertEquals(game.rows.lastIndex,game.row)
+        keys(UP,RIGHT)
+        assertEquals(BoogieMode.START,game.mode)
+        keys(LEFT)
+        assertEquals(BoogieMode.PROGRAM,game.mode)
+        assertEquals(1,game.rows[game.row].depth)
+        keys(DOWN,DOWN,OK)
+        assertEquals(BoogieMode.RUN,game.mode)
+        assertEquals("ABAB",game.routine.mapNotNull { it.move }.joinToString(""))
+    }
+
     @Test fun countInBeatsAndMusicRemainAlignedWhenPaused() {
         val ticks = mutableListOf<Int>()
         game.sound = { effect,index -> if (effect == BoogieCue.COUNT) ticks.add(index) }
@@ -104,7 +148,9 @@ class BoogieGameTest {
         add('C')
         keys(RIGHT,UP,OK,DOWN,OK)
         assertEquals("R2(AB)",saved())
-        keys(DOWN,BACK)
+        keys(DOWN,DOWN)
+        assertEquals(BoogieMode.MOVE,game.mode)
+        keys(BACK)
         assertEquals("R2(ABC)",saved())
         keys(OK,DOWN,OK,DOWN,OK)
         assertEquals("R2(AB)C",saved())

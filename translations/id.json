@@ -15,7 +15,7 @@
   "blocks": "Blok",
   "blue": "Biru",
   "body": "Tubuh",
-  "boogie_controls": "↔  {blocks} · Tari · {start}    ↕  {select}    OK  {insert} / {edit}    {back}  {pause_label}",
+  "boogie_controls": "↔  {blocks} · Tari    ↕  {select}    ↓  {start}    OK  {insert} / {edit}    {back}  {pause_label}",
   "bow": "Pita",
   "box_arch": "Lengkungan",
   "box_camera": "Kamera",

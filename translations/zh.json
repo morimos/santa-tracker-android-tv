@@ -15,7 +15,7 @@
   "blocks": "积木",
   "blue": "蓝色",
   "body": "身体",
-  "boogie_controls": "↔  {blocks} · 舞蹈 · {start}    ↕  {select}    OK  {insert} / {edit}    {back}  {pause_label}",
+  "boogie_controls": "↔  {blocks} · 舞蹈    ↕  {select}    ↓  {start}    OK  {insert} / {edit}    {back}  {pause_label}",
   "bow": "蝴蝶结",
   "box_arch": "拱门",
   "box_camera": "相机",

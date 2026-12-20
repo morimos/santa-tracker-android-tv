@@ -15,7 +15,7 @@
   "blocks": "Bloques",
   "blue": "Azul",
   "body": "Cuerpo",
-  "boogie_controls": "↔  {blocks} · Baile · {start}    ↕  {select}    OK  {insert} / {edit}    {back}  {pause_label}",
+  "boogie_controls": "↔  {blocks} · Baile    ↕  {select}    ↓  {start}    OK  {insert} / {edit}    {back}  {pause_label}",
   "bow": "Lazo",
   "box_arch": "Arco",
   "box_camera": "Cámara",

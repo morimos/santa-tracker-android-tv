@@ -15,7 +15,7 @@
   "blocks": "블록",
   "blue": "파랑",
   "body": "몸",
-  "boogie_controls": "↔  {blocks} · 춤 · {start}    ↕  {select}    OK  {insert} / {edit}    {back}  {pause_label}",
+  "boogie_controls": "↔  {blocks} · 춤    ↕  {select}    ↓  {start}    OK  {insert} / {edit}    {back}  {pause_label}",
   "bow": "리본",
   "box_arch": "아치",
   "box_camera": "카메라",

@@ -15,7 +15,7 @@
   "blocks": "Bloki",
   "blue": "Modra",
   "body": "Telo",
-  "boogie_controls": "↔  {blocks} · Ples · {start}    ↕  {select}    OK  {insert} / {edit}    {back}  {pause_label}",
+  "boogie_controls": "↔  {blocks} · Ples    ↕  {select}    ↓  {start}    OK  {insert} / {edit}    {back}  {pause_label}",
   "bow": "Pentlja",
   "box_arch": "Lok",
   "box_camera": "Kamera",

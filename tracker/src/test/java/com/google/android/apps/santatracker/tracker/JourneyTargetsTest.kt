@@ -63,4 +63,19 @@ class JourneyTargetsTest {
         assertTrue(targets.nearby(city, 4, route.at(-1)).isEmpty())
         assertTrue(targets.nearby(city, 4, route.at(JourneySchedule.DURATION_MS)).isEmpty())
     }
+
+    @Test fun reviewRequiresLandingEvenWhenTheLastCityIsCached() {
+        val landing = route.at(JourneySchedule.DURATION_MS)
+        for (i in 1 until route.stops.lastIndex) {
+            val hits = targets.nearby(route.mapPoints[i], 4, landing, review = true)
+            assertEquals(i, hits.first())
+            assertTrue(hits.all { it in 1 until route.stops.lastIndex })
+        }
+        val last = route.mapPoints[route.stops.lastIndex - 1]
+        assertTrue(targets.nearby(last, 4, returning, review = true).isEmpty())
+        assertTrue(targets.nearby(last, 4, landing).isEmpty())
+        for (pole in listOf(route.mapPoints.first(), route.mapPoints.last())) {
+            assertTrue(targets.nearby(pole, 4, landing, review = true).isEmpty())
+        }
+    }
 }

@@ -25,6 +25,7 @@ internal data class VillageCountdown private constructor(
 
     val waiting get() = remainingMillis > 0L
     val flying get() = greetingKey == "voyage"
+    val reviewAvailable get() = greetingKey == "holidays"
 
     companion object {
         fun at(now: Instant): VillageCountdown {

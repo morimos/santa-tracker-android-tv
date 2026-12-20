@@ -40,7 +40,7 @@ Select an activity in the table for its controls. The titles match the German TV
 | Up | Move to the previous section in the selected column. From *Spielen*, go up to *Menü*. Right selects sound and then the countdown. |
 | Left or Right | Move between adjacent cards. The focus stops at the outer edges. At the entrance, Left reaches *Leitfaden für Familien* and Right reaches the featured card. |
 | OK on the speaker | Toggle village sound. Sound starts muted and the app remembers the choice locally. |
-| OK on the countdown | Visit the [North Pole](#north-pole-and-takeoff) before takeoff, reopen the tracker during the flight or see the holiday greeting after landing. |
+| OK on the countdown | Visit the [North Pole](#north-pole-and-takeoff) before takeoff, reopen the tracker during the flight or open the [journey recap](#journey-recap) after landing. |
 | OK on a poster | Open the local playback notice. Back returns to the selected poster. |
 | Menu | Open the village menu for language, navigation, help, *Techniktests* and *Quellen und Lizenzen*. |
 | Back | Dismiss a dialog or move up one section. Back from *Spielen* exits the village. |
@@ -137,7 +137,7 @@ A translucent pin marks the next destination when it is in view. A thin line con
 
 ### Travel journal
 
-1. While following Santa, press **OK** and choose **Travel journal** (*Reisetagebuch*). From a visited pin, use **Menu** to start at that city. The journal is available from takeoff until landing.
+1. While following Santa, press **OK** and choose **Travel journal** (*Reisetagebuch*). From a visited pin, use **Menu** to start at that city. After landing, open the journal from the [journey recap](#journey-recap).
 2. The newest stop is at the top. While Santa is flying, the first row previews his destination. The map follows your selection while the journey continues. Compare the arrival time in the city with the time on your TV. The two dates can differ.
 3. Use **Down** for an earlier city and **Up** for a newer one. **Right** jumps ten rows down and **Left** jumps ten up. The list stops at either end. New arrivals keep your selection in place.
 4. Press **OK** to read the selected city's [postcard or note](#postcards). A preview of the next destination has no mail until the moment Santa lands there. The same row then becomes readable.
@@ -151,7 +151,23 @@ The mailbox counter shows how many illustrated stops Santa has reached. A previe
 2. Press **Right** for older postcards and **Left** for newer ones. The list wraps at either end. **OK** turns a picture over and back.
 3. **Back** returns to the same map view. From the map, use **Left / Right** and **OK** to read any visited city's mail. Stops without pictures open a single-sided note. From a note, the arrows jump to the nearest collected picture in that direction.
 
-The collection follows the journey even when the app is closed. Returning from the village restores all pictures due at that time. The mailbox closes when the sleigh returns to the pole.
+The collection follows the journey even when the app is closed. Returning from the village restores all pictures due at that time. At the North Pole an open card closes and the full collection becomes available in the recap.
+
+### Journey recap
+
+At 11:00 UTC on 25 December, Santa lands at the North Pole. If you are watching the flight, the camera pulls back for three seconds and the totals stay on screen for ten more seconds. **OK** keeps the recap open. **Back** skips straight to the village. With no input you return to the village automatically.
+
+From the village, select the red clock under **Happy Holidays!** or choose **Journey recap** (*Reiserückblick*) in the menu. This opens the recap without a timer. It works even on a first visit after landing. The next countdown replaces it at 00:00 UTC on 1 January.
+
+Use **Left / Right** to choose a view and **OK** to open it.
+
+| View | What you can do |
+| --- | --- |
+| [Travel journal](#travel-journal) | Start at Pago Pago, stop 600. Move one row with Up / Down or ten with Left / Right. Press OK to read a greeting or postcard. |
+| [Postcards](#postcards) | Start with Hilo, the most recent of 190 pictures. OK flips the card. Right moves to older pictures and Left to newer ones. Find the 410 text greetings in the journal or on the map. |
+| [Explore map](#explore-the-map) | Move the crosshair with the arrows. OK opens mail or a list of nearby cities. Menu opens the five zoom levels. OK over open water also opens zoom. |
+
+**Back** closes a letter or dialog first, then returns from the journal or map to the recap. From the recap, **Back** returns to the village.
 
 ## Debug journey preview
 
@@ -159,10 +175,11 @@ In the village menu, select *Techniktests → Reise simulieren* (Technical tests
 
 - Choose **−60 s** to watch the last minute in the village or open the red clock to watch from the North Pole. You can also start at takeoff.
 - Tokyo and New York begin 30 seconds before arrival. Berlin opens at arrival.
-- **−15 s** before landing tests the automatic return to the village.
+- **−15 s** before landing tests the pullback, timed totals and return to the village. Repeat and press OK during the totals to stay.
 - **×1000** compresses the entire journey into 90 seconds, starting at world zoom with sound, automatic zoom and flying parcels suppressed. It stops at landing.
 - **UTC** lets you select an hour, then a minute. Left and Right jump five entries. OK confirms.
 - **600 destinations** opens a stop picker. Choose a group of 25, then a city to start at its exact arrival second. Left and Right jump five entries. Try stop 1 (Kiritimati), 218 (Berlin) or 600 (Pago Pago).
+- **Journey recap** starts in the village just after landing. Use the red clock to open the completed trip. The **1 January −30 s** preset lets you watch the recap expire at the UTC year change.
 - Select *Fernsehuhr* (TV clock) to leave the preview. Stopping the debug process also clears it.
 
 ## Forschungslabor (Science Lab)

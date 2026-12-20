@@ -6,6 +6,7 @@ import android.os.SystemClock
 import android.view.KeyEvent
 import com.google.android.apps.santatracker.tracker.JourneySchedule
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 
@@ -34,7 +35,8 @@ internal object JourneyTime {
 
     fun configure(activity: VillageScreen) {
         val ui = activity.ui
-        val start = JourneySchedule.start(Instant.now().atZone(ZoneOffset.UTC).year)
+        val year = Instant.now().atZone(ZoneOffset.UTC).year
+        val start = JourneySchedule.start(year)
         val route = JourneyData.route(activity)
         val places = JourneyPlaces(ui.locale, ui["journey_pole"], ui["journey_local"])
         val items = mutableListOf<Pair<String, () -> Unit>>()
@@ -67,6 +69,10 @@ internal object JourneyTime {
                 }
             }
         }
+        // Enter the completed season without having to leave the player running.
+        preset(ui["journey_review"]) { set(start.plusMillis(JourneySchedule.DURATION_MS)) }
+        val newYear = LocalDate.of(year + 1, 1, 1).atStartOfDay(ZoneOffset.UTC).toInstant()
+        preset("${year + 1}-01-01  ·  00:00 UTC  − 30 s") { set(newYear.minusSeconds(30)) }
         AlertDialog.Builder(activity).setTitle(ui["journey_simulate"])
             .setItems(items.map { it.first }.toTypedArray()) { _, which -> items[which].second() }
             .setNegativeButton(ui["cancel"], null).show()

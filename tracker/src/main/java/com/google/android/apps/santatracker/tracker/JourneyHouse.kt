@@ -63,10 +63,18 @@ internal class HomeMarker {
         private set
 
     fun place(px: Float, py: Float, panel: Boolean, focusX: Float, focusY: Float,
-              santaX: Float, santaY: Float, waiting: Boolean = false): Boolean {
+              santaX: Float, santaY: Float, waiting: Boolean = false, overview: Boolean = false): Boolean {
         if (px !in 0f..1600f || py !in 0f..900f) return false
         anchorX = px
         anchorY = py
+        if (overview) {
+            // The summary has no city caption. A badge near Alaska can go below
+            // its pin instead of moving left into the totals beside the floe.
+            x = px.coerceIn(580f, 1510f)
+            y = (py - 44f).coerceIn(188f, 680f)
+            if (abs(x - focusX) < 84f && abs(y - focusY) < 72f) y = py + 44f
+            return true
+        }
         val left = if (panel) 523f else 90f
         x = px.coerceIn(left, 1510f)
         y = (py - 44f).coerceIn(150f, 732f)

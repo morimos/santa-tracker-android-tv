@@ -80,6 +80,20 @@ class JourneyJournalTest {
         assertClosed()
     }
 
+    @Test fun reviewRequiresACompletedFlightEvenAfterAClockChange() {
+        val returning = route.at(JourneySchedule.DURATION_MS - 1)
+        val landing = route.at(JourneySchedule.DURATION_MS)
+        journal.show(returning, review = true)
+        assertClosed()
+        journal.show(landing, route.stops.lastIndex, review = true)
+        assertEquals(lastCity, journal.newest)
+        journal.move(10)
+        journal.update(landing, review = true)
+        assertEquals(lastCity - 10, journal.selected)
+        journal.update(returning, review = true)
+        assertClosed()
+    }
+
     @Test fun directionalAndPageStepsClampAndRestoreTheMapSelection() {
         val frame = route.at(route.stops[22].arrival)
         journal.show(frame, 18)

@@ -56,6 +56,10 @@ internal class TrackerView(
     var homeIndex: Int? = null
         private set
     private val mailbox = TrackerMailbox(activity, route, mail, places, departure)
+    private val reviewPanel by lazy { ReviewPanel(activity, route, mail, departure) }
+    private var review: JourneyReview? = null
+    private var automaticEnding = false
+    private var landingProgress = 1f
     private val journalPanel by lazy { JournalPanel(context, ui, route, places, mail, departure) }
     private val explorePanel by lazy { ExplorePanel(activity, route, places, departure) }
     private var center: GeoPoint? = null
@@ -229,15 +233,72 @@ internal class TrackerView(
         invalidate()
     }
 
+    /** A finished season has no next flight, delivery preview or timed return to the sleigh. */
+    fun displayReview(landing: JourneyFrame, state: JourneyReview, automatic: Boolean, progress: Float,
+                      point: GeoPoint?, nearby: List<Int>, now: Instant) {
+        if (lastJournalStop != 0 && !journal.open) journalPanel.close()
+        lastJournalStop = journal.selected
+        review = state
+        frame = landing
+        center = point
+        targets = nearby
+        sample = now
+        automaticEnding = automatic
+        landingProgress = progress
+        mailbox.update(landing, true, SystemClock.uptimeMillis())
+        val description = when {
+            mail.open -> mailbox.description
+            journal.open -> {
+                val city = route.stops[journal.selected]
+                liveStop = places.name(city) + " · " + places.country(city)
+                liveCountdown = ui["home_visited"]
+                ui["journey_journal"] + " · " + liveStop + " · OK · " + ui["read"]
+            }
+            point != null -> {
+                liveStop = ui["journey_review"]
+                liveCountdown = ui["journey_label"]
+                val place = nearby.firstOrNull()?.let { places.name(route.stops[it]) } ?: ui["move"]
+                ui["journey_explore"] + " · " + place + " · OK · " + exploreAction()
+            }
+            else -> reviewPanel.description(state.focus, automatic)
+        }
+        if (contentDescription != description) contentDescription = description
+        invalidate()
+    }
+
+    private fun drawReview(c: Canvas, current: JourneyFrame, state: JourneyReview, time: Long) {
+        val selected = if (journal.open) journal.selected else targets.firstOrNull()
+        map.draw(c, current, selected, state.zoom, journal.open, time, homeIndex,
+            automatic = false, presents = false, journal = journal.open, explorer = center,
+            homecoming = landingProgress)
+        when {
+            mail.open -> mailbox.draw(c, map.focusPoint(), time)
+            journal.open -> {
+                journalPanel.draw(c, journal, current, homeIndex)
+                journalHints(c)
+            }
+            center != null -> {
+                explorePanel.draw(c, targets, current, sample)
+                explorerHints(c)
+            }
+            state.summary && landingProgress >= 1f -> reviewPanel.draw(c, state.focus, automaticEnding)
+        }
+    }
+
     override fun onDraw(canvas: Canvas) {
         val current = frame ?: return
-        val data = details ?: return
         val time = SystemClock.uptimeMillis()
         val scale = minOf(width / VW.toFloat(), height / VH.toFloat())
         canvas.save()
         canvas.translate((width - VW * scale) / 2f, (height - VH * scale) / 2f)
         canvas.scale(scale, scale)
         canvas.clipRect(0, 0, VW, VH)
+        review?.let {
+            drawReview(canvas, current, it, time)
+            canvas.restore()
+            return
+        }
+        val data = requireNotNull(details)
         val effects = JourneyTime.rate == 1 && ValueAnimator.areAnimatorsEnabled()
         val waiting = current.stopIndex == 0
         // The large ribbon would cut through the ice floe and its caption.
@@ -307,7 +368,7 @@ internal class TrackerView(
         text(c, ui["journey_explore"], 272f, 74f, 30f, 380f, Color.WHITE)
         pill(c, 800f, 74f, 574f, 64f, Color.WHITE)
         text(c, liveStop, 800f, 74f, 25f, 535f, navy)
-        if (!returnBadge(c)) {
+        if (review != null || !returnBadge(c)) {
             pill(c, 1328f, 74f, 424f, 64f, navy)
             text(c, liveCountdown, 1328f, 74f, 24f, 388f, Color.WHITE)
         }
@@ -319,12 +380,12 @@ internal class TrackerView(
                 0 -> ui["move"]
                 1 -> exploreAction()
                 2 -> ui["box_zoom"]
-                else -> ui["journey_return"]
+                else -> ui[if (review != null) "journey_review" else "journey_return"]
             }
             pill(c, x - 112f, 816f, 106f, 51f, if (i == 1) red else teal)
             text(c, exploreKeys[i], x - 112f, 816f, 24f, 91f, Color.WHITE)
             text(c, label, x + 53f, if (i == 2) 808f else 816f, 25f, 202f, navy)
-            if (i == 2) zoomDots(c, x + 53f, 837f, controls.zoom)
+            if (i == 2) zoomDots(c, x + 53f, 837f, review?.zoom ?: controls.zoom)
         }
     }
 
@@ -363,7 +424,7 @@ internal class TrackerView(
         hint(1010f, "← →", ui["journey_jump"])
         if (journal.readable(mail)) hint(1214f, "OK", ui["read"], red)
         else hint(1214f, "…", ui["tracker_next_stop"], navy)
-        hint(1418f, ui["back"], ui["journey_follow"])
+        hint(1418f, ui["back"], ui[if (review != null) "journey_review" else "journey_follow"])
     }
 
     /** Keep the village clock visible above the map even when the dashboard is hidden. */

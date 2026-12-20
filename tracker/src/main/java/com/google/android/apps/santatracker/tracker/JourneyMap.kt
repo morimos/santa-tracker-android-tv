@@ -61,34 +61,40 @@ class JourneyMap(
     fun focusPoint(): PointF = focus
     fun calloutX(): Float = labels.calloutX
 
+    /** [homecoming] runs from 0 to 1 after the final approach. A review starts at 1. */
     fun draw(
         c: Canvas, frame: JourneyFrame, selectedIndex: Int?, zoom: Int,
         panelVisible: Boolean, timeMs: Long, home: Int? = null,
         automatic: Boolean = true, presents: Boolean = true, showPole: Boolean = true,
         journal: Boolean = false, explorer: GeoPoint? = null, returning: JourneyReturn? = null,
-        bearing: Float = 0f, dynamic: Boolean = false
+        bearing: Float = 0f, dynamic: Boolean = false, homecoming: Float = 1f
     ) {
         // The selected pin stays at its true position under the freely moving reticle.
         val target = selectedIndex?.let { route.mapPoints[it] } ?: explorer ?: frame.position
         val view = camera.frame(frame, selectedIndex, zoom, panelVisible, automatic, timeMs, explorer, returning,
-            dynamic = dynamic && bearing == 0f)
-            .orbit(frame.position, bearing)
+            dynamic, bearing, journal, homecoming)
         focus.set(view.x(target), view.y(target))
         c.drawRect(0f, 0f, 1600f, 900f, sea)
         // Turn and tilt the geography only. Project anchors through the same transform below,
         // keeping text, badges and sprites upright with screen-space collision bounds.
+        if (view.transformed || camera.overview) c.save()
         if (view.transformed) {
-            c.save()
             view.groundMatrix(groundValues)
             ground.setValues(groundValues)
             c.translate(view.pivotX, view.pivotY)
             c.concat(ground)
             c.translate(-view.pivotX, -view.pivotY)
         }
+        if (camera.overview) {
+            // The final map shows a single world. Crop the atlas copies at the
+            // same meridians where the projection wraps the visited pins.
+            val half = 180f * view.scale
+            c.clipRect(view.anchorX - half, view.top, view.anchorX + half, view.bottom)
+        }
         atlas.draw(c, view)
         val waiting = frame.stopIndex == 0
-        if (!waiting) drawRoute(c, view, frame)
-        if (view.transformed) c.restore()
+        if (!waiting && !frame.finished) drawRoute(c, view, frame)
+        if (view.transformed || camera.overview) c.restore()
         val flyingHome = frame.stopIndex == route.stops.lastIndex
         // Keep the next pin at its hit-test coordinate in free view and during the flight
         // back. Only follow mode may move it aside and draw a line to the destination.
@@ -99,12 +105,13 @@ class JourneyMap(
         val x = view.x(frame.position)
         val y = view.y(frame.position)
         var santaX = x
-        if (selectedIndex != null && abs(x - focus.x) < 100f && abs(y - focus.y) < 108f) {
+        if (!frame.finished && selectedIndex != null && abs(x - focus.x) < 100f && abs(y - focus.y) < 108f) {
             // Separate coincident artwork but retain the geographic anchor.
             santaX = focus.x + if (x >= focus.x) 124f else -124f
         }
         val badge = home?.let { route.mapPoints[it] }?.let {
-            if (marker.place(view.x(it), view.y(it), panelVisible, focus.x, focus.y, santaX, y, waiting))
+            if (marker.place(view.x(it), view.y(it), panelVisible, focus.x, focus.y, santaX, y,
+                    waiting, camera.overview))
                 marker else null
         }
         if (waiting) {
@@ -139,7 +146,20 @@ class JourneyMap(
         }
         if (badge != null) house.pin(c, badge.anchorX, badge.anchorY, badge.x, badge.y)
         if (santaX != x) c.drawLine(x, y, santaX, y, tether)
-        if (santaX in -180f..1780f && y in -180f..1080f) {
+        if (frame.finished) {
+            art.pause()
+            if (camera.overview && homecoming < 1f / 3f) {
+                // Settle the flying sleigh on the ice during the first second.
+                // Fade the layered artwork together, without starting a chimney.
+                val t = (homecoming * 3f).coerceIn(0f, 1f)
+                val fade = 1f - t * t * (3f - 2f * t)
+                val scale = .5f + .5f * fade
+                c.saveLayerAlpha(x - 90f, y - 100f, x + 90f, y + 160f, (255f * fade).toInt())
+                c.scale(scale, scale, x, y)
+                art.drawSanta(c, x, y, frame.heading, false, timeMs, view.bearing)
+                c.restore()
+            }
+        } else if (santaX in -180f..1780f && y in -180f..1080f) {
             art.drawSanta(c, santaX, y, frame.heading, frame.visiting, timeMs, view.bearing)
         } else {
             art.pause()

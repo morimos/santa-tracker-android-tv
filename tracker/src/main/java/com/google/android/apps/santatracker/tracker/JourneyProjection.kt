@@ -31,6 +31,24 @@ internal data class JourneyProjection(
         if (degrees == 0f && tilt == 0f) this else
             copy(bearing = degrees, pivotX = x(santa.lng), pivotY = y(santa.lat), tilt = tilt)
 
+    /** Pull back from the last shot. Interpolating longitude directly would sweep the
+     * floe off screen at high zoom, so ease its screen position and zoom separately. */
+    fun homecoming(pole: GeoPoint, progress: Float): JourneyProjection {
+        if (progress <= 0f) return this
+        if (progress >= 1f) return WORLD
+        val t = progress * progress * (3f - 2f * progress)
+        fun blend(from: Float, to: Float) = from + (to - from) * t
+        val zoom = (scale * (WORLD.scale.toDouble() / scale).pow(t.toDouble())).toFloat()
+        val anchor = blend(anchorX, WORLD.anchorX)
+        val px = blend(x(pole), WORLD.x(pole))
+        val py = blend(y(pole), WORLD.y(pole))
+        val view = JourneyProjection(pole.lng + (anchor - px) / zoom, pole.lat + (py - 440f) / zoom,
+            zoom, anchor)
+        // A manual orbit can still be active on the last frame. Take the short turn north.
+        val angle = if (bearing > 180f) bearing - 360f else bearing
+        return view.orbit(pole, angle * (1f - t), tilt * (1f - t))
+    }
+
     // The atlas and paths use a rotated canvas with unrotated map coordinates.
     fun x(longitude: Double) = anchorX + ((longitudeNear(longitude, lng) - lng) * scale).toFloat()
     fun y(latitude: Double) = 440f + ((lat - latitude) * scale).toFloat()
@@ -89,6 +107,9 @@ internal data class JourneyProjection(
         // Logical 1600 × 900 pixels. At 35° even the highest visible corner
         // remains comfortably below the horizon on every supported zoom.
         private const val FOCAL_LENGTH = 2600f
+
+        // One complete world at x=580..1540, leaving the full ice floe clear of the summary.
+        val WORLD = JourneyProjection(0.0, 0.0, 960f / 360f, 1060f)
 
         fun scaleFor(zoom: Double, panelVisible: Boolean): Float {
             // Fade out the extra width of the unobstructed world view up to level one.

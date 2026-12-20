@@ -11,7 +11,6 @@ import android.view.Gravity
 import android.view.KeyEvent
 import android.widget.FrameLayout
 import androidx.activity.OnBackPressedCallback
-import java.time.ZoneId
 
 class VillageActivity : VillageScreen() {
     private lateinit var village:DorfView
@@ -54,13 +53,7 @@ class VillageActivity : VillageScreen() {
         startActivity(Intent(this, TrackerActivity::class.java).putExtra("muted", audio.muted))
     }
 
-    private fun showDeparture() {
-        val clock = VillageCountdown.at(JourneyTime.now())
-        if (clock.waiting || clock.flying) return openJourney(clock)
-        val date = clock.departureDate(ZoneId.systemDefault(), ui.locale)
-        AlertDialog.Builder(this).setTitle(ui["holidays"])
-            .setMessage(ui("departed", date)).setPositiveButton(ui["back"], null).show()
-    }
+    private fun showDeparture() = openJourney(VillageCountdown.at(JourneyTime.now()))
 
     override fun onCreate(savedInstanceState:Bundle?) {
         super.onCreate(savedInstanceState)
@@ -197,7 +190,12 @@ class VillageActivity : VillageScreen() {
             ui["scene_railroad"], ui["scene_santaselfie"], ui["scene_ollieundersea"], ui["scene_codelab"], ui["scene_gumball"], ui["scene_presentbounce"], ui["scene_elfexpress"], ui["scene_snowball"]) +
             (kitchenCards + nurseryCards + greenhouseCards + wrappingCards + discoCards + gymCards + footerCards).map { ui[it.labelKey] }
         val language = if (ui.locale.language == "en") ui["language"] else ui["select_language"]
-        val tracking = if (VillageCountdown.at(JourneyTime.now()).flying) listOf(ui["tracker_track"]) else emptyList()
+        val clock = VillageCountdown.at(JourneyTime.now())
+        val tracking = when {
+            clock.flying -> listOf(ui["tracker_track"])
+            clock.reviewAvailable -> listOf(ui["journey_review"])
+            else -> emptyList()
+        }
         choices(ui["village"], listOf(language) + tracking + sections + actions) { selected ->
             if (selected == 0) {
                 chooseLanguage()

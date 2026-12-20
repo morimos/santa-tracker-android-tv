@@ -155,6 +155,10 @@ class LanguagePacksTest(unittest.TestCase):
                             "tracker_next_stop", "tracker_distance_travelled", "tracker_travelogue"):
                     self.assertTrue(google[key].strip())
                 self.assertNotIn("journey_archive", tv)
+                for key in ("journey_review", "journey_cities", "journey_duration",
+                            "journey_cards", "journey_notes"):
+                    self.assertTrue(tv[key].strip(), key)
+                self.assertIn(tv["journey_review"], tv["guide"])
                 self.assertNotIn("2017", tv["guide"])
                 self.assertIn("600", tv["journey_label"])
                 self.assertTrue(tv["journey_pole"].strip())

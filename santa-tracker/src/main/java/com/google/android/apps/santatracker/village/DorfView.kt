@@ -81,6 +81,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
     private var focusTime=0L
     private var remaining = countdown(0)
     private var greeting: String? = null
+    private var reviewAvailable = false
     private var launchDeadline = 0L
     private val launchFinale by lazy { LaunchFinale(ctx, ui) }
     private val clockSign = RectF(1316f,19f,1518f,85f)
@@ -281,6 +282,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
     }
     fun showCountdown(clock: VillageCountdown) {
         remaining = countdown(clock.remainingMillis)
+        reviewAvailable = clock.reviewAvailable
         greeting = if (clock.flying) ui["tracker_track"] else clock.greetingKey?.let { ui[it] }
         // The activity ticks once a second. During the last minute render against the
         // actual deadline, independent of village animation speed and dropped frames.
@@ -288,7 +290,8 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         val button = controls.getValue(Stop.CLOCK)
         val label = if (clock.remainingMillis in 1L..LAUNCH_WINDOW_MS) remaining.last() + " " + names.last()
             else greeting ?: ui("depart_at", clock.departureDate(ZoneId.systemDefault(), ui.locale))
-        if (button.contentDescription != label) button.contentDescription = label
+        val description = if (reviewAvailable) "$label · " + ui["journey_review"] else label
+        if (button.contentDescription != description) button.contentDescription = description
         invalidate()
     }
     private fun position() {
@@ -607,6 +610,9 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
                 label(c,digits,x,59f,31f,lobster,44f)
                 label(c,names[i],x,75f,10f,bold,46f)
             }
+        } else if (reviewAvailable) {
+            label(c,message,1417f,49f,25f,lobster,194f)
+            label(c,ui["journey_review"],1417f,75f,16f,bold,190f)
         } else label(c,message,1417f,61f,27f,lobster,194f)
     }
     private fun animation(c:Canvas,key:String,x:Float,y:Float,w:Float,h:Float,progress:Float?=null) {

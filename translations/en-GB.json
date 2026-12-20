@@ -7,9 +7,14 @@
   "journey_camera_classic": "Classic",
   "journey_camera_dynamic": "Dynamic",
   "journey_camera_off": "Off",
+  "journey_cards": "Picture postcards",
+  "journey_cities": "Cities visited",
+  "journey_duration": "Travel time",
   "journey_explore": "Explore map",
   "journey_greeting": "Ho ho ho!",
+  "journey_notes": "Personal greetings",
   "journey_orbit": "Fly around the sleigh",
   "journey_return": "Back to Santa",
+  "journey_review": "Journey recap",
   "postcard_note_charleston": "A balmy Lowcountry night in Charleston! The pastel Georgian townhouses of Rainbow Row glowed behind palmetto trees and vintage street lamps along the historic cobbled street."
 }

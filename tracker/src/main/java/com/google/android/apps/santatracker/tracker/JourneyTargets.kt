@@ -12,8 +12,9 @@ class JourneyTargets(route: SantaRoute) {
     private var hits: List<Int> = emptyList()
 
     /** The flight target can be inspected before delivery. Mail still checks the arrival time. */
-    fun nearby(center: GeoPoint, zoom: Int, frame: JourneyFrame): List<Int> {
-        if (frame.finished || frame.stopIndex == 0) return emptyList()
+    fun nearby(center: GeoPoint, zoom: Int, frame: JourneyFrame, review: Boolean = false): List<Int> {
+        // Check the mode before the cache. The return leg and review share a last city.
+        if (frame.finished != review || frame.stopIndex == 0) return emptyList()
         val through = minOf(frame.stopIndex, points.lastIndex - 1)
         if (center == lastCenter && zoom == lastZoom && through == lastCity) return hits
         val scale = JourneyExplorer.scale(zoom)

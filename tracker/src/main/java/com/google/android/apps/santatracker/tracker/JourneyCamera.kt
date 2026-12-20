@@ -29,17 +29,34 @@ import kotlin.math.roundToInt
 internal class JourneyCamera(private val route: SantaRoute) {
     private val flight = JourneyFlight(route)
     private var previous: JourneyProjection? = null
+    private var arrivalShot: JourneyProjection? = null
     private var lastDraw = 0L
     private var currentZoom = 0.0
     private var wasExploring = false
     var level: Int = 0
         private set
+    var overview = false
+        private set
 
     fun frame(frame: JourneyFrame, selected: Int?, zoom: Int, panel: Boolean,
               automatic: Boolean, timeMs: Long, explorer: GeoPoint? = null,
-              returning: JourneyReturn? = null, dynamic: Boolean = false): JourneyProjection {
-        val following = automatic && selected == null && explorer == null && frame.stopIndex != 0
-        flight.update(frame, dynamic && following && returning == null, timeMs)
+              returning: JourneyReturn? = null, dynamic: Boolean = false, bearing: Float = 0f,
+              journal: Boolean = false, homecoming: Float = 1f): JourneyProjection {
+        val following = automatic && selected == null && explorer == null && frame.stopIndex != 0 && !frame.finished
+        flight.update(frame, dynamic && following && returning == null && bearing == 0f, timeMs)
+        overview = frame.finished && selected == null && explorer == null && !journal
+        if (overview) {
+            // Hold the original shot throughout the pullback. Reopening the trip, or
+            // leaving an inspection, goes straight to the same static overview.
+            previous = null
+            val view = if (homecoming >= 1f) JourneyProjection.WORLD else {
+                val start = arrivalShot ?: JourneyProjection.follow(frame.position, zoom, panel)
+                start.homecoming(frame.position, homecoming)
+            }
+            level = log2(view.scale * 360.0 / 1024.0).roundToInt().coerceIn(0, 4)
+            return view
+        }
+        arrivalShot = null
         if (explorer != null) {
             wasExploring = true
             level = zoom.coerceIn(0, 4)
@@ -104,7 +121,11 @@ internal class JourneyCamera(private val route: SantaRoute) {
         previous = view
         lastDraw = timeMs
         // Keep the underlying view level for easing, map exploration and the return glide.
-        return view.orbit(frame.position, flight.bearing, flight.tilt)
+        val angle = if (bearing != 0f && !frame.finished) bearing else flight.bearing
+        val shot = view.orbit(frame.position, angle, flight.tilt)
+        if (!frame.finished && frame.stopIndex == route.stops.lastIndex && selected == null &&
+            returning == null && frame.remainingMs <= 15_000L) arrivalShot = shot
+        return shot
     }
 
     private fun ease(value: Double): Double {

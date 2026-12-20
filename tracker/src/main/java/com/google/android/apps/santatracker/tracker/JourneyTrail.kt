@@ -96,10 +96,12 @@ internal class JourneyPins(private val points: List<GeoPoint>) {
         // The same ice floe is on the incoming meridian on the last leg. Inspecting
         // stop zero still takes the user to the original departure point.
         if (selected != 0) reserve(view, 0, false, 1f, if (returning) points.last() else points.first())
-        for (i in reached downTo 1) {
+        // Landing is already represented by the floe. Keep the final city at full size.
+        val newest = if (returning) minOf(reached, points.lastIndex - 1) else reached
+        for (i in newest downTo 1) {
             if (i == selected) continue
             val scale = when {
-                zoom >= 3 || i == reached -> 1f
+                zoom >= 3 || i == newest -> 1f
                 zoom == 2 -> .8f
                 else -> .6f
             }

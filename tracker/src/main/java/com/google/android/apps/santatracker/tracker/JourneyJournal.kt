@@ -28,16 +28,17 @@ class JourneyJournal(private val route: SantaRoute) {
     val open: Boolean get() = newest > 0
     private var visitedThrough = 0
 
-    fun show(frame: JourneyFrame, preferred: Int? = null) {
-        reconcile(frame, preferred ?: 0)
+    fun show(frame: JourneyFrame, preferred: Int? = null, review: Boolean = false) {
+        reconcile(frame, preferred ?: 0, review)
     }
 
-    fun update(frame: JourneyFrame) {
-        if (open) reconcile(frame, selected)
+    fun update(frame: JourneyFrame, review: Boolean = false) {
+        if (open) reconcile(frame, selected, review)
     }
 
-    private fun reconcile(frame: JourneyFrame, preferred: Int) {
-        if (frame.stopIndex == 0 || frame.finished) return close()
+    private fun reconcile(frame: JourneyFrame, preferred: Int, review: Boolean) {
+        // The live journal closes on landing. A review only accepts a completed flight.
+        if (frame.stopIndex == 0 || frame.finished != review) return close()
         // The flight target becomes the top row on departure, except on the return to the pole.
         newest = minOf(frame.stopIndex, route.stops.lastIndex - 1)
         visitedThrough = frame.visitedThrough

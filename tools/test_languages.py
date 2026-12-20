@@ -126,6 +126,26 @@ class LanguagePacksTest(unittest.TestCase):
         self.assertEqual("Automatic camera", self.packs["en"]["tv"]["journey_camera"])
         self.assertEqual("Automatische Kamera", self.packs["de"]["tv"]["journey_camera"])
 
+    def test_travel_journal_remote_labels(self):
+        keys = ("journey_journal", "journey_rows", "journey_jump")
+        for tag, pack in self.packs.items():
+            with self.subTest(tag=tag):
+                base = tag.partition("-")[0]
+                local = read(TV / (base + ".json"))
+                regional = TV / (tag + ".json")
+                if tag != base and regional.exists():
+                    local.update(read(regional))
+                for key in keys:
+                    label = pack["tv"][key]
+                    self.assertEqual(local[key], label, key)
+                    # The tracker draws the remote controls separately.
+                    self.assertNotRegex(label, r"[←↑→↓↔↕{}\r\n]|\bOK\b", key)
+                self.assertEqual(["10"], re.findall(r"\d+", pack["tv"]["journey_jump"]))
+
+        for tag, labels in (("de", ("Reisetagebuch", "Ort wählen", "10 Orte")),
+                            ("en", ("Travel journal", "Select stop", "10 stops"))):
+            self.assertEqual(labels, tuple(self.packs[tag]["tv"][key] for key in keys))
+
     def test_journey_labels_and_guide(self):
         for tag, pack in self.packs.items():
             with self.subTest(tag=tag):

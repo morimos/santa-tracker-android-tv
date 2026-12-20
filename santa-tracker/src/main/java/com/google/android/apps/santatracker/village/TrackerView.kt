@@ -31,6 +31,7 @@ internal class TrackerView(
     private val route: SantaRoute,
     private val controls: JourneyControls,
     private val mail: JourneyMailbox,
+    private val journal: JourneyJournal,
     private val departure: Instant,
     private val forecast: JourneyForecast
 ) : View(activity) {
@@ -55,6 +56,7 @@ internal class TrackerView(
     var homeIndex: Int? = null
         private set
     private val mailbox = TrackerMailbox(activity, route, mail, places, departure)
+    private val journalPanel by lazy { JournalPanel(context, ui, route, places, mail, departure) }
     private val launch = LaunchFinale(context, ui)
     private val clockBounds = RectF(1116f, 128f, 1540f, 236f)
     private val units = listOf("days", "hours", "minutes", "seconds").map {
@@ -68,6 +70,9 @@ internal class TrackerView(
     private var details: DashboardData? = null
     private var lastUpdate = -1L
     private var lastSelection: Int? = null
+    private var lastJournalStop = 0
+    private var liveStop = ""
+    private var liveCountdown = ""
     private var lastPanel = true
     private var muted = false
     private var date = ""
@@ -92,6 +97,7 @@ internal class TrackerView(
 
     override fun onDetachedFromWindow() {
         mailbox.close()
+        if (journal.open) journalPanel.close()
         art.pause()
         super.onDetachedFromWindow()
     }
@@ -110,7 +116,7 @@ internal class TrackerView(
         controls.reconcile(next)
         val time = SystemClock.uptimeMillis()
         val waiting = next.stopIndex == 0
-        if (!waiting) mailbox.update(next, controls.selected != null, time)
+        if (!waiting) mailbox.update(next, journal.open || controls.selected != null, time)
         val second = if (waiting) (next.remainingMs - 1L) / 1000L else -1L
         val tick = second != clockSecond
         if (tick && waiting) digits = countdown(next.remainingMs)
@@ -119,14 +125,21 @@ internal class TrackerView(
         frame = next
         muted = soundOff
         if (tick || previous == null || lastUpdate < 0 || time - lastUpdate >= 125 || lastSelection != controls.selected ||
-            lastPanel != controls.panel || next.stopIndex != previous.stopIndex || next.visiting != previous.visiting) {
+            lastPanel != controls.panel || next.stopIndex != previous.stopIndex || next.visiting != previous.visiting ||
+            lastJournalStop != journal.selected) {
+            if (lastJournalStop != 0 && !journal.open) journalPanel.close()
+            lastJournalStop = journal.selected
             lastSelection = controls.selected
             lastPanel = controls.panel
             lastUpdate = time
             // Use one time sample for the sleigh, arrival forecast and both clocks, even at 1000x.
             val now = departure.plusMillis(elapsedMs)
-            val browsing = !waiting && controls.selected != null
-            val index = if (waiting) 0 else controls.selected ?: next.stopIndex
+            val browsing = !waiting && (journal.open || controls.selected != null)
+            val index = when {
+                waiting -> 0
+                journal.open -> journal.selected
+                else -> controls.selected ?: next.stopIndex
+            }
             val stop = route.stops[index]
             val live = ui[if (next.visiting) "tracker_current_stop" else "tracker_next_stop"]
             val heading = if (browsing) ui["journey_places"] else live
@@ -173,7 +186,17 @@ internal class TrackerView(
                 else -> ui["journey_hint"]
             }
             mapDescription = "$heading · $location · $hint"
-            homeIndex?.let {
+            if (journal.open) {
+                liveStop = live + "  ·  " + places.name(route.stops[next.stopIndex])
+                val phase = ui[if (next.visiting) "tracker_departing_in" else "tracker_arriving_in"]
+                liveCountdown = phase + "  " + countdown(next.remainingMs).drop(1).joinToString(":")
+                val state = when {
+                    !journal.readable(mail) -> ui["tracker_next_stop"]
+                    mail.picture(index) != null -> ui["home_postcard"]
+                    else -> ui["home_note"]
+                }
+                mapDescription = ui["journey_journal"] + " · $location · $region · $placeClock · $state"
+            } else homeIndex?.let {
                 homeCard.update(forecast.forDisplay(it, elapsedMs, next))
                 if (controls.panel) mapDescription += " · " + homeCard.description
             }
@@ -196,12 +219,19 @@ internal class TrackerView(
         val waiting = current.stopIndex == 0
         // The large ribbon would cut through the ice floe and its caption.
         val finale = waiting && current.remainingMs in 1L..LAUNCH_WINDOW_MS
-        map.draw(canvas, current, if (waiting) null else controls.selected, controls.zoom, controls.panel, time, homeIndex,
-            automatic = effects && controls.autoFollowing, presents = effects && !mail.open, showPole = !finale)
+        val focus = when {
+            waiting -> null
+            journal.open -> journal.selected
+            else -> controls.selected
+        }
+        map.draw(canvas, current, focus, controls.zoom, controls.panel || journal.open, time, homeIndex,
+            automatic = effects && controls.autoFollowing, presents = effects && !mail.open,
+            showPole = !finale, journal = journal.open)
         val anchor = map.focusPoint()
         if (!finale) {
-            val mark = if (data.browsing || current.visiting) data.city else "→  " + data.city
-            val y = (anchor.y + 110f).coerceIn(173f, 740f)
+            val pending = journal.open && !journal.readable(mail)
+            val mark = if (pending || (!data.browsing && !current.visiting)) "→  " + data.city else data.city
+            val y = (anchor.y + 110f).coerceIn(173f, if (journal.open) 710f else 740f)
             val x = map.calloutX()
             paint.typeface = bold
             paint.textSize = 26f
@@ -209,16 +239,42 @@ internal class TrackerView(
             pill(canvas, x, y, w, 53f, Color.WHITE)
             text(canvas, mark, x, y, 26f, w - 24f, if (data.browsing) teal else navy)
         }
-        if (controls.panel) dashboard.draw(canvas, data)
-        if (waiting || !mail.open) {
-            if (homeIndex != null && controls.panel) homeCard.draw(canvas)
-            header(canvas)
-            footer(canvas, data.browsing, waiting)
+        if (journal.open) {
+            if (!mail.open) {
+                journalPanel.draw(canvas, journal, current, homeIndex)
+                journalHints(canvas)
+            }
+        } else {
+            if (controls.panel) dashboard.draw(canvas, data)
+            if (waiting || !mail.open) {
+                if (homeIndex != null && controls.panel) homeCard.draw(canvas)
+                header(canvas)
+                footer(canvas, data.browsing, waiting)
+            }
         }
         if (waiting) {
             if (!launch.draw(canvas, current.remainingMs, clockBounds, effects)) compactClock(canvas)
-        } else mailbox.draw(canvas, anchor, time)
+        } else if (!journal.open || mail.open) mailbox.draw(canvas, anchor, time)
         canvas.restore()
+    }
+
+    private fun journalHints(c: Canvas) {
+        // The map follows the highlighted row. This strip always follows the real journey.
+        pill(c, 1112f, 82f, 856f, 68f, Color.WHITE)
+        text(c, liveStop, 956f, 82f, 25f, 495f, navy)
+        pill(c, 1376f, 82f, 308f, 48f, teal)
+        text(c, liveCountdown, 1376f, 82f, 22f, 280f, Color.WHITE)
+        pill(c, 1112f, 800f, 856f, 102f, Color.WHITE)
+        fun hint(x: Float, key: String, action: String, color: Int = teal) {
+            pill(c, x, 780f, 106f, 39f, color)
+            text(c, key, x, 780f, 23f, 90f, Color.WHITE)
+            text(c, action, x, 825f, 23f, 185f, navy)
+        }
+        hint(806f, "↑ ↓", ui["journey_rows"])
+        hint(1010f, "← →", ui["journey_jump"])
+        if (journal.readable(mail)) hint(1214f, "OK", ui["read"], red)
+        else hint(1214f, "…", ui["tracker_next_stop"], navy)
+        hint(1418f, ui["back"], ui["journey_follow"])
     }
 
     /** Keep the village clock visible above the map even when the dashboard is hidden. */

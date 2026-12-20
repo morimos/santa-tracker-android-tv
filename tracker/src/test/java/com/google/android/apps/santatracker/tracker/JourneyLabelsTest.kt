@@ -23,6 +23,14 @@ class JourneyLabelsTest {
         assertTrue(space.place(300f, 480f, 70f, pins))
     }
 
+    @Test fun journalReservesTheWiderSidebarAndTallerRemoteHints() {
+        space.reset(true, 785f, 440f, 911f, 440f, journal = true)
+        assertTrue(space.calloutX >= 870f)
+        assertFalse(space.place(640f, 300f, 80f, pins))
+        assertFalse(space.place(1230f, 740f, 90f, pins))
+        assertTrue(space.place(1230f, 700f, 90f, pins))
+    }
+
     @Test fun homeMarkerKeepsItsAnchorAndReservesSpaceForTheForecast() {
         val house = HomeMarker()
         assertFalse(house.place(-10f, 600f, true, 1015f, 440f, 1015f, 440f))

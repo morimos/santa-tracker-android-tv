@@ -61,7 +61,8 @@ class JourneyMap(
     fun draw(
         c: Canvas, frame: JourneyFrame, selectedIndex: Int?, zoom: Int,
         panelVisible: Boolean, timeMs: Long, home: Int? = null,
-        automatic: Boolean = true, presents: Boolean = true, showPole: Boolean = true
+        automatic: Boolean = true, presents: Boolean = true, showPole: Boolean = true,
+        journal: Boolean = false
     ) {
         val target = selectedIndex?.let { route.mapPoints[it] } ?: frame.position
         val view = camera.frame(frame, selectedIndex, zoom, panelVisible, automatic, timeMs)
@@ -99,7 +100,7 @@ class JourneyMap(
         if (presents && selectedIndex == null && !frame.finished) {
             art.drawPresents(c, santaX, y, frame.visiting, level, timeMs)
         }
-        labels.draw(c, view, level, panelVisible, frame, selectedIndex, pins, home, badge, next)
+        labels.draw(c, view, level, panelVisible, frame, selectedIndex, pins, home, badge, next, journal)
         pins.draw { index, px, py, scale ->
             val covered = if (index == 0) next?.pole == true else next?.overlaps(px, py, scale) == true
             if (!covered) art.drawPin(c, px, py, false, index == 0, scale)
@@ -117,7 +118,11 @@ class JourneyMap(
         } else {
             art.pause()
         }
-        if (selectedIndex != null) art.drawPin(c, focus.x, focus.y, true, selectedIndex == 0, 1f)
+        // The journal can focus the flight target before a gift has been delivered.
+        if (selectedIndex != null) {
+            if (selectedIndex > frame.visitedThrough) art.drawNext(c, focus.x, focus.y, false)
+            else art.drawPin(c, focus.x, focus.y, true, selectedIndex == 0, 1f)
+        }
     }
 
     private fun drawRoute(c: Canvas, view: JourneyProjection, frame: JourneyFrame) {

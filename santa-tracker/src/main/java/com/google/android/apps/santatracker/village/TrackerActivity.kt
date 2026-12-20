@@ -12,6 +12,7 @@ import android.view.KeyEvent
 import androidx.activity.OnBackPressedCallback
 import com.google.android.apps.santatracker.tracker.JourneyControls
 import com.google.android.apps.santatracker.tracker.JourneyForecast
+import com.google.android.apps.santatracker.tracker.JourneyJournal
 import com.google.android.apps.santatracker.tracker.JourneyMailbox
 import com.google.android.apps.santatracker.tracker.JourneySchedule
 import com.google.android.apps.santatracker.tracker.SantaRoute
@@ -26,6 +27,7 @@ class TrackerActivity : VillageScreen() {
     private lateinit var departure: Instant
     private lateinit var controls: JourneyControls
     private lateinit var mail: JourneyMailbox
+    private lateinit var journal: JourneyJournal
     private lateinit var picker: HomePicker
     private lateinit var forecast: JourneyForecast
     private val cameraSettings by lazy { getSharedPreferences("journey_camera", MODE_PRIVATE) }
@@ -56,12 +58,15 @@ class TrackerActivity : VillageScreen() {
         muted = savedInstanceState?.getBoolean("muted") ?: intent.getBooleanExtra("muted", true)
         sound = TrackerSound(this, route)
         mail = JourneyMailbox(route, assets.open("tracker/postcards/index.tsv"))
-        mail.update(route.at(elapsed()))
+        val frame = route.at(elapsed())
+        mail.update(frame)
+        journal = JourneyJournal(route)
+        restored?.getInt("journal")?.takeIf { it > 0 }?.let { journal.show(frame, it) }
         if (!clock.waiting && restored?.getBoolean("reading") == true) {
             mail.show(restored.getInt("letter"), restored.getBoolean("flipped"))
         }
         forecast = JourneyForecast(route)
-        screen = TrackerView(this, route, controls, mail, departure, forecast)
+        screen = TrackerView(this, route, controls, mail, journal, departure, forecast)
         picker = HomePicker(this, route, screen.places) { city ->
             screen.selectHome(city)
             if (city != null) controls.panel = true
@@ -92,8 +97,9 @@ class TrackerActivity : VillageScreen() {
             val visible = hasWindowFocus() && options == null && !picker.showing
             val frame = route.at(elapsed)
             mail.update(frame)
+            journal.update(frame)
             val uptime = SystemClock.uptimeMillis()
-            controls.updateIdle(uptime, visible && !mail.open)
+            controls.updateIdle(uptime, visible && !mail.open && !journal.open)
             if (visible) screen.display(frame, muted, elapsed)
             sound.sync(visible && JourneyTime.rate == 1, muted, frame, elapsed)
             // Before the finale the overview is still. Wake for each second or zoom,
@@ -137,6 +143,7 @@ class TrackerActivity : VillageScreen() {
             outState.putInt("zoom", controls.baseZoom)
             outState.putBoolean("panel", controls.panel)
             outState.putBoolean("muted", muted)
+            outState.putInt("journal", journal.selected)
             outState.putBoolean("reading", mail.open)
             outState.putInt("letter", mail.selected)
             outState.putBoolean("flipped", mail.flipped)
@@ -145,8 +152,14 @@ class TrackerActivity : VillageScreen() {
     }
 
     private fun back() {
-        if (mail.open) mail.close()
-        else if (!controls.follow()) return finish()
+        when {
+            mail.open -> mail.close()
+            journal.open -> {
+                journal.close()
+                controls.follow()
+            }
+            !controls.follow() -> return finish()
+        }
         refresh()
     }
 
@@ -167,7 +180,10 @@ class TrackerActivity : VillageScreen() {
                 item(type + "  ·  " + screen.places.name(route.stops[city])) { mail.show(city) }
             }
         }
-        if (!controls.waiting) item(ui["tracker_track"]) { controls.follow() }
+        if (!controls.waiting) {
+            item(ui["journey_journal"]) { journal.show(route.at(elapsed()), controls.selected) }
+            item(ui["tracker_track"]) { controls.follow() }
+        }
         item(ui["journey_data"] + " · " + ui[if (controls.panel) "off" else "on"]) {
             controls.panel = !controls.panel
         }
@@ -192,6 +208,21 @@ class TrackerActivity : VillageScreen() {
 
     override fun onKeyDown(code: Int, event: KeyEvent): Boolean {
         if (!::screen.isInitialized || isFinishing) return super.onKeyDown(code, event)
+        // Mail keeps its normal flip and carousel controls. Closing it restores the journal row.
+        if (journal.open && !mail.open) {
+            val rows = when (code) {
+                KeyEvent.KEYCODE_DPAD_UP -> -1
+                KeyEvent.KEYCODE_DPAD_DOWN -> 1
+                KeyEvent.KEYCODE_DPAD_LEFT -> -10
+                KeyEvent.KEYCODE_DPAD_RIGHT -> 10
+                else -> 0
+            }
+            if (rows != 0) {
+                if (event.repeatCount % 4 == 0) journal.move(rows)
+                refresh()
+                return true
+            }
+        }
         when (code) {
             KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> {
                 if (controls.waiting) return true
@@ -213,6 +244,13 @@ class TrackerActivity : VillageScreen() {
                 if (event.repeatCount == 0) {
                     when {
                         mail.open -> mail.flip()
+                        journal.open -> {
+                            // Sample both gates together at the precise moment of confirmation.
+                            val frame = route.at(elapsed())
+                            mail.update(frame)
+                            journal.update(frame)
+                            if (journal.readable(mail)) mail.show(journal.selected)
+                        }
                         controls.selected == 0 -> controls.follow()
                         controls.selected != null -> mail.show(requireNotNull(controls.selected))
                         else -> menu()
@@ -220,7 +258,7 @@ class TrackerActivity : VillageScreen() {
                 }
             KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE ->
                 if (event.repeatCount == 0) {
-                    if (mail.open) mail.close() else menu()
+                    if (mail.open || journal.open) back() else menu()
                 }
             KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_ESCAPE -> if (event.repeatCount == 0) back()
             else -> return super.onKeyDown(code, event)

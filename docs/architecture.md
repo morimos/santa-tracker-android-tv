@@ -353,6 +353,14 @@ Test the map at takeoff, over the Pacific, at a city, around midnight in the TV 
 
 The map, mailbox and [arrival panel](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/HomeCard.kt) use one elapsed time sample. Distance is the great-circle distance from the moving sleigh. The panel uses TV time and counts total hours across midnight. The approach starts at most 30 minutes before arrival and never before takeoff. The visit includes arrival and ends at departure. The mailbox unlocks the city's picture or greeting at arrival and retains it for the rest of the trip. The house, panel and delivery preview leave remote focus alone. The picker closes on landing.
 
+### Travel journal
+
+[JourneyJournal](../tracker/src/main/java/com/google/android/apps/santatracker/tracker/JourneyJournal.kt) derives the newest row from the same journey frame as the map. A flight adds its destination on departure. Neither pole is a city row. The selection is a route index, so inserting a new first row leaves the highlighted city unchanged. A clock rewind clamps the selection to the newest available city.
+
+[TrackerActivity](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/TrackerActivity.kt) gives an open letter priority over the journal, then routes arrows to the journal before the map. It samples the route again on **OK** and checks delivery before calling the mailbox. This prevents a pending stop from opening an older picture. The camera idle timer pauses while the list is open.
+
+[JournalPanel](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/JournalPanel.kt) draws a window of rows next to the map. Only delivered illustrations are eligible for thumbnails. The highlighted stop controls the map focus independently of the live countdown. Use the Tokyo preview to test the transition from a translucent destination to readable mail, then jump back to an older city and leave the list open over the next departure.
+
 ### Offline postcards
 
 [JourneyMailbox](../tracker/src/main/java/com/google/android/apps/santatracker/tracker/JourneyMailbox.kt) validates each GeoNames ID, city and region against the bundled route. It derives the number of pictures from the last visited stop. The collection needs no account, persisted history, network or background job. A card unlocks at arrival. A clock rewind removes future cards and a new arrival leaves the current selection on screen. The selected route index and side survive activity recreation. The two polar markers have no mail.

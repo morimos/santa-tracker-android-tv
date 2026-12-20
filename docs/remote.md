@@ -87,7 +87,7 @@ The green line shows the part of the current flight already covered and up to 20
 
 With **Automatic camera** on, the map shows the departure area and next stop together for the first few seconds. It eases back to the sleigh by the tenth second. During the final 15 seconds of a flight the camera moves closer. It stays close during the visit. North stays at the top.
 
-A translucent pin marks the next destination when it is in view. A thin line connects a displaced pin to its actual location. On the final flight, look for the translucent ice floe instead. The next stop becomes selectable only on arrival. Flying parcels are decorative. The gift total and mailbox follow the schedule even when animations are off.
+A translucent pin marks the next destination when it is in view. A thin line connects a displaced pin to its actual location. On the final flight, look for the translucent ice floe instead. The [travel journal](#travel-journal) can focus the flight target before arrival. The map arrows still browse visited stops only. Flying parcels are decorative. The gift total and mailbox follow the schedule even when animations are off.
 
 - Use the arrows to take control. **Back** resumes automatic following immediately. Press **Back** again to return to the village.
 - After 20 seconds without arrow input on the map, the camera returns to the sleigh. Time spent in the mailbox, menus, city picker or another app does not count.
@@ -102,6 +102,14 @@ A translucent pin marks the next destination when it is in view. A thin line con
 4. Look for the house on the map. Zoom out with **Down** if the city is outside the current view. The arrival panel shows the scheduled date and time on your TV, the countdown and the straight-line distance from the sleigh. It stays tied to your city as you inspect other stops. Turning off the dashboard hides the panel.
 5. Once the trip has started, the panel changes color within 30 minutes of arrival and again during the visit. The trip and remote focus continue uninterrupted. Once Santa arrives, press **OK** while following him, then **Down** twice and **OK** to open your city's postcard or greeting. **Back** returns to the map.
 6. To remove the house and forget the city, open **My location** again and select **Clear selection**. The app only stores the confirmed route ID on this TV. It never requests device location or sends your choice anywhere.
+
+### Travel journal
+
+1. While following Santa, press **OK** and choose **Travel journal** (*Reisetagebuch*). From a visited pin, use **Menu** to start at that city. The journal is available from takeoff until landing.
+2. The newest stop is at the top. While Santa is flying, the first row previews his destination. The map follows your selection while the journey continues. Compare the arrival time in the city with the time on your TV. The two dates can differ.
+3. Use **Down** for an earlier city and **Up** for a newer one. **Right** jumps ten rows down and **Left** jumps ten up. The list stops at either end. New arrivals keep your selection in place.
+4. Press **OK** to read the selected city's [postcard or note](#postcards). A preview of the next destination has no mail until the moment Santa lands there. The same row then becomes readable.
+5. Press **Back** to close the mail and return to the highlighted row. Press **Back** again to follow the sleigh. On the flight home the list starts with Pago Pago, the last of the 600 cities.
 
 ### Postcards
 

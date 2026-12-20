@@ -38,6 +38,7 @@ class TrackerActivity : VillageScreen() {
     private val explorer = JourneyExplorer()
     private val targets by lazy { JourneyTargets(route) }
     private lateinit var mail: JourneyMailbox
+    private val postcardPress = PostcardPress()
     private lateinit var journal: JourneyJournal
     private lateinit var facts: JourneyFacts
     private val review by lazy { JourneyReview(route, journal, mail, explorer, facts) }
@@ -149,6 +150,8 @@ class TrackerActivity : VillageScreen() {
             mail.update(frame)
             journal.update(frame)
             val uptime = SystemClock.uptimeMillis()
+            if (!visible) postcardPress.cancel()
+            else if (postcardPress.tick(uptime, mail)) controls.cancelOrbit()
             val greet = controls.updateOrbit(uptime, visible)
             val mapActive = visible && !mail.open && !journal.open && !facts.open
             controls.updateIdle(uptime, mapActive)
@@ -176,6 +179,7 @@ class TrackerActivity : VillageScreen() {
         val time = SystemClock.elapsedRealtime()
         val frame = route.at(JourneySchedule.DURATION_MS)
         val finale = ending ?: Homecoming(time).also {
+            postcardPress.cancel()
             ending = it
             sound.sync(false, muted, null, 0L)
             controls.cancelOrbit()
@@ -219,6 +223,7 @@ class TrackerActivity : VillageScreen() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) { super.onWindowFocusChanged(hasFocus); refresh() }
     override fun onPause() {
+        postcardPress.cancel()
         resumed = false
         screenTimer.visible(false)
         if (::controls.isInitialized) controls.cancelOrbit()
@@ -266,6 +271,7 @@ class TrackerActivity : VillageScreen() {
     }
 
     private fun back() {
+        postcardPress.cancel()
         when {
             ending != null -> if (!review.back()) return finish()
             facts.open -> facts.close()
@@ -450,8 +456,35 @@ class TrackerActivity : VillageScreen() {
         }
     }
 
+    private fun finishPostcardPress(event: KeyEvent) {
+        val time = elapsed()
+        if (event.isCanceled || !resumed || !hasWindowFocus() || isFinishing ||
+            time !in 0L until JourneySchedule.DURATION_MS) {
+            postcardPress.cancel()
+            return
+        }
+        mail.update(route.at(time))
+        when (postcardPress.finish(event.eventTime, mail, event.isLongPress)) {
+            PostcardPress.Action.MENU -> menu()
+            PostcardPress.Action.OPENED -> controls.cancelOrbit()
+            PostcardPress.Action.NONE -> Unit
+        }
+        refresh()
+    }
+
+    override fun onKeyUp(code: Int, event: KeyEvent): Boolean {
+        if (!postcardPress.matches(code, event.deviceId)) return super.onKeyUp(code, event)
+        finishPostcardPress(event)
+        return true
+    }
+
     override fun onKeyDown(code: Int, event: KeyEvent): Boolean {
         if (!::screen.isInitialized || isFinishing) return super.onKeyDown(code, event)
+        if (postcardPress.matches(code, event.deviceId) && event.repeatCount > 0) {
+            if (event.isLongPress) finishPostcardPress(event)
+            return true
+        }
+        postcardPress.cancel()
         if (facts.open) {
             val first = event.repeatCount == 0
             when (code) {
@@ -535,7 +568,12 @@ class TrackerActivity : VillageScreen() {
                         }
                         controls.selected == 0 -> controls.follow()
                         controls.selected != null -> mail.show(requireNotNull(controls.selected))
-                        else -> menu()
+                        else -> {
+                            val stop = screen.previewStop
+                            if (stop != null && controls.canOrbit && JourneyTime.rate == 1) {
+                                postcardPress.begin(code, event.deviceId, event.downTime, stop)
+                            } else menu()
+                        }
                     }
                 }
             KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE ->

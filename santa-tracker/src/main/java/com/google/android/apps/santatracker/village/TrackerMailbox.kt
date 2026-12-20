@@ -7,6 +7,9 @@ package com.google.android.apps.santatracker.village
 
 import android.animation.ValueAnimator
 import android.graphics.*
+import android.text.Layout
+import android.text.StaticLayout
+import android.text.TextPaint
 import android.view.animation.PathInterpolator
 import com.google.android.apps.santatracker.R
 import com.google.android.apps.santatracker.tracker.*
@@ -23,9 +26,26 @@ internal class TrackerMailbox(
     private val art = PostcardArt(ui, route, places, departure, mail, images,
         activity.resources.getFont(R.font.sans), script)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val delivery = PostcardDelivery()
-    private val arrive = PathInterpolator(.16f, 1f, .3f, 1f)
-    private val leave = PathInterpolator(.32f, 0f, .2f, 1f)
+    private val flight = VillagePostFlight(fullscreen = true)
+    private val holdHint by lazy {
+        val text = ui["journey_postcard_hold"]
+        val ink = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = Typeface.create(activity.resources.getFont(R.font.sans), 700, false)
+            textLocale = ui.locale
+            color = Color.WHITE
+            textSize = 23f
+        }
+        // Keep long translations above the personal arrival panel, even with fallback fonts.
+        var layout: StaticLayout
+        do {
+            layout = StaticLayout.Builder.obtain(text, 0, text.length, ink, 302)
+                .setAlignment(Layout.Alignment.ALIGN_CENTER).setIncludePad(false)
+                .setUseLineSpacingFromFallbacks(true).build()
+            if (layout.height <= 41 || ink.textSize <= 12f) break
+            ink.textSize -= 1f
+        } while (true)
+        layout
+    }
     private val turn = PathInterpolator(.22f, 1f, .36f, 1f)
     private val camera = Camera().apply { setLocation(0f, 0f, -20f) }
     private val seam = DashPathEffect(floatArrayOf(8f, 6f), 0f)
@@ -47,6 +67,8 @@ internal class TrackerMailbox(
     private var motion = true
     var description = ""
         private set
+    var previewStop: Int? = null
+        private set
 
     fun close() = images.close()
 
@@ -56,8 +78,9 @@ internal class TrackerMailbox(
             count = mail.count
             total = count.toString()
         }
-        delivery.update(frame, now, !mail.open && !inspecting && JourneyTime.rate == 1, countryPreview)
-        val index = if (mail.open) mail.selected else delivery.stop
+        flight.observe(frame, now, mail.latestPicture, !mail.open && !inspecting && JourneyTime.rate == 1, countryPreview)
+        if (!flight.interactive || previewStop != flight.stop || countryPreview) previewStop = null
+        val index = if (mail.open) mail.selected else flight.stop
         val key = mail.picture(index)
         images.request(key)
         if (!mail.open) {
@@ -88,10 +111,24 @@ internal class TrackerMailbox(
             gallery(c, now)
             return
         }
-        val key = mail.picture(delivery.stop)
-        if (key != null && delivery.arriving(now) > 0f && images.get(key) != null) {
-            preview(c, key, anchor, now)
+        flight.position(now, motion, anchor.x, anchor.y)
+        val key = mail.picture(flight.stop)
+        // A scheduled or still decoding card is not a remote control target.
+        previewStop = null
+        if (key != null && flight.visible && images.get(key) != null) {
+            preview(c, key)
+            if (flight.interactive) {
+                previewStop = flight.stop
+                paint.color = 0xff103959.toInt()
+                c.drawRoundRect(1208f, 462f, 1540f, 510f, 24f, 24f, paint)
+                c.save()
+                c.translate(1223f, 486f - holdHint.height / 2f)
+                holdHint.draw(c)
+                c.restore()
+            }
         }
+        c.save()
+        c.scale(flight.mailboxScale, flight.mailboxScale, 1480f, 218f)
         art.bitmap(c, box, 1431f, 128f, 98f)
         if (count > 0) {
             paint.color = Color.WHITE
@@ -100,22 +137,21 @@ internal class TrackerMailbox(
             c.drawCircle(1513f, 144f, 23f, paint)
             art.label(c, total, 1513f, 144f, 38f, 21f)
         }
+        c.restore()
     }
 
-    private fun preview(c: Canvas, key: String, anchor: PointF, now: Long) {
-        val enter = if (motion) arrive.getInterpolation(delivery.arriving(now)) else 1f
-        val exit = if (motion) leave.getInterpolation(delivery.leaving(now))
-            else if (delivery.leaving(now) > 0f) 1f else 0f
-        val x = anchor.x + (1374f - anchor.x) * enter + 90f * exit
-        val y = anchor.y + (376f - anchor.y) * enter - 168f * enter * (1f - enter) - 194f * exit
-        val scale = .362f * (.1f + .9f * enter) * (1f - exit)
+    private fun preview(c: Canvas, key: String) {
+        val scale = .334f * flight.scale
         c.save()
-        c.translate(x, y)
-        c.rotate(-14f + 15f * enter + 8f * exit)
+        c.translate(flight.x, flight.y)
+        c.rotate(flight.rotation)
         c.scale(scale, scale)
         c.translate(-432f, -324f)
+        val fade = flight.alpha < 1f
+        if (fade) c.saveLayerAlpha(-12f, -12f, 886f, 675f, (255f * flight.alpha).toInt())
         frame(c)
         art.front(c, key)
+        if (fade) c.restore()
         c.restore()
     }
 

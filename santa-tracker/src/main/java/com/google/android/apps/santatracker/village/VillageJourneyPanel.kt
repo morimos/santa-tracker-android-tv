@@ -238,7 +238,12 @@ internal class VillageJourneyPanel(
         if (focused) rect(c, left - 6, 48f, right + 6, 132f, 42f, gold)
         rect(c, left, 54f, right, 126f, 36f, if (focused) JourneyHouse.PURPLE else Color.WHITE)
         if (post) {
-            mailbox?.let { bitmap(c, it, left + 10, 64f, 57f) }
+            mailbox?.let {
+                c.save()
+                c.scale(flight.mailboxScale, flight.mailboxScale, left + 38.5f, 116f)
+                bitmap(c, it, left + 10, 64f, 57f)
+                c.restore()
+            }
             paint.color = 0xff007453.toInt()
             c.drawCircle(right - 2, 68f, 25f, paint)
             text(c, count, right - 2, 68f, 40f, 22f, Color.WHITE)

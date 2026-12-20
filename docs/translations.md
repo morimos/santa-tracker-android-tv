@@ -34,6 +34,8 @@ For [Fly around the sleigh](remote.md#fly-around-the-sleigh), translate `journey
 
 The [North Pole](remote.md#north-pole-and-takeoff) reuses the village's `countdown_*` labels. Keep `countdown_seconds` readable both in the compact clock and under the large digits during the final ten seconds. Preview **−60 s** in a debug build and check the scheduled departure with the dashboard both visible and hidden.
 
+Keep `journey_postcard_hold` short and include the button name **OK** once. Check the [postcard preview](remote.md#postcards) above the personal arrival panel and the same hint in the family guide. The hint describes a long press, while tapping OK still opens the menu.
+
 The mailbox imports 301 city messages, five note templates and 16 controls or address strings from each `_messages_postcards` catalog. Only a reviewed [city match](../tools/route/postcards.tsv) displays a picture. Preserve the literal `{city}` once in each `postcard_fallback_note_*` and `postcard_next_stop` entry. The runtime fills these with the visited city and the following route stop respectively. On the TV, check the two-sided Berlin postcard, the single-sided note for Poznań and the empty mailbox at takeoff. Test long messages, the recipient address and the localized postmark month.
 
 The TV dictionaries override three Google greetings under their original keys. Check `postcard_note_cairns` against the evening arrival at 21:38 and `postcard_note_charleston` against the night arrival at 01:55 (both local times). Hilo is the last illustrated card, with five more stops before the North Pole. Keep `postcard_note_hilo` free of farewells and leave Honolulu to the separate next-stop line. Recheck these details when the [itinerary](../tools/route/stops.tsv) changes.

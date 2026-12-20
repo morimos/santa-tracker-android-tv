@@ -59,6 +59,7 @@ internal class TrackerView(
     var homeIndex: Int? = null
         private set
     private val mailbox = TrackerMailbox(activity, route, mail, places, departure)
+    val previewStop get() = mailbox.previewStop
     val factPanel = FactsPanel(context, ui)
     private val reviewPanel by lazy { ReviewPanel(activity, route, mail, departure) }
     private var review: JourneyReview? = null
@@ -219,6 +220,7 @@ internal class TrackerView(
                 else -> ui["journey_hint"]
             }
             mapDescription = "$heading · $location · $hint"
+            if (previewStop != null) mapDescription += " · " + ui["journey_postcard_hold"]
             if (journal.open || point != null) {
                 liveStop = live + "  ·  " + places.name(route.stops[next.stopIndex])
                 val phase = ui[if (next.visiting) "tracker_departing_in" else "tracker_arriving_in"]

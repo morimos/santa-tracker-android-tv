@@ -16,9 +16,10 @@ Tracker Web (Copyright 2020 Google LLC) for the TV remote. The light strip
 from divider-tracker.svg is rasterized to PNG and repeated horizontally
 under CC BY 4.0. See tracker-map.json and languages-sources.json.
 The village stats draw the two inline icons from modvil-tracker-stats.js
-(Copyright 2020 Google LLC) as native paths. The postcard flight adapts
-modvil-tracker-mailbox.js (Copyright 2026 Google LLC) to the village
-map and its persistent thumbnail. See tracker-postcards.json.
+(Copyright 2020 Google LLC) as native paths. The full tracker and village
+map adapt the delivery and mailbox animations from modvil-tracker-mailbox.js
+and modvil-tracker-mailbox.scss (Copyright 2026 Google LLC). Holding OK
+opens the full-screen preview with the remote. See tracker-postcards.json.
 The map adapts camera timing, the destination marker and gift motion from
 Google Santa Tracker Android (Copyright 2019 Google LLC). It reuses the five
 gift sprites listed in tracker-art.json. Stop zoom and the idle timer follow

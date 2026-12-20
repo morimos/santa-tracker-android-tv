@@ -97,7 +97,7 @@ The countdown before takeoff and the recap after landing still use the red clock
 | --- | --- |
 | Left / Right | Start at the previous stop or at the North Pole, then move backward or forward through visited stops. |
 | Up / Down | Zoom in or out through five levels. |
-| OK | Open options while following the sleigh. Read the selected city's card or note. At the North Pole, return to the sleigh. |
+| OK | Tap to open options while following the sleigh. Hold OK while a [postcard preview](#postcards) is visible to open it. Read the selected city's card or note. At the North Pole, return to the sleigh. |
 | Menu | Open options directly. Read postcards, set your location, open the journal, explore the map, resume following, choose a camera mode, choose a dashboard layout or toggle sound, or return to the village. |
 | Back | Close the mailbox or options, resume following after inspection or manual zoom, or return to the village. |
 | Home | Suspend the app. When reopened, the clock and map catch up. |
@@ -197,11 +197,14 @@ The first landing in each of 20 countries unlocks one card. On the live map, a f
 
 ### Postcards
 
-The mailbox counter shows how many illustrated stops Santa has reached. A preview appears beside the map five seconds after an illustrated arrival. If you enter during a stop, the preview appears after a short delay. It flies into the mailbox at departure. A preview never takes focus. It stays hidden while you inspect a stop or read a card.
+The mailbox counter shows how many illustrated stops Santa has reached. A preview appears beside the map five seconds after an illustrated arrival. If you enter during a stop, the preview appears after a short delay. It flies into the mailbox at departure. The mailbox bounces briefly as the card arrives. A preview never takes focus. It stays hidden while you inspect a stop or read a card.
 
-1. While following the sleigh, press **OK** twice to open the newest picture. Until the first illustrated arrival in Apia, the collection is empty.
-2. Press **Right** for older postcards and **Left** for newer ones. The list wraps at either end. **OK** turns a picture over and back.
-3. **Back** returns to the same map view. From the map, use **Left / Right** and **OK** to read any visited city's mail. Stops without pictures open a single-sided note. From a note, the arrows jump to the nearest collected picture in that direction.
+1. In Fullscreen, look for **Hold OK to open** (*OK halten zum Öffnen*) under the preview. Hold **OK** for about half a second to open that picture. Release the button before pressing it again to flip the card. If Santa leaves as you hold the button, the reader still opens the picture you chose.
+2. A short **OK** still opens the menu. Press **OK** twice to open the newest picture. Until the first illustrated arrival in Apia, the collection is empty.
+3. Press **Right** for older postcards and **Left** for newer ones. The list wraps at either end. **OK** turns a picture over and back.
+4. **Back** returns to the same map view. From the map, use **Left / Right** and **OK** to read any visited city's mail. Stops without pictures open a single-sided note. From a note, the arrows jump to the nearest collected picture in that direction.
+
+On the [embedded village map](#embedded-village-map), select the picture mailbox and press **OK** once as usual. If Android animations are off, a still preview in Fullscreen offers the same shortcut.
 
 The collection follows the journey even when the app is closed. Returning from the village restores all pictures due at that time. At the North Pole an open card closes and the full collection becomes available in the recap.
 

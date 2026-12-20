@@ -68,6 +68,22 @@ class LanguagePacksTest(unittest.TestCase):
         self.assertEqual("Postkarten des Weihnachtsmanns", self.packs["de"]["google"]["postcard_mailbox_label"])
         self.assertIn("Apia", self.packs["en"]["google"]["postcard_note_apia"])
 
+    def test_postcard_preview_hold_hint(self):
+        for tag, pack in self.packs.items():
+            with self.subTest(tag=tag):
+                base = tag.partition("-")[0]
+                local = read(TV / (base + ".json"))
+                regional = TV / (tag + ".json")
+                if tag != base and regional.exists():
+                    local.update(read(regional))
+                hint = pack["tv"]["journey_postcard_hold"]
+                self.assertEqual(local["journey_postcard_hold"], hint)
+                self.assertEqual(1, hint.count("OK"))
+                self.assertNotRegex(hint, r"[{}\n\r]")
+                self.assertIn(hint, pack["tv"]["guide"])
+        self.assertEqual("OK halten zum Öffnen", self.packs["de"]["tv"]["journey_postcard_hold"])
+        self.assertEqual("Hold OK to open", self.packs["en"]["tv"]["journey_postcard_hold"])
+
     def test_postcard_greetings_follow_the_tv_itinerary(self):
         for tag, pack in self.packs.items():
             with self.subTest(tag=tag):

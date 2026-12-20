@@ -75,8 +75,9 @@ unverändert übernommen, auf dem Fernseher skaliert und teilweise beschnitten.
 Farben, Flugspur, Bewegung und Infotafel für die Offline-TV-Karte angepasst.
 
 Postkarten · Google Santa Tracker Web, Copyright 2026 Google LLC.
-Die Dorfansicht übernimmt die Zustellanimation aus modvil-tracker-mailbox.js
-und passt deren Flugbahn an die verkleinerte Karte an.
+Vollbild und Dorfkarte übernehmen die Zustellanimation und die Bewegung
+des Briefkastens aus modvil-tracker-mailbox.js und .scss. Die Flugbahnen
+und das direkte Öffnen der Bildvorschau wurden für Android TV angepasst.
 https://github.com/google/santa-tracker-web/tree/569b9e8837739e4e230c7afdd753fae9d7f60674/static/img/postcards
 190 Stadtbilder, Briefkasten und Poststempel unverändert übernommen.
 Briefmarkenrahmen und fünf Sticker von SVG in PNG umgewandelt.

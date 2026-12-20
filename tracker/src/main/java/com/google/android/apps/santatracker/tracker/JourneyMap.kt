@@ -61,14 +61,15 @@ class JourneyMap(
     fun draw(
         c: Canvas, frame: JourneyFrame, selectedIndex: Int?, zoom: Int,
         panelVisible: Boolean, timeMs: Long, home: Int? = null,
-        automatic: Boolean = true, presents: Boolean = true
+        automatic: Boolean = true, presents: Boolean = true, showPole: Boolean = true
     ) {
         val target = selectedIndex?.let { route.mapPoints[it] } ?: frame.position
         val view = camera.frame(frame, selectedIndex, zoom, panelVisible, automatic, timeMs)
         focus.set(view.x(target.lng), view.y(target.lat))
         c.drawRect(0f, 0f, 1600f, 900f, sea)
         atlas.draw(c, view)
-        drawRoute(c, view, frame)
+        val waiting = frame.stopIndex == 0
+        if (!waiting) drawRoute(c, view, frame)
         val returning = frame.stopIndex == route.stops.lastIndex
         pins.layout(view, level, frame.visitedThrough, selectedIndex, returning)
         val x = view.x(frame.position.lng)
@@ -79,8 +80,16 @@ class JourneyMap(
             santaX = focus.x + if (x >= focus.x) 124f else -124f
         }
         val badge = home?.let { route.mapPoints[it] }?.let {
-            if (marker.place(view.x(it.lng), view.y(it.lat), panelVisible, focus.x, focus.y, santaX, y))
+            if (marker.place(view.x(it.lng), view.y(it.lat), panelVisible, focus.x, focus.y, santaX, y, waiting))
                 marker else null
+        }
+        if (waiting) {
+            // Only the ice floe and the optional personal location belong on the preflight map.
+            art.pause()
+            labels.draw(c, view, level, panelVisible, frame, null, pins, home, badge, null)
+            if (showPole) art.drawPin(c, focus.x, focus.y, selected = true, home = true, scale = 1f)
+            if (badge != null) house.pin(c, badge.anchorX, badge.anchorY, badge.x, badge.y)
+            return
         }
         val next = if (!frame.visiting && !frame.finished && selectedIndex == null) {
             val point = route.mapPoints[frame.stopIndex]

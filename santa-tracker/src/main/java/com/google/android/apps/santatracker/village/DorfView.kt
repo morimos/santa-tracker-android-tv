@@ -81,6 +81,10 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
     private var focusTime=0L
     private var remaining = countdown(0)
     private var greeting: String? = null
+    private var launchDeadline = 0L
+    private val launchFinale by lazy { LaunchFinale(ctx, ui) }
+    private val clockSign = RectF(1316f,19f,1518f,85f)
+    private val clockOrigin = RectF(clockSign).apply { offset(8f, -5f) }
     var lab = false
         private set
     private var labScroll = 0f
@@ -278,8 +282,12 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
     fun showCountdown(clock: VillageCountdown) {
         remaining = countdown(clock.remainingMillis)
         greeting = if (clock.flying) ui["tracker_track"] else clock.greetingKey?.let { ui[it] }
+        // The activity ticks once a second. During the last minute render against the
+        // actual deadline, independent of village animation speed and dropped frames.
+        launchDeadline = if (clock.remainingMillis in 1L..60_000L) clock.departure.toEpochMilli() else 0L
         val button = controls.getValue(Stop.CLOCK)
-        val label = greeting ?: ui("depart_at", clock.departureDate(ZoneId.systemDefault(), ui.locale))
+        val label = if (clock.remainingMillis in 1L..LAUNCH_WINDOW_MS) remaining.last() + " " + names.last()
+            else greeting ?: ui("depart_at", clock.departureDate(ZoneId.systemDefault(), ui.locale))
         if (button.contentDescription != label) button.contentDescription = label
         invalidate()
     }
@@ -566,13 +574,28 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
                 paint.style=Paint.Style.FILL
             }
         }
+        val until = if (launchDeadline == 0L) 0L else launchDeadline - JourneyTime.now().toEpochMilli()
+        val finale = if (active && until in 1L..LAUNCH_WINDOW_MS) {
+            launchFinale.clockFocused = model.focus == Stop.CLOCK
+            launchFinale.draw(c, until, clockOrigin, JourneyTime.rate == 1 && ValueAnimator.areAnimatorsEnabled())
+        } else false
         c.save()
         c.translate(8f,-5f)
-        val r=RectF(1316f,19f,1518f,85f)
+        if (!finale) {
+            // Avoid flashing 01 if the last frame crosses takeoff just before the activity tick.
+            val departed = launchDeadline != 0L && until <= 0L
+            smallClock(c, if (departed) ui["tracker_track"] else greeting)
+        }
+        if (JourneyTime.preview) {
+            shape(c, RectF(1320f,92f,1518f,124f),12f,0xff103858)
+            label(c,ui["journey_simulate"],1419f,114f,18f,bold,178f)
+        }
+        c.restore()
+    }
+    private fun smallClock(c: Canvas, message: String?) {
         shape(c,RectF(1320f,26f,1522f,92f),13f,0x3505233a)
-        shape(c,r,11f,0xffff3937)
-        ring(c,Stop.CLOCK,r,11f)
-        val message = greeting
+        shape(c,clockSign,11f,0xffff3937)
+        ring(c,Stop.CLOCK,clockSign,11f)
         if (message == null) {
             remaining.forEachIndexed { i,digits ->
                 val x=1341.25f+50.5f*i
@@ -585,11 +608,6 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
                 label(c,names[i],x,75f,10f,bold,46f)
             }
         } else label(c,message,1417f,61f,27f,lobster,194f)
-        if (JourneyTime.preview) {
-            shape(c, RectF(1320f,92f,1518f,124f),12f,0xff103858)
-            label(c,ui["journey_simulate"],1419f,114f,18f,bold,178f)
-        }
-        c.restore()
     }
     private fun animation(c:Canvas,key:String,x:Float,y:Float,w:Float,h:Float,progress:Float?=null) {
         val a=animations[key] ?: return

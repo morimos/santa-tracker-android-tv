@@ -5,6 +5,7 @@ import android.animation.ValueAnimator
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.os.SystemClock
 import android.view.View
@@ -15,6 +16,13 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import kotlin.math.roundToLong
+
+/** A city can be less than 30 minutes away before the sleigh has left the pole. */
+internal fun JourneyForecast.forDisplay(city: Int, elapsedMs: Long, frame: JourneyFrame): HomeArrival {
+    val arrival = at(city, elapsedMs, frame)
+    return if (frame.stopIndex == 0 && arrival.phase == HomePhase.NEARBY)
+        arrival.copy(phase = HomePhase.UPCOMING) else arrival
+}
 
 /** Coordinates, map camera, controls and focus ring all use the same TV-safe logical surface. */
 @android.annotation.SuppressLint("ViewConstructor") // Created by TrackerActivity with a route, never inflated.
@@ -47,6 +55,13 @@ internal class TrackerView(
     var homeIndex: Int? = null
         private set
     private val mailbox = TrackerMailbox(activity, route, mail, places, departure)
+    private val launch = LaunchFinale(context, ui)
+    private val clockBounds = RectF(1116f, 128f, 1540f, 236f)
+    private val units = listOf("days", "hours", "minutes", "seconds").map {
+        ui["countdown_$it"].uppercase(ui.locale)
+    }
+    private var digits = emptyList<String>()
+    private var clockSecond = -1L
     private val destinations = route.stops.size - 2
     private var placeClock = ""
     private var frame: JourneyFrame? = null
@@ -94,51 +109,76 @@ internal class TrackerView(
     fun display(next: JourneyFrame, soundOff: Boolean, elapsedMs: Long) {
         controls.reconcile(next)
         val time = SystemClock.uptimeMillis()
-        mailbox.update(next, controls.selected != null, time)
+        val waiting = next.stopIndex == 0
+        if (!waiting) mailbox.update(next, controls.selected != null, time)
+        val second = if (waiting) (next.remainingMs - 1L) / 1000L else -1L
+        val tick = second != clockSecond
+        if (tick && waiting) digits = countdown(next.remainingMs)
+        clockSecond = second
         val previous = frame
         frame = next
         muted = soundOff
-        if (previous == null || lastUpdate < 0 || time - lastUpdate >= 125 || lastSelection != controls.selected ||
+        if (tick || previous == null || lastUpdate < 0 || time - lastUpdate >= 125 || lastSelection != controls.selected ||
             lastPanel != controls.panel || next.stopIndex != previous.stopIndex || next.visiting != previous.visiting) {
             lastSelection = controls.selected
             lastPanel = controls.panel
             lastUpdate = time
             // Use one time sample for the sleigh, arrival forecast and both clocks, even at 1000x.
             val now = departure.plusMillis(elapsedMs)
-            val browsing = controls.selected != null
-            val index = controls.selected ?: next.stopIndex
+            val browsing = !waiting && controls.selected != null
+            val index = if (waiting) 0 else controls.selected ?: next.stopIndex
             val stop = route.stops[index]
             val live = ui[if (next.visiting) "tracker_current_stop" else "tracker_next_stop"]
             val heading = if (browsing) ui["journey_places"] else live
             val arrival = departure.plusMillis(stop.arrival)
-            placeClock = places.clock(stop, if (browsing) arrival else now)
-            val timer = if (browsing) arrivalTime.format(arrival.atZone(tvZone))
-                else countdown(next.remainingMs).drop(1).joinToString(":")
+            val timer = when {
+                waiting -> localDate.format(departure.atZone(tvZone))
+                browsing -> arrivalTime.format(arrival.atZone(tvZone))
+                else -> countdown(next.remainingMs).drop(1).joinToString(":")
+            }
             val label = when {
+                waiting -> ui["departure"] + "  ·  TV"
                 browsing -> ui["tracker_arrival"] + "  ·  TV"
                 next.visiting -> ui["tracker_departing_in"]
                 else -> ui["tracker_arriving_in"]
             }
+            placeClock = if (waiting && !controls.panel) "$label  ·  $timer"
+                else places.clock(stop, if (browsing) arrival else now)
             val location = places.name(stop)
             val region = if (stop.region == "ZZ") ui["journey_label"]
                 else places.country(stop) + "  ·  " + number.format(index) + "/" + number.format(destinations)
             val gifts = number.format(next.gifts)
-            val last = if (browsing) next.stopIndex else (next.stopIndex - 1).coerceAtLeast(0)
+            val other = when {
+                waiting -> 1
+                browsing -> next.stopIndex
+                else -> next.stopIndex - 1
+            }
+            val otherLabel = when {
+                waiting -> ui["tracker_next_stop"]
+                browsing -> live
+                else -> ui["journey_previous"]
+            }
             details = DashboardData(heading, location, region, label, timer,
                 ui["journey_gifts"], gifts, ui["tracker_distance_travelled"],
                 number.format(next.distanceKm.roundToLong()) + " km",
-                if (browsing) live else ui["journey_previous"], places.name(route.stops[last]), browsing,
+                otherLabel, places.name(route.stops[other]), browsing,
                 // Avoid rapid illustration changes in the accelerated debug journey.
                 if (JourneyTime.rate > 1) 3 else index % 4)
             date = localDate.format(now.atZone(tvZone))
-            val hint = if (browsing && index != 0) "OK · " + ui["postcard_mailbox_label"] else ui["journey_hint"]
+            val hint = when {
+                waiting -> "$label · $timer · " + ui["countdown"] + " " +
+                    digits.indices.joinToString(" ") { digits[it] + " " + units[it] } + " · " +
+                    hints.drop(1).joinToString(" · ") { it.first + " " + it.second }
+                browsing && index != 0 -> "OK · " + ui["postcard_mailbox_label"]
+                else -> ui["journey_hint"]
+            }
             mapDescription = "$heading · $location · $hint"
             homeIndex?.let {
-                homeCard.update(forecast.at(it, elapsedMs, next))
+                homeCard.update(forecast.forDisplay(it, elapsedMs, next))
                 if (controls.panel) mapDescription += " · " + homeCard.description
             }
         }
-        val text = if (mail.open) mailbox.description else mapDescription
+        val text = if (!waiting && mail.open) mailbox.description else mapDescription
         if (contentDescription != text) contentDescription = text
         invalidate()
     }
@@ -153,25 +193,52 @@ internal class TrackerView(
         canvas.scale(scale, scale)
         canvas.clipRect(0, 0, VW, VH)
         val effects = JourneyTime.rate == 1 && ValueAnimator.areAnimatorsEnabled()
-        map.draw(canvas, current, controls.selected, controls.zoom, controls.panel, time, homeIndex,
-            automatic = effects && controls.autoFollowing, presents = effects && !mail.open)
+        val waiting = current.stopIndex == 0
+        // The large ribbon would cut through the ice floe and its caption.
+        val finale = waiting && current.remainingMs in 1L..LAUNCH_WINDOW_MS
+        map.draw(canvas, current, if (waiting) null else controls.selected, controls.zoom, controls.panel, time, homeIndex,
+            automatic = effects && controls.autoFollowing, presents = effects && !mail.open, showPole = !finale)
         val anchor = map.focusPoint()
-        val mark = if (data.browsing || current.visiting) data.city else "→  " + data.city
-        val y = (anchor.y + 110f).coerceIn(173f, 740f)
-        val x = map.calloutX()
-        paint.typeface = bold
-        paint.textSize = 26f
-        val w = (paint.measureText(mark) + 52f).coerceIn(142f, 404f)
-        pill(canvas, x, y, w, 53f, Color.WHITE)
-        text(canvas, mark, x, y, 26f, w - 24f, if (data.browsing) teal else navy)
+        if (!finale) {
+            val mark = if (data.browsing || current.visiting) data.city else "→  " + data.city
+            val y = (anchor.y + 110f).coerceIn(173f, 740f)
+            val x = map.calloutX()
+            paint.typeface = bold
+            paint.textSize = 26f
+            val w = (paint.measureText(mark) + 52f).coerceIn(142f, 404f)
+            pill(canvas, x, y, w, 53f, Color.WHITE)
+            text(canvas, mark, x, y, 26f, w - 24f, if (data.browsing) teal else navy)
+        }
         if (controls.panel) dashboard.draw(canvas, data)
-        if (!mail.open) {
+        if (waiting || !mail.open) {
             if (homeIndex != null && controls.panel) homeCard.draw(canvas)
             header(canvas)
-            footer(canvas, data.browsing)
+            footer(canvas, data.browsing, waiting)
         }
-        mailbox.draw(canvas, anchor, time)
+        if (waiting) {
+            if (!launch.draw(canvas, current.remainingMs, clockBounds, effects)) compactClock(canvas)
+        } else mailbox.draw(canvas, anchor, time)
         canvas.restore()
+    }
+
+    /** Keep the village clock visible above the map even when the dashboard is hidden. */
+    private fun compactClock(c: Canvas) {
+        val r = clockBounds
+        paint.color = 0x3505233a
+        c.drawRoundRect(r.left + 3f, r.top + 6f, r.right + 3f, r.bottom + 6f, 19f, 19f, paint)
+        paint.color = 0xffff3937.toInt()
+        c.drawRoundRect(r, 19f, 19f, paint)
+        val slot = r.width() / 4f
+        for (i in digits.indices) {
+            val x = r.left + slot * (i + .5f)
+            if (i != 0) {
+                paint.color = 0x45000000
+                paint.strokeWidth = 2f
+                c.drawLine(x - slot / 2f, r.top + 12f, x - slot / 2f, r.bottom - 12f, paint)
+            }
+            text(c, digits[i], x, r.top + 38f, 49f, slot - 14f, Color.WHITE, script)
+            text(c, units[i], x, r.top + 85f, 18f, slot - 12f, Color.WHITE)
+        }
     }
 
     private fun header(c: Canvas) {
@@ -190,26 +257,27 @@ internal class TrackerView(
         text(c, stamp, 1328f, 74f, 24f, 389f, if (JourneyTime.preview) teal else navy)
     }
 
-    private fun footer(c: Canvas, browsing: Boolean) {
+    private fun footer(c: Canvas, browsing: Boolean, waiting: Boolean) {
         pill(c, 800f, 816f, 1480f, 86f, Color.WHITE)
         for ((i, pair) in hints.withIndex()) {
-            val x = 245f + i * 370f
+            if (waiting && i == 0) continue
+            val x = if (waiting) 800f + (i - 2) * 465f else 245f + i * 370f
             val key = pair.first
             val action = when {
                 i == 2 && browsing && controls.selected != 0 -> ui["read"]
                 i >= 2 && browsing -> ui["journey_follow"]
-                i == 3 && controls.automatic && !controls.autoFollowing -> ui["journey_follow"]
+                !waiting && i == 3 && controls.automatic && !controls.autoFollowing -> ui["journey_follow"]
                 else -> pair.second
             }
             pill(c, x - 112f, 816f, 99f, 51f, if (i == 2) red else teal)
             text(c, key, x - 112f, 816f, 25f, 83f, Color.WHITE)
-            text(c, action, x + 53f, 816f, 25f, 202f, navy)
+            text(c, action, x + 53f, 816f, 25f, if (waiting) 270f else 202f, navy)
+            if (i == 1) for (level in 0..4) {
+                paint.color = if (level <= zoomLevel) teal else 0xffbfd4d9.toInt()
+                c.drawCircle(x - 43f + level * 22f, 844f, 5f, paint)
+            }
         }
-        for (i in 0..4) {
-            paint.color = if (i <= zoomLevel) teal else 0xffbfd4d9.toInt()
-            c.drawCircle(572f + i * 22f, 844f, 5f, paint)
-        }
-        if (!muted && JourneyTime.rate == 1) text(c, "♫", 1523f, 816f, 22f, 24f, teal)
+        if (!waiting && !muted && JourneyTime.rate == 1) text(c, "♫", 1523f, 816f, 22f, 24f, teal)
     }
 
     private fun pill(c: Canvas, x: Float, y: Float, w: Float, h: Float, fill: Int) {

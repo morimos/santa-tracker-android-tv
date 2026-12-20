@@ -39,6 +39,7 @@ class VillageActivity : VillageScreen() {
 
     override fun onStart() {
         super.onStart()
+        entry.resumed(JourneyTime.now())
         clockTick.run()
     }
 
@@ -55,11 +56,10 @@ class VillageActivity : VillageScreen() {
 
     private fun showDeparture() {
         val clock = VillageCountdown.at(JourneyTime.now())
-        if (clock.flying) return openJourney(clock)
+        if (clock.waiting || clock.flying) return openJourney(clock)
         val date = clock.departureDate(ZoneId.systemDefault(), ui.locale)
-        val message = ui(if (clock.greetingKey == null) "departing" else "departed", date)
-        AlertDialog.Builder(this).setTitle(clock.greetingKey?.let { ui[it] } ?: ui["countdown"])
-            .setMessage(message).setPositiveButton(ui["back"], null).show()
+        AlertDialog.Builder(this).setTitle(ui["holidays"])
+            .setMessage(ui("departed", date)).setPositiveButton(ui["back"], null).show()
     }
 
     override fun onCreate(savedInstanceState:Bundle?) {

@@ -63,7 +63,7 @@ internal class HomeMarker {
         private set
 
     fun place(px: Float, py: Float, panel: Boolean, focusX: Float, focusY: Float,
-              santaX: Float, santaY: Float): Boolean {
+              santaX: Float, santaY: Float, waiting: Boolean = false): Boolean {
         if (px !in 0f..1600f || py !in 0f..900f) return false
         anchorX = px
         anchorY = py
@@ -84,6 +84,8 @@ internal class HomeMarker {
             y = focusY + 46f
         }
         if (panel && x > 1160f) y = y.coerceAtMost(482f)
+        // The preflight clock is wider than the in-flight mailbox.
+        if (waiting && x > 1084f) y = y.coerceAtLeast(274f)
         return true
     }
 }

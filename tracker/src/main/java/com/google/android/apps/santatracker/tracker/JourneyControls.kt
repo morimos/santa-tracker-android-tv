@@ -2,12 +2,15 @@
 package com.google.android.apps.santatracker.tracker
 
 /** The map may be inspecting a stop while the underlying journey continues. */
-class JourneyControls(selected: Int? = null, zoom: Int = 2, var panel: Boolean = true) {
-    var selected: Int? = selected
+class JourneyControls(selected: Int? = null, zoom: Int = 2, var panel: Boolean = true,
+                      waiting: Boolean = false) {
+    var waiting: Boolean = waiting
+        private set
+    var selected: Int? = selected.takeUnless { waiting }
         private set
     var zoom: Int = zoom.coerceIn(0, 4)
         private set
-    private val cruiseZoom = this.zoom
+    private val cruiseZoom = if (waiting) 2 else this.zoom
     private var previousZoom: Int? = null
     private var lastActiveMs = -1L
     private var remainingMs = IDLE_MS
@@ -25,11 +28,19 @@ class JourneyControls(selected: Int? = null, zoom: Int = 2, var panel: Boolean =
                 if (selected == null) zoom = cruiseZoom else previousZoom = cruiseZoom
             }
         }
-    val autoFollowing: Boolean get() = automatic && selected == null && previousZoom == null
+    val autoFollowing: Boolean get() = !waiting && automatic && selected == null && previousZoom == null
+
+    /** The pole has its own overview zoom. Keep dashboard and camera preferences at launch. */
+    fun takeOff() {
+        if (!waiting) return
+        waiting = false
+        zoom = cruiseZoom
+        resetInteraction()
+    }
 
     /** Call before each D-pad action, including repeats at the limits of a list or zoom. */
     fun interact(nowMs: Long, displayedZoom: Int = zoom) {
-        if (!automatic) return
+        if (waiting || !automatic) return
         if (previousZoom == null) {
             previousZoom = zoom
             // Continue from the camera's visible scale, even while easing into a stop.
@@ -41,7 +52,7 @@ class JourneyControls(selected: Int? = null, zoom: Int = 2, var panel: Boolean =
 
     /** Use monotonic uptime, independent of the simulated journey. Pause at loss of map focus. */
     fun updateIdle(nowMs: Long, active: Boolean) {
-        if (!automatic || autoFollowing) return
+        if (waiting || !automatic || autoFollowing) return
         if (lastActiveMs >= 0L) {
             remainingMs -= (nowMs - lastActiveMs).coerceIn(0L, remainingMs)
         }
@@ -58,6 +69,7 @@ class JourneyControls(selected: Int? = null, zoom: Int = 2, var panel: Boolean =
     }
 
     fun browse(frame: JourneyFrame, direction: Int) {
+        if (waiting) return
         val last = lastVisited(frame)
         val current = selected
         selected = when {

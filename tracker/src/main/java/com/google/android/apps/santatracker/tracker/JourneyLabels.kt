@@ -24,10 +24,12 @@ internal class LabelSpace {
         private set
 
     fun reset(panel: Boolean, focusX: Float, focusY: Float, santaX: Float, santaY: Float,
-              home: Boolean = false, badge: HomeMarker? = null, next: NextMarker? = null) {
+              home: Boolean = false, badge: HomeMarker? = null, next: NextMarker? = null,
+              waiting: Boolean = false) {
         used = 0
         margin = if (panel) 508f else 60f
         val card = home && panel
+        if (waiting) reserve(1328f, 182f, 220f, 64f)
         if (card) reserve(1368f, 636f, 182f, 128f)
         if (badge != null) reserve(badge.x, badge.y, 32f, 32f)
         if (next != null) reserve(next.x, next.centerY, next.halfWidth, next.halfHeight)
@@ -98,7 +100,7 @@ internal class JourneyLabels(
         val sy = view.y(frame.position.lat)
         val displaced = selected != null && abs(sx - x) < 100f && abs(sy - y) < 108f
         val santaX = if (!displaced) sx else if (sx >= x) x + 124f else x - 124f
-        space.reset(panel, x, y, santaX, sy, home != null, badge, next)
+        space.reset(panel, x, y, santaX, sy, home != null, badge, next, waiting = frame.stopIndex == 0)
         val anchors = atlas.countries
         for (i in anchors.indices) {
             val a = anchors[i]

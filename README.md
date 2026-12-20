@@ -6,7 +6,7 @@ Christmas Village TV is an independent, unofficial, non-commercial community for
 
 ## Choose a language
 
-Version `0.29.0` includes a [native offline Santa Tracker](docs/remote.md#offline-santa-tracker) with a 600-stop itinerary, [personal arrival forecasts](docs/remote.md#my-location-and-arrival-time) and a postcard mailbox alongside eleven village sections and 29 playable activities. The app includes **46 language variants**. On first launch it follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
+Version `0.30.0` includes a [native offline Santa Tracker](docs/remote.md#offline-santa-tracker) with a [North Pole countdown](docs/remote.md#north-pole-and-takeoff), a 600-stop itinerary, [personal arrival forecasts](docs/remote.md#my-location-and-arrival-time) and a postcard mailbox alongside eleven village sections and 29 playable activities. The app includes **46 language variants**. On first launch it follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
 
 From **Play**, press **Up** and **OK** to open the village menu. Choose the first item, **Language**. Use **Up / Down** to move one row or **Left / Right** to skip five. **OK** saves the choice on this TV. **Back** cancels. The first row, **Use TV language**, restores automatic selection. See [Contributing translations](docs/translations.md) to improve a label or remote hint.
 
@@ -18,7 +18,7 @@ Select a title below for its remote controls. The directions start at **Play** w
 
 | Destination | From Play | What you can do |
 | --- | --- | --- |
-| [Countdown](docs/remote.md#village) | Up, Right twice, OK | See the departure time in your time zone or reopen the tracker during the flight. |
+| [Countdown](docs/remote.md#north-pole-and-takeoff) | Up, Right twice, OK | Visit the North Pole before takeoff, follow Santa during the flight or see the holiday greeting after landing. |
 | [Christmas cinema](docs/remote.md#weihnachtskino-christmas-cinema) | Down | Browse three posters. OK explains why playback is disabled. |
 | [Railroad Ride](docs/remote.md#bimmelbahnfahrt-railroad) | OK | Press OK to send a gift to the elf in the ring. The first delivery starts the 60-second ride. |
 | [Elf station](docs/remote.md#wichtelbahnhof-elf-station) | Down twice or choose it from the menu | Choose Santa Selfie on the left, Elf Maker in the middle or Ollie's story on the right. |
@@ -72,7 +72,9 @@ Village sound is muted on first launch. Press Up, Right and OK from *Play* to to
 
 ## Follow the Christmas journey
 
-The tracker opens on 24 December at 10:00 UTC and follows the sleigh for 25 hours. It returns to the village on 25 December at 11:00 UTC. During the trip, use **Back** to return to the village and **Track Santa** in the menu or on the red clock to reopen the map. A game in progress stays open at takeoff.
+Select the red clock to visit the North Pole and see the departure time in your TV's time zone. The last ten seconds fill the center of the village or map. At 10:00 UTC on 24 December the tracker automatically follows the sleigh toward London on Kiritimati. A game in progress stays open at takeoff.
+
+The trip lasts 25 hours and ends back in the village on 25 December at 11:00 UTC. During the trip, use **Back** to return to the village and **Track Santa** in the menu or on the red clock to reopen the map.
 
 Our [own itinerary](tools/route/stops.tsv) covers **600 destinations in 217 countries and territories** in 23 stages, from London on Kiritimati to Pago Pago. The North Pole is the start and finish. The dashboard shows the stop number, local time and progress toward eight billion gifts. Berlin is stop 218 at 19:30 UTC on 24 December.
 
@@ -86,7 +88,7 @@ Move **Left / Right** to inspect past stops. **Up / Down** changes the zoom. Pre
 
 While following Santa, press **OK** and choose the first option to [open the mailbox](docs/remote.md#postcards). Collect up to **190 original Google illustrations** as the sleigh visits the corresponding cities. **Left / Right** browses the collection, **OK** flips a card and **Back** returns to the map. The other 410 cities have personal notes with stickers, accessible from their pins. The trip continues while you read. All pictures, greetings and controls work offline in every supported language.
 
-During the flight, choose **OK → My location** to see a suggestion based on your TV's time zone or pick a city by country or territory. A house marks your choice on the map. The panel shows Santa's distance, scheduled arrival in TV time and a countdown. In the last 30 minutes it announces his approach. Once Santa arrives, you can open your city's postcard or greeting directly from the tracker menu. Only the confirmed city ID is saved on this TV. You can change or clear it at any time during the flight.
+At the North Pole or during the flight, choose **OK → My location** to see a suggestion based on your TV's time zone or pick a city by country or territory. A house marks your choice on the map. The panel shows Santa's distance, scheduled arrival in TV time and a countdown. During the trip it announces his approach up to 30 minutes before arrival. Once Santa arrives, you can open your city's postcard or greeting directly from the tracker menu. Only the confirmed city ID is saved on this TV. You can change or clear it from the same menu.
 
 ## Current limits and seasonal plans
 

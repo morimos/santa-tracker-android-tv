@@ -32,25 +32,33 @@ class TrackerActivity : VillageScreen() {
     private var muted = true
     private var resumed = false
     private var options: AlertDialog? = null
+    private var zoomUntil = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val clock = VillageCountdown.at(JourneyTime.now())
-        if (!clock.flying) { finish(); return }
+        if (!clock.waiting && !clock.flying) { finish(); return }
         departure = clock.departure
         route = JourneyData.route(this)
+        // A recreation can straddle takeoff. Restore the dashboard, but never carry
+        // a preflight zoom into the flight or reveal mail from a different session.
+        val restored = savedInstanceState?.takeIf {
+            it.getBoolean("waiting") == clock.waiting &&
+                it.getLong("departure") == departure.epochSecond && it.getLong("session") == JourneyTime.session
+        }
         controls = JourneyControls(
-            savedInstanceState?.getInt("stop", -1)?.takeIf { it >= 0 },
-            savedInstanceState?.getInt("zoom") ?: if (JourneyTime.rate > 1) 0 else 2,
-            savedInstanceState?.getBoolean("panel") ?: true
+            restored?.getInt("stop", -1)?.takeIf { it >= 0 },
+            restored?.getInt("zoom") ?: if (clock.waiting || JourneyTime.rate > 1) 0 else 2,
+            savedInstanceState?.getBoolean("panel") ?: true,
+            waiting = clock.waiting
         )
         controls.automatic = cameraSettings.getBoolean("automatic", true)
         muted = savedInstanceState?.getBoolean("muted") ?: intent.getBooleanExtra("muted", true)
-        sound = TrackerSound(this)
+        sound = TrackerSound(this, route)
         mail = JourneyMailbox(route, assets.open("tracker/postcards/index.tsv"))
         mail.update(route.at(elapsed()))
-        if (savedInstanceState?.getBoolean("reading") == true) {
-            mail.show(savedInstanceState.getInt("letter"), savedInstanceState.getBoolean("flipped"))
+        if (!clock.waiting && restored?.getBoolean("reading") == true) {
+            mail.show(restored.getInt("letter"), restored.getBoolean("flipped"))
         }
         forecast = JourneyForecast(route)
         screen = TrackerView(this, route, controls, mail, departure, forecast)
@@ -74,19 +82,29 @@ class TrackerActivity : VillageScreen() {
         override fun run() {
             if (!resumed || isFinishing) return
             val elapsed = elapsed()
-            if (elapsed !in 0L until JourneySchedule.DURATION_MS) {
+            if (elapsed >= JourneySchedule.DURATION_MS || (elapsed < 0 && !controls.waiting)) {
                 finish()
                 options?.dismiss()
                 picker.dismiss()
                 return
             }
+            if (elapsed >= 0) controls.takeOff()
             val visible = hasWindowFocus() && options == null && !picker.showing
             val frame = route.at(elapsed)
             mail.update(frame)
-            controls.updateIdle(SystemClock.uptimeMillis(), visible && !mail.open)
+            val uptime = SystemClock.uptimeMillis()
+            controls.updateIdle(uptime, visible && !mail.open)
             if (visible) screen.display(frame, muted, elapsed)
-            sound.sync(visible && JourneyTime.rate == 1, muted, frame.visiting)
-            screen.postDelayed(this, if (visible) 33L else 250L)
+            sound.sync(visible && JourneyTime.rate == 1, muted, frame, elapsed)
+            // Before the finale the overview is still. Wake for each second or zoom,
+            // then draw at flight cadence and schedule the last tick at takeoff.
+            val delay = when {
+                !visible -> 250L
+                elapsed < -LAUNCH_WINDOW_MS && uptime >= zoomUntil -> 1_000L - Math.floorMod(elapsed, 1_000L)
+                elapsed < 0L -> minOf(33L, -elapsed)
+                else -> 33L
+            }
+            screen.postDelayed(this, delay)
         }
     }
 
@@ -95,7 +113,7 @@ class TrackerActivity : VillageScreen() {
         screen.removeCallbacks(tick)
         if (resumed && !isFinishing) tick.run() else {
             controls.updateIdle(SystemClock.uptimeMillis(), false)
-            sound.sync(false, muted, false)
+            sound.sync(false, muted, null, 0L)
         }
     }
 
@@ -112,6 +130,9 @@ class TrackerActivity : VillageScreen() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         if (::controls.isInitialized) {
+            outState.putBoolean("waiting", controls.waiting)
+            outState.putLong("departure", departure.epochSecond)
+            outState.putLong("session", JourneyTime.session)
             outState.putInt("stop", controls.selected ?: -1)
             outState.putInt("zoom", controls.baseZoom)
             outState.putBoolean("panel", controls.panel)
@@ -134,7 +155,9 @@ class TrackerActivity : VillageScreen() {
         mail.update(route.at(elapsed()))
         val items = mutableListOf<Pair<String, () -> Unit>>()
         fun item(title: String, action: () -> Unit) { items.add(title to action) }
-        item(ui["postcard_mailbox_label"] + "  ·  " + mail.count) { mail.show(controls.selected ?: 0) }
+        if (!controls.waiting) {
+            item(ui["postcard_mailbox_label"] + "  ·  " + mail.count) { mail.show(controls.selected ?: 0) }
+        }
         item(ui["home_location"]) {
             picker.show(forecast.suggest(ZoneId.systemDefault(), departure), screen.homeIndex)
         }
@@ -144,15 +167,17 @@ class TrackerActivity : VillageScreen() {
                 item(type + "  ·  " + screen.places.name(route.stops[city])) { mail.show(city) }
             }
         }
-        item(ui["tracker_track"]) { controls.follow() }
+        if (!controls.waiting) item(ui["tracker_track"]) { controls.follow() }
         item(ui["journey_data"] + " · " + ui[if (controls.panel) "off" else "on"]) {
             controls.panel = !controls.panel
         }
-        item(ui["journey_camera"] + " · " + ui[if (controls.automatic) "off" else "on"]) {
-            // Turning off automation should leave the visible level in place.
-            if (controls.autoFollowing) controls.interact(SystemClock.uptimeMillis(), screen.zoomLevel)
-            controls.automatic = !controls.automatic
-            cameraSettings.edit().putBoolean("automatic", controls.automatic).apply()
+        if (!controls.waiting) {
+            item(ui["journey_camera"] + " · " + ui[if (controls.automatic) "off" else "on"]) {
+                // Turning off automation should leave the visible level in place.
+                if (controls.autoFollowing) controls.interact(SystemClock.uptimeMillis(), screen.zoomLevel)
+                controls.automatic = !controls.automatic
+                cameraSettings.edit().putBoolean("automatic", controls.automatic).apply()
+            }
         }
         item(ui[if (muted) "unmute_sound" else "mute_sound"]) { muted = !muted }
         item(ui["gotovillage"]) { finish() }
@@ -169,6 +194,7 @@ class TrackerActivity : VillageScreen() {
         if (!::screen.isInitialized || isFinishing) return super.onKeyDown(code, event)
         when (code) {
             KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                if (controls.waiting) return true
                 if (!mail.open) controls.interact(SystemClock.uptimeMillis(), screen.zoomLevel)
                 if (event.repeatCount % 4 == 0) {
                     val direction = if (code == KeyEvent.KEYCODE_DPAD_LEFT) -1 else 1
@@ -178,6 +204,7 @@ class TrackerActivity : VillageScreen() {
             KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> {
                 if (!mail.open) controls.interact(SystemClock.uptimeMillis(), screen.zoomLevel)
                 if (!mail.open && event.repeatCount % 5 == 0) {
+                    if (controls.waiting) zoomUntil = SystemClock.uptimeMillis() + 1_000L
                     controls.zoomBy(if (code == KeyEvent.KEYCODE_DPAD_UP) 1 else -1)
                 }
             }

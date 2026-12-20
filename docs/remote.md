@@ -40,7 +40,7 @@ Select an activity in the table for its controls. The titles match the German TV
 | Up | Move to the previous section in the selected column. From *Spielen*, go up to *Menü*. Right selects sound and then the countdown. |
 | Left or Right | Move between adjacent cards. The focus stops at the outer edges. At the entrance, Left reaches *Leitfaden für Familien* and Right reaches the featured card. |
 | OK on the speaker | Toggle village sound. Sound starts muted and the app remembers the choice locally. |
-| OK on the countdown | Show the scheduled departure in the TV's time zone or reopen the tracker during the flight. |
+| OK on the countdown | Visit the [North Pole](#north-pole-and-takeoff) before takeoff, reopen the tracker during the flight or see the holiday greeting after landing. |
 | OK on a poster | Open the local playback notice. Back returns to the selected poster. |
 | Menu | Open the village menu for language, navigation, help, *Techniktests* and *Quellen und Lizenzen*. |
 | Back | Dismiss a dialog or move up one section. Back from *Spielen* exits the village. |
@@ -60,6 +60,14 @@ Leaving an activity returns you to its card. From the station, Up or Back select
 
 From 24 December at 10:00 UTC until 25 December at 11:00 UTC, the tracker follows the same 600-stop schedule every year. If a game is running at departure, finish or leave the game first. During travel, use the village menu or the red clock (*Weihnachtsmann orten*) to return to the map.
 
+### North Pole and takeoff
+
+1. Before departure, start at *Spielen*. Press **Up**, **Right** twice, then **OK** on the red clock. The ice floe marks the North Pole. Compare UTC with the TV clock and check the dashboard for the scheduled departure in TV time. Gifts and distance start at zero.
+2. Press **Up / Down** to zoom. **OK** or **Menu** opens **My location**, the dashboard and sound switches, and the way back to the village. **Back** from the map returns to the village even after zooming. Visited stops and the mailbox become available during the trip.
+3. Stay on the map or return to the village. A large red sign counts down from **10** to **01**. At zero the map follows Santa to London on Kiritimati without another button press. With sound enabled, listen for his laugh at takeoff and the sleigh bells in flight. The tracker starts with the village's sound setting. Changes in the tracker last for that visit.
+
+### During the flight
+
 | Button | Action |
 | --- | --- |
 | Left / Right | Start at the previous stop or at the North Pole, then move backward or forward through visited stops. |
@@ -69,7 +77,7 @@ From 24 December at 10:00 UTC until 25 December at 11:00 UTC, the tracker follow
 | Back | Close the mailbox or options, resume following after inspection or manual zoom, or return to the village. |
 | Home | Suspend the app. When reopened, the clock and map catch up. |
 
-The city panel shows the destination number and country. The upper left clock shows the current date and time at that destination. The upper right clock uses the TV time zone. At the North Pole the center clock uses UTC.
+The city panel shows the destination number and country. The upper left clock shows the current date and time at that destination, or UTC at the North Pole. The upper right clock uses the TV time zone.
 
 When inspecting a pin, the upper left clock shows the scheduled arrival in the town's time zone. The arrival row shows that same instant in the TV time zone. The gift and distance totals continue to reflect the journey. The arrow before a city name identifies the next destination. The sleigh itself faces the direction of travel.
 
@@ -88,11 +96,11 @@ A translucent pin marks the next destination when it is in view. A thin line con
 
 ### My location and arrival time
 
-1. While following Santa, press **OK**, **Down**, **OK** to open **My location**. If you are inspecting a stop, press **Back** to follow the sleigh first.
+1. Before takeoff, press **OK** twice on the North Pole map to open **My location**. While following Santa, press **OK**, **Down**, **OK**. If you are inspecting a stop, press **Back** to follow the sleigh first.
 2. Press **OK** to accept the TV time zone suggestion, or move **Down** to **Choose a city** and press **OK**. A time zone can cover many cities. The suggestion remains unsaved until confirmed.
 3. Pick a country or territory, then a city. **Up / Down** moves one row, **Left / Right** jumps ten and **OK** confirms. **Back** returns one level and preserves your previous choice.
 4. Look for the house on the map. Zoom out with **Down** if the city is outside the current view. The arrival panel shows the scheduled date and time on your TV, the countdown and the straight-line distance from the sleigh. It stays tied to your city as you inspect other stops. Turning off the dashboard hides the panel.
-5. The panel changes color 30 minutes before arrival and again during the visit. The trip and remote focus continue uninterrupted. Once Santa arrives, press **OK** while following him, then **Down** twice and **OK** to open your city's postcard or greeting. **Back** returns to the map.
+5. Once the trip has started, the panel changes color within 30 minutes of arrival and again during the visit. The trip and remote focus continue uninterrupted. Once Santa arrives, press **OK** while following him, then **Down** twice and **OK** to open your city's postcard or greeting. **Back** returns to the map.
 6. To remove the house and forget the city, open **My location** again and select **Clear selection**. The app only stores the confirmed route ID on this TV. It never requests device location or sends your choice anywhere.
 
 ### Postcards
@@ -109,7 +117,7 @@ The collection follows the journey even when the app is closed. Returning from t
 
 In the village menu, select *Techniktests → Reise simulieren* (Technical tests → Simulate journey). This menu exists only in debug builds. No changes are made to the TV clock.
 
-- Choose **−60 s** for the last minute of the countdown, or start at takeoff.
+- Choose **−60 s** to watch the last minute in the village or open the red clock to watch from the North Pole. You can also start at takeoff.
 - Tokyo and New York begin 30 seconds before arrival. Berlin opens at arrival.
 - **−15 s** before landing tests the automatic return to the village.
 - **×1000** compresses the entire journey into 90 seconds, starting at world zoom with sound, automatic zoom and flying parcels suppressed. It stops at landing.

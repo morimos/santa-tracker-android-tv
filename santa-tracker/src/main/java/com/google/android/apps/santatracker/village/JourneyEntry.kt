@@ -14,6 +14,15 @@ internal class JourneyEntry(var handled: String? = null) {
         awaySession = session
     }
 
+    // Opening the pole marks the journey so that returning after launch cannot open it
+    // twice. Returning before takeoff must rearm the village, even in the final second.
+    fun resumed(now: Instant) {
+        if (VillageCountdown.at(now).waiting) {
+            handled = null
+            awaySince = null
+        }
+    }
+
     fun mark(clock: VillageCountdown, session: Long) {
         handled = "${clock.departure.epochSecond}/$session"
     }

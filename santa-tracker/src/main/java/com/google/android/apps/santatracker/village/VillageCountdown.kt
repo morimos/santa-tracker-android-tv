@@ -23,6 +23,7 @@ internal data class VillageCountdown private constructor(
         return format.withZone(zone).format(departure)
     }
 
+    val waiting get() = remainingMillis > 0L
     val flying get() = greetingKey == "voyage"
 
     companion object {

@@ -36,14 +36,14 @@ internal class JourneyCamera(private val route: SantaRoute) {
               automatic: Boolean, timeMs: Long): JourneyProjection {
         val focus = selected?.let { route.mapPoints[it] } ?: frame.position
         val base = zoom.coerceIn(0, 4).toDouble()
-        val following = automatic && selected == null
+        // The preflight map opens on the world. The D-pad still controls all five levels.
+        val following = automatic && selected == null && frame.stopIndex != 0
         val target = route.mapPoints[frame.stopIndex]
         var goal = base
         var lookAhead = 0.0
         if (following) {
             val close = (base + 1.0).coerceAtMost(4.0)
             when {
-                frame.stopIndex == 0 -> goal = 0.0
                 frame.visiting -> goal = close
                 else -> {
                     val duration = route.stops[frame.stopIndex].arrival - route.stops[frame.stopIndex - 1].departure

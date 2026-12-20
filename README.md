@@ -12,20 +12,23 @@ From **Play**, press **Up** and **OK** to open the village menu. Choose the firs
 
 ## Explore the village
 
-**Play** starts with focus. Use **Left / Right** to select a card. **Up / Down** move between sections. In the last row the left and middle columns lead to Snow Dodgeball, the right column to Present Drop. **OK** opens the selected card and **Back** returns. **Home** remains a system action.
+Use **Left / Right** to select a card and **Up / Down** to move between sections. In the last row the left and middle columns lead to Snow Dodgeball, the right column to Present Drop. **OK** opens the selected card and **Back** returns. **Home** remains a system action.
+
+Select a title below for its remote controls. The directions start at **Play** with the middle column selected, as on a fresh launch. If you have already moved sideways, the village remembers your column.
 
 | Destination | From Play | What you can do |
 | --- | --- | --- |
-| Countdown | Up, Right twice, OK | See the departure time in your time zone. |
-| Christmas cinema | Down | Browse three posters. OK explains why playback is disabled. |
-| Railroad Ride | OK | Aim with the D-pad and deliver presents in a 60-second train ride. |
-| Santa Selfie | Down twice, left card | Style the beard, place decorations and save a local portrait. |
-| Elf Maker | Down twice, middle card | Dress an elf and optionally save a portrait on the TV. |
-| Ollie Under The Sea | Down twice, right card | Read 22 illustrated pages and make ripples on selected pages. |
-| Science lab | Down three times or choose it from the menu | Play Code Lab on the left, Gumball Tilt in the middle or Railroad Ride on the right. |
-| Code Lab | Down three times, left card, OK | Solve two picture puzzles and program an elf through twelve mazes using moves, loops and jumps. |
-| Gumball Tilt | Down three times, middle card, OK | Tilt the board and guide 59 candies into the funnel across 17 levels. |
-| Toy workshop | Down four times or choose it from the menu | Play Present Bounce on the left, Elf Express in the middle or Snowball Storm on the right. |
+| [Countdown](docs/remote.md#village) | Up, Right twice, OK | See the departure time in your time zone or reopen the tracker during the flight. |
+| [Christmas cinema](docs/remote.md#weihnachtskino-christmas-cinema) | Down | Browse three posters. OK explains why playback is disabled. |
+| [Railroad Ride](docs/remote.md#bimmelbahnfahrt-railroad) | OK | Press OK to send a gift to the elf in the ring. The first delivery starts the 60-second ride. |
+| [Elf station](docs/remote.md#wichtelbahnhof-elf-station) | Down twice or choose it from the menu | Choose Santa Selfie on the left, Elf Maker in the middle or Ollie's story on the right. |
+| [Santa Selfie](docs/remote.md#weihnachtsmann-selfie-santa-selfie) | Down twice, Left, OK | Style Santa's beard, add decorations and save a portrait on the TV. |
+| [Elf Maker](docs/remote.md#wichtelkiste-elf-maker) | Down twice, OK | Dress an elf, try a dance and save a portrait on the TV. |
+| [Ollie Under The Sea](docs/remote.md#ollie-im-meer-ollie-under-the-sea) | Down twice, Right, OK | Press Right to start the 22-page story or OK on the cover to make ripples with the D-pad. |
+| [Science lab](docs/remote.md#forschungslabor-science-lab) | Down three times or choose it from the menu | Play Code Lab on the left, Gumball Tilt in the middle or Railroad Ride on the right. |
+| [Code Lab](docs/remote.md#code-labor-code-lab) | Down three times, Left, OK | Solve two picture puzzles and program an elf through twelve mazes using moves, loops and jumps. |
+| [Gumball Tilt](docs/remote.md#lolli-flipper-gumball) | Down three times, OK | Tilt the board and guide 59 candies into the funnel across 17 levels. |
+| [Toy workshop](docs/remote.md#spielzeugwerkstatt-toy-workshop) | Down four times or choose it from the menu | Play Present Bounce on the left, Elf Express in the middle or Snowball Storm on the right. |
 | [Present Bounce](docs/remote.md#geschenkeautomat-present-bounce) | Down four times, Left, OK | Move and rotate conveyors and springs to guide round and square gifts into a sack across ten levels. |
 | [Elf Express](docs/remote.md#wichtel-express-elf-express) | Down four times, OK | Pick an elf, sort toys on five floors and load eight sleighs. Watch out for snowballs and gusts. |
 | [Snowball Storm](docs/remote.md#schneeballsturm-snowball-storm) | Down four times, Right, OK | Pick a 25-elf or 100-elf match against local bots. Move and aim with the D-pad. Press OK to throw in the direction of the red arrow. Back pauses the match. |

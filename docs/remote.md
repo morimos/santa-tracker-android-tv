@@ -17,23 +17,25 @@ If you selected an unfamiliar language, open the first menu entry and press Left
 
 Start on *Spielen*. The focus outline tells you what OK will open. On a fresh launch, the middle column is selected. The first ten sections show three cards each. The finale has two. Left and Right change the selected card without scrolling. Vertical movement and menu jumps preserve the column. The middle column enters the finale on the left.
 
+Select an activity in the table for its controls. The titles match the German TV interface.
+
 | Section | Left | Middle | Right |
 | --- | --- | --- | --- |
 | Weihnachtskino | Knipst die Lichter aus! | Christklotz | Pinguin-Passwortschutz |
-| Wichtelbahnhof | Weihnachtsmann-Selfie | Wichtelkiste | Ollie im Meer |
-| Forschungslabor | Code-Labor | Lolli-Flipper | Bimmelbahnfahrt |
-| Spielzeugwerkstatt | Geschenkeautomat | Wichtel-Express | Schneeballsturm |
-| Weihnachtsküche | Weihnachtstraditionen aus aller Welt | Übersetzungen | In der Weihnachtswerkstatt |
-| Rentierkindergarten | Flugs gezeichnet | Die Leinwand des Weihnachtsmanns | Schneebox |
-| Gewächshaus | Wichtel-Jetpack | Such den Weihnachtsmann | Pinguin gib Acht |
-| Geschenkepackerei | Wichtel auf der Piste | Zeit des Gebens | Rentierrennen |
-| Weihnachts-Disco | Code-Boogie | Wichtel-Wunschkonzert | Verpackungskünstler |
-| Rentier-Turnhalle | Kartenquiz | Schwebender Wichtel | Rasendes Rentier |
-| Dorfabschluss | Schneeball-Spiel | — | Bescherung |
+| Wichtelbahnhof | [Weihnachtsmann-Selfie](#weihnachtsmann-selfie-santa-selfie) | [Wichtelkiste](#wichtelkiste-elf-maker) | [Ollie im Meer](#ollie-im-meer-ollie-under-the-sea) |
+| Forschungslabor | [Code-Labor](#code-labor-code-lab) | [Lolli-Flipper](#lolli-flipper-gumball) | [Bimmelbahnfahrt](#bimmelbahnfahrt-railroad) |
+| Spielzeugwerkstatt | [Geschenkeautomat](#geschenkeautomat-present-bounce) | [Wichtel-Express](#wichtel-express-elf-express) | [Schneeballsturm](#schneeballsturm-snowball-storm) |
+| Weihnachtsküche | [Weihnachtstraditionen aus aller Welt](#holiday-traditions) | [Übersetzungen](#translations) | [In der Weihnachtswerkstatt](#build--bolt) |
+| Rentierkindergarten | [Flugs gezeichnet](#quick-draw) | [Die Leinwand des Weihnachtsmanns](#santas-canvas) | [Schneebox](#snowbox) |
+| Gewächshaus | [Wichtel-Jetpack](#elf-jetpack) | [Such den Weihnachtsmann](#santa-search) | [Pinguin gib Acht](#penguin-dash) |
+| Geschenkepackerei | [Wichtel auf der Piste](#elf-ski) | [Zeit des Gebens](#season-of-giving) | [Rentierrennen](#reindeer-racer) |
+| Weihnachts-Disco | [Code-Boogie](#code-boogie) | [Wichtel-Wunschkonzert](#elf-jamband) | [Verpackungskünstler](#wrap-battle) |
+| Rentier-Turnhalle | [Kartenquiz](#map-quiz) | [Schwebender Wichtel](#elf-glider) | [Rasendes Rentier](#reindeer-runner) |
+| Dorfabschluss | [Schneeball-Spiel](#snow-dodgeball) | — | [Bescherung](#present-drop) |
 
 | Button | Action |
 | --- | --- |
-| OK on *Spielen* | Start Bimmelbahnfahrt. |
+| OK on *Spielen* | Start [Bimmelbahnfahrt](#bimmelbahnfahrt-railroad). |
 | Down | Move through the cinema, station, science lab, toy workshop, Christmas kitchen, Reindeer Daycare, Greenhouse, Gift Wrapping, Christmas Disco, Reindeer Gym and village finale. The return button is below the finale. |
 | Up | Move to the previous section in the selected column. From *Spielen*, go up to *Menü*. Right selects sound and then the countdown. |
 | Left or Right | Move between adjacent cards. The focus stops at the outer edges. At the entrance, Left reaches *Leitfaden für Familien* and Right reaches the featured card. |
@@ -44,7 +46,15 @@ Start on *Spielen*. The focus outline tells you what OK will open. On a fresh la
 | Back | Dismiss a dialog or move up one section. Back from *Spielen* exits the village. |
 | Home | Return to Android. The village pauses audio and animation in the background. |
 
-The left station card opens the salon, the middle card opens the elf editor and the right card opens the book.
+## Weihnachtskino (Christmas cinema)
+
+From *Spielen*, press Down once. Use Left and Right to browse the three posters. OK opens a notice explaining that playback is disabled. Press Back to close it. Down takes you to the station card directly below the poster.
+
+## Wichtelbahnhof (Elf station)
+
+From *Spielen* on a fresh launch, press Down twice. Press OK for [Elf Maker](#wichtelkiste-elf-maker), Left then OK for [Santa Selfie](#weihnachtsmann-selfie-santa-selfie) or Right then OK for [Ollie Under the Sea](#ollie-im-meer-ollie-under-the-sea).
+
+Leaving an activity returns you to its card. From the station, Up or Back selects the poster above it. Down selects the game in the same column in the [science lab](#forschungslabor-science-lab).
 
 ## Offline Santa Tracker
 
@@ -390,22 +400,27 @@ The clock counts up. Quicker solutions earn more points. There is no time limit.
 
 ## Lolli-Flipper (Gumball)
 
-Select the middle card in *Forschungslabor* and press OK. The first candy drops automatically. Guide it down the candy canes into the funnel in the middle. On the first board, tilt right to reach the second cane, then left to reach the last one. Release or tilt right as the candy approaches the funnel.
+From *Spielen*, press Down three times and OK to open *Gumball Tilt* in the middle of the science lab. The first candy drops automatically. Guide it down the candy canes into the funnel in the middle.
+
+On the first board, tilt right to reach the second cane, then left to reach the last one. Release or tilt right as the candy approaches the funnel. If you miss, watch the same outlet for another chance. The clock keeps running.
 
 | Button | Action |
 | --- | --- |
 | Hold Left or Right | Tilt the board up to nine degrees. Short taps make small corrections. |
 | Release | Return the board to horizontal. The candies keep rolling. |
 | OK, Back, Menu or Play/Pause | Pause the action and the clock. Back resumes from the pause menu. |
-| Arrows and OK while paused | Resume, restart from level one, toggle sound for this session or return to the selected card in the lab. |
+| Arrows and OK while paused | Resume, restart from level one or toggle sound for this session. To leave, press Down three times from *Weiterspielen* and OK on *Zurück zum Labor*. |
 | Home | Leave the app. A suspended round reopens paused. |
-| Arrows and OK after the round | Play again or return to the lab. Back also returns to the lab. |
+| After the round | Press OK to play again. To return to the middle card in the lab, press Back or select *Zurück zum Labor* with Down and OK. |
 
-You start with 60 seconds. Collect every candy on a board to advance and earn 20 more seconds. The yellow lights count the candies on the board and turn green as you collect them. A missed candy drops again from its original outlet. A catch earns 50 points times the level number, minus 50 for every previous miss of that candy, with a minimum of 50. The round ends when the clock runs out or you clear level 17.
+You start with 60 seconds. Each yellow light turns green when you catch a candy. Turn all the lights green to advance and earn 20 more seconds. A catch earns 50 points times the level number, minus 50 for each previous miss of that candy, with a minimum of 50. The round ends when the clock runs out or you clear level 17.
 
 ## Code-Labor (Code Lab)
 
-Focus the left card in *Forschungslabor* or choose *Code-Labor* in the village menu. Press OK on the card to start. The yellow outline marks the current focus. Every task works with the D-pad, OK and Back.
+From *Spielen*, press Down three times, Left, then OK. Complete two picture puzzles, then guide the elf to the gift in twelve mazes. The yellow outline shows what OK will select.
+
+1. In the **first puzzle**, press OK to pick up the first piece, Down to choose the lower slot and OK to place it. The next piece is already selected. Press OK twice to put it in the remaining slot. Select *Nächste Aufgabe* to try the three-piece puzzle.
+2. In the **first maze**, one move is already in place. Press OK to add a second move, Right twice to reach *Start*, then OK to run the program. If you stop a run, your blocks stay in place.
 
 | Where | Remote controls |
 | --- | --- |
@@ -418,63 +433,71 @@ Focus the left card in *Forschungslabor* or choose *Code-Labor* in the village m
 | Start | OK runs the program. A Play or Play/Pause key also works from the editor. OK or Back stops a run and keeps the blocks. |
 | Result | OK continues or retries. Some successful solutions also offer a second try with fewer blocks. Back lets you try again. *Fertigstellen* returns to the village. |
 
-Back first cancels a pending action. From the puzzle tray or editor it opens the game menu. Resume, restart the current task, toggle sound or choose *Zurück zum Labor* to leave. Sound changes apply to the current session. Starting a new session begins with the first puzzle.
+Back first cancels a pending action. From the puzzle tray or editor, Back opens the game menu. You can resume, restart the current task or toggle sound for this session. To leave, press Down three times and OK on *Zurück zum Labor*. Opening Code Lab again starts at the first puzzle.
 
 ## Bimmelbahnfahrt (Railroad)
 
-Open *Spielen* or the featured card at the entrance. A ring marks the target. You can play with the D-pad, OK and Back.
+Press OK on *Spielen* to open *Railroad Ride*. You can also start from the featured card or the right card in the science lab (Down three times, Right, OK from *Spielen*).
 
-1. Press a direction to select another elf. OK throws a gift. Automatic targeting skips elves who already have a gift or have one on the way. When the ring disappears, wait for an available elf to come into view.
-2. The first successful delivery starts the 60-second ride. Each of the 20 elves awards 100 points once, for a maximum of 2,000.
-3. Press Back or Menu to pause. Choose resume, restart, sound or return to the village. At the end select *Noch einmal* to replay or *Zum Dorf* to leave.
+Look for the ring around an elf and press OK to throw your first gift. The 60-second clock starts when the gift arrives. Each elf you reach earns you 100 points. Deliver to all 20 for a perfect score of 2,000.
+
+| Button | Action |
+| --- | --- |
+| OK during the ride | Throw a gift at the marked elf. The ring automatically moves to the nearest available elf. You can play the whole ride with OK alone. |
+| D-pad | Choose another visible elf. The ring skips elves who already have a gift or have one on the way. If the ring disappears, wait for another elf to come into view. |
+| Back, Menu or Play/Pause | Pause the ride and the clock. Back resumes. |
+| Up or Down, then OK while paused | Resume, restart, toggle sound or choose *Zum Dorf* to leave. To exit quickly, press Up once from *Weiterspielen*, then OK. |
+| After the ride | Press OK on *Noch einmal* to play again. To leave, press Back or select *Zum Dorf* with Down and OK. |
 
 The ride inherits the village sound setting. Changes in the pause menu last for this session. Leaving the app pauses the ride. The renderer uses OpenGL ES 3.0 with simplified lighting and a TV-specific targeting ring.
 
 ## Wichtelkiste (Elf Maker)
 
-Go down twice from *Spielen*, select the middle station card and press OK. A dark blue ring shows the selected control.
+From *Spielen*, press Down twice and OK. A dark blue ring shows the selected control. Choose a category to design your elf, or try a random outfit first.
+
+From the top row of categories, press Up twice and OK on *Zufallswichtel*. Each press of OK creates another elf. When you like one, press Down and OK to preview the portrait.
 
 | Button | Action |
 | --- | --- |
 | D-pad, then OK on a category | Choose one of eight categories. Open colors or go directly to background thumbnails. |
 | D-pad in the palette | Preview colors. OK moves to the variants or, for the suit, back to categories. |
 | Left or Right on a variant | Try the item. Hold to keep scrolling. OK returns to categories. |
-| Up from the top category row or Menu | Select the camera. Up again selects the random elf. |
-| Right from the camera | Select an animation, then sound. OK activates the selection. |
-| OK on the camera | Render the elf portrait. Use Left or Right and OK to save or keep editing. Back discards the preview. |
-| Back | Leave a selection, then return from categories to the station. |
+| Up from the top category row or Menu | Select the camera (*Foto machen*). Up again selects the random elf. |
+| Right from the camera | Press OK on *Tanzen* to see your elf dance. Press Right again to reach the sound switch. |
+| OK on the camera | Open the preview with *Auf dem TV speichern* selected. Press OK to save a PNG. To keep editing, press Back or select *Weiter gestalten* with Right and OK. |
+| Back in the editor | Return to the categories. Back from the categories returns to the middle station card. |
 
 Drafts stay in app storage. Sound changes last for this session. Saving writes a 640 × 1,000 PNG to `Pictures/Weihnachtsdorf`. Gallery availability depends on the TV. The editor uses neither a physical camera nor a sharing service.
 
 ## Weihnachtsmann-Selfie (Santa Selfie)
 
-Go down twice from *Spielen*, select the left station card and press OK.
+From *Spielen*, press Down twice, Left, then OK. Try trimming Santa's beard first. Press OK to pick up the clippers, move the ring over the beard, then press OK again to switch them on. Move the ring to cut a path. Press Back to put the clippers down.
 
 | Button | Action |
 | --- | --- |
 | D-pad, then OK in the tray | Pick up a tool. Up from the first row reaches *Frisur* and *Deko*. Left at the left edge switches tabs. |
-| D-pad on the face | Tap to move 20 units or hold for a continuous stroke. You can also reach the forelock and sideburns. |
-| OK with a tool | Toggle the tool. Yellow means active. The clipper cuts hair, the green treatment regrows it and the blue spray removes color, patterns and decorations. |
+| D-pad on the face | Tap for a small adjustment or hold for a continuous stroke. You can also reach the forelock and sideburns. |
+| OK with a tool | Switch the tool on or off. Yellow means active. Use *Haarwuchs* to grow hair back or *Reinigung* to remove color, patterns and decorations. |
 | OK with a decoration | Place one item at the ring. A red ring means the position is outside the hair. |
 | Rainbow spray | Use the D-pad to select a color. Press OK to confirm, then OK to spray. The editor holds up to twelve custom colors. |
-| Back | Switch off the tool and put it down. Back from the tray returns to the station. |
-| Menu or Right beyond the tray | Reach *Selfie*, beard pulling, sound and reset. From the first row, move past the right edge to reach *Selfie* without Menu. |
-| OK on *Selfie* | Preview the portrait. Right and OK save a 1,080 × 1,080 PNG in `Pictures/Weihnachtsdorf`. Back discards the preview. |
+| Back | Put the tool down. Back from the actions or tabs returns to the tray. Back from the tray returns to the left station card. |
+| Menu or Right beyond the tray | Open the actions. Without a Menu button, move past the right edge of the first tool row to reach *Selfie*. Use Up and Down to select beard pulling, sound or reset. |
+| OK on *Selfie* | Preview the portrait. Press Right to select *Lokal speichern*, then OK to save a 1,080 × 1,080 PNG in `Pictures/Weihnachtsdorf`. Back closes the preview without saving a picture. |
 | OK on *Zurücksetzen* | Right and OK confirm the reset. |
 
 Losing focus pauses the editor and turns the tool off. Sound starts with the village setting and can be changed independently. Drafts are local. Export renders the portrait without controls, camera access or an upload. Web sharing links are unsupported.
 
 ## Ollie im Meer (Ollie Under the Sea)
 
-Go down twice from *Spielen*, select the right station card and press OK. Each visit opens the cover.
+From *Spielen*, press Down twice, Right, then OK. Each visit opens the cover. **Press Right to start reading.** OK on the cover lets you play with the water. Move the ring with the D-pad, then press OK or Back to return to the book.
 
 | Button | Action |
 | --- | --- |
 | Left or Right | Turn a page. Left stops at the cover. Right after *Ende* returns to the cover. |
-| Down | Open page selection. Use Left or Right to choose one of 22 pages, OK to open or Back to cancel. |
+| Down while reading | Open the page selector. Use Left or Right to choose one of 22 pages, OK to open it or Back to keep your current page. |
 | Up | Toggle music for this visit. The initial setting comes from the village. |
-| OK on the cover, pages 7–19 or the ending | Start water play. Move the ring with the D-pad to make ripples. OK or Back returns to reading. On other pages OK advances the story. |
+| OK while reading | Make ripples on the cover, pages 7–19 and the last page. On other pages OK advances the story. |
 | Menu | Show help and the current page number. Press any key to dismiss. |
-| Back while reading | Return to the right station card. |
+| Back while reading | Return to the right station card. If the page selector or water play is active, press Back once to close it and again to leave. |
 
 The story uses all 22 desktop illustrations. Text appears one paragraph at a time. Page 20 introduces the lullaby. Turning back to page 18 restores the first track. Page 19 keeps the previous music. Text wrapping, ripples and transition timing may differ from the browser version.

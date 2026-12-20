@@ -56,7 +56,7 @@ import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 
-/** A five-entry window into the flight, beside the map on the 1600 × 900 tracker canvas. */
+/** The five-entry journal and the three newest cards beside the moving sleigh. */
 internal class JournalPanel(
     context: Context, private val ui: TvText, private val route: SantaRoute,
     private val places: JourneyPlaces, private val mail: JourneyMailbox, private val departure: Instant
@@ -80,6 +80,7 @@ internal class JournalPanel(
     private val back = ui["back"] + "   ·   " + ui["close"]
     private val emerald = 0xff16cc82.toInt() // Android trackerPrimary, with dark text for TV.
     private val rowClip = Path().apply { addRoundRect(72f, 0f, 628f, 130f, 16f, 16f, Path.Direction.CW) }
+    private val recentClip = Path().apply { addRoundRect(60f, 0f, 484f, 116f, 18f, 18f, Path.Direction.CW) }
     private val cardClip = Path().apply { addRoundRect(239f, 178f, 1361f, 722f, 36f, 36f, Path.Direction.CW) }
     private val visited = ui["tracker_travelogue"]
     private val tvArrival = ui["tracker_arrival"] + " · TV"
@@ -106,6 +107,10 @@ internal class JournalPanel(
         Row(entry, "tracker/art/avatar_santa.webp", 1)
 
     private var rows = emptyList<Row>()
+    private var recent = emptyList<Row>()
+    private var outgoing = emptyList<Row>()
+    private var insertAt = 0L
+    private var inserted = 0
     private var current = -1
     private var through = -1
     private var count = ""
@@ -195,19 +200,88 @@ internal class JournalPanel(
         }
     }
 
-    private fun row(entry: JournalEntry): Row {
+    /** A passive window over released entries. Never move or open the journal to update it. */
+    fun drawRecent(canvas: Canvas, entries: List<JournalEntry>, home: Int?, now: Long, animate: Boolean) {
+        if (entries.size != recent.size || entries.indices.any { entries[it] != recent[it].entry }) {
+            val first = recent.firstOrNull()?.entry
+            // Only play a forward insertion. A seek or a restored view goes straight to its rows.
+            if (animate && first != null && entries.isNotEmpty() && entries.first().at > first.at) {
+                insertAt = now
+                inserted = entries.indexOf(first).let { if (it < 0) entries.size else it }
+                outgoing = recent.drop(entries.size - inserted)
+            } else {
+                inserted = 0
+                outgoing = emptyList()
+            }
+            recent = entries.map { entry -> recent.firstOrNull { it.entry == entry } ?: row(entry, small = true) }
+            if (recent.isNotEmpty()) thumbnails.request(recent)
+        }
+        val remaining = if (animate && inserted > 0) (1f - (now - insertAt) / 400f).coerceIn(0f, 1f) else 0f
+        if (remaining == 0f && inserted > 0) {
+            inserted = 0
+            outgoing = emptyList()
+        }
+        canvas.save()
+        canvas.clipRect(60f, 382f, 484f, 760f)
+        canvas.translate(0f, 382f - 128f * inserted * remaining * remaining)
+        for (i in 0 until recent.size + outgoing.size) {
+            val item = if (i < recent.size) recent[i] else outgoing[i - recent.size]
+            drawRecentRow(canvas, item, home)
+            canvas.translate(0f, 128f)
+        }
+        canvas.restore()
+    }
+
+    private fun drawRecentRow(c: Canvas, item: Row, home: Int?) {
+        box(c, 60f, 5f, 484f, 121f, 18f, 0x4013314b)
+        when (item) {
+            is City -> {
+                box(c, 60f, 0f, 484f, 116f, 18f, Color.WHITE)
+                c.save()
+                c.translate(-14f, 4f)
+                preview(c, item, 0f, item.entry.stop == home)
+                c.restore()
+                label(c, item.mailLabel ?: item.status, 207f, 24f, 260f, 22f, teal)
+                label(c, item.city, 207f, 58f, 260f, 31f, navy)
+                label(c, item.country, 207f, 91f, 260f, 23f, navy, face = regular)
+            }
+            is Fact -> {
+                box(c, 60f, 0f, 484f, 116f, 18f, 0xffd0f4e7.toInt())
+                paint.color = Color.WHITE
+                c.drawCircle(132f, 58f, 50f, paint)
+                thumbnails.get(item.file)?.let {
+                    bounds.set(85f, 11f, 179f, 105f)
+                    c.drawBitmap(it, null, bounds, paint)
+                }
+                label(c, fact, 207f, 24f, 260f, 26f, teal, face = script)
+                label(c, item.country, 207f, 58f, 260f, 30f, navy)
+                label(c, item.city, 207f, 91f, 260f, 23f, navy, face = regular)
+            }
+            is News -> {
+                box(c, 60f, 0f, 484f, 116f, 18f, emerald)
+                avatar(c, item, recentClip, 484f, 0f, 103f)
+                label(c, news, 78f, 23f, 298f, 23f, navy)
+                c.save()
+                c.translate(78f, 72f - item.preview.height / 2f)
+                item.preview.draw(c)
+                c.restore()
+            }
+        }
+    }
+
+    private fun row(entry: JournalEntry, small: Boolean = false): Row {
         val index = entry.stop
         val stop = route.stops[index]
         if (entry.kind == JournalKind.FACT) return Fact(entry, message(entry), places.name(stop), stamp(entry))
         if (entry.kind != JournalKind.CITY) {
             val body = message(entry)
-            return News(entry, stamp(entry), body, layout(body, preview = true))
+            return News(entry, stamp(entry), body, layout(body, preview = true, small = small))
         }
         val arrival = departure.plusMillis(stop.arrival)
         val zone = places.zone(stop)
         val local = if (zone == ZoneOffset.UTC) "UTC" else ui["journey_local"]
         // The flight destination is visible before arrival. Do not even look up its artwork yet.
-        val delivered = index <= through && mail.delivered(index)
+        val delivered = (small || index <= through) && mail.delivered(index)
         val key = if (delivered) mail.picture(index) else null
         val status = when {
             !delivered -> ui["tracker_next_stop"]
@@ -293,19 +367,20 @@ internal class JournalPanel(
         c.restore()
     }
 
-    /** Only the two-line preview may truncate. Fit even the longest translations in the reader. */
-    private fun layout(body: String, preview: Boolean): StaticLayout {
+    /** Only previews may truncate. Fit even the longest translations in the reader. */
+    private fun layout(body: String, preview: Boolean, small: Boolean = false): StaticLayout {
         val text = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
             textLocale = ui.locale
             typeface = regular
             textSize = if (preview) 22f else 42f
             color = navy
         }
-        val maxHeight = if (preview) 62 else 224
+        val width = if (small) 298 else if (preview) 402 else 970
+        val maxHeight = if (small) 76 else if (preview) 62 else 224
         while (true) {
-            val builder = StaticLayout.Builder.obtain(body, 0, body.length, text, if (preview) 402 else 970)
+            val builder = StaticLayout.Builder.obtain(body, 0, body.length, text, width)
                 .setUseLineSpacingFromFallbacks(true)
-            if (preview) builder.setMaxLines(2).setEllipsize(TextUtils.TruncateAt.END)
+            if (preview) builder.setMaxLines(if (small) 3 else 2).setEllipsize(TextUtils.TruncateAt.END)
             else builder.setAlignment(Layout.Alignment.ALIGN_CENTER).setLineSpacing(0f, 1.12f)
             val result = builder.build()
             if (result.height <= maxHeight || text.textSize <= 14f) return result
@@ -387,6 +462,9 @@ internal class JournalPanel(
 
     fun close() {
         rows = emptyList()
+        recent = emptyList()
+        outgoing = emptyList()
+        inserted = 0
         detail = null
         thumbnails.close()
     }

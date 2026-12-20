@@ -37,6 +37,8 @@ The travel journal adapts the destination list and side panel from Google
 Santa Tracker Android (Copyright 2019 Google LLC) to the local itinerary,
 TV remote and bundled postcard illustrations. The update cards and mixed
 list follow card_update.xml and TrackerViewModel from the same project.
+The optional timeline beside the sleigh adapts its wide tracker layout
+and CardAdapter to show the three latest entries with TV controls.
 The TV version reuses the Android Santa avatar and three messages from
 Google Santa Tracker Web (Copyright 2020 Google LLC). See tracker-art.json
 and languages-sources.json for sources. The other updates and their timing

@@ -319,7 +319,7 @@ class TrackerActivity : VillageScreen() {
             }
             item(ui["tracker_track"]) { controls.follow() }
         }
-        item(ui["journey_data"] + " · " + ui["journey_data_" + controls.dataMode.id], ::dataMenu)
+        item(ui["journey_data"] + " · " + dataLabel(controls.dataMode), ::dataMenu)
         if (!controls.waiting) {
             item(cameraLabel(), ::cameraMenu)
         }
@@ -330,11 +330,15 @@ class TrackerActivity : VillageScreen() {
 
     private fun cameraLabel() = ui["journey_camera"] + " · " + ui["journey_camera_" + controls.cameraMode.id]
 
+    private fun dataLabel(mode: JourneyDataMode) =
+        ui[if (mode == JourneyDataMode.CHRONICLE) "journey_chronicle" else "journey_data_" + mode.id]
+
     private fun dataMenu() {
         val modes = JourneyDataMode.entries
         val current = controls.dataMode.ordinal
+        val labels = modes.map(::dataLabel).toTypedArray()
         val dialog = AlertDialog.Builder(this).setTitle(ui["journey_data"])
-            .setSingleChoiceItems(modes.map { ui["journey_data_" + it.id] }.toTypedArray(), current) { picker, index ->
+            .setSingleChoiceItems(labels, current) { picker, index ->
                 if (!isFinishing && ending == null) {
                     controls.dataMode = modes[index]
                     dataSettings.edit().putString("mode", controls.dataMode.id).apply()

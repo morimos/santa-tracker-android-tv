@@ -25,6 +25,57 @@ class JourneyJournalTest {
         assertFalse(journal.readable(mail))
     }
 
+    @Test fun recentEventsFollowTheClockInBothDirectionsWithoutOpeningTheJournal() {
+        val source = JourneyTimeline(route, emptySet(), null).entries
+        val end = JourneySchedule.DURATION_MS
+        // Seek to each release, then back a millisecond, including in-flight gift milestones.
+        for (at in source.map { it.at }.distinct()) {
+            for (time in listOf(at, at - 1)) {
+                val expected = if (time == end) emptyList() else
+                    source.filter { it.at <= time }.takeLast(3).asReversed()
+                assertEquals("at $time", expected, journal.recent(route.at(time)))
+            }
+        }
+        assertClosed()
+    }
+
+    @Test fun recentRowsAreReusedUntilAnEventOrHomeChange() {
+        val events = JourneyJournal(route, setOf("de"))
+        val berlin = route.stops[218]
+        events.selectHome(218)
+        val rows = events.recent(route.at(berlin.arrival))
+        assertEquals(listOf(JournalKind.HOME, JournalKind.FACT, JournalKind.CITY), rows.map { it.kind })
+        assertTrue(rows.all { it.stop == 218 })
+        // Flight to Potsdam changes the dashboard, but its mail is still locked.
+        assertSame(rows, events.recent(route.at(berlin.departure)))
+        events.selectHome(217)
+        val changed = events.recent(route.at(berlin.arrival))
+        assertEquals(JournalKind.FACT, changed.first().kind)
+        assertEquals(217, changed.single { it.kind == JournalKind.HOME }.stop)
+        events.selectHome(null)
+        assertFalse(events.recent(route.at(berlin.arrival)).any { it.kind == JournalKind.HOME })
+    }
+
+    @Test fun passiveUpdatesLeaveTheReaderAndPendingTargetAlone() {
+        val flight = route.at(0)
+        journal.show(flight)
+        val preview = journal.entry
+        assertEquals(JournalKind.TAKEOFF, journal.recent(flight).single().kind)
+        assertTrue(journal.pending)
+        assertSame(preview, journal.entry)
+        journal.move(1)
+        journal.confirm(mail, JourneyFacts(route, emptySet()))
+        val reading = journal.entry
+        val returning = route.at(JourneySchedule.DURATION_MS - 1)
+        assertEquals(JournalKind.LAST_STOP, journal.recent(returning).first().kind)
+        assertSame(reading, journal.entry)
+        assertEquals(1, journal.position)
+        assertTrue(journal.newsOpen)
+        journal.close()
+        assertEquals(JournalKind.LAST_STOP, journal.recent(returning).first().kind)
+        assertClosed()
+    }
+
     @Test fun onlyAnExplicitRequestDuringTheTripOpensTheJournal() {
         journal.show(route.at(-1))
         journal.move(1)

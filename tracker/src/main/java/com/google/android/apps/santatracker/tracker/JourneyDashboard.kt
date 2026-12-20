@@ -88,6 +88,37 @@ class JourneyDashboard(context: Context, font: Typeface = Typeface.DEFAULT) {
         row(c, 712f, pin, 36f, 0xfffff2cf.toInt(), data.previousLabel, data.previous, 31f, NAVY)
     }
 
+    /** Keep the live destination and counters above the three most recent journal cards. */
+    fun drawChronicle(c: Canvas, data: DashboardData) {
+        paint.color = 0x4013314b
+        c.drawRoundRect(60f, 135f, 484f, 373f, 20f, 20f, paint)
+        paint.color = WHITE
+        c.drawRoundRect(60f, 130f, 484f, 368f, 20f, 20f, paint)
+        paint.color = 0xff007453.toInt()
+        c.drawRoundRect(60f, 130f, 484f, 241f, 20f, 20f, paint)
+        c.drawRect(60f, 218f, 484f, 241f, paint)
+        paint.color = 0xff00cc81.toInt()
+        c.drawRect(60f, 239f, 484f, 243f, paint)
+        paint.textAlign = Paint.Align.CENTER
+        text(c, data.heading, 272f, 151f, 388f, 20f, 0xffeefda5.toInt(), bold)
+        text(c, data.city, 272f, 186f, 388f, 38f, WHITE, bold)
+        text(c, data.region, 272f, 220f, 388f, 21f, WHITE, medium, 15f)
+
+        paint.color = 0xffdce9e7.toInt()
+        c.drawRect(237f, 254f, 239f, 356f, paint)
+        paint.color = CRANBERRY
+        c.drawCircle(149f, 269f, 19f, paint)
+        icon(c, clock, 149f, 269f, 27f)
+        paint.color = TEAL
+        c.drawCircle(361f, 269f, 19f, paint)
+        icon(c, gift, 361f, 269f, 26f)
+        text(c, data.countdownLabel, 149f, 304f, 160f, 20f, NAVY, medium, 14f)
+        text(c, data.giftsLabel, 361f, 304f, 226f, 20f, NAVY, medium, 14f)
+        text(c, data.countdown, 149f, 338f, 160f, 31f, CRANBERRY, bold)
+        text(c, data.gifts, 361f, 338f, 226f, 31f, NAVY, bold)
+        paint.textAlign = Paint.Align.LEFT
+    }
+
     private fun row(
         c: Canvas, y: Float, badge: Bitmap, badgeSize: Float, background: Int,
         label: String, value: String, size: Float, color: Int

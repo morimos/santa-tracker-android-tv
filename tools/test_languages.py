@@ -117,17 +117,19 @@ class LanguagePacksTest(unittest.TestCase):
         self.assertEqual("Mein Standort", self.packs["de"]["tv"]["home_location"])
         self.assertEqual("Post ist da!", self.packs["de"]["tv"]["home_mail"])
 
-    def test_compact_dashboard_labels_and_arrival_placeholder(self):
+    def test_dashboard_modes_and_arrival_placeholder(self):
         for tag, pack in self.packs.items():
             with self.subTest(tag=tag):
                 tv, google = pack["tv"], pack["google"]
                 self.assertTrue(google["tracker_time_from_you_one"].strip())
                 self.assertEqual(1, google["tracker_time_from_you_many"].count("{{hours}}"))
-                labels = [tv["journey_data_" + mode] for mode in ("detailed", "compact", "off")]
-                self.assertEqual(3, len(set(labels)))
+                labels = [tv["journey_data_detailed"], tv["journey_data_compact"],
+                          tv["journey_chronicle"], tv["journey_data_off"]]
+                self.assertEqual(4, len(set(labels)))
                 self.assertIn("OK → " + tv["journey_data"], tv["guide"])
                 self.assertIn(" / ".join(labels), tv["guide"])
         self.assertEqual("Kompakt", self.packs["de"]["tv"]["journey_data_compact"])
+        self.assertEqual("Reisechronik", self.packs["de"]["tv"]["journey_chronicle"])
 
     def test_automatic_camera_has_a_local_label_in_every_variant(self):
         for tag, pack in self.packs.items():

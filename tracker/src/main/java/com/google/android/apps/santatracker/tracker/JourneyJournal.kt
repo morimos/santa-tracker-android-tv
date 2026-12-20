@@ -23,6 +23,8 @@ package com.google.android.apps.santatracker.tracker
 class JourneyJournal(private val route: SantaRoute, private val factIds: Set<String> = emptySet()) {
     private var home: Int? = null
     private var timeline: JourneyTimeline? = null
+    private var recentCount = 0
+    private var recentEntries = emptyList<JournalEntry>()
     private var released = 0
     private var preview: JournalEntry? = null
     private var visitedThrough = 0
@@ -43,6 +45,22 @@ class JourneyJournal(private val route: SantaRoute, private val factIds: Set<Str
         close()
         home = index
         timeline = null
+        recentCount = 0
+        recentEntries = emptyList()
+    }
+
+    private fun schedule() = timeline ?: JourneyTimeline(route, factIds, home).also { timeline = it }
+
+    /** Passive sidebar. The dashboard already names the flight target, so only show released events. */
+    fun recent(frame: JourneyFrame): List<JournalEntry> {
+        if (frame.stopIndex == 0 || frame.finished) return emptyList()
+        val source = schedule()
+        val count = source.count(frame)
+        if (count != recentCount) {
+            recentEntries = source.entries.subList(maxOf(0, count - 3), count).asReversed()
+            recentCount = count
+        }
+        return recentEntries
     }
 
     /** The on-screen order is the reverse of the timeline's released prefix. */
@@ -76,7 +94,7 @@ class JourneyJournal(private val route: SantaRoute, private val factIds: Set<Str
 
     private fun updateRows(frame: JourneyFrame, review: Boolean) {
         if (frame.stopIndex == 0 || frame.finished != review) return close()
-        val source = timeline ?: JourneyTimeline(route, factIds, home).also { timeline = it }
+        val source = schedule()
         val count = source.count(frame)
         val target = frame.stopIndex.takeIf { !frame.visiting && it < route.stops.lastIndex }
         if (count == released && target == preview?.stop) return

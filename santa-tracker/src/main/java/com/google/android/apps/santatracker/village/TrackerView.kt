@@ -65,6 +65,8 @@ internal class TrackerView(
     private var automaticEnding = false
     private var landingProgress = 1f
     private val journalPanel by lazy { JournalPanel(context, ui, route, places, mail, departure) }
+    private var recent = emptyList<JournalEntry>()
+    private var recentDescription = ""
     private val explorePanel by lazy { ExplorePanel(activity, route, places, departure) }
     private var center: GeoPoint? = null
     private var targets = emptyList<Int>()
@@ -111,7 +113,7 @@ internal class TrackerView(
     override fun onDetachedFromWindow() {
         factPanel.close()
         mailbox.close()
-        if (journal.open) journalPanel.close()
+        if (journal.open || recent.isNotEmpty()) journalPanel.close()
         art.pause()
         super.onDetachedFromWindow()
     }
@@ -138,7 +140,9 @@ internal class TrackerView(
         val waiting = next.stopIndex == 0
         if (!waiting) mailbox.update(next, journal.open || facts.open || point != null ||
             controls.returning != null || controls.selected != null, time, facts.preview(time) != null)
-        val second = if (waiting || controls.compact) (next.remainingMs - 1L) / 1000L else -1L
+        val cards = if (controls.chronicle && !journal.open && point == null && controls.returning == null)
+            journal.recent(next) else emptyList()
+        val second = if (waiting || controls.compact || controls.chronicle) (next.remainingMs - 1L) / 1000L else -1L
         val tick = second != clockSecond
         if (tick && waiting) digits = countdown(next.remainingMs)
         clockSecond = second
@@ -147,8 +151,15 @@ internal class TrackerView(
         muted = soundOff
         if (tick || moved || previous == null || lastUpdate < 0 || time - lastUpdate >= 125 || lastSelection != controls.selected ||
             lastMode != controls.dataMode || next.stopIndex != previous.stopIndex || next.visiting != previous.visiting ||
-            lastJournalEntry != journal.entry) {
-            if (lastJournalEntry != null && !journal.open) journalPanel.close()
+            lastJournalEntry != journal.entry || recent !== cards) {
+            if (lastJournalEntry != null && !journal.open || recent.isNotEmpty() && cards.isEmpty()) {
+                journalPanel.close()
+            }
+            if (recent !== cards) {
+                recent = cards
+                recentDescription = if (cards.isEmpty()) "" else " · " + ui["journey_chronicle"] +
+                    " · " + cards.joinToString(" · ") { journalPanel.describe(it) }
+            }
             lastJournalEntry = journal.entry
             lastSelection = controls.selected
             lastMode = controls.dataMode
@@ -221,6 +232,7 @@ internal class TrackerView(
             } else if (journal.open) {
                 mapDescription = journalDescription()
             } else if (controls.panel) {
+                mapDescription += recentDescription
                 val home = homeIndex?.let { forecast.forDisplay(it, elapsedMs, next) }
                 if (controls.compact) {
                     val estimate = ArrivalEstimate.format(home?.remainingMs,
@@ -266,7 +278,9 @@ internal class TrackerView(
     /** A finished season has no next flight, delivery preview or timed return to the sleigh. */
     fun displayReview(landing: JourneyFrame, state: JourneyReview, automatic: Boolean, progress: Float,
                       point: GeoPoint?, nearby: List<Int>, now: Instant) {
-        if (lastJournalEntry != null && !journal.open) journalPanel.close()
+        if (lastJournalEntry != null && !journal.open || recent.isNotEmpty()) journalPanel.close()
+        recent = emptyList()
+        recentDescription = ""
         lastJournalEntry = journal.entry
         review = state
         frame = landing
@@ -384,6 +398,9 @@ internal class TrackerView(
             if (showData && compact) {
                 compactDashboard.draw(canvas, data, compactCaption, current.remainingMs, time, effects,
                     accelerated = JourneyTime.rate > 1)
+            } else if (showData && recent.isNotEmpty()) {
+                dashboard.drawChronicle(canvas, data)
+                journalPanel.drawRecent(canvas, recent, homeIndex, time, effects)
             } else if (showData) dashboard.draw(canvas, data)
             if (waiting || !mail.open) {
                 if (homeIndex != null && showData && !compact) homeCard.draw(canvas)

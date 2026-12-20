@@ -116,7 +116,10 @@ While following the sleigh, press **OK** or **Menu**, choose **Santa Stats** (*R
 | --- | --- |
 | Detailed (*Ausführlich*) | The default sidebar shows the countdown, gifts, distance and previous stop together. If you set [My location](#my-location-and-arrival-time), you also see your precise arrival time. |
 | Compact (*Kompakt*) | The city stays on the right of a green strip. On the left, the countdown and the gift count alternate in five-second intervals. The closing seconds always show the countdown. |
+| Journey timeline (*Reisechronik*) | See the current or next stop, countdown and gifts above the last three entries. Santa’s updates, facts and delivered mail appear automatically. Your personal arrival panel stays visible if you chose a home city. |
 | Off (*Aus*) | Hide both data panels. The map, clocks, pins, mailbox and remote hints remain available. |
+
+In Journey timeline mode the arrow keys still control the map. A city appears in the heading during the flight and its card arrives when Santa lands. To read a card or browse older entries, choose **OK → [Travel journal](#travel-journal)**. Press **Back** from the list to catch up with Santa. At the North Pole before takeoff or while you inspect a pin, the detailed panel takes its place. The timeline returns when you follow the sleigh.
 
 In Compact mode the bottom line estimates arrival at your chosen city in half-hour steps. Under 90 minutes it says Santa is approaching. With ten minutes or less to go, after arrival or without a home city it shows the total distance travelled. Choose Detailed to check the exact time. The North Pole before takeoff and individual pins during inspection use the detailed layout in place of the strip. Return to the flight to resume Compact.
 
@@ -170,7 +173,7 @@ A translucent pin marks the next destination when it is in view. A thin line con
 1. Before takeoff, press **OK** twice on the North Pole map to open **My location**. While following Santa, press **OK**, **Down**, **OK**. If you are inspecting a stop, press **Back** to follow the sleigh first.
 2. Press **OK** to accept the TV time zone suggestion, or move **Down** to **Choose a city** and press **OK**. A time zone can cover many cities. The suggestion remains unsaved until confirmed.
 3. Pick a country or territory, then a city. **Up / Down** moves one row, **Left / Right** jumps ten and **OK** confirms. **Back** returns one level and preserves your previous choice.
-4. Look for the house on the map. Zoom out with **Down** if the city is outside the current view. In Detailed mode the arrival panel shows the scheduled date and time on your TV, the countdown and the straight-line distance from the sleigh. It stays tied to your city as you inspect other stops. Turning off the dashboard hides the panel.
+4. Look for the house on the map. Zoom out with **Down** if the city is outside the current view. In Detailed and Journey timeline modes the arrival panel shows the scheduled date and time on your TV, the countdown and the straight-line distance from the sleigh. It stays tied to your city as you inspect other stops. Turning off the dashboard hides the panel.
 5. Once the trip has started, the panel changes color within 30 minutes of arrival and again during the visit. The trip and remote focus continue uninterrupted. Once Santa arrives, press **OK** while following him, then **Down** twice and **OK** to open your city's postcard or greeting. **Back** returns to the map.
 6. To remove the house and forget the city, open **My location** again and select **Clear selection**. The app only stores the confirmed route ID on this TV. It never requests device location or sends your choice anywhere.
 

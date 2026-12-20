@@ -10,15 +10,47 @@ class JourneyDataModeTest {
     private val route = SantaRoute.read(File("src/main/assets/tracker/route.tsv").inputStream())
 
     @Test fun preferenceIsStableAcrossRestartsAndUnknownValuesKeepTheDetailedView() {
+        assertEquals(listOf("detailed", "compact", "chronicle", "off"), JourneyDataMode.entries.map { it.id })
         assertEquals(JourneyDataMode.DETAILED, JourneyDataMode.fromSaved(null))
         assertEquals(JourneyDataMode.DETAILED, JourneyDataMode.fromSaved("unknown"))
         for (mode in JourneyDataMode.entries) assertEquals(mode, JourneyDataMode.fromSaved(mode.id))
         val controls = JourneyControls()
         assertTrue(controls.panel)
         assertFalse(controls.compact)
+        assertFalse(controls.chronicle)
         controls.dataMode = JourneyDataMode.OFF
         assertFalse(controls.panel)
         assertFalse(controls.compact)
+        assertFalse(controls.chronicle)
+    }
+
+    @Test fun chronicleResumesAfterInspectionWithoutChangingCameraOrRemoteFocus() {
+        val controls = JourneyControls(waiting = true)
+        controls.dataMode = JourneyDataMode.fromSaved("chronicle")
+        controls.selectCamera(JourneyCameraMode.DYNAMIC)
+        assertFalse(controls.chronicle)
+        controls.takeOff()
+        assertTrue(controls.chronicle)
+        assertTrue(controls.panel)
+        assertFalse(controls.compact)
+        assertTrue(controls.dynamicFollowing)
+        controls.interact(1_000L)
+        controls.browse(route.at(route.stops[218].arrival), -1)
+        assertEquals(217, controls.selected)
+        assertFalse(controls.chronicle)
+        assertTrue(controls.panel)
+        controls.updateIdle(21_000L, active = true)
+        assertNull(controls.selected)
+        assertTrue(controls.chronicle)
+        controls.explore(30_000L, 3)
+        assertFalse(controls.chronicle)
+        assertTrue(controls.follow())
+        assertTrue(controls.chronicle)
+        assertEquals(JourneyCameraMode.DYNAMIC, controls.cameraMode)
+        controls.selectCamera(JourneyCameraMode.OFF)
+        assertTrue(controls.chronicle)
+        assertEquals(JourneyDataMode.CHRONICLE, controls.dataMode)
+        assertFalse(controls.follow())
     }
 
     @Test fun preflightAndBrowsingKeepTheirDetailsWithoutLosingTheFlightPreference() {

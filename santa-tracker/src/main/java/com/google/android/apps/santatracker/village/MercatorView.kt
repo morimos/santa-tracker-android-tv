@@ -68,6 +68,7 @@ internal class MercatorView(context: VillageScreen, private val game: MercatorGa
         requested = game.current
         map = null
         atlas.request(game.current) {
+            if (game.phase == MercatorPhase.EXIT) return@request
             map = it
             lastTime = 0L
             invalidate()
@@ -99,9 +100,10 @@ internal class MercatorView(context: VillageScreen, private val game: MercatorGa
     fun refresh(visible: Boolean) {
         running = visible
         if (!visible || !game.active) lastTime = 0L
+        syncAudio()
+        if (game.phase == MercatorPhase.EXIT) return
         requestMap()
         describe()
-        syncAudio()
         invalidate()
     }
 
@@ -140,7 +142,7 @@ internal class MercatorView(context: VillageScreen, private val game: MercatorGa
             game.phase == MercatorPhase.PAUSE -> canvas.drawBitmap(paused,-239f,0f,bitmapPaint)
             board != null -> {
                 canvas.drawBitmap(board,0f,0f,bitmapPaint)
-                if (game.phase != MercatorPhase.INTRO) pieces(canvas)
+                game.drawableSelection?.let { pieces(canvas,it) }
             }
         }
         canvas.restore()
@@ -157,9 +159,8 @@ internal class MercatorView(context: VillageScreen, private val game: MercatorGa
         canvas.restore()
     }
 
-    private fun pieces(c: Canvas) {
+    private fun pieces(c: Canvas, focus: MercatorPiece) {
         for (p in game.pieces) if (p.matched) country(c,p,false)
-        val focus = game.pieces[game.selected]
         for (p in game.pieces) if (!p.matched && p !== focus) country(c,p,false)
         if (!focus.matched) country(c,focus,true)
         for (p in game.pieces) if (p.flash > 0) match(c,p)

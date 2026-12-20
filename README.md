@@ -6,7 +6,7 @@ Christmas Village TV is an independent, unofficial, non-commercial community for
 
 ## Choose a language
 
-Version `0.31.0` includes a [native offline Santa Tracker](docs/remote.md#offline-santa-tracker) with a [North Pole countdown](docs/remote.md#north-pole-and-takeoff), a 600-stop itinerary, [personal arrival forecasts](docs/remote.md#my-location-and-arrival-time), a [travel journal](docs/remote.md#travel-journal) and a postcard mailbox alongside eleven village sections and 29 playable activities. The app includes **46 language variants**. On first launch it follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
+Version `0.31.1` includes a [native offline Santa Tracker](docs/remote.md#offline-santa-tracker) with a [North Pole countdown](docs/remote.md#north-pole-and-takeoff), a 600-stop itinerary, [personal arrival forecasts](docs/remote.md#my-location-and-arrival-time), a [travel journal](docs/remote.md#travel-journal) and a postcard mailbox alongside eleven village sections and 29 playable activities. The app includes **46 language variants**. On first launch it follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
 
 From **Play**, press **Up** and **OK** to open the village menu. Choose the first item, **Language**. Use **Up / Down** to move one row or **Left / Right** to skip five. **OK** saves the choice on this TV. **Back** cancels. The first row, **Use TV language**, restores automatic selection. See [Contributing translations](docs/translations.md) to improve a label or remote hint.
 

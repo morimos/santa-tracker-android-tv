@@ -34,6 +34,39 @@ class MercatorGameTest {
         assertFalse(carried)
     }
 
+    @Test fun leavingIntroBeforeStartHasNoSelectionToDrawEvenAfterRecreation() {
+        for (key in listOf(MercatorKey.BACK,MercatorKey.MENU)) {
+            val game = MercatorGame(levels,false)
+            assertNull(game.drawableSelection)
+            game.tap(key)
+            assertEquals(MercatorPhase.EXIT,game.phase)
+            assertTrue(game.pieces.isEmpty())
+            assertNull(game.drawableSelection)
+
+            val restored = MercatorGame(levels,false)
+            restored.restore(game.save())
+            assertEquals(MercatorPhase.EXIT,restored.phase)
+            assertNull(restored.drawableSelection)
+        }
+    }
+
+    @Test fun selectionIsDrawnDuringPlayAndResultsButHiddenOnPauseAndExit() {
+        val game = start()
+        game.tap(MercatorKey.RIGHT)
+        val piece = game.pieces[game.selected]
+        assertSame(piece,game.drawableSelection)
+        game.tap(MercatorKey.BACK)
+        assertNull(game.drawableSelection)
+        game.tap(MercatorKey.OK)
+        assertSame(piece,game.drawableSelection)
+        game.advance(40.0)
+        assertEquals(MercatorPhase.RESULT,game.phase)
+        assertSame(piece,game.drawableSelection)
+        game.tap(MercatorKey.BACK)
+        assertEquals(MercatorPhase.EXIT,game.phase)
+        assertNull(game.drawableSelection)
+    }
+
     @Test fun allOriginalRingsCanBeMatched() {
         assertEquals(listOf(3,12,11,17,11,16,18,11,13,33),levels.map { it.shapes.size })
         val shapes = levels.flatMap { it.shapes }

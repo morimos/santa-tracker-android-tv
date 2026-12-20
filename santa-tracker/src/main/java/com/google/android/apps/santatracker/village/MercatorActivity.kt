@@ -21,6 +21,10 @@ class MercatorActivity : VillageScreen() {
         sound = MercatorSound(this)
         game = MercatorGame(levels,intent.getBooleanExtra("muted",true),play = sound::play)
         savedInstanceState?.getByteArray("mercator")?.let(game::restore)
+        if (game.phase == MercatorPhase.EXIT) {
+            finish()
+            return
+        }
         screen = MercatorView(this,game) { sound.sync(game,visible) }
         screen.setOnKeyListener { _, code, event ->
             val key = when (code) {
@@ -69,7 +73,7 @@ class MercatorActivity : VillageScreen() {
     }
 
     override fun onDestroy() {
-        screen.close()
+        if (::screen.isInitialized) screen.close()
         sound.close()
         super.onDestroy()
     }

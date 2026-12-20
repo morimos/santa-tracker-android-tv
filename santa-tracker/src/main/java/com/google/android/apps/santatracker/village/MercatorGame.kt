@@ -73,6 +73,12 @@ internal class MercatorGame(
 
     val current get() = levels[level-1]
     val active get() = phase == MercatorPhase.PLAY
+    // A final frame can arrive after leaving the intro, before any countries were dealt.
+    val drawableSelection: MercatorPiece?
+        get() = when (phase) {
+            MercatorPhase.PLAY, MercatorPhase.RESULT -> pieces.getOrNull(selected)
+            MercatorPhase.INTRO, MercatorPhase.PAUSE, MercatorPhase.EXIT -> null
+        }
     val seconds get() = ceil(remaining).toInt()
     val won get() = phase == MercatorPhase.RESULT && remaining > 0
     val changing get() = transition > 0.0 || (pieces.isNotEmpty() && pieces.all { it.matched })

@@ -151,11 +151,13 @@ A translucent pin marks the next destination when it is in view. A thin line con
 
 ### Travel journal
 
-1. While following Santa, press **OK** and choose **Travel journal** (*Reisetagebuch*). From a visited pin, use **Menu** to start at that city. After landing, open the journal from the [journey recap](#journey-recap).
-2. The newest stop is at the top. While Santa is flying, the first row previews his destination. The map follows your selection while the journey continues. Compare the arrival time in the city with the time on your TV. The two dates can differ.
-3. Use **Down** for an earlier city and **Up** for a newer one. **Right** jumps ten rows down and **Left** jumps ten up. The list stops at either end. New arrivals keep your selection in place.
-4. Press **OK** to read the selected city's [postcard or note](#postcards). A preview of the next destination has no mail until the moment Santa lands there. The same row then becomes readable.
-5. Press **Back** to close the mail and return to the highlighted row. Press **Back** again to follow the sleigh. On the flight home the list starts with Pago Pago, the last of the 600 cities.
+1. While following Santa, press **OK** and choose **Travel journal** (*Reisetagebuch*) to open the **Journey timeline** (*Reisechronik*). From a visited pin, use **Menu** to start at that city. After landing, open the journal from the [journey recap](#journey-recap).
+2. The latest updates appear first. On the way to a city, the top row previews the destination. Compare its local arrival time with the time on your TV. The two dates can differ. The counter shows cities visited, excluding messages and facts.
+3. Press **Down** for an older entry or **Up** for a newer one. **Right** jumps ten entries down and **Left** jumps ten up. The map follows your selection. New messages leave your selection in place.
+4. Press **OK** to read an update from Santa, open a [holiday fact](#holiday-fact-cards) or read a city's [postcard or note](#postcards). A preview becomes readable when Santa arrives. To close an update, press **OK** or **Back**.
+5. **Back** from a reader returns to the same entry. Press **Back** again to follow the sleigh or return to the recap.
+
+Look for Santa's first message at takeoff. Others mark his first landing on each continent, each billion gifts delivered, his last stop and his return to the North Pole. If you have [chosen a home city](#my-location-and-arrival-time), look for a greeting on arrival and a heads-up 30 minutes beforehand if Santa is already flying. Changing the city replaces those personal messages. All times and updates come from the offline itinerary.
 
 ### Holiday fact cards
 
@@ -185,7 +187,7 @@ Use **Left / Right** to choose a view and **OK** to open it.
 
 | View | What you can do |
 | --- | --- |
-| [Travel journal](#travel-journal) | Start at Pago Pago, stop 600. Move one row with Up / Down or ten with Left / Right. Press OK to read a greeting or postcard. |
+| [Travel journal](#travel-journal) | Start with Santa’s return to the North Pole. Press Down to find the last stop announcement and the letter from Pago Pago. Press OK to read any entry. |
 | [Postcards](#postcards) | Start with Hilo, the most recent of 190 pictures. OK flips the card. Right moves to older pictures and Left to newer ones. Find the 410 text greetings in the journal or on the map. |
 | [Explore map](#explore-the-map) | Move the crosshair with the arrows. OK opens mail or a list of nearby cities. Menu opens the five zoom levels. OK over open water also opens zoom. |
 | [Did you know?](#holiday-fact-cards) | Start with the United States. Left goes to New Zealand and Right goes to Canada. Back returns to the same button. |
@@ -199,6 +201,7 @@ In the village menu, select *Techniktests → Reise simulieren* (Technical tests
 - Choose **−60 s** to watch the last minute in the village or open the red clock to watch from the North Pole. You can also start at takeoff.
 - Tokyo and New York begin 30 seconds before arrival. Berlin opens at arrival.
 - For the first fact card, select **UTC**, then **24 Dec 10:00 UTC** and **24 Dec 10:37 UTC**. Auckland unlocks ten seconds later. Berlin unlocks card 9, Guatemala City (stop 485) unlocks card 17 and Buffalo (stop 516) completes the collection.
+- Open the travel journal at **24 Dec 13:24 UTC** to read the first billion-gift update. At Berlin, look for a fact and postcard at the same time, plus a greeting if you selected Berlin as home.
 - **−15 s** before landing tests the pullback, timed totals and return to the village. Repeat and press OK during the totals to stay.
 - **×1000** keeps the compact gift counter visible to avoid rapid switching. It compresses the entire journey into 90 seconds, starting at world zoom with sound, automatic zoom and flying parcels suppressed. It stops at landing.
 - **UTC** lets you select an hour, then a minute. Left and Right jump five entries. OK confirms.

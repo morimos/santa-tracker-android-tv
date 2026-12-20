@@ -32,13 +32,17 @@ class JourneyReview(
 
     fun restore(
         frame: JourneyFrame, focus: Int, zoom: Int, journalStop: Int,
-        center: GeoPoint?, letter: Int, flipped: Boolean, fact: String? = null
+        center: GeoPoint?, letter: Int, flipped: Boolean, fact: String? = null,
+        journalKey: String? = null, readingNews: Boolean = false
     ) {
         start(frame)
         if (!frame.finished || focus !in JOURNAL..FACTS) return
         this.focus = focus
         when (focus) {
-            JOURNAL -> if (mail.delivered(journalStop)) journal.show(frame, journalStop, review = true)
+            JOURNAL -> if (journalKey != null || mail.delivered(journalStop)) {
+                journal.show(frame, journalStop, review = true, key = journalKey, readingNews = readingNews)
+                if (journal.entry?.kind == JournalKind.FACT && fact != null) facts.show(fact)
+            }
             FACTS -> if (fact != null) facts.show(fact)
             EXPLORE -> if (center != null) {
                 explorer.show(center)
@@ -46,7 +50,7 @@ class JourneyReview(
             }
         }
         // A step in the carousel may have changed the letter independently of its source.
-        if ((focus == MAILBOX || journal.open || explorer.open) && mail.delivered(letter)) {
+        if ((focus == MAILBOX || journal.entry?.kind == JournalKind.CITY || explorer.open) && mail.delivered(letter)) {
             mail.show(letter, flipped)
         }
     }
@@ -70,7 +74,7 @@ class JourneyReview(
         when {
             facts.open -> return true
             mail.open -> mail.flip()
-            journal.open -> if (journal.readable(mail)) mail.show(journal.selected)
+            journal.open -> journal.confirm(mail, facts)
             explorer.open -> return false
             focus == JOURNAL -> journal.show(frame, review = true)
             focus == MAILBOX -> mail.show()
@@ -92,6 +96,7 @@ class JourneyReview(
         when {
             facts.open -> facts.close()
             mail.open -> mail.close()
+            journal.newsOpen -> journal.closeNews()
             journal.open -> journal.close()
             explorer.open -> {
                 explorer.close()

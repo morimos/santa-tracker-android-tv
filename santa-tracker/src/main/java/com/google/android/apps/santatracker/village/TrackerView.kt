@@ -83,7 +83,7 @@ internal class TrackerView(
     private var details: DashboardData? = null
     private var lastUpdate = -1L
     private var lastSelection: Int? = null
-    private var lastJournalStop = 0
+    private var lastJournalEntry: JournalEntry? = null
     private var liveStop = ""
     private var liveCountdown = ""
     private var lastMode = JourneyDataMode.DETAILED
@@ -118,6 +118,7 @@ internal class TrackerView(
 
     fun selectHome(index: Int?) {
         homeIndex = index
+        journal.selectHome(index)
         if (index != null) {
             val stop = route.stops[index]
             homeCard.select(places.name(stop), departure.plusMillis(stop.arrival).atZone(tvZone),
@@ -146,9 +147,9 @@ internal class TrackerView(
         muted = soundOff
         if (tick || moved || previous == null || lastUpdate < 0 || time - lastUpdate >= 125 || lastSelection != controls.selected ||
             lastMode != controls.dataMode || next.stopIndex != previous.stopIndex || next.visiting != previous.visiting ||
-            lastJournalStop != journal.selected) {
-            if (lastJournalStop != 0 && !journal.open) journalPanel.close()
-            lastJournalStop = journal.selected
+            lastJournalEntry != journal.entry) {
+            if (lastJournalEntry != null && !journal.open) journalPanel.close()
+            lastJournalEntry = journal.entry
             lastSelection = controls.selected
             lastMode = controls.dataMode
             lastUpdate = time
@@ -218,12 +219,7 @@ internal class TrackerView(
                     (city?.let { places.name(it) + " · " + places.country(it) } ?: ui["move"]) +
                     " · OK · " + exploreAction()
             } else if (journal.open) {
-                val state = when {
-                    !journal.readable(mail) -> ui["tracker_next_stop"]
-                    mail.picture(index) != null -> ui["home_postcard"]
-                    else -> ui["home_note"]
-                }
-                mapDescription = ui["journey_journal"] + " · $location · $region · $placeClock · $state"
+                mapDescription = journalDescription()
             } else if (controls.panel) {
                 val home = homeIndex?.let { forecast.forDisplay(it, elapsedMs, next) }
                 if (controls.compact) {
@@ -248,6 +244,20 @@ internal class TrackerView(
         invalidate()
     }
 
+    private fun journalDescription(): String {
+        val item = requireNotNull(journal.entry)
+        val heading = ui["journey_chronicle"] + " · " + journalPanel.describe(item)
+        if (item.kind != JournalKind.CITY) return heading
+        val city = route.stops[item.stop]
+        val kind = when {
+            journal.pending -> "tracker_next_stop"
+            mail.picture(item.stop) != null -> "home_postcard"
+            else -> "home_note"
+        }
+        return heading + " · " + places.country(city) + " · " +
+            places.clock(city, departure.plusMillis(item.at)) + " · " + ui[kind]
+    }
+
     private fun factDescription(): String {
         factPanel.prepare(facts)
         return factPanel.description
@@ -256,8 +266,8 @@ internal class TrackerView(
     /** A finished season has no next flight, delivery preview or timed return to the sleigh. */
     fun displayReview(landing: JourneyFrame, state: JourneyReview, automatic: Boolean, progress: Float,
                       point: GeoPoint?, nearby: List<Int>, now: Instant) {
-        if (lastJournalStop != 0 && !journal.open) journalPanel.close()
-        lastJournalStop = journal.selected
+        if (lastJournalEntry != null && !journal.open) journalPanel.close()
+        lastJournalEntry = journal.entry
         review = state
         frame = landing
         center = point
@@ -271,9 +281,10 @@ internal class TrackerView(
             mail.open -> mailbox.description
             journal.open -> {
                 val city = route.stops[journal.selected]
-                liveStop = places.name(city) + " · " + places.country(city)
-                liveCountdown = ui["home_visited"]
-                ui["journey_journal"] + " · " + liveStop + " · OK · " + ui["read"]
+                liveStop = if (city.region == "ZZ") places.name(city)
+                    else places.name(city) + " · " + places.country(city)
+                liveCountdown = ui["journey_review"]
+                journalDescription()
             }
             point != null -> {
                 liveStop = ui["journey_review"]
@@ -297,7 +308,7 @@ internal class TrackerView(
             mail.open -> mailbox.draw(c, map.focusPoint(), time)
             journal.open -> {
                 journalPanel.draw(c, journal, current, homeIndex)
-                journalHints(c)
+                if (!journal.newsOpen) journalHints(c)
             }
             center != null -> {
                 explorePanel.draw(c, targets, current, sample)
@@ -347,7 +358,7 @@ internal class TrackerView(
         }
         val anchor = map.focusPoint()
         if (!finale && center == null && returning == null) {
-            val pending = journal.open && !journal.readable(mail)
+            val pending = journal.pending
             val mark = if (pending || (!data.browsing && !current.visiting)) "→  " + data.city else data.city
             val y = (anchor.y + 110f).coerceIn(173f, if (journal.open) 710f else 740f)
             val x = map.calloutX()
@@ -365,7 +376,7 @@ internal class TrackerView(
         } else if (journal.open) {
             if (!mail.open) {
                 journalPanel.draw(canvas, journal, current, homeIndex)
-                journalHints(canvas)
+                if (!journal.newsOpen) journalHints(canvas)
             }
         } else {
             // Until the camera is back, the sleigh can cross the dashboard's left margin.

@@ -167,7 +167,7 @@ class JourneyMap(
         // The journal and explorer can focus the flight target before it has been visited.
         if (selectedIndex != null) {
             if (selectedIndex > frame.visitedThrough) art.drawNext(c, focus.x, focus.y, false)
-            else art.drawPin(c, focus.x, focus.y, true, selectedIndex == 0, 1f)
+            else art.drawPin(c, focus.x, focus.y, true, selectedIndex == 0 || selectedIndex == route.stops.lastIndex, 1f)
         }
     }
 

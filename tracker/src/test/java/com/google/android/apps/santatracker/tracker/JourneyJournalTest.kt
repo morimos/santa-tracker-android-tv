@@ -65,17 +65,24 @@ class JourneyJournalTest {
         }
     }
 
-    @Test fun returnLegKeepsEveryCityUntilLandingAndExcludesBothPoles() {
+    @Test fun returnLegKeepsEveryCityAndOnlyTheTakeoffMessageAtThePole() {
         val returning = route.at(JourneySchedule.DURATION_MS - 1)
         mail.update(returning)
         journal.show(returning, route.stops.lastIndex)
         assertEquals(600, journal.newest)
+        assertEquals(JournalKind.LAST_STOP, journal.entry?.kind)
+        assertEquals(lastCity, journal.selected)
+        journal.move(1)
+        assertEquals(JournalKind.CITY, journal.entry?.kind)
         assertEquals(lastCity, journal.selected)
         assertTrue(journal.readable(mail))
         journal.move(Int.MAX_VALUE)
+        assertEquals(JournalKind.TAKEOFF, journal.entry?.kind)
+        journal.move(-1)
         assertEquals(1, journal.selected)
+        assertEquals(JournalKind.CITY, journal.entry?.kind)
         journal.move(Int.MIN_VALUE)
-        assertEquals(lastCity, journal.selected)
+        assertEquals(JournalKind.LAST_STOP, journal.entry?.kind)
         advance(JourneySchedule.DURATION_MS)
         assertClosed()
     }
@@ -87,9 +94,12 @@ class JourneyJournalTest {
         assertClosed()
         journal.show(landing, route.stops.lastIndex, review = true)
         assertEquals(lastCity, journal.newest)
+        assertEquals(JournalKind.RETURN, journal.entry?.kind)
         journal.move(10)
+        val row = journal.entry
         journal.update(landing, review = true)
-        assertEquals(lastCity - 10, journal.selected)
+        assertEquals(10, journal.position)
+        assertEquals(row, journal.entry)
         journal.update(returning, review = true)
         assertClosed()
     }
@@ -105,15 +115,63 @@ class JourneyJournalTest {
         journal.move(10)
         assertEquals(8, journal.selected)
         journal.move(10)
-        assertEquals(1, journal.selected)
+        assertEquals(JournalKind.TAKEOFF, journal.entry?.kind)
         journal.move(-10)
-        assertEquals(11, journal.selected)
+        assertEquals(9, journal.selected)
         repeat(2) { journal.move(-10) }
         assertEquals(22, journal.selected)
         for (invalid in listOf(0, -1, 23)) {
             journal.show(frame, invalid)
             assertEquals(22, journal.selected)
         }
+    }
+
+    @Test fun berlinKeepsThePreviewUnderTheNewHomeMessageAndFactAndRestoresEachReader() {
+        val events = JourneyJournal(route, setOf("de"))
+        val facts = JourneyFacts(route, setOf("de"))
+        events.selectHome(218)
+        val berlin = route.stops[218]
+        val approach = route.at(berlin.arrival - 1)
+        events.show(approach)
+        mail.update(approach)
+        val preview = events.entry?.key
+        assertTrue(events.pending)
+        events.confirm(mail, facts)
+        assertFalse(mail.open)
+        val landed = route.at(berlin.arrival)
+        events.update(landed)
+        mail.update(landed)
+        facts.update(landed, 0L, allowPreview = false)
+        assertFalse(events.pending)
+        assertEquals(preview, events.entry?.key)
+        assertEquals(2, events.position)
+        events.confirm(mail, facts)
+        assertEquals(218, mail.selected)
+        mail.close()
+        events.move(-1)
+        events.confirm(mail, facts)
+        assertEquals("de", facts.selected)
+        facts.close()
+        events.move(-1)
+        events.confirm(mail, facts)
+        assertTrue(events.newsOpen)
+        val key = events.entry?.key
+        assertEquals(JournalKind.HOME, events.entry?.kind)
+        events.move(10)
+        val departure = route.at(berlin.departure)
+        events.update(departure)
+        assertEquals(1, events.position)
+        assertEquals(key, events.entry?.key)
+        events.show(departure, key = key, readingNews = true)
+        assertTrue(events.newsOpen)
+        assertEquals(key, events.entry?.key)
+        events.update(approach)
+        assertFalse(events.newsOpen)
+        assertTrue(events.pending)
+        events.selectHome(null)
+        assertFalse(events.open)
+        events.show(landed)
+        assertEquals(JournalKind.FACT, events.entry?.kind)
     }
 
     @Test fun rewindClampsTheSelectionAndBothClocksMustAgreeBeforeOpeningMail() {

@@ -14,8 +14,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  *
- * TV adaptation of Google Santa Tracker Android's card_destination.xml and
- * DestinationViewHolder. Bundled postcards replace remote destination photos.
+ * TV adaptation of Google Santa Tracker Android's destination, factoid and update
+ * cards. Bundled postcards replace remote destination photos. The Santa avatar
+ * comes from tracker-art.json. Holiday Traditions artwork by Google Santa Tracker
+ * Web, Copyright 2015 Google Inc. and 2020 Google LLC. See traditions-sources.json.
  * Google Santa Tracker Web artwork © 2026 Google LLC, CC BY 4.0.
  * See assets/legal/tracker-postcards.json for artwork sources and changes.
  */
@@ -27,11 +29,18 @@ import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.os.SystemClock
+import android.text.Layout
+import android.text.StaticLayout
+import android.text.TextPaint
+import android.text.TextUtils
 import android.util.LruCache
 import com.google.android.apps.santatracker.R
+import com.google.android.apps.santatracker.tracker.JournalEntry
+import com.google.android.apps.santatracker.tracker.JournalKind
 import com.google.android.apps.santatracker.tracker.JourneyFrame
 import com.google.android.apps.santatracker.tracker.JourneyHouse
 import com.google.android.apps.santatracker.tracker.JourneyJournal
@@ -47,7 +56,7 @@ import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 
-/** The five visible destinations occupy the left side of the tracker's 1600 × 900 canvas. */
+/** A five-entry window into the flight, beside the map on the 1600 × 900 tracker canvas. */
 internal class JournalPanel(
     context: Context, private val ui: TvText, private val route: SantaRoute,
     private val places: JourneyPlaces, private val mail: JourneyMailbox, private val departure: Instant
@@ -55,6 +64,7 @@ internal class JournalPanel(
     private val sans = context.resources.getFont(R.font.sans)
     private val regular = Typeface.create(sans, 540, false)
     private val bold = Typeface.create(sans, 740, false)
+    private val script = context.resources.getFont(R.font.lobster)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
         textLocale = ui.locale
         fontFeatureSettings = "tnum"
@@ -64,7 +74,13 @@ internal class JournalPanel(
     private val teal = 0xff00785a.toInt()
     private val gold = 0xffffdc6a.toInt()
     private val light = 0xffd5ecfa.toInt()
-    private val title = ui["journey_journal"]
+    private val title = ui["journey_chronicle"]
+    private val news = ui["tracker_santa_update_1"]
+    private val fact = ui["tracker_world_facts"]
+    private val back = ui["back"] + "   ·   " + ui["close"]
+    private val emerald = 0xff16cc82.toInt() // Android trackerPrimary, with dark text for TV.
+    private val rowClip = Path().apply { addRoundRect(72f, 0f, 628f, 130f, 16f, 16f, Path.Direction.CW) }
+    private val cardClip = Path().apply { addRoundRect(239f, 178f, 1361f, 722f, 36f, 36f, Path.Direction.CW) }
     private val visited = ui["tracker_travelogue"]
     private val tvArrival = ui["tracker_arrival"] + " · TV"
     private val number = NumberFormat.getIntegerInstance(ui.locale)
@@ -75,24 +91,58 @@ internal class JournalPanel(
     private val thumbnails = Thumbnails(context)
     private val bounds = RectF()
 
-    private class Row(
-        val index: Int, val ordinal: String, val city: String, val country: String, val status: String,
+    private sealed class Row(val entry: JournalEntry, val file: String, val sample: Int)
+
+    private class City(
+        entry: JournalEntry, val ordinal: String, val city: String, val country: String, val status: String,
         val localLabel: String, val localTime: String, val tvTime: String,
-        val kind: String?, val picture: Boolean, val file: String
-    )
+        val mailLabel: String?, val picture: Boolean, file: String
+    ) : Row(entry, "tracker/postcards/$file", if (picture) 8 else 4)
+
+    private class Fact(entry: JournalEntry, val country: String, val city: String, val stamp: String) :
+        Row(entry, "traditions/${entry.factId}.png", 4)
+
+    private class News(entry: JournalEntry, val stamp: String, val body: String, val preview: StaticLayout) :
+        Row(entry, "tracker/art/avatar_santa.webp", 1)
 
     private var rows = emptyList<Row>()
     private var current = -1
     private var through = -1
     private var count = ""
+    private var detail: StaticLayout? = null
+
+    private fun message(entry: JournalEntry): String {
+        val stop = route.stops[entry.stop]
+        return when (entry.kind) {
+            JournalKind.CITY -> places.name(stop)
+            JournalKind.FACT -> ui["${entry.factId}_country_name"]
+            JournalKind.TAKEOFF -> ui["tracker_flight_start"]
+            JournalKind.CONTINENT -> ui("journey_news_continent", places.name(stop))
+            JournalKind.GIFTS -> ui("journey_news_gifts", number.format(entry.gifts))
+            JournalKind.NEARBY -> ui["tracker_flight_nearby"]
+            JournalKind.HOME -> ui("journey_news_home", places.name(stop))
+            JournalKind.LAST_STOP -> ui("journey_news_last", places.name(stop))
+            JournalKind.RETURN -> ui["journey_news_return"]
+        }
+    }
+
+    private fun stamp(entry: JournalEntry) =
+        "TV  ·  " + date.format(departure.plusMillis(entry.at).atZone(tvZone))
+
+    fun describe(entry: JournalEntry): String {
+        if (entry.kind == JournalKind.CITY) return message(entry)
+        val heading = if (entry.kind == JournalKind.FACT) fact else news
+        return "$heading · ${message(entry)} · ${stamp(entry)}"
+    }
 
     fun draw(c: Canvas, journal: JourneyJournal, frame: JourneyFrame, home: Int?) {
         if (!journal.open) return
-        val newest = journal.newest
-        val top = minOf(newest, maxOf(5, journal.selected + 2))
+        val size = journal.size
+        val visible = minOf(5, size)
+        val top = (journal.position - 2).coerceIn(0, size - visible)
         val visiting = if (frame.visiting) frame.stopIndex else -1
-        val inFlight = newest == frame.stopIndex && !frame.visiting
-        val reached = if (!inFlight && mail.delivered(newest)) newest else newest - 1
+        val reached = (if (frame.visiting) frame.stopIndex else frame.stopIndex - 1)
+            .coerceIn(0, route.stops.size - 2)
         val now = SystemClock.uptimeMillis()
         if (now >= checkZoneAt) {
             checkZoneAt = now + 1000
@@ -102,12 +152,19 @@ internal class JournalPanel(
                 rows = emptyList()
             }
         }
-        if (rows.firstOrNull()?.index != top || current != visiting || through != reached) {
+        // Several entries can have the same location and timestamp. Match the events themselves.
+        if (current != visiting || through != reached || rows.size != visible ||
+            rows.indices.any { rows[it].entry != journal.entryAt(top + it) }) {
             current = visiting
             through = reached
             count = number.format(through) + " / " + number.format(route.stops.size - 2)
-            rows = List(minOf(5, top)) { row(top - it) }
+            rows = List(visible) { row(journal.entryAt(top + it)) }
             thumbnails.request(rows)
+        }
+        val selected = journal.position - top
+        if (journal.newsOpen) {
+            val item = rows[selected] as? News
+            if (item != null) return drawDetail(c, item)
         }
 
         val bottom = 140f + rows.size * 142f
@@ -120,19 +177,32 @@ internal class JournalPanel(
         label(c, count, 535f, 99f, 188f, 25f, Color.WHITE, Paint.Align.CENTER)
         for (i in rows.indices) {
             val item = rows[i]
-            drawRow(c, item, 136f + 142f * i, item.index == journal.selected, item.index == home)
+            val y = 136f + 142f * i
+            val focus = i == selected
+            if (focus) box(c, 68f, y - 4f, 632f, y + 134f, 20f, gold)
+            when (item) {
+                is City -> drawCity(c, item, y, focus, item.entry.stop == home)
+                is Fact -> drawFact(c, item, y, focus)
+                is News -> drawNews(c, item, y, focus)
+            }
         }
-        if (newest > rows.size) {
+        if (size > visible) {
             val track = 698f
-            val thumb = maxOf(36f, track * rows.size / newest)
-            val y = 136f + (track - thumb) * (newest - top) / (newest - rows.size)
+            val thumb = maxOf(36f, track * visible / size)
+            val y = 136f + (track - thumb) * top / (size - visible)
             box(c, 635f, 136f, 641f, 136f + track, 3f, 0xffc7dae7.toInt())
             box(c, 635f, y, 641f, y + thumb, 3f, JourneyHouse.PURPLE)
         }
     }
 
-    private fun row(index: Int): Row {
+    private fun row(entry: JournalEntry): Row {
+        val index = entry.stop
         val stop = route.stops[index]
+        if (entry.kind == JournalKind.FACT) return Fact(entry, message(entry), places.name(stop), stamp(entry))
+        if (entry.kind != JournalKind.CITY) {
+            val body = message(entry)
+            return News(entry, stamp(entry), body, layout(body, preview = true))
+        }
         val arrival = departure.plusMillis(stop.arrival)
         val zone = places.zone(stop)
         val local = if (zone == ZoneOffset.UTC) "UTC" else ui["journey_local"]
@@ -154,16 +224,15 @@ internal class JournalPanel(
             key != null -> "$key.webp"
             else -> "sticker_" + stickers[mail.noteVariant(index) - 1] + ".png"
         }
-        return Row(index, "#" + number.format(index), places.name(stop), places.country(stop), status,
+        return City(entry, "#" + number.format(index), places.name(stop), places.country(stop), status,
             ui["tracker_arrival"] + " · " + local, date.format(arrival.atZone(zone)),
             date.format(arrival.atZone(tvZone)), kind, key != null, file)
     }
 
-    private fun drawRow(c: Canvas, item: Row, y: Float, focus: Boolean, home: Boolean) {
+    private fun drawCity(c: Canvas, item: City, y: Float, focus: Boolean, home: Boolean) {
         val ink = if (focus) Color.WHITE else navy
         val detail = if (focus) light else 0xff405e74.toInt()
-        val accent = if (focus) gold else if (item.kind == null) JourneyHouse.PURPLE else teal
-        if (focus) box(c, 69f, y - 3f, 631f, y + 133f, 19f, gold)
+        val accent = if (focus) gold else if (item.mailLabel == null) JourneyHouse.PURPLE else teal
         box(c, 72f, y, 628f, y + 130f, 16f, if (focus) JourneyHouse.PURPLE else Color.WHITE)
         preview(c, item, y, home)
         label(c, item.city, 222f, y + 23f, 317f, 28f, ink)
@@ -174,8 +243,8 @@ internal class JournalPanel(
         c.drawRect(222f, y + 68f, 612f, y + 70f, paint)
         time(c, item.localLabel, item.localTime, y + 85f, ink, detail)
         time(c, tvArrival, item.tvTime, y + 111f, ink, detail)
-        if (item.kind != null) {
-            label(c, item.kind, 146f, y + 111f, 122f, 19f, ink, Paint.Align.CENTER)
+        if (item.mailLabel != null) {
+            label(c, item.mailLabel, 146f, y + 111f, 122f, 19f, ink, Paint.Align.CENTER)
         }
     }
 
@@ -184,8 +253,89 @@ internal class JournalPanel(
         label(c, name, 222f, y, 378f - width, 19f, detail, face = regular)
     }
 
-    private fun preview(c: Canvas, item: Row, y: Float, home: Boolean) {
-        val pending = item.kind == null
+    private fun drawFact(c: Canvas, item: Fact, y: Float, focus: Boolean) {
+        val ink = if (focus) Color.WHITE else navy
+        box(c, 72f, y, 628f, y + 130f, 16f, if (focus) JourneyHouse.PURPLE else 0xffd0f4e7.toInt())
+        paint.color = Color.WHITE
+        c.drawCircle(146f, y + 65f, 55f, paint)
+        thumbnails.get(item.file)?.let {
+            bounds.set(94f, y + 13f, 198f, y + 117f)
+            c.drawBitmap(it, null, bounds, paint)
+        }
+        label(c, fact, 222f, y + 27f, 390f, 30f, if (focus) gold else teal, face = script)
+        label(c, item.country, 222f, y + 66f, 390f, 30f, ink)
+        val width = label(c, item.stamp, 612f, y + 104f, 241f, 19f, ink, Paint.Align.RIGHT, regular)
+        label(c, item.city, 222f, y + 104f, 378f - width, 20f, ink)
+    }
+
+    /** Preserve the Android card's folded corner. The same 320px avatar fits both sizes. */
+    private fun avatar(c: Canvas, item: News, clip: Path, right: Float, top: Float, size: Float) {
+        val image = thumbnails.get(item.file) ?: return
+        c.save()
+        c.clipPath(clip)
+        bounds.set(right - size, top, right, top + size)
+        paint.color = Color.WHITE
+        c.drawBitmap(image, null, bounds, paint)
+        c.restore()
+    }
+
+    private fun drawNews(c: Canvas, item: News, y: Float, focus: Boolean) {
+        val ink = if (focus) Color.WHITE else navy
+        c.save()
+        c.translate(0f, y)
+        box(c, 72f, 0f, 628f, 130f, 16f, if (focus) JourneyHouse.PURPLE else emerald)
+        avatar(c, item, rowClip, 628f, 0f, 128f)
+        label(c, news, 93f, 22f, 402f, 23f, if (focus) gold else navy)
+        label(c, item.stamp, 93f, 111f, 402f, 19f, ink)
+        c.translate(93f, 67f - item.preview.height / 2f)
+        item.preview.paint.color = ink
+        item.preview.draw(c)
+        c.restore()
+    }
+
+    /** Only the two-line preview may truncate. Fit even the longest translations in the reader. */
+    private fun layout(body: String, preview: Boolean): StaticLayout {
+        val text = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
+            textLocale = ui.locale
+            typeface = regular
+            textSize = if (preview) 22f else 42f
+            color = navy
+        }
+        val maxHeight = if (preview) 62 else 224
+        while (true) {
+            val builder = StaticLayout.Builder.obtain(body, 0, body.length, text, if (preview) 402 else 970)
+                .setUseLineSpacingFromFallbacks(true)
+            if (preview) builder.setMaxLines(2).setEllipsize(TextUtils.TruncateAt.END)
+            else builder.setAlignment(Layout.Alignment.ALIGN_CENTER).setLineSpacing(0f, 1.12f)
+            val result = builder.build()
+            if (result.height <= maxHeight || text.textSize <= 14f) return result
+            text.textSize -= 2f
+        }
+    }
+
+    private fun drawDetail(c: Canvas, item: News) {
+        val body = detail?.takeIf { it.text == item.body }
+            ?: layout(item.body, preview = false).also { detail = it }
+        c.drawColor(0xb4072133.toInt())
+        box(c, 239f, 188f, 1361f, 732f, 36f, 0x66072133)
+        box(c, 239f, 178f, 1361f, 722f, 36f, Color.WHITE)
+        box(c, 239f, 178f, 1361f, 351f, 36f, emerald)
+        c.drawRect(239f, 292f, 1361f, 351f, paint)
+        avatar(c, item, cardClip, 1361f, 178f, 244f)
+        label(c, news, 300f, 234f, 828f, 52f, navy, face = script)
+        label(c, item.stamp, 300f, 305f, 825f, 29f, navy)
+        c.save()
+        c.translate(315f, 490f - body.height / 2f)
+        body.draw(c)
+        c.restore()
+        paint.color = 0xff91d6cc.toInt()
+        for (i in 0..96) c.drawCircle(320f + i * 10, 620f, 2f, paint)
+        box(c, 638f, 644f, 962f, 702f, 29f, navy)
+        label(c, back, 800f, 673f, 286f, 25f, Color.WHITE, Paint.Align.CENTER)
+    }
+
+    private fun preview(c: Canvas, item: City, y: Float, home: Boolean) {
+        val pending = item.mailLabel == null
         val center = y + if (pending) 65f else 54f
         box(c, 86f, center - 46f, 206f, center + 46f, 8f, if (pending) light else 0xfff5e8cb.toInt())
         if (!pending && !item.picture) {
@@ -237,6 +387,7 @@ internal class JournalPanel(
 
     fun close() {
         rows = emptyList()
+        detail = null
         thumbnails.close()
     }
 
@@ -257,9 +408,9 @@ internal class JournalPanel(
                 for (row in rows) {
                     if (wanted !== rows) return@execute
                     if (cache.get(row.file) != null) continue
-                    val options = BitmapFactory.Options().apply { inSampleSize = if (row.picture) 8 else 4 }
+                    val options = BitmapFactory.Options().apply { inSampleSize = row.sample }
                     val bitmap = try {
-                        assets.open("tracker/postcards/" + row.file).use {
+                        assets.open(row.file).use {
                             BitmapFactory.decodeStream(it, null, options)
                         }
                     } catch (_: IOException) {

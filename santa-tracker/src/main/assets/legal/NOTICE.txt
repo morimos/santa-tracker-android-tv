@@ -38,6 +38,11 @@ FollowSantaButton und TrackerMapFragment aus Google Santa Tracker Android
 sowie an modvil-tracker.js aus Google Santa Tracker Web (© 2020 Google LLC).
 Das Reisetagebuch übernimmt die seitliche Zielliste des Android-Trackers
 und verknüpft die eigenen Reisedaten mit den lokalen Postkartenvorschauen.
+Die Reisechronik orientiert sich an card_update.xml und TrackerViewModel
+aus Google Santa Tracker Android (© 2019 Google LLC). Die App verwendet
+das Android-Weihnachtsmannbild und drei Texte aus Google Santa Tracker
+Web (© 2020 Google LLC). Quellen in tracker-art.json und languages-sources.json.
+Weitere Meldungen und deren Zeitplan stammen aus dem TV-Projekt.
 Zeit-, Flug- und Ortsberechnung auch nach Google Santa Tracker Web, © 2020 Google LLC.
 Ortsvorschlag aus maputils.js für TV-Zeitzone und lokale Route angepasst.
 Kameraführung, Zielmarkierung und fliegende Geschenke nach dem Android-Tracker.

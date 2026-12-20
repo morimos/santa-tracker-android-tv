@@ -143,7 +143,7 @@ class LanguagePacksTest(unittest.TestCase):
         self.assertEqual("Automatische Kamera", self.packs["de"]["tv"]["journey_camera"])
 
     def test_travel_journal_remote_labels(self):
-        keys = ("journey_journal", "journey_rows", "journey_jump")
+        keys = ("journey_journal", "journey_chronicle", "journey_rows", "journey_jump")
         for tag, pack in self.packs.items():
             with self.subTest(tag=tag):
                 base = tag.partition("-")[0]
@@ -158,9 +158,24 @@ class LanguagePacksTest(unittest.TestCase):
                     self.assertNotRegex(label, r"[←↑→↓↔↕{}\r\n]|\bOK\b", key)
                 self.assertEqual(["10"], re.findall(r"\d+", pack["tv"]["journey_jump"]))
 
-        for tag, labels in (("de", ("Reisetagebuch", "Ort wählen", "10 Orte")),
-                            ("en", ("Travel journal", "Select stop", "10 stops"))):
+        for tag, labels in (("de", ("Reisetagebuch", "Reisechronik", "Eintrag wählen", "10 Einträge")),
+                            ("en", ("Travel journal", "Journey timeline", "Select entry", "10 entries"))):
             self.assertEqual(labels, tuple(self.packs[tag]["tv"][key] for key in keys))
+
+    def test_journal_updates_and_local_milestones(self):
+        for tag, pack in self.packs.items():
+            with self.subTest(tag=tag):
+                for key in ("tracker_santa_update_1", "tracker_flight_start", "tracker_flight_nearby"):
+                    self.assertTrue(pack["google"][key].strip())
+                    self.assertNotIn(key, pack["tv"])
+                # Regional variants may inherit wording, but every base language needs its own text.
+                base = read(TV / (tag.partition("-")[0] + ".json"))
+                for event in ("continent", "gifts", "home", "last", "return"):
+                    key = "journey_news_" + event
+                    self.assertIn(key, base)
+                    slots = re.findall(r"\{\d+\}", pack["tv"][key])
+                    self.assertEqual([] if event == "return" else ["{0}"], slots, key)
+        self.assertEqual("Neuigkeiten zum Weihnachtsmann", self.packs["de"]["google"]["tracker_santa_update_1"])
 
     def test_journey_labels_and_guide(self):
         for tag, pack in self.packs.items():

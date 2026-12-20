@@ -19,44 +19,105 @@
  */
 package com.google.android.apps.santatracker.tracker
 
-/** Rows run from [newest] down to 1. Route indices keep focus stable as new cities appear. */
-class JourneyJournal(private val route: SantaRoute) {
-    var newest = 0
-        private set
-    var selected = 0
-        private set
-    val open: Boolean get() = newest > 0
+/** Only a flight target can appear ahead of schedule. Its key survives touchdown. */
+class JourneyJournal(private val route: SantaRoute, private val factIds: Set<String> = emptySet()) {
+    private var home: Int? = null
+    private var timeline: JourneyTimeline? = null
+    private var released = 0
+    private var preview: JournalEntry? = null
     private var visitedThrough = 0
+    var position = 0
+        private set
+    var newsOpen = false
+        private set
+    val size get() = released + if (preview == null) 0 else 1
+    val open get() = size > 0
+    val entry get() = if (open) entryAt(position) else null
+    val selected get() = entry?.stop ?: 0
+    val newest get() = preview?.stop ?: visitedThrough
+    val pending get() = preview != null && position == 0
 
-    fun show(frame: JourneyFrame, preferred: Int? = null, review: Boolean = false) {
-        reconcile(frame, preferred ?: 0, review)
+    /** A location change is made from the map, never from within the journal. */
+    fun selectHome(index: Int?) {
+        if (home == index) return
+        close()
+        home = index
+        timeline = null
+    }
+
+    /** The on-screen order is the reverse of the timeline's released prefix. */
+    fun entryAt(position: Int): JournalEntry {
+        require(position in 0 until size)
+        if (position == 0) preview?.let { return it }
+        return checkNotNull(timeline).entries[size - 1 - position]
+    }
+
+    fun show(frame: JourneyFrame, preferred: Int? = null, review: Boolean = false,
+             key: String? = null, readingNews: Boolean = false) {
+        close()
+        updateRows(frame, review)
+        if (!open) return
+        // Map pins always lead to the city itself, not another event at that location.
+        val index = when {
+            key != null -> (0 until size).firstOrNull { entryAt(it).key == key }
+            preferred != null -> (0 until size).firstOrNull {
+                val row = entryAt(it)
+                row.kind == JournalKind.CITY && row.stop == preferred
+            }
+            else -> null
+        }
+        position = index ?: 0
+        newsOpen = readingNews && key != null && index != null && entry?.isNews == true
     }
 
     fun update(frame: JourneyFrame, review: Boolean = false) {
-        if (open) reconcile(frame, selected, review)
+        if (open) updateRows(frame, review)
     }
 
-    private fun reconcile(frame: JourneyFrame, preferred: Int, review: Boolean) {
-        // The live journal closes on landing. A review only accepts a completed flight.
+    private fun updateRows(frame: JourneyFrame, review: Boolean) {
         if (frame.stopIndex == 0 || frame.finished != review) return close()
-        // The flight target becomes the top row on departure, except on the return to the pole.
-        newest = minOf(frame.stopIndex, route.stops.lastIndex - 1)
-        visitedThrough = frame.visitedThrough
-        selected = if (preferred in 1..newest) preferred else newest
+        val source = timeline ?: JourneyTimeline(route, factIds, home).also { timeline = it }
+        val count = source.count(frame)
+        val target = frame.stopIndex.takeIf { !frame.visiting && it < route.stops.lastIndex }
+        if (count == released && target == preview?.stop) return
+        val old = entry
+        released = count
+        visitedThrough = minOf(frame.visitedThrough, route.stops.lastIndex - 1)
+        preview = target?.let { JournalEntry(JournalKind.CITY, it, route.stops[it].arrival) }
+        // Keep the same event while reading, even if several events share a stop or a timestamp.
+        val restored = old?.let { row -> (0 until size).firstOrNull { entryAt(it).key == row.key } }
+        if (restored == null) newsOpen = false
+        position = restored ?: 0
     }
 
-    /** Positive steps move down to earlier cities. Neither D-pad nor page steps wrap. */
     fun move(rows: Int) {
-        if (open) selected = (selected.toLong() - rows).coerceIn(1L, newest.toLong()).toInt()
+        if (open && !newsOpen) position = (position.toLong() + rows).coerceIn(0L, size - 1L).toInt()
     }
 
-    /** A preview must never open the mailbox's fallback picture, even while seeking. */
-    fun readable(mail: JourneyMailbox): Boolean =
-        open && selected <= visitedThrough && mail.delivered(selected)
+    fun readable(mail: JourneyMailbox): Boolean {
+        val row = entry ?: return false
+        return row.kind != JournalKind.CITY || (!pending && mail.delivered(row.stop))
+    }
+
+    fun confirm(mail: JourneyMailbox, facts: JourneyFacts) {
+        val row = entry ?: return
+        if (!readable(mail)) return
+        when (row.kind) {
+            JournalKind.CITY -> mail.show(row.stop)
+            JournalKind.FACT -> facts.show(checkNotNull(row.factId))
+            else -> newsOpen = !newsOpen
+        }
+    }
+
+    fun closeNews() { newsOpen = false }
 
     fun close() {
-        newest = 0
-        selected = 0
+        released = 0
+        preview = null
         visitedThrough = 0
+        position = 0
+        newsOpen = false
     }
+
+    private val JournalEntry.isNews get() = kind != JournalKind.CITY && kind != JournalKind.FACT
 }

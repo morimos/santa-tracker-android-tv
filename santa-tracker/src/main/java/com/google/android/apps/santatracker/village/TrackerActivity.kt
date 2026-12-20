@@ -83,9 +83,17 @@ class TrackerActivity : VillageScreen() {
         mail = JourneyMailbox(route, assets.open("tracker/postcards/index.tsv"))
         val frame = route.at(now.toEpochMilli() - departure.toEpochMilli())
         mail.update(frame)
-        journal = JourneyJournal(route)
-        val traditions = Tradition.read(assets.open("traditions/countries.txt"))
-        facts = JourneyFacts(route, traditions.map { it.id }.toSet())
+        val countries = Tradition.read(assets.open("traditions/countries.txt")).map { it.id }.toSet()
+        journal = JourneyJournal(route, countries)
+        facts = JourneyFacts(route, countries)
+        forecast = JourneyForecast(route)
+        screen = TrackerView(this, route, controls, mail, journal, facts, departure, forecast)
+        picker = HomePicker(this, route, screen.places) { city ->
+            screen.selectHome(city)
+            refresh()
+        }
+        // The home choice determines which messages exist before we restore a selection.
+        screen.selectHome(forecast.find(picker.savedId()))
         if (clock.reviewAvailable) {
             val saved = restored?.takeIf { it.containsKey("review") }
             ending = Homecoming(saved?.takeIf { it.containsKey("landing") }?.getLong("landing"))
@@ -95,24 +103,20 @@ class TrackerActivity : VillageScreen() {
                     GeoPoint(saved.getDouble("mapLat"), saved.getDouble("mapLng")) else null
                 review.restore(frame, saved.getInt("review"), saved.getInt("zoom"),
                     saved.getInt("journal"), center, saved.getInt("letter"), saved.getBoolean("flipped"),
-                    saved.getString("fact"))
+                    saved.getString("fact"), saved.getString("journalKey"), saved.getBoolean("news"))
             }
         } else if (clock.flying && restored != null && !restored.containsKey("review")) {
-            restored.getInt("journal").takeIf { it > 0 }?.let { journal.show(frame, it) }
+            if (restored.containsKey("journalKey") || restored.getInt("journal") > 0) {
+                journal.show(frame, restored.getInt("journal"), key = restored.getString("journalKey"),
+                    readingNews = restored.getBoolean("news"))
+            }
             if (restored.getBoolean("reading")) mail.show(restored.getInt("letter"), restored.getBoolean("flipped"))
             facts.update(frame, SystemClock.uptimeMillis(), allowPreview = false)
             if (restored.containsKey("fact")) facts.show(restored.getString("fact"))
         }
-        forecast = JourneyForecast(route)
-        screen = TrackerView(this, route, controls, mail, journal, facts, departure, forecast)
         if (facts.open && facts.selected == restored?.getString("fact")) {
             screen.factPanel.scroll = restored?.getInt("factScroll") ?: 0
         }
-        picker = HomePicker(this, route, screen.places) { city ->
-            screen.selectHome(city)
-            refresh()
-        }
-        screen.selectHome(forecast.find(picker.savedId()))
         setContentView(screen)
         screen.requestFocus()
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -248,6 +252,8 @@ class TrackerActivity : VillageScreen() {
             }
             outState.putBoolean("muted", muted)
             outState.putInt("journal", journal.selected)
+            journal.entry?.let { outState.putString("journalKey", it.key) }
+            outState.putBoolean("news", journal.newsOpen)
             outState.putBoolean("reading", mail.open)
             outState.putInt("letter", if (mail.open) mail.selected else 0)
             outState.putBoolean("flipped", mail.flipped)
@@ -263,6 +269,7 @@ class TrackerActivity : VillageScreen() {
         when {
             ending != null -> if (!review.back()) return finish()
             facts.open -> facts.close()
+            journal.newsOpen -> journal.closeNews()
             controls.orbiting -> controls.cancelOrbit()
             mail.open -> {
                 mail.close()
@@ -514,11 +521,13 @@ class TrackerActivity : VillageScreen() {
                         mail.open -> mail.flip()
                         controls.exploring -> inspectMap()
                         journal.open -> {
-                            // Sample both gates together at the precise moment of confirmation.
+                            // Sample all unlocks together, including arrivals between two frames.
                             val frame = route.at(elapsed())
                             mail.update(frame)
                             journal.update(frame)
-                            if (journal.readable(mail)) mail.show(journal.selected)
+                            facts.update(frame, SystemClock.uptimeMillis(), allowPreview = false)
+                            journal.confirm(mail, facts)
+                            if (facts.open) screen.factPanel.scroll = 0
                         }
                         controls.selected == 0 -> controls.follow()
                         controls.selected != null -> mail.show(requireNotNull(controls.selected))

@@ -8,7 +8,7 @@ import org.junit.Test
 class JourneyReviewTest {
     private val data = File("src/main/assets/tracker")
     private val route = SantaRoute.read(data.resolve("route.tsv").inputStream())
-    private val journal = JourneyJournal(route)
+    private val journal = JourneyJournal(route, setOf("de", "uk", "nz"))
     private val mail = JourneyMailbox(route, data.resolve("postcards/index.tsv").inputStream())
     private val explorer = JourneyExplorer()
     private val facts = JourneyFacts(route, setOf("de", "uk", "nz"))
@@ -18,7 +18,7 @@ class JourneyReviewTest {
 
     private fun restore() {
         review.restore(landing, review.focus, review.zoom, journal.selected, explorer.center,
-            mail.selected, mail.flipped, facts.selected)
+            mail.selected, mail.flipped, facts.selected, journal.entry?.key, journal.newsOpen)
     }
 
     @Test fun noEarlyReviewOrCarryOverOfLiveSelections() {
@@ -52,20 +52,57 @@ class JourneyReviewTest {
         review.start(landing)
         assertEquals(JourneyReview.JOURNAL, review.focus)
         assertTrue(review.confirm())
-        assertEquals("Pago Pago", route.stops[journal.selected].city)
+        assertEquals(JournalKind.RETURN, journal.entry?.kind)
         var pictures = 0
         var notes = 0
-        for (i in lastCity downTo 1) {
+        var updates = 0
+        val countries = mutableSetOf<String>()
+        for (position in 0 until journal.size) {
+            assertEquals(position, journal.position)
+            val row = requireNotNull(journal.entry)
             assertTrue(review.confirm())
-            assertEquals(i, mail.selected)
-            if (mail.picture(i) != null) pictures++ else notes++
+            when (row.kind) {
+                JournalKind.CITY -> {
+                    assertEquals(lastCity - pictures - notes, mail.selected)
+                    if (mail.picture(mail.selected) != null) pictures++ else notes++
+                }
+                JournalKind.FACT -> {
+                    assertEquals(row.factId, facts.selected)
+                    assertTrue(countries.add(requireNotNull(row.factId)))
+                }
+                else -> {
+                    assertTrue(journal.newsOpen)
+                    updates++
+                }
+            }
             assertTrue(review.back())
-            assertEquals(i, journal.selected)
+            assertEquals(row, journal.entry)
             review.move(0, 1)
         }
         assertEquals(190, pictures)
         assertEquals(410, notes)
-        assertEquals(1, journal.selected)
+        assertEquals(16, updates)
+        assertEquals(setOf("uk", "de", "nz"), countries)
+        assertEquals(JournalKind.TAKEOFF, journal.entry?.kind)
+        assertTrue(review.back())
+        assertTrue(review.summary)
+    }
+
+    @Test fun restoreIdentifiesNewsAndFactsSeparatelyFromTheirCityRows() {
+        review.start(landing)
+        review.confirm()
+        review.confirm()
+        restore()
+        assertTrue(journal.newsOpen)
+        assertEquals(JournalKind.RETURN, journal.entry?.kind)
+        assertTrue(review.back())
+        journal.move((0 until journal.size).first { journal.entryAt(it).factId == "uk" })
+        review.confirm()
+        review.move(1, 0)
+        restore()
+        assertEquals("de", facts.selected)
+        assertTrue(review.back())
+        assertEquals("uk", journal.entry?.factId)
         assertTrue(review.back())
         assertTrue(review.summary)
     }
@@ -75,7 +112,8 @@ class JourneyReviewTest {
         review.confirm()
         review.move(1, 0)
         review.move(1, 0, repeat = 1)
-        assertEquals(lastCity - 10, journal.selected)
+        assertEquals(10, journal.position)
+        assertEquals(JournalKind.CITY, journal.entry?.kind)
         review.confirm()
         review.move(1, 0)
         val letter = mail.selected
@@ -85,7 +123,8 @@ class JourneyReviewTest {
         assertEquals(letter, mail.selected)
         assertTrue(mail.flipped)
         assertTrue(review.back())
-        assertEquals(lastCity - 10, journal.selected)
+        assertEquals(10, journal.position)
+        assertEquals(JournalKind.CITY, journal.entry?.kind)
         assertTrue(review.back())
         assertTrue(review.summary)
         assertEquals(JourneyReview.JOURNAL, review.focus)

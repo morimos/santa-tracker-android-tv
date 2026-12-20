@@ -3,7 +3,6 @@ package com.google.android.apps.santatracker.village
 
 import android.animation.ValueAnimator
 import android.os.Bundle
-import android.view.KeyEvent
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Paint
@@ -49,48 +48,6 @@ abstract class VillageScreen : ComponentActivity() {
         private set
 
     private var reveal: VillageCurtain? = null
-    internal var sampleRecords: Runnable? = null
-
-    internal var editRecord: (() -> Unit)? = null
-    private var heldRecordKey: KeyEvent? = null
-    private val openRecord = Runnable {
-        heldRecordKey = null
-        if (hasWindowFocus() && !isFinishing) editRecord?.invoke()
-    }
-
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        // A result and a fast replay press may arrive in the same frame.
-        if (event.action == KeyEvent.ACTION_DOWN) sampleRecords?.run()
-        // Only a qualifying result reserves long OK. Deliver an ordinary tap to the
-        // game as the original down/up pair, including its controller device ID.
-        val down = heldRecordKey
-        if (down != null && down.keyCode == event.keyCode && down.deviceId == event.deviceId) {
-            if (event.action == KeyEvent.ACTION_UP) {
-                window.decorView.removeCallbacks(openRecord)
-                heldRecordKey = null
-                if (!event.isCanceled && editRecord != null) {
-                    if (event.eventTime - down.downTime >= android.view.ViewConfiguration.getLongPressTimeout()) {
-                        openRecord.run()
-                    } else {
-                        super.dispatchKeyEvent(down)
-                        super.dispatchKeyEvent(event)
-                    }
-                }
-            }
-            return true
-        }
-        if (editRecord != null && event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0 &&
-            when (event.keyCode) {
-                KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER,
-                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_SPACE -> true
-                else -> false
-            }) {
-            heldRecordKey = KeyEvent(event)
-            window.decorView.postDelayed(openRecord, android.view.ViewConfiguration.getLongPressTimeout().toLong())
-            return true
-        }
-        return super.dispatchKeyEvent(event)
-    }
 
     override fun onPostCreate(savedInstanceState: Bundle?) {
         super.onPostCreate(savedInstanceState)
@@ -101,8 +58,6 @@ abstract class VillageScreen : ComponentActivity() {
     }
 
     override fun onPause() {
-        window.decorView.removeCallbacks(openRecord)
-        heldRecordKey = null
         reveal?.dismiss()
         reveal = null
         super.onPause()

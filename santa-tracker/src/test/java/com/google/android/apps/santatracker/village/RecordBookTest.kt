@@ -61,4 +61,19 @@ class RecordBookTest {
         assertEquals("70%", saved.single().board.format(70))
         assertEquals("3/4", RecordBoard(Stop.SKETCH).format(3))
     }
+
+    @Test fun detailsOrMapSelectionHideTheBadgeButDoNotRearmTheResult() {
+        var count = 0
+        val round = RoundObserver(Stop.SEARCH, false, {}, { count++ })
+        round.sample { playing(2) }
+        round.sample { finishRound(1000, 2) }
+        assertTrue(round.atResult)
+        round.sample { }
+        assertFalse(round.atResult)
+        round.sample { finishRound(1000, 2) }
+        assertEquals(1, count)
+        round.sample { playing(2) }
+        round.sample { finishRound(1000, 2) }
+        assertEquals(2, count)
+    }
 }

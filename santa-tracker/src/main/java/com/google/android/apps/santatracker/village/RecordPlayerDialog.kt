@@ -200,7 +200,7 @@ private class PlayerPicker(
     }
 
     private fun showName() {
-        nickname.text = "${ui["record_name"]}    ${name.ifEmpty { "＋" }}"
+        nickname.text = listOf(ui["record_name"], name.ifEmpty { "＋" }).joinToString("    ")
     }
 
     private fun editName() {

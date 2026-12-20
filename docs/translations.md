@@ -95,6 +95,10 @@ An explicit selection takes precedence over the TV language. In automatic mode, 
 4. Keep references such as `{back}` and `{scene_railroad}` when reordering a hint. Preserve numbered arguments such as `{0}` and `{1}` exactly once per original occurrence. Code Lab also uses Google's `{{ideal}}` token in feedback. Keep that token intact. Use short phrases that fit a TV button.
 5. For a new TV action, define its English key, supply translations for the base dictionaries and reference the key from Kotlin. Keep identifiers for controls and saved state independent of translated text.
 
+### Record labels
+
+The `records_title` and `record_*` entries cover the offline leaderboards. Keep `record_entry` short and include the **hold OK** gesture. Check that the two reset prompts clearly distinguish the selected board from all scores and names. The optional nickname is entered locally and is independent of the interface language.
+
 ### Regenerate and verify offline
 
 Use Python 3.9 or later from the repository root. These commands use the standard library. The default importer checks the stored Google text against its recorded hashes and reuses it locally.

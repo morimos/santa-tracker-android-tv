@@ -17,6 +17,8 @@ flowchart TD
     Tiles --> Shortcuts["VillageMenuAction · language, family guide and credits"]
     Tiles --> Grid["VillageMenuGrid · row, column and span"]
     Tiles --> Options["VillageOptions · language, sections, help and credits"]
+    Options --> Records["RecordGallery · 29 boards and replay"]
+    Records --> Entry
     State --> View["DorfView · controls, scroll, Canvas"]
     View --> Loops["VillageEntranceLoops · cinema and station playback while visible"]
     Art["DorfArt · bundled layers"] --> View
@@ -111,6 +113,16 @@ When adding a section, register its cards in left-to-right order, place the row 
 [VillageMenuCard](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/VillageMenuCard.kt) draws a localized title, poster, storybook cover or Lottie preview. Only visible rows, including the partial row, request artwork. Focus animates the selected card. Leaving the screen releases the card drawables. [VillageOptions](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/VillageOptions.kt) provides the TV controls in place of the Web install prompt. It also displays offline notices and licenses.
 
 For future ports, add a launcher, bundled art, translations and a tested return path before enabling a tile. The four playroom cards follow Snow Dodgeball in the menu. Check [grid navigation](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/VillageMenuGridTest.kt) whenever the catalog changes.
+
+## Local game records
+
+Each of the 21 scored activities registers its start and final states through `watchRecords`. Frame sampling runs on the main thread after the game draws, before input and on pause. Railroad Ride exposes an immutable HUD snapshot from its GL thread. The observer only reads the local store on a new challenge and only writes on a qualifying finish. It does not keep a timer or request new frames. For Santa Search, active time starts after the map opens and stops at the last key. Tools and loss of focus hide the picture and stop the clock.
+
+`RecordBoard` uses the game asset ID, mode and metric as a stable key. The 29 boards include four Santa Search maps, three Snow Dodgeball levels, both Snowball Storm sizes, solo and duel Build & Bolt and separate time and score boards for Penguin Dash. The other 16 games each use one board. Scores sort high to low, times low to high. Earlier runs win ties. Each board holds up to five attempts, including repeat players. A duel ranks both players in one update. One nickname applies to both Penguin Dash metrics from the same run.
+
+`RecordStore` keeps results in private app preferences with backup disabled. It derives recent names from remaining entries. Clearing a board removes those entries and clearing all boards also removes the recent players. This store is independent of the gallery and app language. The [player controls](remote.md#my-records) reserve a held OK only at a qualifying result.
+
+When adding a scored game, choose a comparable final metric and a stable board key. Add the activity observer, list the game in `RecordBoard.games`, label any variants in `RecordGallery` and update the navigation and ranking tests. Include pauses, replay, ties, abandoned runs, re-created activities and the return to the same board in the remote checks.
 
 ## Saved pictures
 

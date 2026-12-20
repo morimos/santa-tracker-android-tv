@@ -43,4 +43,19 @@ class RecordStandingsTest {
         assertEquals("🦊".repeat(12), RecordPlayer.nickname("🦊".repeat(20)))
         assertEquals("Susi", RecordPlayer.nickname(" S\nu\u202esi "))
     }
+
+    @Test fun allBoardsStayBoundedThroughManyRoundsAndReloads() {
+        for (board in RecordBoard.games.flatMap(RecordBoard::forGame)) {
+            var rows = emptyList<RecordEntry>()
+            val values = (1..200).map { (it * 13) % 97 + 1 }
+            for ((id, value) in values.withIndex()) {
+                rows = board.rank(rows + RecordEntry(id.toLong(), value, RecordPlayer("Alex", id % 6)))
+                assertTrue(rows.size <= 5)
+            }
+            val decoded = board.decodeRecords(encodeRecords(rows))
+            assertEquals(rows, decoded)
+            val sorted = if (board.timed) values.sorted() else values.sortedDescending()
+            assertEquals(sorted.take(5), decoded.map { it.value })
+        }
+    }
 }

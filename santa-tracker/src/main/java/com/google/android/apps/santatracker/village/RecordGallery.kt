@@ -44,11 +44,11 @@ internal class RecordGallery(private val screen: VillageActivity, page: Int) : F
 
     private fun caption(): String = when (selected) {
         Stop.SEARCH -> ui["santasearch_level_" + listOf("museum","lab","mountains","beach")[nav.current.variant]]
-        Stop.DASH -> ui[if (nav.current.timed) "time" else "score"]
+        Stop.DASH -> ui[if (nav.current.timed) "time" else "points"]
         Stop.BUILD -> ui[if (nav.current.variant == 0) "buildandbolt-players-selection-one" else "buildandbolt-players-selection-two"]
         Stop.SNOWBALL -> ui[if (nav.current.variant == 0) "snow_quick" else "snow_arena"]
         Stop.DODGE -> "${ui["level"]} ${nav.current.variant}  ·  %"
-        else -> ui["score"]
+        else -> ui["points"]
     }
 
     fun refresh() {

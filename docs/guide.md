@@ -11,7 +11,7 @@ holiday traditions, creativity and story time. Press **Left** from **Play** to o
 
 ## Choose a language
 
-Version `0.65.0` includes [46 offline language variants](translations.md#supported-variants). On first launch the app follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
+Version `0.66.0` includes [46 offline language variants](translations.md#supported-variants). On first launch the app follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
 
 1. From **Play**, press **Up**, then **OK** to open the village menu.
 2. Press **Up** again to reach **Options**, then **OK** twice to open **Language**.
@@ -32,6 +32,10 @@ See [Contributing translations](translations.md) to improve a label or remote hi
 21 activities show the best result for the current challenge at the start of a round. A new best appears above the game's own results. Only completed attempts with a positive result count. Pausing, leaving or restarting a round never awards a score. Records stay on this TV across updates and Christmas seasons.
 
 Santa Search tracks active search time on each map. Penguin Dash keeps separate records for points and time, including fall penalties. Snowball Fight compares accuracy on wins at the same level. Snowball Storm keeps each match size separate. Build and Bolt counts deliveries over the whole game, with separate solo and two-player standings.
+
+The five best attempts on each board stay on the TV. Earlier entries win ties. Each qualifying result starts as a guest. **Hold OK** on the result screen to choose one of six elves and optionally enter a nickname. Press **Down** from the elf to reach the nickname field, then **Down** again to confirm. Press **Up** from the elves to reuse a recent player. A short press still activates the game's selected action.
+
+Nicknames are visible to everyone using this installation. Use a nickname or just an elf. The optional text field uses the TV's keyboard. No account is needed.
 
 ## My pictures
 

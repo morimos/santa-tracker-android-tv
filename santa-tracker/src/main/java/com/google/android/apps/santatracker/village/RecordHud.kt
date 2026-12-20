@@ -1,7 +1,6 @@
 // Copyright 2026 Christmas Village TV contributors. SPDX-License-Identifier: Apache-2.0
 package com.google.android.apps.santatracker.village
 
-import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
@@ -16,8 +15,6 @@ import androidx.lifecycle.LifecycleOwner
 import com.google.android.apps.santatracker.R
 import kotlin.math.abs
 import kotlin.math.roundToInt
-
-internal val Context.records get() = getSharedPreferences("records", Context.MODE_PRIVATE)
 
 /** All game models stay independent of Android storage and the result overlay. */
 internal fun VillageScreen.watchRecords(stop: Stop, observe: RoundObserver.() -> Unit) {
@@ -42,49 +39,86 @@ internal fun VillageScreen.watchRecords(stop: Stop, observe: RoundObserver.() ->
         topMargin = px(36)
     })
     val hide = Runnable { label.visibility = View.GONE }
+    val store = RecordStore(this)
     fun show(lines: List<String>, brief: Boolean) {
         label.removeCallbacks(hide)
-        label.text = lines.joinToString("     ·     ")
+        label.text = lines.joinToString(if (brief) "\n" else "     ·     ")
+        val position = label.layoutParams as FrameLayout.LayoutParams
+        position.gravity = Gravity.TOP or if (brief) Gravity.START else Gravity.CENTER_HORIZONTAL
+        position.marginStart = if (brief) px(48) else 0
+        label.layoutParams = position
         label.visibility = if (lines.isEmpty()) View.GONE else View.VISIBLE
         if (brief) label.postDelayed(hide, 2600)
     }
     val registry = savedStateRegistry
-    val restored = registry.consumeRestoredStateForKey("records")?.getBoolean("finished") == true
-    val round = RoundObserver(stop, restored, { boards ->
-        show(boards.mapNotNull { board ->
-            val best = records.getInt(board.key, 0)
-            if (best > 0) "★  ${ui["record_best"]}  ${board.format(best)}" else null
-        }, brief = true)
-    }, { scores ->
-        val changes = records.edit()
-        val lines = scores.map { (board, value, player) ->
-            val previous = records.getInt(board.key, 0)
-            val other = scores.firstOrNull { it.board == board && it.player != player }
-            val best = (previous == 0 || board.better(value, previous)) &&
-                (other == null || value >= other.value)
+    val state = registry.consumeRestoredStateForKey("records")
+    var placements = emptyList<Placement>()
+    fun display() {
+        val placed = placements.filter { it.rank > 0 }.distinctBy { it.id }
+        val lines = placements.map { entry ->
+            val (board, value, player) = entry.score
             val prefix = when (player) {
                 1 -> ui["buildandbolt-player-one-label"] + "  "
                 2 -> ui["buildandbolt-player-two-label"] + "  "
                 else -> ""
             }
-            val target = if (other != null) maxOf(previous, other.value) else previous
-            val gap = board.format(abs(value - target))
+            val delta = board.format(abs(value - entry.previous))
+            val gap = board.format(abs(value - entry.best))
+            val improvement = if (entry.previous == 0) "" else if (board.timed) "  (−$delta)" else "  (+$delta)"
             prefix + when {
-                best -> "★  ${ui["record_new"]}  ${board.format(value)}"
-                value == target -> "★  ${ui["record_best"]}  ${board.format(target)}"
-                else -> "${ui["record_best"]}  ${board.format(target)}    ·    ${ui["record_gap"]}  $gap"
+                entry.rank == 1 && (entry.previous == 0 || board.better(value, entry.previous)) ->
+                    "★  ${ui["record_new"]}  ${board.format(value)}$improvement"
+                value == entry.best -> "★  ${ui["record_best"]}  ${board.format(value)}"
+                else -> "${ui["record_best"]}  ${board.format(entry.best)}   ·   ${ui["record_gap"]}  $gap"
             }
-        }
-        scores.groupBy { it.board }.forEach { (board, items) ->
-            val value = if (board.timed) items.minOf { it.value } else items.maxOf { it.value }
-            val best = records.getInt(board.key, 0)
-            if (best == 0 || board.better(value, best)) changes.putInt(board.key, value)
-        }
-        changes.apply()
+        }.toMutableList()
+        if (placed.isNotEmpty()) {
+            fun row(p: Placement) = store.read(p.score.board).firstOrNull { it.id == p.id }?.player ?: RecordPlayer()
+            fun edit(p: Placement) {
+                chooseRecordPlayer(ui[stop.labelKey] + "   ·   #${p.rank}", row(p), store.recent()) { player ->
+                    store.assign(placements, p.id, player)
+                    display()
+                }
+            }
+            editRecord = {
+                if (placed.size == 1) edit(placed.first()) else {
+                    val players = listOf(ui["buildandbolt-player-one-label"], ui["buildandbolt-player-two-label"])
+                    menuChoices(ui["record_entry"], players) { edit(placed[it]) }
+                }
+            }
+            val names = placed.joinToString("  ") {
+                "#${it.rank}  " + row(it).label(ui)
+            }
+            lines += "$names    ·    ${ui["journey_map_hold"]}  ·  ${ui["record_entry"]}"
+        } else editRecord = null
         show(lines, brief = false)
+    }
+    val boards = RecordBoard.forGame(stop)
+    val round = RoundObserver(stop, state?.getBoolean("finished") == true, { current ->
+        editRecord = null
+        placements = emptyList()
+        show(current.mapNotNull { board ->
+            val best = store.read(board).firstOrNull()?.value
+            if (best != null) "★  ${ui["record_best"]}  ${board.format(best)}" else null
+        }, brief = true)
+    }, { scores ->
+        placements = store.save(scores)
+        display()
     })
+    // Keep references to this result across rotation, never duplicate the attempt.
+    placements = state?.getLongArray("rows")?.toList()?.chunked(7)?.map { a ->
+        val board = boards[a[0].toInt()]
+        Placement(RoundScore(board, a[1].toInt(), a[2].toInt()), a[3], a[4].toInt(), a[5].toInt(),
+            a[6].toInt())
+    }.orEmpty()
     registry.registerSavedStateProvider("records") {
-        Bundle().apply { putBoolean("finished", round.finished) }
+        Bundle().apply {
+            putBoolean("finished", round.finished)
+            putLongArray("rows", placements.flatMap { p ->
+                listOf(boards.indexOf(p.score.board).toLong(), p.score.value.toLong(), p.score.player.toLong(),
+                    p.id, p.rank.toLong(), p.best.toLong(), p.previous.toLong())
+            }.toLongArray())
+        }
     }
 
     // Some views advance their simulation in onDraw. Sample after that draw, including
@@ -92,7 +126,12 @@ internal fun VillageScreen.watchRecords(stop: Stop, observe: RoundObserver.() ->
     val sample = Runnable {
         if (!isFinishing && !isDestroyed) {
             round.sample(observe)
-            if (round.finished && !round.atResult) hide.run()
+            if (round.finished && !round.atResult) {
+                hide.run()
+                editRecord = null
+            } else if (round.atResult && placements.isNotEmpty() && label.visibility != View.VISIBLE) {
+                display()
+            }
         }
     }
     val draw = ViewTreeObserver.OnDrawListener { content.post(sample) }

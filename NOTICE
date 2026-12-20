@@ -8,6 +8,14 @@ Original software, tools, TV translations and documentation are licensed
 under Apache 2.0. Language packs include selected Google Web messages
 and story text organized by page. See languages-sources.json in the
 legal assets for source paths and checksums.
+The Gingerbread Playroom adapts the Android module and four scenes from
+Google Santa Tracker Web (Copyright 2020 Google LLC). Boatload, Matching,
+Postcard and LatLong include work with the original notice
+Copyright 2015 Google Inc. All rights reserved.
+Images and audio are licensed under CC BY 4.0, other files under Apache 2.0.
+The TV version crops and scales artwork, converts layers and adapts game
+rules and input to the remote. See playroom-sources.json, boatload-sources.json,
+matching-sources.json, postcard-sources.json and latlong-sources.json.
 The village menu adapts santa-cardnav, santa-card and santa-card-player
 from Google Santa Tracker Web (Copyright 2020 Google LLC, Apache 2.0).
 The native grid adds D-pad navigation, local options and offline poster

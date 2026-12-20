@@ -9,6 +9,20 @@ from web_reference import ROOT
 
 
 class LanguagePacksTest(unittest.TestCase):
+    def test_playroom_uses_original_titles_and_resolved_remote_hints(self):
+        games = ("boatload", "matching", "postcard", "latlong")
+        for tag, pack in self.packs.items():
+            with self.subTest(tag=tag):
+                tv = pack["tv"]
+                self.assertIn(tv["playroom"], tv["back_playroom"])
+                self.assertIn(tv["playroom"], tv["guide"])
+                for name in games:
+                    self.assertIn(pack["google"]["scene_" + name], tv["guide"])
+                    self.assertIn("OK", tv[name + "_controls"])
+                    self.assertNotIn("{", tv[name + "_controls"])
+        self.assertEqual(["Geschenkeschleuder", "Memory", "Postkarten vom Weihnachtsmann", "Geschenkepost"],
+                         [self.packs["de"]["google"]["scene_" + name] for name in games])
+
     @classmethod
     def setUpClass(cls):
         cls.packs = {file.stem: read(file) for file in PACKS.glob("*.json")}

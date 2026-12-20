@@ -25,7 +25,7 @@ The village menu opens over the current scene. From *Spielen*, press **Up** then
 - Press **OK** to start any of the 33 activities. Leaving the game restores its menu card. The three cinema cards start [offline shows](#weihnachtskino-christmas-cinema) using your saved pictures.
 - Press **Down** from the last row for **Language**, **Family Guide** and **Sources and licenses**. Move **Left / Right** between these shortcuts and press **OK** to open one. **Up** returns to the card you came from, even after moving sideways. **Back** from a shortcut panel restores its menu selection.
 - Press **Up** from the first row for *Optionen*. Move **Left** for sound and left again to close the menu. Move **Right** from *Optionen* for the countdown, tracker or journey recap. **Down** restores the last selected card.
-- Choose *Optionen → Weihnachtsdorf* to jump to a section. *Optionen* also holds language, [My pictures](#my-pictures), [My records](#my-records), the Family Guide and credits. Scroll long text with **Up / Down** or page with **Left / Right**.
+- Choose *Optionen → Weihnachtsdorf* to jump to a section. *Optionen* also holds language, [My pictures](#my-pictures), [My records](#my-records), the Family Guide and credits. In **Sources and licenses**, jump five entries with **Left / Right**. Scroll a document with **Up / Down** or page with **Left / Right**. **Back** returns to the same entry.
 - **Back** dismisses an open panel. **Back** or **Menu** from the grid returns to the original village position.
 
 ### Family Guide
@@ -51,7 +51,7 @@ From **Play**, open the menu with **Up**, **OK**. Press **Up**, **OK** for **Opt
 | Clear all records and names | From the same card press **Down**, **Right**, then **OK**. |
 | Confirm or cancel | **Cancel** has focus first. **Down** then **OK** deletes the selected records permanently. Pictures and settings stay intact. **Back** cancels. |
 
-**Up** or **Back** from the reset buttons returns to the card. **Back** from the card restores the village menu. See [scoring and local storage](guide.md#my-records).
+**Up** or **Back** from the reset buttons returns to the card. **Back** from the card restores the village menu. Reopen My records during this menu visit to resume on the same board with the game card selected. See [scoring and local storage](guide.md#my-records).
 
 ## My pictures
 

@@ -148,10 +148,10 @@ internal class FamilyGuideView(screen: VillageActivity, saved: Bundle?) : View(s
             text("OK   ·   " + ui["help"], 435, 515, 1062, 80, 36, bold, accent, true)
         } else {
             val group = "familyguide_group_0${model.row + 1}"
-            val story = model.row == 3
-            text(ui[group + "_title"], 404, 272, 1120, if (story) 130 else 64, 42, bold)
-            if (!story) text(ui[group + "_body"], 405, 337, 1120, 86, 24)
             val cards = FamilyGuide.topics[model.row]
+            val story = model.row == 3
+            text(ui[group + "_title"], 404, 272, if (cards.size > 1) 940 else 1120, if (story) 130 else 64, 42, bold)
+            if (!story) text(ui[group + "_body"], 405, 337, 1120, 86, 24)
             val step = minOf(369, 1144 / cards.size)
             val w = step - 24
             cards.forEachIndexed { index, item ->
@@ -178,7 +178,7 @@ internal class FamilyGuideView(screen: VillageActivity, saved: Bundle?) : View(s
                 text(ui[item.stop.labelKey], x + 7, y + 154, w - 14, 64, 26, bold,
                     if (active) accent else blue, true)
             }
-            if (cards.size > 1) text("←    →", 1212, 280, 308, 49, 30, bold, accent, true)
+            if (cards.size > 1) text("←    →", 1352, 280, 176, 49, 35, bold, accent, true)
             box(398, 701, 1132, 147, 24f, Color.WHITE)
             text(ui[card.description], 424, 709, 805, 130, 25)
             text(ui["familyguide_card_age"], 1250, 708, 251, 51, 22, bold, blue, true)

@@ -1,10 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 package com.google.android.apps.santatracker.village
 
+import java.io.File
 import org.junit.Assert.*
 import org.junit.Test
 
 class VillageMenuGridTest {
+    @Test fun everyTileLoadsItsBundledArtworkRegardlessOfCaptionStyle() {
+        val assets = File("src/main/assets")
+        val paths = VillageMenuGrid().tiles.map { it.stop.menuArtPath() }
+        assertEquals(7, paths.count { it.endsWith(".png") })
+        assertEquals(29, paths.count { it.endsWith(".json") })
+        paths.forEach { path -> assertTrue(path, File(assets, path).length() > 0) }
+    }
+
     @Test fun allVillageCardsAppearExactlyOnceInVisualOrder() {
         val grid = VillageMenuGrid()
         val cards = villageSections.flatMap { it.cards }

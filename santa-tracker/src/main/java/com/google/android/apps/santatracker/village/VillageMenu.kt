@@ -46,6 +46,8 @@ internal class VillageMenu(
         saved?.getInt("column", -1),
         saved?.getString("action")?.let(VillageMenuAction::valueOf)
     )
+    // Retain the last board only for this menu visit. Never restore a destructive action.
+    var recordPage = saved?.getInt("recordPage") ?: 0
     private var header = saved?.getString("header")?.let(Header::valueOf)
     private var firstRow = saved?.getInt("firstRow") ?: (grid.focused.row - 2).coerceAtLeast(0)
     private val scale = village.layoutParams.width.toFloat() / VW
@@ -59,8 +61,8 @@ internal class VillageMenu(
     private val ink = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         typeface = Typeface.create(resources.getFont(R.font.sans), 700, false)
         textLocale = screen.ui.locale
-        textSize = 16f
-        letterSpacing = .14f
+        textSize = 22f
+        letterSpacing = .08f
         textSize *= minOf(1f, 179f / measureText(caption))
     }
     private val labelWidth = ink.measureText(caption)
@@ -161,10 +163,10 @@ internal class VillageMenu(
             }
             link.textLocale = ui.locale
             link.typeface = resources.getFont(R.font.sans)
-            link.setTextColor(Color.WHITE)
+            link.setTextColor(villageActionInk)
             link.maxLines = 2
             link.setPadding(px(12), 0, px(12), 0)
-            link.setAutoSizeTextTypeUniformWithConfiguration(px(16), px(24), 1, TypedValue.COMPLEX_UNIT_PX)
+            link.setAutoSizeTextTypeUniformWithConfiguration(px(20), px(29), 1, TypedValue.COMPLEX_UNIT_PX)
             link.gravity = Gravity.CENTER
             link.isFocusable = true
             link.setDefaultFocusHighlightEnabled(false)
@@ -172,8 +174,7 @@ internal class VillageMenu(
             link.background = StateListDrawable().apply {
                 addState(intArrayOf(android.R.attr.state_focused), GradientDrawable().apply {
                     cornerRadius = px(20).toFloat()
-                    setColor(0x33ffffff)
-                    setStroke(px(3), Color.WHITE)
+                    setColor(Color.WHITE)
                 })
             }
             link.setOnFocusChangeListener { _, focused ->
@@ -196,6 +197,7 @@ internal class VillageMenu(
     }
 
     fun save() = Bundle().apply {
+        putInt("recordPage", recordPage)
         putString("tile", grid.focused.stop.name)
         putInt("column", grid.preferredColumn)
         putString("action", grid.action?.name)
@@ -377,11 +379,12 @@ internal class VillageMenu(
         if (village.chrome(canvas, header?.stop) && !covered) postInvalidateOnAnimation()
         // The native app is already installed. Use the Web install slot for TV options.
         val focused = header == Header.OPTIONS
+        ink.style = if (focused) Paint.Style.FILL else Paint.Style.STROKE
+        ink.strokeWidth = 2f
+        ink.color = if (focused) Color.WHITE else 0x83ffffff.toInt()
+        canvas.drawRoundRect(674f, 21f, 926f, 75f, 27f, 27f, ink)
         ink.style = Paint.Style.STROKE
-        ink.strokeWidth = if (focused) 4f else 2f
-        ink.color = if (focused) Color.WHITE else 0x540f003c
-        canvas.drawRoundRect(674f, 24f, 926f, 72f, 24f, 24f, ink)
-        ink.color = Color.WHITE
+        ink.color = if (focused) 0xff351179.toInt() else Color.WHITE
         ink.strokeWidth = 2f
         val left = 800f - (labelWidth + 32f) / 2f
         for (i in 0..2) {

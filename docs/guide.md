@@ -11,7 +11,7 @@ holiday traditions, creativity and story time. Press **Left** from **Play** to o
 
 ## Choose a language
 
-Version `0.72.0` includes [46 offline language variants](translations.md#supported-variants). On first launch the app follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
+Version `0.73.0` includes [46 offline language variants](translations.md#supported-variants). On first launch the app follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
 
 1. From **Play**, press **Up**, then **OK** to open the village menu.
 2. Press **Up** again to reach **Options**, then **OK** twice to open **Language**.
@@ -227,7 +227,7 @@ Choose **OK → [Did you know?](remote.md#holiday-fact-cards)** to discover how 
 
 ## Current limits and seasonal plans
 
-The village runs offline and has no network permissions. Film streaming stays disabled until playback and hosting rights are clear. Some Web activities and the full family guide remain unavailable.
+The village runs offline and has no network permissions. The cinema plays your saved pictures and GIFs. External movies stay disabled. The Family Guide links directly to ten activities available on TV.
 
 ### Speech and creative tools
 

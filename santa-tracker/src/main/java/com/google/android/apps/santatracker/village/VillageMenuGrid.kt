@@ -5,6 +5,12 @@ package com.google.android.apps.santatracker.village
 
 internal data class MenuTile(val stop: Stop, val row: Int, val column: Int, val span: Int)
 
+/** Artwork format is independent of the shading used for readable captions. */
+internal fun Stop.menuArtPath(): String {
+    val extension = if (this in films || this in pictureCards) "png" else "json"
+    return "dorf/$asset.$extension"
+}
+
 internal enum class VillageMenuAction { LANGUAGE, FAMILY, CREDITS }
 
 /** Navigation for the menu overlay. Village sections keep their own focus and ordering. */

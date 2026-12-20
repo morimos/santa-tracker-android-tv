@@ -337,7 +337,7 @@ class VillageActivity : VillageScreen() {
                         val target = guide.selected
                         if (target != null) activate(target) else {
                             audio.click()
-                            menuMessage(ui["help"], ui["guide"], ui["read_ok"])
+                            menuMessage(ui["help"], ui("guide", ui["buildandbolt-player-two-label"]), ui["read_ok"])
                         }
                     }
                 else -> return super.onKeyDown(code, event)
@@ -555,7 +555,7 @@ class VillageActivity : VillageScreen() {
                     }
                 }
                 2 -> openPictureGallery()
-                3 -> showRecords(0)
+                3 -> showRecords(menuView?.recordPage ?: 0)
                 4 -> guide()
                 5 -> credits()
             }
@@ -591,6 +591,7 @@ class VillageActivity : VillageScreen() {
         if (surface.back()) return
         leaderboard = null
         menuView?.run {
+            recordPage = surface.pageIndex
             visibility = android.view.View.VISIBLE
             focusSelection()
             cover(false)
@@ -654,7 +655,8 @@ class VillageActivity : VillageScreen() {
             ui["gym"],ui["scene_mercator"],ui["scene_glider"],ui["scene_runner"],
             ui["footer"],ui["scene_snowdodgeball"],ui["scene_presentdrop"],
             ui["playroom"],ui["scene_boatload"],ui["scene_matching"],ui["scene_postcard"],ui["scene_latlong"],
-            ui["journey_label"],ui["santatracker"],ui["santatracker"] + " · Web",ui["village"] + " · Web",ui["scene_family"],ui["village"] + " · MP3",ui["cinema"])){i->
+            ui["journey_label"],ui["santatracker"],ui["santatracker"] + " · Web",ui["village"] + " · Web",ui["scene_family"],ui["village"] + " · MP3",ui["cinema"]),
+            pageJump = true, keepList = true) { i ->
             val content=assets.open("legal/"+sources[i]).bufferedReader().use {it.readText()}
             menuMessage(sources[i],content,ui["back"])
         }

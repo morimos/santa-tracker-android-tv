@@ -53,10 +53,9 @@ internal class VillageMenuCard(context: Context, val stop: Stop) : View(context)
     private val color = stop.cardColor()
 
     private val imageBounds = RectF()
-    private val shade = if (film || stop in pictureCards)
-        LinearGradient(0f, 60f, 0f, 140f, Color.TRANSPARENT,
-            if (stop in playroomCards) 0xa009233a.toInt() else 0x66000000, Shader.TileMode.CLAMP)
-    else null
+    // Give white captions the same backing on bright animations and photographic cards.
+    private val shade = LinearGradient(0f, 83f, 0f, 155f,
+        Color.TRANSPARENT, 0x9109233a.toInt(), Shader.TileMode.CLAMP)
     private val badge = if (film) Paint(Paint.ANTI_ALIAS_FLAG).apply {
         typeface = Typeface.create(resources.getFont(R.font.sans), 700, false)
         textLocale = ui.locale
@@ -133,9 +132,9 @@ internal class VillageMenuCard(context: Context, val stop: Stop) : View(context)
     private fun loadArt() {
         val request = ++generation
         val app = context.applicationContext
-        val path = "dorf/" + stop.asset
-        if (shade == null) {
-            LottieCompositionFactory.fromAsset(app, "$path.json")
+        val path = stop.menuArtPath()
+        if (path.endsWith(".json")) {
+            LottieCompositionFactory.fromAsset(app, path)
                 .addFailureListener { android.util.Log.e("VillageMenu", path, it) }
                 .addListener { composition ->
                     if (generation != request) return@addListener
@@ -150,7 +149,7 @@ internal class VillageMenuCard(context: Context, val stop: Stop) : View(context)
             return
         }
         ForkJoinPool.commonPool().execute {
-            val bitmap = app.assets.open("$path.png").use {
+            val bitmap = app.assets.open(path).use {
                 BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = 2 })
             } ?: return@execute
             app.mainExecutor.execute {
@@ -173,7 +172,7 @@ internal class VillageMenuCard(context: Context, val stop: Stop) : View(context)
             color = Color.WHITE
             textSize = 24f
             letterSpacing = -.01f
-            setShadowLayer(1.5f, 0f, 1.5f, 0x57002338)
+            setShadowLayer(2f, 0f, 1.5f, 0xa0002338.toInt())
         }
         val width = cardWidth.toInt() - 12
         // Android's emergency wrapping can split German compounds mid-word. Prefer
@@ -230,10 +229,11 @@ internal class VillageMenuCard(context: Context, val stop: Stop) : View(context)
         }
         image?.let {
             canvas.drawBitmap(it, null, imageBounds, paint)
-            paint.shader = shade
-            canvas.drawRect(0f, 0f, cardWidth, 200f, paint)
-            paint.shader = null
         }
+        paint.color = Color.WHITE
+        paint.shader = shade
+        canvas.drawRect(0f, 83f, cardWidth, 200f, paint)
+        paint.shader = null
         badge?.let {
             paint.color = 0xe5163d53.toInt()
             canvas.drawRoundRect(16f, 14f, 40f + it.measureText(poster), 42f, 14f, 14f, paint)

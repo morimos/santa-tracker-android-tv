@@ -1,6 +1,7 @@
 // Copyright 2026 Christmas Village TV contributors. SPDX-License-Identifier: Apache-2.0
 package com.google.android.apps.santatracker.village
 
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
@@ -22,6 +23,11 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import com.google.android.apps.santatracker.R
 import kotlin.math.roundToInt
+
+internal val villageActionInk = ColorStateList(
+    arrayOf(intArrayOf(android.R.attr.state_focused), intArrayOf()),
+    intArrayOf(0xff351179.toInt(), Color.WHITE)
+)
 
 /** Keep the village menu beneath this modal intact, including its current tile and scroll offset. */
 private class OptionsPanel(private val screen: VillageScreen) : DefaultLifecycleObserver {
@@ -67,16 +73,19 @@ private class OptionsPanel(private val screen: VillageScreen) : DefaultLifecycle
         setPadding(px(8), 0, px(8), px(18))
     }
 
-    fun button(value: String, action: () -> Unit) = label(value, 31, bold).apply {
+    fun button(value: String, action: () -> Unit) = label(value, 33, bold).apply {
+        setTextColor(villageActionInk)
         minHeight = px(72)
-        setPadding(px(28), px(10), px(28), px(10))
+        // Leave room for tall fallback fonts on Android TV 11. Six choices fit above the hints.
+        setPadding(px(24), px(3), px(24), px(3))
+        maxLines = 2
+        setAutoSizeTextTypeUniformWithConfiguration(px(16), px(33), 1, TypedValue.COMPLEX_UNIT_PX)
         isFocusableInTouchMode = true
         setDefaultFocusHighlightEnabled(false)
         background = StateListDrawable().apply {
             addState(intArrayOf(android.R.attr.state_focused), GradientDrawable().apply {
                 cornerRadius = px(24).toFloat()
-                setColor(0xff7741e4.toInt())
-                setStroke(px(4), Color.WHITE)
+                setColor(Color.WHITE)
             })
         }
         setOnClickListener { action() }
@@ -127,18 +136,20 @@ private class OptionsPanel(private val screen: VillageScreen) : DefaultLifecycle
 }
 
 internal fun VillageScreen.menuChoices(
-    title: String, items: List<String>, initial: Int = 0, pageJump: Boolean = false, action: (Int) -> Unit
+    title: String, items: List<String>, initial: Int = 0, pageJump: Boolean = false,
+    keepList: Boolean = false, action: (Int) -> Unit
 ) {
     if (items.isEmpty()) return
     with(OptionsPanel(this)) {
         val rows = items.mapIndexed { index, text ->
             button(text) {
-                dialog.dismiss()
+                // Reading a notice leaves its list in place, including the scroll position.
+                if (!keepList) dialog.dismiss()
                 action(index)
-            }.also { body.addView(it, MATCH_PARENT, WRAP_CONTENT) }
+            }.also { body.addView(it, MATCH_PARENT, px(86)) }
         }
         val jump = if (pageJump) "    ↔ 5" else ""
-        val hint = label("↕$jump     OK  ${ui["select"]}     ↩  ${ui["back"]}", 24)
+        val hint = label("↕$jump     OK  ${ui["select"]}     ↩  ${ui["back"]}", 28)
         show(820, title, hint, rows[initial.coerceIn(rows.indices)]) { code ->
             val delta = when (code) {
                 KeyEvent.KEYCODE_DPAD_UP -> -1
@@ -155,13 +166,18 @@ internal fun VillageScreen.menuChoices(
 internal fun VillageScreen.menuMessage(title: String, message: String, close: String) {
     with(OptionsPanel(this)) {
         body.addView(heading(title))
-        body.addView(label(message, 28).apply {
+        body.addView(label(message, 30).apply {
             gravity = Gravity.START
             breakStrategy = LineBreaker.BREAK_STRATEGY_SIMPLE
             setLineSpacing(0f, 1.12f)
         })
         val done = button(if (close == "OK") close else "OK   $close") { dialog.dismiss() }
-        show(1060, null, done, done) { code ->
+        val controls = LinearLayout(this@menuMessage).apply {
+            gravity = Gravity.CENTER
+            addView(label("↑ ↓     ·     ← →   " + ui["pages"], 27), LinearLayout.LayoutParams(px(470), WRAP_CONTENT))
+            addView(done, LinearLayout.LayoutParams(px(450), WRAP_CONTENT))
+        }
+        show(1060, null, controls, done) { code ->
             val page = scroll.height - px(64)
             val distance = when (code) {
                 KeyEvent.KEYCODE_DPAD_UP -> -px(100)

@@ -230,6 +230,9 @@ The manifest also records the Web styles for the Play, Family Guide, Featured,
 menu, sound and countdown controls. `VillageButtonMotion` draws the lift, press
 and Play ripple in the existing scene. The focus outline stays visible and a
 disabled Android animation scale skips the motion.
+The entrance footer uses the Web `newtoday.scss` sticky range. The cinema and station
+loops follow the visibility rule in `modvil-module.js`. Their original compositions
+remain in the village manifest.
 
 The same importer records the menu footer layout references and copies
 `static/img/santa-menu.png` unchanged. The shortcuts reuse the existing offline

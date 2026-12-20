@@ -18,6 +18,7 @@ flowchart TD
     Tiles --> Grid["VillageMenuGrid · row, column and span"]
     Tiles --> Options["VillageOptions · language, sections, help and credits"]
     State --> View["DorfView · controls, scroll, Canvas"]
+    View --> Loops["VillageEntranceLoops · cinema and station playback while visible"]
     Art["DorfArt · bundled layers"] --> View
     Clock["VillageCountdown · UTC schedule"] --> View
     Entry --> Audio["DorfAudio"]

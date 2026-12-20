@@ -5,6 +5,7 @@
     "static/src/core/config.js": "dbdbc38d8f355d7e4b75ffcc8cc734d4ec66a0ad7e6a589327bd72f576123ff0",
     "prod/src/remote-config-defaults.js": "35896330e70307ec535298c248329d51cad78fc6d580cffba7c7d59b57de2ab6",
     "static/scenes/modvil/index.html": "011b7f2f7730fc3d191cf2eb933a3c5af446b963ff355e9a7ddd4f6aa2147164",
+    "static/scenes/modvil/elements/modvil-module.js": "acd7c15d6a24eecb5a9391b93c7fc4c639e9a428cd58a8b834ed5aa12665f5d7",
     "static/src/elements/santa-card.js": "bc10ed9d6150de0eebd54cfd787eb0033de5cdf444d9511b51c02c345d90377c",
     "static/scenes/modvil/sass/play.scss": "730f7053819950e111df94e8220caae0aac75633d8db9f64bc1c137310ae4b00",
     "static/src/elements/santa-button.scss": "1cec1255a9283be4d44123c1201885361da6dc2b21e45826a22d652fcd22b5bf",

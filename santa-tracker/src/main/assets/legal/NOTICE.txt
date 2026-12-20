@@ -1,4 +1,4 @@
-Weihnachtsdorf TV · Test 0.62.0
+Weihnachtsdorf TV · Test 0.63.0
 Unabhängiges Open-Source-Projekt ohne kommerzielles Ziel.
 Kein offizielles Angebot von Google. Android is a trademark of Google LLC.
 Google, Google Home, Google Sans und Android TV sind Marken von Google LLC.

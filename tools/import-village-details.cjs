@@ -36,7 +36,7 @@ function raster(data, w, h) {
 async function main() {
   for (const name of [
     'static/entrypoint.js', 'static/src/core/config.js', 'prod/src/remote-config-defaults.js',
-    'static/scenes/modvil/index.html', 'static/src/elements/santa-card.js',
+    'static/scenes/modvil/index.html', 'static/scenes/modvil/elements/modvil-module.js', 'static/src/elements/santa-card.js',
     'static/scenes/modvil/sass/play.scss', 'static/src/elements/santa-button.scss',
     'static/src/elements/santa-chrome.scss',
     'static/src/elements/santa-cardnav.js', 'static/src/elements/santa-cardnav.scss',

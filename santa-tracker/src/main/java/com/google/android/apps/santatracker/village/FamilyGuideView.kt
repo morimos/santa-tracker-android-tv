@@ -70,9 +70,19 @@ internal class FamilyGuideView(screen: VillageActivity, saved: Bundle?) : View(s
         }
     }
 
-    /** Measure actual wrapped text, including fallback scripts and accents. */
-    private fun Canvas.text(value: String, x: Int, y: Int, w: Int, h: Int, size: Int,
-                            font: Typeface = body, color: Int = blue, center: Boolean = false) {
+    // A guide instance only displays the fixed labels and ten descriptions in its locale.
+    private data class Label(val value: String, val w: Int, val h: Int, val size: Int,
+                             val font: Typeface, val tint: Int, val center: Boolean)
+    private val layouts = mutableMapOf<Label, StaticLayout>()
+    private val fallbackSky = LinearGradient(0f, 0f, 0f, 253f, sky, Color.WHITE, Shader.TileMode.CLAMP)
+    private val strip = Rect()
+    private val skyBounds = Rect(0, -44, 1040, 253)
+    private val artBounds = Rect(1040, -44, 1600, 253)
+    private val picture = RectF()
+    private val clip = Path()
+
+    private fun measureLabel(label: Label): StaticLayout {
+        val (value, w, h, size, font, color, center) = label
         val pen = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = font
             textLocale = ui.locale
@@ -87,6 +97,14 @@ internal class FamilyGuideView(screen: VillageActivity, saved: Bundle?) : View(s
                 .setAlignment(if (center) Layout.Alignment.ALIGN_CENTER else Layout.Alignment.ALIGN_NORMAL)
                 .setIncludePad(true).build()
         } while (block.height > h && px > 0)
+        return block
+    }
+
+    /** Measure actual wrapped text, including fallback scripts and accents. */
+    private fun Canvas.text(value: String, x: Int, y: Int, w: Int, h: Int, size: Int,
+                            font: Typeface = body, color: Int = blue, center: Boolean = false) {
+        val key = Label(value, w, h, size, font, color, center)
+        val block = layouts.getOrPut(key) { measureLabel(key) }
         save()
         translate(x.toFloat(), y + (h - block.height) / 2f)
         block.draw(this)
@@ -102,15 +120,15 @@ internal class FamilyGuideView(screen: VillageActivity, saved: Bundle?) : View(s
         save()
         scale(width.toFloat() / VW, height.toFloat() / VH)
         drawColor(paper)
-        ink.shader = LinearGradient(0f, 0f, 0f, 253f, sky, Color.WHITE, Shader.TileMode.CLAMP)
+        ink.shader = fallbackSky
         drawRect(0f, 0f, 1600f, 253f, ink)
         ink.shader = null
         hero?.let {
             ink.color = Color.WHITE
             // Extend the unpainted strip of sky to keep the horizon continuous.
-            val left = Rect(0, 0, 3, it.height)
-            drawBitmap(it, left, Rect(0, -44, 1040, 253), ink)
-            drawBitmap(it, null, Rect(1040, -44, 1600, 253), ink)
+            strip.set(0, 0, 3, it.height)
+            drawBitmap(it, strip, skyBounds, ink)
+            drawBitmap(it, null, artBounds, ink)
         }
         text(ui["familyguide_title"], 72, 30, 930, 91, 61, title)
         text(ui["familyguide_body"], 74, 122, 930, 111, 26)
@@ -143,9 +161,11 @@ internal class FamilyGuideView(screen: VillageActivity, saved: Bundle?) : View(s
                 box(x, y + 7, w, 221, 21f, 0x18244471)
                 if (active) box(x - 6, y - 6, w + 12, 233, 27f, accent)
                 box(x, y, w, 221, 21f, Color.WHITE)
-                val picture = RectF(x + 6f, y + 6f, x + w - 6f, y + 153f)
+                picture.set(x + 6f, y + 6f, x + w - 6f, y + 153f)
                 save()
-                clipPath(Path().apply { addRoundRect(picture, 16f, 16f, Path.Direction.CW) })
+                clip.rewind()
+                clip.addRoundRect(picture, 16f, 16f, Path.Direction.CW)
+                clipPath(clip)
                 drawColor(item.stop.cardColor())
                 images[item.stop]?.let {
                     val scale = maxOf(picture.width()/it.width, picture.height()/it.height)

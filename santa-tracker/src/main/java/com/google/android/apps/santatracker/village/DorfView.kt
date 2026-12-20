@@ -79,6 +79,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
     private val poseStart=FloatArray(animatedCards.size)
     private var scienceTime=0L
     private var playroomTime=0L
+    private val entranceLoops = VillageEntranceLoops()
     private var focusTime=0L
     private val preview = VillageCardPreview()
     private var previewCard: Stop? = null
@@ -356,7 +357,11 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
     private fun position() {
         val scale = width.toFloat()/VW
         for((stop,view) in controls) {
-            val h=if(stop.row>0)camera else 0f
+            val h = when {
+                stop == Stop.FAMILY || stop == Stop.PICK -> villageFooterTravel(camera)
+                stop.row > 0 -> camera
+                else -> 0f
+            }
             val show= !lab && (stop != Stop.PICK || featured != null) && (stop.row<0 || stop.row==model.page)
             view.importantForAccessibility=if (show) IMPORTANT_FOR_ACCESSIBILITY_YES else IMPORTANT_FOR_ACCESSIBILITY_NO
             view.isClickable=show
@@ -464,6 +469,8 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
                 if(labScroll==0f || labScroll==1f) labDir= -labDir
             }
             audio.entrance(camera, before, time, ready && !lab, sectionsReady && !lab)
+            entranceLoops.advance(camera, delta, !lab && sectionsReady && ValueAnimator.areAnimatorsEnabled(),
+                "movies_2" in animations, "transithub_2" in animations)
             if (!lab && sectionsReady && camera + VH > PLAYROOM && camera < PLAYROOM + MODULE_HEIGHT) {
                 val previous = playroomTime
                 if ("playroom_1" in animations && "playroom_3" in animations) playroomTime += delta
@@ -561,12 +568,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             }
             if(camera+VH>1050f && sectionsReady) sections(c)
             c.restore()
-            if(camera<190f) {
-                c.save()
-                c.translate(0f,-camera)
-                footer(c)
-                c.restore()
-            }
+            if (camera < PLAYROOM - DIVIDER_HEIGHT) footer(c)
             if (!menuOpen) chrome(c, model.focus)
         }
         c.restore()
@@ -641,6 +643,14 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         }
     }
     private fun footer(c:Canvas) {
+        val travel = villageFooterTravel(camera)
+        val opacity = villageFooterOpacity(travel)
+        if (opacity <= 0f) return
+        val saved = c.save()
+        c.translate(0f, -travel)
+        // Composite only the two small button areas while fading, never the entire village.
+        val alpha = (255f * opacity).roundToInt()
+        if (alpha < 255) c.saveLayerAlpha(44f, 789f, 342f, 883f, alpha)
         val family=RectF(64f,811f,322f,857f)
         shape(c,RectF(65f,817f,323f,863f),25f,0xff3775b5)
         val guide = buttons.getValue(Stop.FAMILY)
@@ -651,7 +661,9 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         label(c,ui["scene_family"],211f,841f,18f,sans,193f)
         ring(c,Stop.FAMILY,family,25f)
         c.restore()
+        if (alpha < 255) c.restore()
         featured?.let { stop ->
+            if (alpha < 255) c.saveLayerAlpha(1178f, 747f, 1558f, 883f, alpha)
             val pick=RectF(1198f,778f,1536f,855f)
             val color=stop.cardColor().toLong()
             shape(c,RectF(1200f,788f,1538f,865f),22f,color)
@@ -668,11 +680,16 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             label(c,ui[stop.labelKey],1389f,830f,30f,lobster,256f)
             ring(c,Stop.PICK,pick,22f)
             c.restore()
+            if (alpha < 255) c.restore()
         }
+        c.restoreToCount(saved)
+        val arrow = villageArrowOpacity(camera)
+        if (arrow <= 0f) return
         paint.style=Paint.Style.STROKE
         paint.strokeWidth=5f
         paint.strokeCap=Paint.Cap.ROUND
         paint.color=0x99003e63.toInt()
+        paint.alpha = (153f * arrow).roundToInt()
         c.drawLine(790f,863f,800f,872f,paint)
         c.drawLine(800f,872f,810f,863f,paint)
         paint.strokeCap=Paint.Cap.BUTT
@@ -761,10 +778,13 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             label(c,ui["journey_review"],1417f,75f,16f,bold,190f)
         } else label(c,message,1417f,61f,27f,lobster,194f)
     }
-    private fun animation(c:Canvas,key:String,x:Float,y:Float,w:Float,h:Float,progress:Float?=null) {
+    private fun animation(c:Canvas,key:String,x:Float,y:Float,w:Float,h:Float,progress:Float?) {
         val a=animations[key] ?: return
-        val duration=a.composition?.duration?.toLong()?.coerceAtLeast(1L) ?: return
-        a.progress=progress ?: (time%duration).toFloat()/duration
+        // Only the standalone greenhouse demo uses the unrestricted village clock.
+        a.progress = progress ?: run {
+            val duration = a.composition?.duration?.toLong()?.coerceAtLeast(1L) ?: return
+            (time % duration).toFloat() / duration
+        }
         c.save()
         c.translate(x,y)
         a.setBounds(0,0,w.roundToInt(),h.roundToInt())
@@ -781,7 +801,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         if(buffer==null) a.draw(c) else {
             // Eased poses can reach their last whole frame before the artwork
             // stops moving. Keep the exact position for focus and scroll layers.
-            val position = progress ?: a.frame.toFloat()
+            val position = if (progress == null || key == "transithub_2") a.frame.toFloat() else progress
             if(buffer.position!=position || buffer.source!=key) {
                 buffer.bitmap.eraseColor(Color.TRANSPARENT)
                 a.draw(buffer.buffer)
@@ -813,7 +833,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             c.save()
             c.translate(0f,MOVIES.toFloat())
             art.image(c,"movies_0.png",0f,0f,1600f,889f)
-            animation(c,"movies_2",0f,0f,1600f,889f)
+            animation(c,"movies_2",0f,0f,1600f,889f,entranceLoops.cinemaProgress)
             films.forEach {card(c,it,MOVIES)}
             c.restore()
         }
@@ -822,7 +842,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             c.save()
             c.translate(0f,TRANSIT.toFloat())
             art.image(c,"transithub_0.png",0f,0f,1600f,1440f)
-            animation(c,"transithub_2",0f,0f,1600f,1440f)
+            animation(c,"transithub_2",0f,0f,1600f,1440f,entranceLoops.stationProgress)
             animation(c,"transithub_3",0f,0f,1600f,1440f,scrollProgress(camera,TRANSIT.toFloat(),1440f))
             stationCards.forEach {card(c,it,TRANSIT)}
             c.restore()

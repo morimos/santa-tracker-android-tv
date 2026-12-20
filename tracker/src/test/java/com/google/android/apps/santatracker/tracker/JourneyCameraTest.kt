@@ -9,6 +9,23 @@ import org.junit.Test
 class JourneyCameraTest {
     private val route = SantaRoute.read(File("src/main/assets/tracker/route.tsv").inputStream())
 
+    @Test fun villageCropKeepsTheSleighBetweenHeaderAndCardsOnEveryLeg() {
+        val camera = JourneyCamera(route)
+        for (i in 1..route.stops.lastIndex) {
+            val departure = route.stops[i - 1].departure
+            val arrival = route.stops[i].arrival
+            for (time in listOf(departure, (departure + arrival) / 2, arrival - 1, arrival)) {
+                val frame = route.at(time)
+                if (frame.finished) continue
+                val shot = camera.frame(frame, null, 2, false, true, time, compact = true)
+                val view = shot.forVillage(frame.position)
+                assertEquals(shot.scale, view.scale, 0f)
+                assertEquals(shot.x(frame.position), view.x(frame.position), 0f)
+                assertTrue("leg $i at $time", view.y(frame.position) - 80f in 214.99f..310.01f)
+            }
+        }
+    }
+
     @Test fun overviewCruiseApproachAndVisitUseTheLegClock() {
         val arrival = route.stops[1].arrival
         val camera = JourneyCamera(route)

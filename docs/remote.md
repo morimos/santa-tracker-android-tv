@@ -66,6 +66,19 @@ From 24 December at 10:00 UTC until 25 December at 11:00 UTC, the tracker follow
 2. Press **Up / Down** to zoom. **OK** or **Menu** opens **My location**, the **Santa Stats** menu and the sound switch, and the way back to the village. **Back** from the map returns to the village even after zooming. Visited stops and the mailbox become available during the trip.
 3. Stay on the map or return to the village. A large red sign counts down from **10** to **01**. At zero the map follows Santa to London on Kiritimati without another button press. With sound enabled, listen for his laugh at takeoff and the sleigh bells in flight. The tracker starts with the village's sound setting. Changes in the tracker last for that visit.
 
+### Embedded village map
+
+While Santa is travelling, press **Up** from any of the three village header controls. From *Spielen*, press **Up** twice, releasing the button between presses. The map appears above the village. It follows Santa and shows the latest delivered picture even if the current stop only has a text greeting.
+
+| Button | Action |
+| --- | --- |
+| Left / Right | Select **Fullscreen** (*Vollbild*) or the picture mailbox (*Bildpostkarten*). |
+| OK on Fullscreen | Open the [full tracker](#during-the-flight). Back from normal follow mode returns to the preview. |
+| OK on the mailbox | Open the newest delivered picture. Before Apia, the mailbox is empty. Press Left or Right to browse and OK to flip a postcard. Back closes the reader. |
+| Down or Back from the preview | Return to the same header control. Down again enters the village. |
+
+The countdown before takeoff and the recap after landing still use the red clock. The embedded section disappears at landing. The zoom buttons in the full tracker keep their usual function.
+
 ### During the flight
 
 | Button | Action |

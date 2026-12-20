@@ -1,0 +1,104 @@
+// Copyright 2026 Christmas Village TV contributors. SPDX-License-Identifier: Apache-2.0
+package com.google.android.apps.santatracker.village
+
+import com.google.android.apps.santatracker.tracker.JourneySchedule
+import org.junit.Assert.*
+import org.junit.Test
+
+class VillageJourneyNavTest {
+    private val start = JourneySchedule.start(2026)
+    private val end = start.plusMillis(JourneySchedule.DURATION_MS)
+    private val flying = VillageCountdown.at(start)
+    private val before = VillageCountdown.at(start.minusMillis(1))
+    private val landing = VillageCountdown.at(end)
+    private val nextSeason = VillageCountdown.at(JourneySchedule.start(2027))
+    private val headers = listOf(Stop.MENU, Stop.SOUND, Stop.CLOCK)
+    private val nav = VillageJourneyNav()
+
+    @Test fun onlyUpFromTheHeaderCanEnterDuringTheFlight() {
+        for (stop in Stop.values()) {
+            assertFalse(nav.enter(stop, before))
+            assertFalse(nav.enter(stop, landing))
+            assertEquals(stop.name, stop in headers, nav.enter(stop, flying))
+            nav.close()
+        }
+        val village = VillageModel()
+        village.select(village.move(Way.UP))
+        for (header in headers) {
+            assertEquals(header, village.focus)
+            assertTrue(nav.enter(village.focus, flying))
+            assertFalse(nav.mailboxFocused)
+            nav.move(Way.RIGHT)
+            nav.move(Way.DOWN)
+            assertFalse(nav.open)
+            assertEquals(header, village.focus)
+            assertEquals(Stop.PLAY, village.move(Way.DOWN))
+            village.select(village.move(Way.RIGHT))
+        }
+    }
+
+    @Test fun arrowsClampAndUpKeepsTheSelectedActionUntilExit() {
+        nav.move(Way.RIGHT)
+        assertFalse(nav.mailboxFocused)
+        assertTrue(nav.enter(Stop.CLOCK, flying))
+        nav.move(Way.LEFT)
+        assertFalse(nav.mailboxFocused)
+        repeat(2) { nav.move(Way.RIGHT) }
+        nav.move(Way.UP)
+        assertFalse(nav.enter(Stop.CLOCK, flying))
+        assertTrue(nav.mailboxFocused)
+        nav.move(Way.LEFT)
+        assertFalse(nav.mailboxFocused)
+        assertTrue(nav.open)
+    }
+
+    @Test fun backFromMailboxFocusLeavesEveryGameColumnIntact() {
+        for (section in villageSections) for (card in section.cards) {
+            val village = VillageModel().apply { select(card) }
+            val previous = village.move(Way.UP)
+            assertFalse(nav.enter(card, flying))
+            village.select(Stop.MENU)
+            assertTrue(nav.enter(village.focus, flying))
+            nav.move(Way.RIGHT)
+            nav.close()
+            assertEquals(Stop.MENU, village.focus)
+            assertEquals(card, village.back())
+            village.select(village.move(Way.DOWN))
+            assertEquals(card, village.focus)
+            assertEquals(previous, village.move(Way.UP))
+        }
+    }
+
+    @Test fun aClockJumpOrLandingClearsBothFocusAndSeason() {
+        for (clock in listOf(before, landing, nextSeason)) {
+            assertTrue(nav.enter(Stop.SOUND, flying))
+            nav.move(Way.RIGHT)
+            nav.sync(VillageCountdown.at(end.minusMillis(1)))
+            assertTrue(nav.mailboxFocused)
+            assertEquals(start.epochSecond, nav.departure)
+            nav.sync(clock)
+            assertFalse(nav.open)
+            assertFalse(nav.mailboxFocused)
+            assertEquals(0L, nav.departure)
+            nav.sync(flying)
+            assertFalse(nav.open)
+        }
+    }
+
+    @Test fun recreationRequiresAHeaderAndTheSameActiveJourney() {
+        for (mailbox in listOf(false, true)) {
+            nav.restore(Stop.CLOCK, flying, start.epochSecond, mailbox)
+            assertTrue(nav.open)
+            assertEquals(mailbox, nav.mailboxFocused)
+        }
+        nav.restore(Stop.CLOCK, nextSeason, start.epochSecond, true)
+        assertFalse(nav.open)
+        assertFalse(nav.mailboxFocused)
+        nav.restore(Stop.CLOCK, landing, start.epochSecond, true)
+        assertFalse(nav.open)
+        nav.restore(Stop.PLAY, flying, start.epochSecond, true)
+        assertFalse(nav.open)
+        nav.restore(Stop.MENU, flying, 0L, true)
+        assertFalse(nav.open)
+    }
+}

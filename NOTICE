@@ -11,6 +11,10 @@ legal assets for source paths and checksums.
 The tracker adapts the time zone fallback from Google Santa Tracker Web
 (Copyright 2020 Google LLC) for the offline itinerary and TV city picker.
 See tracker-route.json for the source path and checksum of maputils.js.
+The embedded map adapts the village and tracker layout of Google Santa
+Tracker Web (Copyright 2020 Google LLC) for the TV remote. The light strip
+from divider-tracker.svg is rasterized to PNG and repeated horizontally
+under CC BY 4.0. See tracker-map.json and languages-sources.json.
 The map adapts camera timing, the destination marker and gift motion from
 Google Santa Tracker Android (Copyright 2019 Google LLC). It reuses the five
 gift sprites listed in tracker-art.json. Stop zoom and the idle timer follow

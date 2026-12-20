@@ -15,9 +15,11 @@ class JourneyMailboxTest {
 
     @Test fun everyArrivalUnlocksOnlyItsOwnPictureAndNeverThePoles() {
         var count = 0
+        var latest = 0
         for (i in 1 until route.stops.lastIndex) {
             val stop = route.stops[i]
             mail.update(route.at(stop.arrival - 1))
+            assertEquals(latest, mail.latestPicture)
             assertFalse(mail.delivered(i))
             mail.show(i)
             assertNotEquals(i, mail.selected)
@@ -36,16 +38,19 @@ class JourneyMailboxTest {
                 assertEquals(0, mail.position)
             } else {
                 count++
+                latest = i
                 assertTrue(data.resolve("postcards/$key.webp").length() > 0)
                 assertEquals(1, mail.position)
             }
             assertEquals(count, mail.count)
+            assertEquals(latest, mail.latestPicture)
         }
         assertEquals(190, count)
         assertNull(mail.picture(0))
         assertNull(mail.picture(route.stops.lastIndex))
         mail.update(route.at(0))
         assertEquals(0, mail.count)
+        assertEquals(0, mail.latestPicture)
         assertEquals(0, mail.selected)
         assertFalse(mail.canStep)
     }

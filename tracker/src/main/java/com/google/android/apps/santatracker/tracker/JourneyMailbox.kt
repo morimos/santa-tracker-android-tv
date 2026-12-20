@@ -20,6 +20,8 @@ class JourneyMailbox(private val route: SantaRoute, index: InputStream) {
         private set
     var flipped = false
         private set
+    /** The village can preview the newest delivered picture without moving the open carousel. */
+    val latestPicture get() = illustrated.getOrNull(count - 1) ?: 0
     val position get() = if (picture(selected) == null) 0 else count - illustrated.binarySearch(selected)
     val canStep get() = count > if (position == 0) 0 else 1
 
@@ -61,7 +63,7 @@ class JourneyMailbox(private val route: SantaRoute, index: InputStream) {
 
     /** The gallery collects pictures only. A map pin can additionally open a note. */
     fun show(stop: Int = 0, back: Boolean = false) {
-        selected = if (delivered(stop)) stop else illustrated.getOrNull(count - 1) ?: 0
+        selected = if (delivered(stop)) stop else latestPicture
         flipped = back && picture(selected) != null
         open = true
     }

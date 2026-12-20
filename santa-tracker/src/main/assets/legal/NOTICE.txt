@@ -58,6 +58,9 @@ Kartengrundlage Natural Earth (Public Domain). Quellen und Prüfsummen in
 tracker-route.json, tracker-art.json und tracker-map.json. Keine externe Live-Ortung.
 
 Weltkarte · Google Santa Tracker Web, Copyright 2020 Google LLC.
+Im Dorf ist die Reiseansicht aus modvil für die Fernbedienung angepasst.
+Die Lichterleiste aus divider-tracker.svg wird als PNG wiederholt.
+Quellen in tracker-map.json und languages-sources.json.
 Die Heimkehr orientiert sich an der Kameraführung aus modvil-tracker.js
 und dem Ausblenden der Flugspur aus maputils.js. Der Reiserückblick
 verbindet die vorhandenen Motive mit der eigenen TV-Reiseroute.

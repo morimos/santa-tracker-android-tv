@@ -280,7 +280,21 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         controls.getValue(Stop.SOUND).contentDescription=if (audio.muted) ui["unmute_sound"] else ui["mute_sound"]
         invalidate()
     }
+    private var flying = false
+    private var embedded = false
+
+    fun showJourney(visible: Boolean) {
+        if (embedded == visible) return
+        embedded = visible
+        importantForAccessibility = if (visible) IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+            else IMPORTANT_FOR_ACCESSIBILITY_AUTO
+        descendantFocusability = if (visible) FOCUS_BLOCK_DESCENDANTS else FOCUS_BEFORE_DESCENDANTS
+        if (!visible) controls.getValue(model.focus).requestFocus()
+        invalidate()
+    }
+
     fun showCountdown(clock: VillageCountdown) {
+        flying = clock.flying
         remaining = countdown(clock.remainingMillis)
         reviewAvailable = clock.reviewAvailable
         greeting = if (clock.flying) ui["tracker_track"] else clock.greetingKey?.let { ui[it] }
@@ -447,6 +461,10 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         c.scale(s,s)
         if(!ready) {
             label(c,ui["village"],800f,456f,65f)
+        } else if (embedded) {
+            // Only the village below the string of lights is exposed by the map.
+            c.translate(0f, 244f)
+            art.hero(c, time)
         } else if (lab) {
             drawLab(c)
         } else {
@@ -551,6 +569,10 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         c.drawPath(clip,paint)
     }
     private fun chrome(c:Canvas) {
+        if (flying && model.focus.row == -1) {
+            shape(c, RectF(219f, 29f, 609f, 71f), 21f, 0xff103959)
+            label(c, "↑  " + ui["tracker_track"], 414f, 58f, 23f, bold, 362f)
+        }
         for(k in chromeButtons){
             val x=if(k==Stop.MENU)100f else 162f
             paint.color=0x4403263a

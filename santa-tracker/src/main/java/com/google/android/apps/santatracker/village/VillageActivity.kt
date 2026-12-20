@@ -16,12 +16,16 @@ class VillageActivity : VillageScreen() {
     private lateinit var village:DorfView
     private lateinit var audio:DorfAudio
     private val model=VillageModel()
+    private val journey = VillageJourneyNav()
+    private var preview: VillageJourneyView? = null
+    private var letter: VillageLetter? = null
     private var foreground=false
     private var entry = JourneyEntry()
     private val clockTick = object : Runnable {
         override fun run() {
             val now = JourneyTime.now()
             val clock = VillageCountdown.at(now)
+            syncJourney(clock)
             village.showCountdown(clock)
             val interactive = foreground && hasWindowFocus() && !village.lab && !isFinishing
             when (entry.step(now, JourneyTime.session, interactive)) {
@@ -50,6 +54,8 @@ class VillageActivity : VillageScreen() {
 
     private fun openJourney(clock: VillageCountdown) {
         entry.mark(clock, JourneyTime.session)
+        // Release the small map before TrackerActivity builds the full-screen map.
+        releasePreview()
         startActivity(Intent(this, TrackerActivity::class.java).putExtra("muted", audio.muted))
     }
 
@@ -62,6 +68,11 @@ class VillageActivity : VillageScreen() {
             model.column=it.getInt("column",1)
             model.page=it.getInt("page")
             model.select(Stop.valueOf(it.getString("focus") ?: "PLAY"))
+            journey.restore(model.focus, VillageCountdown.at(JourneyTime.now()),
+                it.getLong("inlineDeparture"), it.getBoolean("inlineMailbox"))
+            if (journey.mailboxFocused && it.containsKey("inlineLetter")) {
+                letter = VillageLetter(it.getInt("inlineLetter"), it.getBoolean("inlineFlipped"))
+            }
         }
         audio=DorfAudio(this)
         village=DorfView(this,model,audio,::activate)
@@ -74,7 +85,9 @@ class VillageActivity : VillageScreen() {
         village.choose(model.focus,false)
         onBackPressedDispatcher.addCallback(this,object:OnBackPressedCallback(true){
             override fun handleOnBackPressed() {
-                if(village.lab) village.exitLab()
+                if (journey.open) {
+                    if (preview?.closeLetter() != true) leaveJourney()
+                } else if(village.lab) village.exitLab()
                 else model.back()?.let { village.choose(it) } ?: finish()
             }
         })
@@ -85,11 +98,18 @@ class VillageActivity : VillageScreen() {
         outState.putString("focus",model.focus.name)
         outState.putInt("page",model.page)
         outState.putInt("column",model.column)
+        outState.putLong("inlineDeparture", journey.departure)
+        outState.putBoolean("inlineMailbox", journey.mailboxFocused)
+        (preview?.letter ?: letter)?.let {
+            outState.putInt("inlineLetter", it.stop)
+            outState.putBoolean("inlineFlipped", it.flipped)
+        }
         super.onSaveInstanceState(outState)
     }
     override fun onResume() {super.onResume();foreground=true;refresh()}
     override fun onPause() {foreground=false;refresh();super.onPause()}
     override fun onDestroy() {
+        releasePreview()
         audio.close()
         super.onDestroy()
     }
@@ -97,9 +117,41 @@ class VillageActivity : VillageScreen() {
     private fun refresh() {
         if(!::village.isInitialized)return
         val show=foreground && hasWindowFocus()
-        village.playing(show)
+        if (journey.open) journey.sync(VillageCountdown.at(JourneyTime.now()))
+        if (!show || !journey.open) releasePreview()
+        if (!journey.open) letter = null
+        village.playing(show && !journey.open)
+        village.showJourney(journey.open)
+        if (show && journey.open && preview == null) {
+            val surface = VillageJourneyView(this, journey, letter)
+            letter = null
+            preview = surface
+            (village.parent as FrameLayout).addView(surface, FrameLayout.LayoutParams(village.layoutParams).apply {
+                gravity = Gravity.CENTER
+            })
+            surface.requestFocus()
+        }
         audio.visible(show)
     }
+
+    private fun releasePreview() {
+        val surface = preview ?: return
+        letter = surface.letter
+        preview = null
+        (surface.parent as? FrameLayout)?.removeView(surface)
+    }
+
+    private fun syncJourney(clock: VillageCountdown) {
+        if (!journey.open) return
+        journey.sync(clock)
+        if (!journey.open) refresh()
+    }
+
+    private fun leaveJourney() {
+        journey.close()
+        refresh()
+    }
+
     override fun onKeyDown(code:Int,event:KeyEvent):Boolean {
         val way=when(code) {
             KeyEvent.KEYCODE_DPAD_LEFT -> Way.LEFT
@@ -109,8 +161,17 @@ class VillageActivity : VillageScreen() {
             else -> null
         }
         if (way!=null) {
-            if(village.lab) {
+            if (journey.open) {
+                if (event.repeatCount == 0 || event.repeatCount % 4 == 0) {
+                    preview?.move(way)
+                    if (!journey.open) refresh()
+                }
+            } else if(village.lab) {
                 village.labStep(if(way==Way.UP||way==Way.LEFT) -.08f else .08f)
+            } else if (way == Way.UP && event.repeatCount == 0 &&
+                journey.enter(model.focus, VillageCountdown.at(JourneyTime.now()))) {
+                audio.click()
+                refresh()
             } else if(event.repeatCount==0 || event.repeatCount%4==0) {
                 val k=model.move(way)
                 if(k!=model.focus) {audio.click();village.choose(k)}
@@ -118,13 +179,26 @@ class VillageActivity : VillageScreen() {
             return true
         }
         if(code==KeyEvent.KEYCODE_MENU || code==KeyEvent.KEYCODE_BUTTON_START) {
-            if(event.repeatCount==0 && !village.lab)menu()
+            if(event.repeatCount==0 && !village.lab) {
+                if (journey.open) leaveJourney()
+                menu()
+            }
             return true
         }
         if(code in listOf(KeyEvent.KEYCODE_BUTTON_A,KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
                 KeyEvent.KEYCODE_DPAD_CENTER,KeyEvent.KEYCODE_ENTER,KeyEvent.KEYCODE_NUMPAD_ENTER)){
             if(event.repeatCount==0) {
-                if(village.lab)village.labRun() else activate(model.focus)
+                when {
+                    journey.open -> {
+                        val clock = VillageCountdown.at(JourneyTime.now())
+                        syncJourney(clock)
+                        if (journey.open) {
+                            if (journey.mailboxFocused) preview?.openOrFlip() else openJourney(clock)
+                        }
+                    }
+                    village.lab -> village.labRun()
+                    else -> activate(model.focus)
+                }
             }
             return true
         }

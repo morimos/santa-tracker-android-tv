@@ -50,6 +50,13 @@ async function convert() {
   const license = path.resolve(__dirname, '../santa-tracker/src/main/assets/legal/Google-Santa-Tracker-Web.txt')
   assert(read('LICENSE').equals(fs.readFileSync(license)), 'Review the Web license before importing')
   read('static/src/deps/mapstyles.json')
+  read('static/scenes/modvil/index.html')
+  read('static/scenes/modvil/index.scss')
+  const divider = read('static/scenes/modvil/img/divider-tracker.svg')
+  const strip = await sharp(divider).png().toBuffer()
+  const dimensions = await sharp(strip).metadata()
+  assert.deepEqual([dimensions.width, dimensions.height], [1444, 72])
+  output('divider-tracker.png', strip)
   for (const name of ['modvil-tracker.js', 'modvil-tracker.scss', 'maputils.js',
     'modvil-tracker-stats.js', 'modvil-tracker-stats.scss', 'modvil-tracker-photos.js']) {
     read('static/scenes/modvil/elements/' + name)
@@ -84,6 +91,7 @@ async function convert() {
       'Rasterized the 24 unmasked sleigh layers and effects.svg as transparent lossless WebP.',
       'Preserved the original canvases, including five empty back layers, at 300 pixels wide.',
       'Used the map style, tracker and sleigh code as references for the native offline TV display.',
+      'Rasterized the village tracker divider at its original 1444 by 72 size for the embedded map.',
     ],
     renderer: {sharp: sharp.versions.sharp, vips: sharp.versions.vips, rsvg: sharp.versions.rsvg},
     sha256, generated,

@@ -49,20 +49,22 @@ def verify_tracker_map(data):
     layers = {f"sleigh-{direction}-{part}" for direction in ("n", "ne", "e", "se", "s", "sw", "w", "nw")
               for part in ("back", "santa", "front")} | {"effects"}
     references = {"LICENSE", "static/src/deps/mapstyles.json", "static/src/elements/santa-santa.js",
+                  "static/scenes/modvil/index.html", "static/scenes/modvil/index.scss",
+                  "static/scenes/modvil/img/divider-tracker.svg",
                   "static/src/elements/santa-santa.scss"}
     references.update("static/scenes/modvil/elements/" + name for name in (
         "maputils.js", "modvil-tracker.js", "modvil-tracker.scss", "modvil-tracker-stats.js",
         "modvil-tracker-stats.scss", "modvil-tracker-photos.js"))
     require(set(sources) == references | set(copies.values()) | {sleigh + n + ".svg" for n in layers},
             "Unexpected tracker map input catalog")
-    require(set(outputs) == set(copies) | {folder + n + ".webp" for n in layers},
+    require(set(outputs) == set(copies) | {folder + n + ".webp" for n in layers} | {folder + "divider-tracker.png"},
             "Unexpected tracker map output catalog")
     for output, original in copies.items():
         require(outputs[output] == sources[original], f"Expected an unchanged source for {output}")
     verify_file(LEGAL, "Google-Santa-Tracker-Web.txt", sources["LICENSE"])
     # Protect the reviewed source hashes even in source archives without a Web clone.
     inputs = json.dumps(sources, sort_keys=True, separators=(",", ":")).encode("ascii")
-    require(hashlib.sha256(inputs).hexdigest() == "5d986a6410e1e5f3ba45c6d3bd7f8394c11a1d0c5a45b417934f1395552e2302",
+    require(hashlib.sha256(inputs).hexdigest() == "9c8ae3f2418bb36bf2091d19690032cf3721f976a101f1f35ec3a4cdca48d35a",
             "Tracker map input digests differ from the approved Web sources")
 
 

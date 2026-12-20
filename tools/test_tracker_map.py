@@ -25,10 +25,16 @@ class TrackerMapTest(unittest.TestCase):
         inputs, _, _ = web_reference.inventory()
         owned = {path for path, consumers in inputs.items() if "tracker-map" in consumers}
         self.assertEqual(owned, set(self.data["sha256"]))
-        self.assertEqual(len(owned), 43)
-        self.assertEqual(len(self.data["generated"]), 33)
+        self.assertEqual(len(owned), 46)
+        self.assertEqual(len(self.data["generated"]), 34)
         for path, expected in self.data["generated"].items():
             verify.verify_file(MAIN, path, expected)
+
+    def test_village_divider_keeps_the_web_canvas(self):
+        strip = (MAIN / "assets/tracker/map/divider-tracker.png").read_bytes()
+        self.assertEqual(strip[:8], b"\x89PNG\r\n\x1a\n")
+        self.assertEqual(int.from_bytes(strip[16:20], "big"), 1444)
+        self.assertEqual(int.from_bytes(strip[20:24], "big"), 72)
 
     def test_lossless_sleigh_canvases(self):
         for path in self.data["generated"]:

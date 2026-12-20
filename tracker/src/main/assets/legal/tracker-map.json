@@ -9,7 +9,8 @@
     "Copied marker.png, northpole.png, the four default illustrations and both animated chimney GIFs unchanged.",
     "Rasterized the 24 unmasked sleigh layers and effects.svg as transparent lossless WebP.",
     "Preserved the original canvases, including five empty back layers, at 300 pixels wide.",
-    "Used the map style, tracker and sleigh code as references for the native offline TV display."
+    "Used the map style, tracker and sleigh code as references for the native offline TV display.",
+    "Rasterized the village tracker divider at its original 1444 by 72 size for the embedded map."
   ],
   "renderer": {
     "sharp": "0.35.6",
@@ -19,6 +20,9 @@
   "sha256": {
     "LICENSE": "1e5da90127df337358e486398ae6026c373c695f41e61c504ebbf6bc26606ba8",
     "static/src/deps/mapstyles.json": "a686871b778011e4eb028d73d0c2f1109527a50d2c4343d3e9c5d8bbca0edea3",
+    "static/scenes/modvil/index.html": "011b7f2f7730fc3d191cf2eb933a3c5af446b963ff355e9a7ddd4f6aa2147164",
+    "static/scenes/modvil/index.scss": "879c4b421a2c73fb3bfba8e44176eebabe793e9381bd5c5879a09c1c2f49bede",
+    "static/scenes/modvil/img/divider-tracker.svg": "827dcf6cca9023fc58060a98257954730353e11d352cd4750ac497dcc881debc",
     "static/scenes/modvil/elements/modvil-tracker.js": "3a1ca107ccd6862eeec7aa374bff4245a6174afe1d2c5fe074fe5bd9a7a53d10",
     "static/scenes/modvil/elements/modvil-tracker.scss": "6d17279d4d1765ce784c5af8f2c0118e7f69364c1523c9ee613d069e11a91426",
     "static/scenes/modvil/elements/maputils.js": "6058444938cfa9435120ccce57d2e439add1a225ff93286b3fb7e00969177ab6",
@@ -62,6 +66,7 @@
     "static/img/sleigh/effects.svg": "f73c0ae5fe8e455a61b2b423f0dbeabc503882e6399360b727d177125e6509f5"
   },
   "generated": {
+    "assets/tracker/map/divider-tracker.png": "62f66e9148153185d53a016ff131c3ec8769e4fa05b197dcc9ae91c911e94c5c",
     "assets/tracker/map/marker.png": "8fdbed4b6229a27204b9921ae7a885d3dacd9fef8ab97cfb753a43f58ebfb1a8",
     "assets/tracker/map/northpole.png": "efa04bd2795b341ffc658f0e8519994c45ebfddcfd12cd1865939f2818e79fc2",
     "assets/tracker/map/default0.png": "8a913ba1da1bcbcbd0b9e9771c007a557d567e7978797525f2d50f42ce4024be",

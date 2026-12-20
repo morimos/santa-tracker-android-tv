@@ -23,6 +23,17 @@ class JourneyLabelsTest {
         assertTrue(space.place(300f, 480f, 70f, pins))
     }
 
+    @Test fun villageProtectsTheTitleExploreArrowAndCardsWithoutHidingSideLabels() {
+        space.reset(false, 800f, 330f, 800f, 330f, compact = true, villagePreview = true)
+        assertFalse(space.place(400f, 173f, 76f, pins))
+        assertFalse(space.place(307f, 638f, 94f, pins))
+        assertFalse(space.place(1410f, 540f, 120f, pins))
+        assertTrue(space.place(1450f, 540f, 78f, pins))
+        assertTrue(space.place(307f, 340f, 94f, pins))
+        space.reset(false, 800f, 330f, 800f, 330f, compact = true)
+        assertTrue(space.place(307f, 638f, 94f, pins))
+    }
+
     @Test fun journalReservesTheWiderSidebarAndTallerRemoteHints() {
         space.reset(true, 785f, 440f, 911f, 440f, journal = true)
         assertTrue(space.calloutX >= 870f)

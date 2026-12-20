@@ -142,6 +142,15 @@ class LanguagePacksTest(unittest.TestCase):
         self.assertEqual("Automatic camera", self.packs["en"]["tv"]["journey_camera"])
         self.assertEqual("Automatische Kamera", self.packs["de"]["tv"]["journey_camera"])
 
+    def test_embedded_journey_labels(self):
+        for tag, pack in self.packs.items():
+            with self.subTest(tag=tag):
+                for key in ("explore", "fullscreen"):
+                    self.assertTrue(pack["google"][key].strip())
+                    self.assertNotIn(key, pack["tv"])
+        self.assertEqual("Vollbild", self.packs["de"]["google"]["fullscreen"])
+        self.assertEqual("Entdecken", self.packs["de"]["google"]["explore"])
+
     def test_travel_journal_remote_labels(self):
         keys = ("journey_journal", "journey_chronicle", "journey_rows", "journey_jump")
         for tag, pack in self.packs.items():

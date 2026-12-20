@@ -16,7 +16,7 @@ PACKS = MAIN / "assets/i18n"
 MANIFEST = MAIN / "assets/legal/languages-sources.json"
 TV = ROOT / "translations"
 KEYS = """
-santatracker santasvillage village_explore play featured scene_family
+santatracker santasvillage village_explore play featured scene_family explore fullscreen
 scene_railroad scene_santaselfie scene_elfmaker scene_ollieundersea scene_codelab
 scene_gumball scene_presentbounce scene_elfexpress scene_snowball
 scene_traditions scene_translations scene_build scene_quickdraw scene_canvas scene_snowbox

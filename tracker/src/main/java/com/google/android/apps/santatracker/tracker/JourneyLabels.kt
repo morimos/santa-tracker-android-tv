@@ -16,6 +16,7 @@ internal fun calloutCenter(focusX: Float, focusY: Float, panel: Boolean, home: B
 
 /** Reserve the UI and moving artwork before laying out any text. Coordinates are in TV units. */
 internal class LabelSpace {
+    private var villagePreview = false
     private val boxes = FloatArray(4 * 30)
     private var used = 0
     private var margin = 0f
@@ -26,7 +27,8 @@ internal class LabelSpace {
     fun reset(panel: Boolean, focusX: Float, focusY: Float, santaX: Float, santaY: Float,
               home: Boolean = false, badge: HomeMarker? = null, next: NextMarker? = null,
               waiting: Boolean = false, journal: Boolean = false, exploring: Boolean = false,
-              compact: Boolean = false) {
+              compact: Boolean = false, villagePreview: Boolean = false) {
+        this.villagePreview = villagePreview
         used = 0
         margin = when {
             !panel -> 60f
@@ -64,6 +66,7 @@ internal class LabelSpace {
         val w = width * .5f + 6f
         val h = 16f
         if (used == boxes.size || x - w < margin || x + w > 1540f || y - h < 129f || y + h > 758f) return false
+        if (villagePreview && underVillageControls(x, y, w)) return false
         var i = 0
         while (i < used) {
             if (x + w > boxes[i] && x - w < boxes[i + 2] && y + h > boxes[i + 1] && y - h < boxes[i + 3]) return false
@@ -106,7 +109,7 @@ internal class JourneyLabels(
     fun draw(c: Canvas, view: JourneyProjection, zoom: Int, panel: Boolean,
              frame: JourneyFrame, selected: Int?, pins: JourneyPins, home: Int?, badge: HomeMarker?,
              next: NextMarker?, journal: Boolean = false, exploring: Boolean = false,
-             compact: Boolean = false) {
+             compact: Boolean = false, villagePreview: Boolean = false) {
         val focus = selected?.let { route.mapPoints[it] } ?: frame.position
         val x = view.x(focus)
         val y = view.y(focus)
@@ -116,7 +119,8 @@ internal class JourneyLabels(
         val santaX = if (!displaced) sx else if (sx >= x) x + 124f else x - 124f
         val sidebar = if (exploring) selected != null else panel
         space.reset(sidebar, x, y, santaX, sy, home != null, badge, next,
-            waiting = frame.stopIndex == 0, journal = journal, exploring = exploring, compact = compact)
+            waiting = frame.stopIndex == 0, journal = journal, exploring = exploring, compact = compact,
+            villagePreview = villagePreview)
         val anchors = atlas.countries
         for (i in anchors.indices) {
             val a = anchors[i]

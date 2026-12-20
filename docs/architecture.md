@@ -322,6 +322,14 @@ The [Android base](https://github.com/google/santa-tracker-android/tree/ee84db8e
 6. The [route generator](../tools/import-tracker-route.py) converts [23 ordered stages](../tools/route/stops.tsv) into a runtime table. Arrival and departure are offsets from 24 December at 10:00 UTC. Stage and population stay in the source table. Both pole records store 90° N, 0°. Rendering uses the adjacent city's meridian at each pole. Each leg follows the shorter arc across the date line.
 7. [JourneyPlaces](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/JourneyPlaces.kt) formats the time at the selected destination using the TV's IANA time zone rules. A pin freezes its clocks at arrival while counters continue. Older zone names are supported for Kyiv and Nuuk. An unavailable zone is explicitly labeled UTC. Updates to a TV's zone rules can change a displayed local time without moving the scheduled UTC instant.
 
+### Embedded village map
+
+[VillageJourneyNav](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/VillageJourneyNav.kt) keeps the two preview actions separate from the village grid. Up on a header control enters only during the flight and only on a fresh press. The underlying header, page and column stay intact. The departure second identifies the season, so landing and clock changes invalidate stale selections.
+
+[VillageJourneyView](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/VillageJourneyView.kt) samples the same offline route as the full tracker. The [map](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/VillageJourneyMap.kt), [stats and thumbnail](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/VillageJourneyPanel.kt) and mailbox share that frame. The camera crops the map without stretching the coastline. The latest delivered picture is independent of the letter being read. The reader uses the existing postcard carousel.
+
+The activity releases the preview before opening the full tracker and on focus loss. It saves the selected action, open letter and side for the same flight. This keeps only one active map and lets the village keep its sound setting. No new location source, network service or audio player is involved.
+
 ### North Pole and takeoff
 
 The North Pole uses the existing route frame at index zero. The dashboard shows the scheduled departure in TV time, the first destination and zero counters. The world view supports manual zoom without an idle timeout. Stop inspection, the mailbox, trail, gifts and sleigh wait for departure. A confirmed home is visible before departure. The clock and home badge reserve separate areas on the map.

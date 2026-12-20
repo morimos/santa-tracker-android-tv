@@ -28,6 +28,11 @@ flowchart TD
     Entry --> Station["Station cards"]
     Entry --> Tools["Diagnostics"]
     Entry --> Railroad["RailroadActivity"]
+    Entry --> Room["Gingerbread Playroom"]
+    Room --> Boat["BoatloadActivity"]
+    Room --> Pairs["MatchingActivity"]
+    Room --> Studio["PostcardStudioActivity"]
+    Room --> Delivery["LatLongActivity"]
     Entry --> Workshop["Toy Workshop cards"]
     Workshop --> Bounce["BounceActivity"]
     Workshop --> Express["ExpressActivity"]
@@ -88,9 +93,9 @@ The [translation guide](translations.md) describes the two text sources and offl
 3. [DorfView](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/DorfView.kt) places transparent Android buttons over the illustrated controls. The buttons carry accessibility descriptions. `choose` focuses the destination **before** hiding the previous row. Reversing this order can send Android focus to an unrelated control. `position` keeps visibility, accessibility, input and scrolling aligned.
 4. `activate` opens a dialog or starts an internal activity. A dialog leaves the selected card in place. A returning activity reveals the same village instance when possible. The village restores the page, column and `Stop` name from the saved instance state on recreation.
 
-**Example.** From the initial Play button press Down to select the middle poster. Move Right and then Down to reach the right station card. Back from that row selects the right poster. Another Back returns to Play. This path is covered in [VillageModelTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/VillageModelTest.kt).
+**Example.** From the initial Play button, press Down to select Memory Match. Move Right and then Down to reach the middle cinema poster from Santa Postcards. Back restores Santa Postcards. Another Back returns to Play. This path is covered in [VillageModelTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/VillageModelTest.kt).
 
-The ordered `villageSections` list supplies the section menu, navigation and card geometry. Each `VillageSection` declares two or three cards, one camera position and a small optional height offset for the middle card. The same 416 × 312 logical bounds place the artwork and Android buttons. At each edge the focus stops. Up, Down, Back and menu jumps use the currently selected column. In a two-card row, horizontal movement uses the actual card index. The model remembers the logical column separately so a round trip through the middle column works even across activity recreation.
+The ordered `villageSections` list supplies the section menu, navigation and card geometry. Each `VillageSection` declares two to four cards, one camera position and a small optional height offset for the middle card. Each row uses the same dimensions for artwork and Android buttons, 304 × 228 in the playroom and 416 × 312 elsewhere. The playroom shares the middle navigation column between two cards. The saved `playroomInner` index distinguishes them on the return trip. At each edge the focus stops. Up, Down, Back and menu jumps use the currently selected column. In a two-card row, horizontal movement uses the actual card index. The model remembers the logical column separately so a round trip through the middle column works even across activity recreation.
 
 When adding a section, register its cards in left-to-right order, place the row between its neighbors and keep the return button below the finale. Run the grid tests for all paths, focus ring margins and column changes. Check the original artwork at each fixed camera position, including the foreground during transitions.
 
@@ -102,7 +107,7 @@ When adding a section, register its cards in left-to-right order, place the row 
 
 [VillageMenuCard](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/VillageMenuCard.kt) draws a localized title, poster, storybook cover or Lottie preview. Only visible rows, including the partial row, request artwork. Focus animates the selected card. Leaving the screen releases the card drawables. [VillageOptions](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/VillageOptions.kt) provides the TV controls in place of the Web install prompt. It also displays offline notices and licenses.
 
-For future ports, add a launcher, bundled art, translations and a tested return path before enabling a tile. The pending Web scenes are `boatload` (Geschenkeschleuder), `matching` (Memory), `postcard` (Postkarten vom Weihnachtsmann) and `latlong` (Geschenkepost). The postcard activity is separate from the tracker's mailbox. Check [grid navigation](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/VillageMenuGridTest.kt) whenever the catalog changes.
+For future ports, add a launcher, bundled art, translations and a tested return path before enabling a tile. The four playroom cards follow Snow Dodgeball in the menu. Check [grid navigation](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/VillageMenuGridTest.kt) whenever the catalog changes.
 
 ## Drawing and lifetime
 
@@ -112,6 +117,15 @@ For future ports, add a launcher, bundled art, translations and a tested return 
 - [VillageCountdown](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/VillageCountdown.kt) takes an `Instant` and the TV time zone. Departure is 24 December, 10:00 UTC. The countdown becomes a tracker button at departure and a holiday greeting after 25 hours. A new UTC year selects a new departure. Before departure the red clock opens the North Pole map. The map and the post-flight greeting format departure in the TV's time zone. Clock callbacks start in `onStart` and are removed in `onStop`. Test this with fixed instants instead of changing the clock on a physical TV.
 
 ## Scene implementation
+
+### Gingerbread Playroom
+
+The Web Android module follows the entrance. The TV version keeps its two illustrated layers, both 96-frame loops at 24 fps and its divider above the cinema. The laugh cue crosses frame 40 of the first loop. Four native activities replace the six Android launch links. Both village and menu draw the Boatload animation, the two still previews for Matching and Postcard, and a rasterized version of the LatLong loading illustration. See the [remote guide](remote.md#gingerbread-playroom).
+
+* `BoatloadGame` models the current, moving boats, icebergs and thrown gifts. It uses both key edges and the event duration to handle short taps and held shots on TV remotes.
+* `MatchingGame` deals the ten door layouts from the local `matching/levels.tsv` file. Door motion and the mismatch delay run on the game clock. The D-pad skips unavailable doors.
+* `PostcardStudio` selects independent background and character strips. Preview defaults to editing. An explicit save publishes a PNG through MediaStore after the write succeeds. The editor has no dependency on the tracker mailbox, the flight date or a network.
+* `LatLongGame` advances the conveyor belt and checks the selected grid cell against visible parcels. Each of the five colors has a distinct symbol. Delivery and expiry are separate so a parcel cannot score twice.
 
 ### Cinema
 

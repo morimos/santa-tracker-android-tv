@@ -8,9 +8,9 @@ import java.io.File
 class WorkshopTest {
     private fun VillageModel.press(direction: Way) = select(move(direction))
 
-    @Test fun fourDownPressesReachExpressFromTheVillageEntrance() {
+    @Test fun fiveDownPressesReachExpressFromTheVillageEntrance() {
         val m = VillageModel()
-        for (expected in listOf(Stop.LOG, Stop.ELF, Stop.GUMBALL, Stop.EXPRESS)) {
+        for (expected in listOf(Stop.MATCHING, Stop.LOG, Stop.ELF, Stop.GUMBALL, Stop.EXPRESS)) {
             m.press(Way.DOWN)
             assertEquals(expected, m.focus)
         }

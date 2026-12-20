@@ -6,9 +6,9 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class GymTest {
-    @Test fun tenPressesReachGliderAndAllThreeGamesKeepTheColumn() {
+    @Test fun elevenPressesReachGliderAndAllThreeGamesKeepTheColumn() {
         val m = VillageModel()
-        repeat(10) { m.select(m.move(Way.DOWN)) }
+        repeat(11) { m.select(m.move(Way.DOWN)) }
         assertEquals(Stop.GLIDER, m.focus)
         assertEquals(listOf("mercator", "glider", "runner"), gymCards.map { it.asset })
         for ((column, card) in gymCards.withIndex()) {

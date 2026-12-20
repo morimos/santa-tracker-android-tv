@@ -17,7 +17,7 @@ class FinaleTest {
             assertEquals("scene_" + game.asset, game.labelKey)
             assertTrue(File("src/main/assets/dorf", game.asset + ".json").length() > 0)
             val m = VillageModel().apply { select(game) }
-            assertEquals(11, m.page)
+            assertEquals(12, m.page)
             assertEquals(Stop.DODGE, m.move(Way.LEFT))
             assertEquals(Stop.DROP, m.move(Way.RIGHT))
             m.select(m.move(Way.DOWN))
@@ -34,7 +34,7 @@ class FinaleTest {
         for ((col, card) in gymCards.withIndex()) {
             val m = VillageModel().apply { select(card) }
             val game = if (col == 2) Stop.DROP else Stop.DODGE
-            assertEquals(game, m.inPage(11))
+            assertEquals(game, m.inPage(12))
             m.select(m.move(Way.DOWN))
             assertEquals(game, m.focus)
             m.select(Stop.MENU)
@@ -48,7 +48,7 @@ class FinaleTest {
 
     @Test fun changingSidesSelectsTheCorrespondingOuterColumn() {
         val m = VillageModel()
-        repeat(11) { m.select(m.move(Way.DOWN)) }
+        repeat(12) { m.select(m.move(Way.DOWN)) }
         assertEquals(Stop.DODGE, m.focus)
         m.select(m.move(Way.LEFT))
         assertEquals(Stop.GLIDER, m.move(Way.UP))

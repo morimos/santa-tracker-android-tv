@@ -6,9 +6,9 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class WrappingTest {
-    @Test fun eightPressesReachGivingAndEveryCardRestoresItsColumn() {
+    @Test fun ninePressesReachGivingAndEveryCardRestoresItsColumn() {
         val m = VillageModel()
-        repeat(8) { m.select(m.move(Way.DOWN)) }
+        repeat(9) { m.select(m.move(Way.DOWN)) }
         assertEquals(Stop.GIVING, m.focus)
         assertEquals(listOf("elfski","seasonofgiving","racer"), wrappingCards.map { it.asset })
         assertEquals(listOf("scene_elfski","scene_seasonofgiving","scene_racer"), wrappingCards.map { it.labelKey })

@@ -1,0 +1,35 @@
+{
+  "web": "569b9e8837739e4e230c7afdd753fae9d7f60674",
+  "sha256": {
+    "static/scenes/modvil/index.html": "011b7f2f7730fc3d191cf2eb933a3c5af446b963ff355e9a7ddd4f6aa2147164",
+    "static/scenes/modvil/animationSoundTriggers.js": "27ce1acaa999fb2aa644d6b3b2ed52948bf967e806af5bfefed6016aed9741ad",
+    "static/scenes/modvil/elements/modvil-module.scss": "821ef77ae414950ea164b2328994391fe339204ebbfa58b66b9f2c88c4f3377b",
+    "static/scenes/modvil/elements/modvil-module.js": "acd7c15d6a24eecb5a9391b93c7fc4c639e9a428cd58a8b834ed5aa12665f5d7",
+    "static/scenes/modvil/img/modules/android/0.png": "1c14a8ecfc761cd2faad05619afe7adf4bac586844139714e48b0704db1add49",
+    "static/scenes/modvil/img/modules/android/2.png": "c7e642a86e76e452e819e008b2482eec49aee9cbe85e43aedcfb8804442c4288",
+    "static/scenes/modvil/img/modules/android/1.json": "f2ce55b9b72574670de034c5127fd0874a790fe27d837e3c8ab6827368c6945f",
+    "static/scenes/modvil/img/modules/android/3.json": "8bd84809716ddf6c6069890cf40f1d894e3b9e1f16487bb13087dce33dc0a450",
+    "static/scenes/modvil/img/modules/android/divider.svg": "2429063c94992b74cf1bb5614d84fe37bf35771ea5e44c5dc8cd0e82d67b3af9",
+    "static/src/strings/scenes.js": "091215d2f4715fef8e56bdc859ba82e5ae9a3ca395f001aba74c5a39f279f64b",
+    "static/src/elements/santa-card.js": "bc10ed9d6150de0eebd54cfd787eb0033de5cdf444d9511b51c02c345d90377c",
+    "static/img/card/boatload.json": "a54d1ac51920d4ccf29b5c9974855089b6a91751b97e0185bb025ea462299af5",
+    "static/img/scenes/matching_2x.png": "f5eca4a11ff04931c53aa91c7f0c053a3f60b82a792e0f0e6b9cbe61d9212335",
+    "static/img/scenes/postcard_2x.png": "157da5cd48df5d47a7d9d471c4b6306318e9ab9565295e9d377069464825fd43",
+    "static/scenes/latlong/img/loading.svg": "5a87a41ff5d55da4850487fd0d792c245a404f180ab8ce689d3cbc3f4db9ffa7",
+    "static/audio/14806_54bc95b92cd2a996cebf30a1230704c9_village_android_amb.mp3": "7ea877f47d9e577062f1eec4e48c3cd4a635beeff508d6bacb1a10c7eec94082",
+    "static/audio/14807_7dea38c4dcf458a2fe62bc8f0683aa78_village_android_laugh.mp3": "1751a3b06869b3510c8aa0a53f59c61d3f90f3e92abd456c40c6a1eefc13f732"
+  },
+  "generated": {
+    "assets/dorf/playroom_0.webp": "3ce01c8fc1241e397190b68bd9f9d0fe4598c6c485c09044dd9cb5a1645d8585",
+    "assets/dorf/playroom_2.webp": "739fb136bf8f08c241797ff9167d977dabe30085eb3dac3bcc1f2c9c6e29b4cf",
+    "assets/dorf/playroom_1.json": "f2ce55b9b72574670de034c5127fd0874a790fe27d837e3c8ab6827368c6945f",
+    "assets/dorf/playroom_3.json": "8bd84809716ddf6c6069890cf40f1d894e3b9e1f16487bb13087dce33dc0a450",
+    "assets/dorf/playroom_divider.webp": "593f7f24392e4ab08a5ad831745ca3216470d2ebbb1274bba029cf6aa7a6d40d",
+    "assets/dorf/boatload.json": "a54d1ac51920d4ccf29b5c9974855089b6a91751b97e0185bb025ea462299af5",
+    "assets/dorf/matching.png": "f5eca4a11ff04931c53aa91c7f0c053a3f60b82a792e0f0e6b9cbe61d9212335",
+    "assets/dorf/postcard.png": "157da5cd48df5d47a7d9d471c4b6306318e9ab9565295e9d377069464825fd43",
+    "assets/dorf/latlong.png": "fa9c2afce307bd5a33bcff1124d9afd7c6dc1c6deb2103a3d09237db29e470c2",
+    "res/raw/playroom_ambience.mp3": "7ea877f47d9e577062f1eec4e48c3cd4a635beeff508d6bacb1a10c7eec94082",
+    "res/raw/playroom_laugh.mp3": "1751a3b06869b3510c8aa0a53f59c61d3f90f3e92abd456c40c6a1eefc13f732"
+  }
+}

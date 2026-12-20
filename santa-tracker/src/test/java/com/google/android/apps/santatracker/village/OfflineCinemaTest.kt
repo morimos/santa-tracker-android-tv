@@ -31,7 +31,7 @@ class OfflineCinemaTest {
             val model = VillageModel()
             model.select(poster)
             assertEquals(column, model.column)
-            assertEquals(Stop.PLAY, model.back())
+            assertEquals(villageSections.first().cardForColumn(column), model.back())
             model.select(model.move(Way.DOWN))
             assertEquals(poster, model.back())
         }

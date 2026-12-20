@@ -6,9 +6,9 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class DiscoTest {
-    @Test fun ninePressesReachJamAndEveryCardRestoresItsColumn() {
+    @Test fun tenPressesReachJamAndEveryCardRestoresItsColumn() {
         val m = VillageModel()
-        repeat(9) { m.select(m.move(Way.DOWN)) }
+        repeat(10) { m.select(m.move(Way.DOWN)) }
         assertEquals(Stop.JAM, m.focus)
         assertEquals(listOf("codeboogie","jamband","wrapbattle"), discoCards.map { it.asset })
         assertEquals(listOf("scene_codeboogie","scene_jamband","scene_wrap"), discoCards.map { it.labelKey })

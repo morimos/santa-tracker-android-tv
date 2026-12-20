@@ -6,9 +6,9 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class KitchenTest {
-    @Test fun fifthDownPressReachesTranslationsAndTheMenuPreservesTheColumn() {
+    @Test fun sixthDownPressReachesTranslationsAndTheMenuPreservesTheColumn() {
         val m = VillageModel()
-        repeat(5) { m.select(m.move(Way.DOWN)) }
+        repeat(6) { m.select(m.move(Way.DOWN)) }
         assertEquals(Stop.TRANSLATIONS, m.focus)
         assertEquals(Stop.TRADITIONS, m.move(Way.LEFT))
         assertEquals(Stop.BUILD, m.move(Way.RIGHT))

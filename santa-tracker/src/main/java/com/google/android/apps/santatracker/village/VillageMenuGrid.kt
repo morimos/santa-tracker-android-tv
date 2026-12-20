@@ -18,7 +18,7 @@ internal class VillageMenuGrid(initial: Stop = Stop.SELFIE) {
             Stop.GUMBALL, Stop.PRESENT, Stop.GLIDER, Stop.SKETCH, Stop.CANVAS, Stop.GIVING,
             Stop.PENGUIN, Stop.TRADITIONS, Stop.SEARCH, Stop.TRANSLATIONS, Stop.RUNNER,
             Stop.SNOWBOX, Stop.MERCATOR, Stop.SKI, Stop.RACER, Stop.DODGE
-        ))
+        ) + playroomCards)
 
         internal fun pack(order: List<Stop>): List<MenuTile> = buildList {
             val pending = order.toMutableList()

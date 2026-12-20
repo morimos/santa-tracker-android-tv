@@ -8,7 +8,7 @@ import org.junit.Test
 class NurseryTest {
     @Test fun nurseryRestoresTheSameColumnAfterReopeningTheMenu() {
         val m = VillageModel()
-        repeat(6) { m.select(m.move(Way.DOWN)) }
+        repeat(7) { m.select(m.move(Way.DOWN)) }
         assertEquals(Stop.CANVAS, m.focus)
         assertEquals(listOf("speedsketch", "santascanvas", "snowbox"), nurseryCards.map { it.asset })
         for ((column, card) in nurseryCards.withIndex()) {

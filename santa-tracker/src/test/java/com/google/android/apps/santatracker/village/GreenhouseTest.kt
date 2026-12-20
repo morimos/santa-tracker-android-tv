@@ -6,9 +6,9 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class GreenhouseTest {
-    @Test fun sevenPressesReachSearchAndTheMenuRetainsEveryColumn() {
+    @Test fun eightPressesReachSearchAndTheMenuRetainsEveryColumn() {
         val m = VillageModel()
-        repeat(7) { m.select(m.move(Way.DOWN)) }
+        repeat(8) { m.select(m.move(Way.DOWN)) }
         assertEquals(Stop.SEARCH, m.focus)
         assertEquals(listOf("jetpack", "santasearch", "penguindash"), greenhouseCards.map { it.asset })
         assertEquals(listOf("scene_jetpack", "scene_santasearch", "scene_dash"), greenhouseCards.map { it.labelKey })

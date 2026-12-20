@@ -5,9 +5,9 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ScienceLabTest {
-    @Test fun threeDownPressesReachGumballBetweenCodeLabAndRailroad() {
+    @Test fun fourDownPressesReachGumballBetweenCodeLabAndRailroad() {
         val model = VillageModel()
-        repeat(3) { model.select(model.move(Way.DOWN)) }
+        repeat(4) { model.select(model.move(Way.DOWN)) }
         assertEquals(Stop.GUMBALL,model.focus)
         assertEquals(listOf(Stop.CODE,Stop.GUMBALL,Stop.RAILROAD),scienceCards)
         assertEquals(Stop.CODE,model.move(Way.LEFT))
@@ -32,6 +32,8 @@ class ScienceLabTest {
             assertEquals(lab,model.move(Way.UP))
             assertEquals(lab,model.back())
             model.select(Stop.PLAY)
+            model.select(model.move(Way.DOWN))
+            assertEquals(villageSections.first().cardForColumn(stationCards.indexOf(station)), model.focus)
             assertEquals(films[stationCards.indexOf(station)],model.move(Way.DOWN))
         }
     }

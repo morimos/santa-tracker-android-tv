@@ -8,10 +8,10 @@ class VillageMenuGridTest {
     @Test fun allVillageCardsAppearExactlyOnceInVisualOrder() {
         val grid = VillageMenuGrid()
         val cards = villageSections.flatMap { it.cards }
-        assertEquals(29, grid.tiles.count { it.stop !in films })
+        assertEquals(33, grid.tiles.count { it.stop !in films })
         assertEquals(3, grid.tiles.count { it.stop in films })
         assertEquals(cards.sortedBy { it.name }, grid.tiles.map { it.stop }.sortedBy { it.name })
-        assertEquals(6, grid.rowCount)
+        assertEquals(7, grid.rowCount)
         val rows = grid.tiles.groupBy { it.row }
         assertEquals(listOf(
             "LIGHT SELFIE BOOK BOOGIE JETPACK",
@@ -19,7 +19,8 @@ class VillageMenuGridTest {
             "DASH RAILROAD BUILD LOG DROP",
             "GUMBALL PRESENT GLIDER SKETCH CANVAS GIVING",
             "PENGUIN TRADITIONS SEARCH TRANSLATIONS RUNNER",
-            "SNOWBOX MERCATOR SKI RACER DODGE"
+            "SNOWBOX MERCATOR SKI RACER DODGE BOATLOAD",
+            "MATCHING POSTCARD LATLONG"
         ), rows.values.map { row -> row.joinToString(" ") { it.stop.name } })
         for ((index, row) in rows) {
             var column = 0
@@ -28,7 +29,7 @@ class VillageMenuGridTest {
                 assertEquals(if (tile.stop in films) 2 else 1, tile.span)
                 column += tile.span
             }
-            assertEquals(if (index == grid.rowCount - 1) 5 else 6, column)
+            assertEquals(if (index == grid.rowCount - 1) 3 else 6, column)
         }
     }
 
@@ -66,15 +67,15 @@ class VillageMenuGridTest {
             grid.select(start.stop)
             fun step(way: Way, row: Int) {
                 assertTrue(grid.move(way))
-                val column = if (row == 5) minOf(4, start.column) else start.column
+                val column = if (row == 6) minOf(2, start.column) else start.column
                 val tile = grid.focused
                 assertEquals(row, tile.row)
                 assertTrue(column in tile.column until tile.column + tile.span)
                 grid.select(tile.stop) // A focus callback must not reset the entry column.
             }
-            for (row in 2..5) step(Way.DOWN, row)
+            for (row in 2..6) step(Way.DOWN, row)
             repeat(10) { assertFalse(grid.move(Way.DOWN)) }
-            for (row in 4 downTo 0) step(Way.UP, row)
+            for (row in 5 downTo 0) step(Way.UP, row)
             repeat(10) { assertFalse(grid.move(Way.UP)) }
             step(Way.DOWN, 1)
             assertEquals(start, grid.focused)

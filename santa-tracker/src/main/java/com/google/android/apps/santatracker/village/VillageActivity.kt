@@ -91,6 +91,7 @@ class VillageActivity : VillageScreen() {
         savedInstanceState?.let {
             entry = JourneyEntry(it.getString("handledJourney"))
             model.column=it.getInt("column",1)
+            model.playroomInner=it.getInt("playroomInner",1).coerceIn(1,2)
             model.page=it.getInt("page")
             model.select(Stop.valueOf(it.getString("focus") ?: "PLAY"))
             journey.restore(model.focus, VillageCountdown.at(JourneyTime.now()),
@@ -128,6 +129,7 @@ class VillageActivity : VillageScreen() {
         outState.putString("focus",model.focus.name)
         outState.putInt("page",model.page)
         outState.putInt("column",model.column)
+        outState.putInt("playroomInner",model.playroomInner)
         outState.putLong("inlineDeparture", journey.departure)
         outState.putBoolean("inlineMailbox", journey.mailboxFocused)
         outState.putBoolean("inlineExplore", journey.exploreFocused)
@@ -270,6 +272,10 @@ class VillageActivity : VillageScreen() {
             Stop.PLAY, Stop.PICK, Stop.RAILROAD -> railroad()
             Stop.CODE -> startActivity(Intent(this,CodeLabActivity::class.java).putExtra("muted",audio.muted))
             Stop.GUMBALL -> startActivity(Intent(this,GumballActivity::class.java).putExtra("muted",audio.muted))
+            Stop.BOATLOAD -> startActivity(Intent(this,BoatloadActivity::class.java).putExtra("muted",audio.muted))
+            Stop.MATCHING -> startActivity(Intent(this,MatchingActivity::class.java).putExtra("muted",audio.muted))
+            Stop.POSTCARD -> startActivity(Intent(this,PostcardStudioActivity::class.java).putExtra("muted",audio.muted))
+            Stop.LATLONG -> startActivity(Intent(this,LatLongActivity::class.java).putExtra("muted",audio.muted))
             Stop.SELFIE -> startActivity(Intent(this,SelfieActivity::class.java).putExtra("muted",audio.muted))
             Stop.ELF -> startActivity(Intent(this,MakerActivity::class.java).putExtra("muted",audio.muted))
             Stop.FAMILY -> guide()
@@ -377,6 +383,7 @@ class VillageActivity : VillageScreen() {
             "disco-sources.json","codeboogie-sources.json","jamband-sources.json","wrapbattle-sources.json",
             "gym-sources.json","mercator-sources.json","glider-sources.json","runner-sources.json",
             "footer-sources.json","snowdodgeball-sources.json","presentdrop-sources.json",
+            "playroom-sources.json","boatload-sources.json","matching-sources.json","postcard-sources.json","latlong-sources.json",
             "tracker-route.json","tracker-art.json","tracker-map.json")
         menuChoices(ui["credits"],listOf(ui["notices"],"Google Santa Tracker Web",
             "Google Santa Tracker Android","Lobster","Google Sans",ui["trademarks"],
@@ -388,6 +395,7 @@ class VillageActivity : VillageScreen() {
             ui["disco"],ui["scene_codeboogie"],ui["scene_jamband"],ui["scene_wrap"],
             ui["gym"],ui["scene_mercator"],ui["scene_glider"],ui["scene_runner"],
             ui["footer"],ui["scene_snowdodgeball"],ui["scene_presentdrop"],
+            ui["playroom"],ui["scene_boatload"],ui["scene_matching"],ui["scene_postcard"],ui["scene_latlong"],
             ui["journey_label"],ui["santatracker"],ui["santatracker"] + " · Web")){i->
             val content=assets.open("legal/"+sources[i]).bufferedReader().use {it.readText()}
             menuMessage(sources[i],content,ui["back"])

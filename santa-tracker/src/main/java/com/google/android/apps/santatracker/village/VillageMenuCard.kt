@@ -32,6 +32,7 @@ internal class VillageMenuCard(context: Context, val stop: Stop) : View(context)
         addRoundRect(0f, 0f, cardWidth, 200f, 30f, 30f, Path.Direction.CW)
     }
     private val color = when (stop) {
+        Stop.BOATLOAD -> 0xff57c4e9
         Stop.SELFIE, Stop.JAM -> 0xff6bb4fd
         Stop.ELF -> 0xff3399ff
         Stop.BUILD, Stop.BOOGIE, Stop.DODGE -> 0xfff8c328
@@ -50,8 +51,9 @@ internal class VillageMenuCard(context: Context, val stop: Stop) : View(context)
     }.toInt()
 
     private val imageBounds = RectF()
-    private val shade = if (film || stop == Stop.BOOK)
-        LinearGradient(0f, 60f, 0f, 140f, Color.TRANSPARENT, 0x66000000, Shader.TileMode.CLAMP)
+    private val shade = if (film || stop in pictureCards)
+        LinearGradient(0f, 60f, 0f, 140f, Color.TRANSPARENT,
+            if (stop in playroomCards) 0xa009233a.toInt() else 0x66000000, Shader.TileMode.CLAMP)
     else null
     private val badge = if (film) Paint(Paint.ANTI_ALIAS_FLAG).apply {
         typeface = Typeface.create(resources.getFont(R.font.sans), 700, false)

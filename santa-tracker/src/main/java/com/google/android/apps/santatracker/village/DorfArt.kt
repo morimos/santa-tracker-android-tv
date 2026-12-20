@@ -48,8 +48,9 @@ internal class DorfArt(private val ctx: Context) {
         actors.forEach { load(it.file) }
     }
     fun prepareSections() {
+        for (file in listOf("playroom_0.webp", "playroom_2.webp", "playroom_divider.webp")) load(file)
         sections.forEach { load(it) }
-        (films+Stop.BOOK).forEach { load(it.asset+".png") }
+        (films + pictureCards).forEach { load(it.asset+".png") }
     }
 
     fun prepareWorkshop() {

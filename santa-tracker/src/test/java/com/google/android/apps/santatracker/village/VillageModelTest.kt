@@ -13,14 +13,14 @@ class VillageModelTest {
     }
     @Test fun allControlsReachableAndReturnToStart() {
         val todo = ArrayDeque<VillageModel>()
-        data class State(val focus: Stop, val page: Int, val column: Int)
+        data class State(val focus: Stop, val page: Int, val column: Int, val inner: Int)
         val states = mutableSetOf<State>()
         todo.add(VillageModel())
         while(todo.isNotEmpty()){
             val m=todo.removeFirst()
-            if(!states.add(State(m.focus,m.page,m.column))) continue
+            if(!states.add(State(m.focus,m.page,m.column,m.playroomInner))) continue
             for(direction in Way.values()) {
-                todo.add(VillageModel(m.focus,m.page,m.column).apply { select(m.move(direction)) })
+                todo.add(VillageModel(m.focus,m.page,m.column,m.playroomInner).apply { select(m.move(direction)) })
             }
             repeat(villageSections.size + 1) { m.back()?.let(m::select) }
             assertEquals(Stop.PLAY,m.focus)
@@ -28,6 +28,38 @@ class VillageModelTest {
         }
         assertEquals(Stop.values().toSet(),states.map { it.focus }.toSet())
     }
+    @Test fun playroomRemembersBothMiddleCardsThroughCinemaHeaderAndRecreation() {
+        assertEquals(Stop.MATCHING, VillageModel().move(Way.DOWN))
+        assertEquals(Stop.BOATLOAD, VillageModel(Stop.FAMILY).move(Way.DOWN))
+        assertEquals(Stop.LATLONG, VillageModel(Stop.PICK).move(Way.DOWN))
+        assertEquals(listOf(Stop.BOATLOAD, Stop.MATCHING, Stop.POSTCARD, Stop.LATLONG), playroomCards)
+        val below = listOf(Stop.LIGHT, Stop.LOG, Stop.LOG, Stop.PENGUIN)
+        playroomCards.forEachIndexed { index, card ->
+            val m = VillageModel().apply { select(card) }
+            assertEquals(1, m.page)
+            assertEquals(playroomCards[maxOf(0, index - 1)], m.move(Way.LEFT))
+            assertEquals(playroomCards[minOf(3, index + 1)], m.move(Way.RIGHT))
+            assertEquals(Stop.PLAY, m.move(Way.UP))
+            assertEquals(Stop.PLAY, m.back())
+            m.select(Stop.MENU)
+            assertEquals(card, m.back())
+            m.select(m.move(Way.DOWN))
+            m.select(m.move(Way.DOWN))
+            assertEquals(below[index], m.focus)
+            val restored = VillageModel(m.focus, m.page, m.column, m.playroomInner)
+            assertEquals(card, restored.move(Way.UP))
+            assertEquals(card, restored.back())
+        }
+    }
+
+    @Test fun playroomLaughCrossesFrameFortyOncePerLoopEvenOnSlowDevices() {
+        assertFalse(playroomLaugh(0, 1666))
+        assertTrue(playroomLaugh(1666, 1667))
+        assertFalse(playroomLaugh(1667, 4000))
+        assertTrue(playroomLaugh(5600, 5710))
+        assertFalse(playroomLaugh(5710, 5711))
+    }
+
     private val rows = listOf(
         listOf(Stop.LIGHT, Stop.LOG, Stop.PENGUIN),
         listOf(Stop.SELFIE, Stop.ELF, Stop.BOOK),
@@ -42,15 +74,15 @@ class VillageModelTest {
     )
 
     @Test fun everyDirectionAndBackWorkFromEveryCard() {
-        assertEquals(rows + listOf(listOf(Stop.DODGE, Stop.DROP)), villageSections.map { it.cards })
+        assertEquals(listOf(playroomCards) + rows + listOf(listOf(Stop.DODGE, Stop.DROP)), villageSections.map { it.cards })
         rows.forEachIndexed { index, cards ->
             cards.forEachIndexed { col, card ->
                 val m = VillageModel().apply { select(card) }
-                assertEquals(index + 1, m.page)
+                assertEquals(index + 2, m.page)
                 assertEquals(col, m.column)
                 assertEquals(cards[maxOf(0, col - 1)], m.move(Way.LEFT))
                 assertEquals(cards[minOf(2, col + 1)], m.move(Way.RIGHT))
-                val up = rows.getOrNull(index - 1)?.get(col) ?: Stop.PLAY
+                val up = rows.getOrNull(index - 1)?.get(col) ?: villageSections.first().cardForColumn(col)
                 assertEquals(up, m.move(Way.UP))
                 assertEquals(up, m.back())
                 val down = rows.getOrNull(index + 1)?.get(col) ?: if (col == 2) Stop.DROP else Stop.DODGE
@@ -64,6 +96,7 @@ class VillageModelTest {
             val m = VillageModel()
             m.select(films[col])
             m.select(Stop.PLAY)
+            m.select(m.move(Way.DOWN))
             rows.forEach { cards ->
                 m.select(m.move(Way.DOWN))
                 assertEquals(cards[col], m.focus)
@@ -82,17 +115,18 @@ class VillageModelTest {
                 m.select(Stop.MENU)
                 assertEquals(cards[col], m.move(Way.DOWN))
                 assertEquals(cards[col], m.back())
-                rows.indices.forEach { assertEquals(rows[it][col], m.inPage(it + 1)) }
+                rows.indices.forEach { assertEquals(rows[it][col], m.inPage(it + 2)) }
                 m.select(m.move(Way.DOWN))
             }
+            m.select(m.move(Way.UP))
             assertEquals(Stop.PLAY, m.move(Way.UP))
         }
     }
 
     @Test fun allCardsAndFocusRingsFitWithOneCameraPerSection() {
-        val halfWidth = (CARD_WIDTH / 2f + 12) * CARD_FOCUS_SCALE
-        val halfHeight = (CARD_HEIGHT / 2f + 12) * CARD_FOCUS_SCALE
         for (section in villageSections) {
+            val halfWidth = (section.cardWidth / 2f + 12) * CARD_FOCUS_SCALE
+            val halfHeight = (section.cardHeight / 2f + 12) * CARD_FOCUS_SCALE
             section.cards.forEachIndexed { col, stop ->
                 val m = VillageModel().apply { select(stop) }
                 val x = section.centerX(col)

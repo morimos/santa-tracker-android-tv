@@ -9,10 +9,11 @@ import kotlin.math.pow
 
 internal const val VW = 1600
 internal const val VH = 900
-internal const val MOVIES = 1122
-internal const val TRANSIT = 2083
 internal const val MODULE_HEIGHT = 1440
 internal const val DIVIDER_HEIGHT = 72
+internal const val PLAYROOM = 1122
+internal const val MOVIES = PLAYROOM + MODULE_HEIGHT + DIVIDER_HEIGHT
+internal const val TRANSIT = MOVIES + 889 + DIVIDER_HEIGHT
 internal const val SCIENCE = TRANSIT + MODULE_HEIGHT + DIVIDER_HEIGHT
 internal const val SCIENCE_END = SCIENCE + MODULE_HEIGHT + DIVIDER_HEIGHT
 internal const val WORKSHOP = SCIENCE_END
@@ -42,6 +43,8 @@ internal enum class Way { LEFT, RIGHT, UP, DOWN }
 internal enum class Stop(val labelKey:String, val asset:String = "") {
     MENU("menu"), SOUND("sound"), CLOCK("departure"),
     PLAY("play"), FAMILY("scene_family"), PICK("featured"),
+    BOATLOAD("scene_boatload", "boatload"), MATCHING("scene_matching", "matching"),
+    POSTCARD("scene_postcard", "postcard"), LATLONG("scene_latlong", "latlong"),
     LIGHT("scene_videoscene_likealight", "likealight"),
     LOG("scene_videoscene_yulelog", "yulelog"),
     PENGUIN("scene_videoscene_penguinproof","penguinproof"),
@@ -76,6 +79,12 @@ internal enum class Stop(val labelKey:String, val asset:String = "") {
     DROP("scene_presentdrop","presentdrop"),
     TOP("top")
 }
+// animationSoundTriggers.js plays the laugh when the first loop reaches frame 40 of 96.
+internal fun playroomLaugh(before: Long, now: Long): Boolean =
+    (before * 24 + 56000) / 96000 != (now * 24 + 56000) / 96000
+
+internal val playroomCards = listOf(Stop.BOATLOAD, Stop.MATCHING, Stop.POSTCARD, Stop.LATLONG)
+internal val pictureCards = listOf(Stop.BOOK, Stop.MATCHING, Stop.POSTCARD, Stop.LATLONG)
 internal val films = listOf(Stop.LIGHT, Stop.LOG, Stop.PENGUIN)
 internal val stationCards = listOf(Stop.SELFIE, Stop.ELF, Stop.BOOK)
 internal val scienceCards = listOf(Stop.CODE, Stop.GUMBALL, Stop.RAILROAD)
@@ -87,7 +96,7 @@ internal val wrappingCards = listOf(Stop.SKI, Stop.GIVING, Stop.RACER)
 internal val discoCards = listOf(Stop.BOOGIE, Stop.JAM, Stop.BATTLE)
 internal val gymCards = listOf(Stop.MERCATOR, Stop.GLIDER, Stop.RUNNER)
 internal val footerCards = listOf(Stop.DODGE, Stop.DROP)
-internal val animatedCards = listOf(Stop.SELFIE, Stop.ELF) + scienceCards + workshopCards + kitchenCards + nurseryCards + greenhouseCards + wrappingCards + discoCards + gymCards + footerCards
+internal val animatedCards = listOf(Stop.BOATLOAD, Stop.SELFIE, Stop.ELF) + scienceCards + workshopCards + kitchenCards + nurseryCards + greenhouseCards + wrappingCards + discoCards + gymCards + footerCards
 
 internal const val CARD_WIDTH = 416
 internal const val CARD_HEIGHT = 312
@@ -99,19 +108,31 @@ internal class VillageSection(
     val cards: List<Stop>,
     val cameraY: Int,
     private val sideY: Int,
-    private val middleOffset: Int = 0
+    private val middleOffset: Int = 0,
+    val cardWidth: Int = CARD_WIDTH,
+    val cardHeight: Int = CARD_HEIGHT
 ) {
-    init { require(cards.size in 2..3) }
+    init { require(cards.size in 2..4) }
 
-    // The last row has two games. The middle column enters on the left.
-    fun cardForColumn(column: Int): Stop =
-        if (cards.size == 3) cards[column] else if (column == 2) cards.last() else cards.first()
+    // Keep three vertical lanes. The two inner playroom cards share the middle lane.
+    fun cardForColumn(column: Int, inner: Int = 1): Stop = when (cards.size) {
+        2 -> if (column == 2) cards.last() else cards.first()
+        4 -> cards[when (column) { 0 -> 0; 2 -> 3; else -> inner }]
+        else -> cards[column]
+    }
 
-    fun centerX(column: Int) = if (cards.size == 2) 334 + column * 932 else VW / 2 + (column - 1) * 486
+    fun centerX(column: Int) = when (cards.size) {
+        2 -> 334 + column * 932
+        4 -> 266 + column * 356
+        else -> VW / 2 + (column - 1) * 486
+    }
     fun centerY(column: Int) = cameraY + sideY + if (column == 1) middleOffset else 0
 }
 
 internal val villageSections = listOf(
+    // Keep the entire back row of faces below the cards throughout the loop.
+    VillageSection("playroom", playroomCards, PLAYROOM + 328, 234,
+        cardWidth = 304, cardHeight = 228),
     VillageSection("cinema", films, MOVIES + 12, 384),
     VillageSection("station", stationCards, TRANSIT + 320, 438, -24),
     VillageSection("lab", scienceCards, SCIENCE, 300, 22),
@@ -143,7 +164,8 @@ internal val Stop.row: Int get() = rows.getValue(this)
 internal class VillageModel(
     var focus: Stop = Stop.PLAY,
     var page: Int = 0,
-    var column: Int = 1
+    var column: Int = 1,
+    var playroomInner: Int = 1
 ) {
     fun select(next: Stop) {
         focus = next
@@ -151,7 +173,11 @@ internal class VillageModel(
         if (next.row in 1..villageSections.size) {
             val section = villageSections[page - 1]
             // Preserve the entry column for Up/Back until the user actually switches sides.
-            if (section.cardForColumn(column) != next) {
+            if (section.cards.size == 4) {
+                val index = section.cards.indexOf(next)
+                if (index in 1..2) playroomInner = index
+                column = when (index) { 0 -> 0; 3 -> 2; else -> 1 }
+            } else if (section.cardForColumn(column) != next) {
                 column = if (next == section.cards.last()) 2 else section.cards.indexOf(next)
             }
         }
@@ -174,8 +200,8 @@ internal class VillageModel(
             Stop.SOUND -> listOf(Stop.MENU, Stop.CLOCK, Stop.SOUND, inPage(page))
             Stop.CLOCK -> listOf(Stop.SOUND, Stop.CLOCK, Stop.CLOCK, inPage(page))
             Stop.PLAY -> listOf(Stop.FAMILY, Stop.PICK, Stop.MENU, inPage(1))
-            Stop.FAMILY -> listOf(Stop.FAMILY, Stop.PLAY, Stop.MENU, films.first())
-            Stop.PICK -> listOf(Stop.PLAY, Stop.PICK, Stop.CLOCK, films.last())
+            Stop.FAMILY -> listOf(Stop.FAMILY, Stop.PLAY, Stop.MENU, playroomCards.first())
+            Stop.PICK -> listOf(Stop.PLAY, Stop.PICK, Stop.CLOCK, playroomCards.last())
             Stop.TOP -> listOf(Stop.TOP, Stop.TOP, inPage(page - 1), Stop.TOP)
             else -> error("Unregistered village stop: $focus")
         }
@@ -185,7 +211,7 @@ internal class VillageModel(
     fun inPage(target: Int): Stop = when (target) {
         0 -> Stop.PLAY
         Stop.TOP.row -> Stop.TOP
-        else -> villageSections[target - 1].cardForColumn(column)
+        else -> villageSections[target - 1].cardForColumn(column, playroomInner)
     }
 
     fun back(): Stop? = when {

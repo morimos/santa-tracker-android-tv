@@ -169,6 +169,27 @@ def verify(web):
         clips = [s for s in sources if s.startswith(f"static/audio/{prefix}_") and s.endswith(".mp3")]
         require(len(clips) == 1, f"Expected one Science Lab clip for {suffix}")
         unchanged[f"res/raw/science_{suffix}.mp3"] = clips[0]
+    room = "static/scenes/modvil/img/modules/android"
+    for layer in ("0", "2", "divider"):
+        src = "divider.svg" if layer == "divider" else layer + ".png"
+        require(f"{room}/{src}" in sources and f"assets/dorf/playroom_{layer}.webp" in outputs,
+                f"Missing playroom artwork for {src}")
+    for layer in (1, 3):
+        unchanged[f"assets/dorf/playroom_{layer}.json"] = f"{room}/{layer}.json"
+    for name, prefix in (("ambience", "14806"), ("laugh", "14807")):
+        clips = [s for s in sources if s.startswith(f"static/audio/{prefix}_") and s.endswith(".mp3")]
+        require(len(clips) == 1, f"Expected one playroom clip for {name}")
+        unchanged[f"res/raw/playroom_{name}.mp3"] = clips[0]
+    unchanged["assets/dorf/boatload.json"] = "static/img/card/boatload.json"
+    for name in ("matching", "postcard"):
+        unchanged[f"assets/dorf/{name}.png"] = f"static/img/scenes/{name}_2x.png"
+    require("static/scenes/latlong/img/loading.svg" in sources and "assets/dorf/latlong.png" in outputs,
+            "Missing Present Delivery preview")
+    for game in ("boatload", "matching", "postcard", "latlong"):
+        require(any(s.startswith(f"static/scenes/{game}/") for s in sources)
+                and any(s.startswith(f"assets/{game}/") for s in outputs)
+                and any(s.startswith(f"res/raw/{game}_") for s in outputs),
+                f"Incomplete playroom import for {game}")
     workshop = "static/scenes/modvil/img/modules/toymaking"
     unchanged["assets/dorf/toymaking_2.json"] = f"{workshop}/2.json"
     for layer in ("0.png", "1.png", "4.png", "divider.svg"):

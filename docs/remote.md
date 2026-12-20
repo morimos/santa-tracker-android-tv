@@ -18,19 +18,20 @@ If you selected an unfamiliar language, press Up from the top card row, then OK 
 The village menu opens over the current scene. From *Spielen*, press **Up** then **OK**. You can also press the remote's **Menu** button while browsing a section.
 
 - The white outline starts on the current card, or on *Weihnachtsmann-Selfie* at the entrance. **Left / Right** moves one card in the row. **Up / Down** keeps your column even across a double-width poster or the shorter final row.
-- Press **OK** to start any of the 29 activities. Leaving the game restores its menu card. The three film posters open a local notice. There is no streaming.
+- Press **OK** to start any of the 33 activities. Leaving the game restores its menu card. The three film posters open a local notice. There is no streaming.
 - Press **Up** from the first row for *Optionen*. Move **Left** for sound and left again to close the menu. Move **Right** from *Optionen* for the countdown, tracker or journey recap. **Down** restores the last selected card.
 - Choose *Optionen → Weihnachtsdorf* to jump to a section. *Optionen* also holds language, family help, technical tests and credits. Scroll long text with **Up / Down** or page with **Left / Right**.
 - **Back** dismisses an open panel. **Back** or **Menu** from the grid returns to the original village position.
 
 ## Village
 
-Start on *Spielen*. The focus outline tells you what OK will open. On a fresh launch, the middle column is selected. The first ten sections show three cards each. The finale has two. Left and Right change the selected card without scrolling. Vertical movement and menu jumps preserve the column. The middle column enters the finale on the left.
+Start on *Spielen*. The focus outline tells you what OK will open. On a fresh launch, the middle column is selected. The Gingerbread Playroom has four cards. The next ten sections show three cards each. The finale has two. Left and Right change the selected card without scrolling. Vertical movement and menu jumps preserve the column. The middle column enters the finale on the left.
 
 Select an activity in the table for its controls. The titles match the German TV interface.
 
 | Section | Left | Middle | Right |
 | --- | --- | --- | --- |
+| [Lebkuchen-Spielstube](#gingerbread-playroom) | [Geschenkeschleuder](#gift-slingshot) | [Memory](#memory-match) / [Postkarten vom Weihnachtsmann](#santa-postcards) | [Geschenkepost](#present-delivery) |
 | Weihnachtskino | Knipst die Lichter aus! | Christklotz | Pinguin-Passwortschutz |
 | Wichtelbahnhof | [Weihnachtsmann-Selfie](#weihnachtsmann-selfie-santa-selfie) | [Wichtelkiste](#wichtelkiste-elf-maker) | [Ollie im Meer](#ollie-im-meer-ollie-under-the-sea) |
 | Forschungslabor | [Code-Labor](#code-labor-code-lab) | [Lolli-Flipper](#lolli-flipper-gumball) | [Bimmelbahnfahrt](#bimmelbahnfahrt-railroad) |
@@ -46,7 +47,7 @@ Select an activity in the table for its controls. The titles match the German TV
 | Button | Action |
 | --- | --- |
 | OK on *Spielen* | Start [Bimmelbahnfahrt](#bimmelbahnfahrt-railroad). |
-| Down | Move through the cinema, station, science lab, toy workshop, Christmas kitchen, Reindeer Daycare, Greenhouse, Gift Wrapping, Christmas Disco, Reindeer Gym and village finale. The return button is below the finale. |
+| Down | Move through the Gingerbread Playroom, cinema, station, science lab, toy workshop, Christmas kitchen, Reindeer Daycare, Greenhouse, Gift Wrapping, Christmas Disco, Reindeer Gym and village finale. The return button is below the finale. |
 | Up | Move to the previous section in the selected column. From *Spielen*, go up to *Menü*. Right selects sound and then the countdown. |
 | Left or Right | Move between adjacent cards. The focus stops at the outer edges. At the entrance, Left reaches *Leitfaden für Familien* and Right reaches the featured card. |
 | OK on the speaker | Toggle village sound. Sound starts muted and the app remembers the choice locally. |
@@ -56,13 +57,41 @@ Select an activity in the table for its controls. The titles match the German TV
 | Back | Dismiss a dialog or move up one section. Back from *Spielen* exits the village. |
 | Home | Return to Android. The village pauses audio and animation in the background. |
 
+## Gingerbread Playroom
+
+Press Down from *Spielen* or choose *Optionen → Weihnachtsdorf → Lebkuchen-Spielstube*. Left and Right move along all four cards. Memory and Santa Postcards both lead down to the centre cinema poster. Up from that poster returns to the last of those two cards you used. Up or Back from the playroom returns to *Spielen*.
+
+In the three timed games, press OK on the title screen to start. Back during play pauses the game. Choose Resume, Restart, Sound or the last option to leave, then press OK. Back from the title screen also exits. Leaving returns to the same village or menu card.
+
+### Gift Slingshot
+
+From *Spielen* on a fresh launch, press Down, Left and OK to open *Geschenkeschleuder*. Use Up and Down to move the elf along the bank. Hold **OK** or **Right** to draw the slingshot, then release to throw a gift. A longer press sends it farther. Aim ahead of a boat and wait for an opening between icebergs. Give the launcher half a second to reload.
+
+You start with 60 seconds. The first hit on a boat adds two seconds. Each extra hit on it adds one second and increases the reward up to the bonus limit. The current gets faster through ten stages.
+
+### Memory Match
+
+From *Spielen* on a fresh launch, press Down and OK to open *Memory*. Select a door with the arrows and press OK to reveal a picture. Open a second door. Matches stay visible and different pictures close again. The cursor skips unavailable doors. You start with 30 seconds. Complete all pairs to earn more time and advance through ten boards.
+
+### Santa Postcards
+
+From *Spielen* on a fresh launch, press Down, Right and OK to open *Postkarten vom Weihnachtsmann*. Press Left or Right for a background and Up or Down for a character. The strips wrap in both directions. Menu toggles sound for this session.
+
+Press OK for a large preview. **Edit** is selected first. Press OK or Back to return to the editor. From **Edit**, press **Left** and **OK** to toggle sound without a Menu button. To save, move **Right** from **Edit**, then press **OK** on **Save**. The app writes one 850 × 500 PNG without controls to `Pictures/Weihnachtsdorf` on this device. Nothing is sent. This studio is separate from the [tracker mailbox](#offline-santa-tracker). Back from the editor returns to the card.
+
+### Present Delivery
+
+From *Spielen* on a fresh launch, press Down, Right twice and OK to open *Geschenkepost*. Look at the tags on the moving belt. Left and Right select a color and symbol. Up and Down select a number from 1 to 5. Press OK on the intersection for a visible gift. The starting cell is the blue square in row 3.
+
+Each correct delivery earns ten points and three seconds. A wrong cell costs no time, but a gift that passes off the belt costs six seconds. The five stages contain 2, 4, 8, 16 and 50 gifts.
+
 ## Weihnachtskino (Christmas cinema)
 
-From *Spielen*, press Down once. Use Left and Right to browse the three posters. OK opens a notice explaining that playback is disabled. Press Back to close it. Down takes you to the station card directly below the poster.
+From *Spielen*, press Down twice. Use Left and Right to browse the three posters. OK opens a notice explaining that playback is disabled. Press Back to close it. Down takes you to the station card directly below the poster.
 
 ## Wichtelbahnhof (Elf station)
 
-From *Spielen* on a fresh launch, press Down twice. Press OK for [Elf Maker](#wichtelkiste-elf-maker), Left then OK for [Santa Selfie](#weihnachtsmann-selfie-santa-selfie) or Right then OK for [Ollie Under the Sea](#ollie-im-meer-ollie-under-the-sea).
+From *Spielen* on a fresh launch, press Down three times. Press OK for [Elf Maker](#wichtelkiste-elf-maker), Left then OK for [Santa Selfie](#weihnachtsmann-selfie-santa-selfie) or Right then OK for [Ollie Under the Sea](#ollie-im-meer-ollie-under-the-sea).
 
 Leaving an activity returns you to its card. From the station, Up or Back selects the poster above it. Down selects the game in the same column in the [science lab](#forschungslabor-science-lab).
 
@@ -293,7 +322,7 @@ In the village menu, select *Optionen → Techniktests → Reise simulieren* (Op
 
 ## Forschungslabor (Science Lab)
 
-Press Down three times from *Spielen* or choose *Optionen → Weihnachtsdorf → Forschungslabor* from the village menu. The middle card is *Lolli-Flipper*. Left selects *Code-Labor* and Right selects *Bimmelbahnfahrt* from the middle.
+Press Down four times from *Spielen* or choose *Optionen → Weihnachtsdorf → Forschungslabor* from the village menu. The middle card is *Lolli-Flipper*. Left selects *Code-Labor* and Right selects *Bimmelbahnfahrt* from the middle.
 
 | From the station, press Down on | Lab card | OK |
 | --- | --- | --- |
@@ -305,7 +334,7 @@ Up or Back on a lab card returns to its station card. Down enters the toy worksh
 
 ## Spielzeugwerkstatt (Toy Workshop)
 
-Press Down four times from *Spielen* after a fresh start to select *Wichtel-Express*. Left selects *Geschenkeautomat* and Right selects *Schneeballsturm* from the middle card.
+Press Down five times from *Spielen* after a fresh start to select *Wichtel-Express*. Left selects *Geschenkeautomat* and Right selects *Schneeballsturm* from the middle card.
 
 | Button | Action |
 | --- | --- |
@@ -315,7 +344,7 @@ Press Down four times from *Spielen* after a fresh start to select *Wichtel-Expr
 
 ## Weihnachtsküche (Christmas kitchen)
 
-From *Spielen* on a fresh start, press Down five times to select *Übersetzungen*. Left selects *Weihnachtstraditionen aus aller Welt*. Right from the middle selects *In der Weihnachtswerkstatt*. The menu also lists the kitchen and all three cards.
+From *Spielen* on a fresh start, press Down six times to select *Übersetzungen*. Left selects *Weihnachtstraditionen aus aller Welt*. Right from the middle selects *In der Weihnachtswerkstatt*. The menu also lists the kitchen and all three cards.
 
 | Button | Action |
 | --- | --- |
@@ -327,7 +356,7 @@ From *Spielen* on a fresh start, press Down five times to select *Übersetzungen
 
 ## Rentierkindergarten (Reindeer Daycare)
 
-From *Spielen*, press Down six times. The centre card opens Santa’s Canvas. Left selects Quick Draw and Right from the centre selects Snowbox. Press OK to enter. The menu provides shortcuts to the room and each card. Up or Back returns to the kitchen in the same column. Down moves to the Greenhouse in the same column.
+From *Spielen*, press Down seven times. The centre card opens Santa’s Canvas. Left selects Quick Draw and Right from the centre selects Snowbox. Press OK to enter. The menu provides shortcuts to the room and each card. Up or Back returns to the kitchen in the same column. Down moves to the Greenhouse in the same column.
 
 ## Quick Draw
 
@@ -367,7 +396,7 @@ Save writes a JPEG to `Pictures/Weihnachtsdorf` on the TV. This is a flattened p
 
 ## Gewächshaus (Greenhouse)
 
-From *Spielen*, press Down seven times. The centre card opens Santa Search. Choose Left for Elf Jetpack or Right for Penguin Dash. The village menu also lists the Greenhouse and each activity. From any card, Up or Back returns to Reindeer Daycare in the same column. Down moves to Gift Wrapping in the same column.
+From *Spielen*, press Down eight times. The centre card opens Santa Search. Choose Left for Elf Jetpack or Right for Penguin Dash. The village menu also lists the Greenhouse and each activity. From any card, Up or Back returns to Reindeer Daycare in the same column. Down moves to Gift Wrapping in the same column.
 
 ## Elf Jetpack
 
@@ -407,7 +436,7 @@ Press OK to start. The clock counts up. Each gift earns 10 points and each move 
 
 ## Geschenkepackerei (Gift Wrapping)
 
-From *Spielen*, press Down eight times to reach Season of Giving. Choose Left for Elf Ski or Right for Reindeer Racer. The menu also offers shortcuts to this room and its three cards. Up or Back goes to the Greenhouse in the same column. Down goes to the same column in the Christmas Disco.
+From *Spielen*, press Down nine times to reach Season of Giving. Choose Left for Elf Ski or Right for Reindeer Racer. The menu also offers shortcuts to this room and its three cards. Up or Back goes to the Greenhouse in the same column. Down goes to the same column in the Christmas Disco.
 
 ## Elf Ski
 
@@ -436,7 +465,7 @@ The countdown starts when the sleigh crosses the starting line. Collect gifts an
 
 ## Weihnachts-Disco (Christmas Disco)
 
-From *Spielen*, press Down nine times. Elf Jamband is in the middle, Code Boogie on the left and Wrap Battle on the right. Choose a card with Left or Right and press OK. The village menu also lists the room and all three activities. Up or Back returns to Gift Wrapping in the same column. Down moves to the same column in the Reindeer Gym.
+From *Spielen*, press Down ten times. Elf Jamband is in the middle, Code Boogie on the left and Wrap Battle on the right. Choose a card with Left or Right and press OK. The village menu also lists the room and all three activities. Up or Back returns to Gift Wrapping in the same column. Down moves to the same column in the Reindeer Gym.
 
 ## Code Boogie
 
@@ -463,7 +492,7 @@ Back pauses play. Choose with Up and Down and confirm with OK. Restart returns t
 
 ## Rentier-Turnhalle (Reindeer Gym)
 
-Move down ten times from *Spielen* to reach *Schwebender Wichtel*. Use Left or Right to switch cards and OK to open one. Up or Back returns to the Disco in the same column. Down opens the village finale.
+Move down eleven times from *Spielen* to reach *Schwebender Wichtel*. Use Left or Right to switch cards and OK to open one. Up or Back returns to the Disco in the same column. Down opens the village finale.
 
 In all three games, press OK on the title screen to start. Back opens the pause menu during play, except when carrying a country. Choose resume, restart, sound or return to the Gym with the arrows and OK. Back at the title or results returns to the same card.
 
@@ -481,7 +510,7 @@ The reindeer runs automatically. Press Up or OK to jump. Release and press again
 
 ## Dorfabschluss (Village finale)
 
-Press Down eleven times from *Spielen* on a fresh launch. From the Gym, the left and middle cards lead to *Schneeball-Spiel*. The right card leads to *Bescherung*. Left and Right switch games. Up or Back restores the Gym column you came from. After a horizontal change, it selects the corresponding outer column. Down selects *Zum Dorfanfang*. OK returns to *Spielen*. Up or Back returns to the selected game card.
+Press Down twelve times from *Spielen* on a fresh launch. From the Gym, the left and middle cards lead to *Schneeball-Spiel*. The right card leads to *Bescherung*. Left and Right switch games. Up or Back restores the Gym column you came from. After a horizontal change, it selects the corresponding outer column. Down selects *Zum Dorfanfang*. OK returns to *Spielen*. Up or Back returns to the selected game card.
 
 In either game, press OK on the title screen to start. During play, press Back to pause. Use the arrows and OK to resume, restart, change sound or return to the finale. Back on the title or results screen returns to the same card.
 
@@ -507,7 +536,7 @@ Hold Left or Right to move the elf and release to stop. Tap OK or Down to drop o
 
 ## Translations
 
-From *Spielen*, press Down five times and OK to open *Übersetzungen*. The left panel starts in the app language if supported, otherwise English. The right panel starts in a different, randomly chosen language. Compare the four original expressions in any of the 25 choices, including *Elfisch*. These choices last for this visit.
+From *Spielen*, press Down six times and OK to open *Übersetzungen*. The left panel starts in the app language if supported, otherwise English. The right panel starts in a different, randomly chosen language. Compare the four original expressions in any of the 25 choices, including *Elfisch*. These choices last for this visit.
 
 | Where | Button | Action |
 | --- | --- | --- |
@@ -526,7 +555,7 @@ Elvish uses pictograms and four local recordings. Other languages use installed 
 
 ## Build & Bolt
 
-From *Spielen*, press Down five times, Right and OK to open *In der Weihnachtswerkstatt*. A single TV remote controls the entire solo game. In a local race, the blue elf belongs to the first device and the pink elf to the second. Both players see the same board.
+From *Spielen*, press Down six times, Right and OK to open *In der Weihnachtswerkstatt*. A single TV remote controls the entire solo game. In a local race, the blue elf belongs to the first device and the pink elf to the second. Both players see the same board.
 
 | Where | Button | Action |
 | --- | --- | --- |
@@ -543,7 +572,7 @@ The round ends when time runs out or one elf fills all their boxes. Falling cost
 
 ## Schneeballsturm (Snowball Storm)
 
-From *Play*, press Down four times, Right, then OK. Quick Mode (*Schnellspiel*) has 25 elves and a smaller island. Arena Mode (*Arena*) has 100 elves. The total includes you and elves that will arrive during the round. Both games run offline against bots.
+From *Play*, press Down five times, Right, then OK. Quick Mode (*Schnellspiel*) has 25 elves and a smaller island. Arena Mode (*Arena*) has 100 elves. The total includes you and elves that will arrive during the round. Both games run offline against bots.
 
 | Button | Action |
 | --- | --- |
@@ -558,7 +587,7 @@ Avoid incoming snowballs and leave shaking ice before it sinks. Walk over a wrap
 
 ## Wichtel-Express (Elf Express)
 
-From *Play*, press Down four times and OK. Use the D-pad to select one of six elves. Press OK or move Down from the bottom row to focus *Start the shift* (*Schicht beginnen*).
+From *Play*, press Down five times and OK. Use the D-pad to select one of six elves. Press OK or move Down from the bottom row to focus *Start the shift* (*Schicht beginnen*).
 
 - **Before a shift**, press OK on *Start the shift* to begin. Down highlights *Back · Toy workshop* (*Zurück zur Werkstatt*). Up returns to the start button and another Up restores the selected elf.
 - **After a win or loss**, *Play again* (*Noch einmal*) has focus. Down highlights *Back · Toy workshop*. Up returns to *Play again*. Press OK there to choose an elf for a new shift.
@@ -594,7 +623,7 @@ The clock counts up. Quicker solutions earn more points. There is no time limit.
 
 ## Lolli-Flipper (Gumball)
 
-From *Spielen*, press Down three times and OK to open *Gumball Tilt* in the middle of the science lab. The first candy drops automatically. Guide it down the candy canes into the funnel in the middle.
+From *Spielen*, press Down four times and OK to open *Gumball Tilt* in the middle of the science lab. The first candy drops automatically. Guide it down the candy canes into the funnel in the middle.
 
 On the first board, tilt right to reach the second cane, then left to reach the last one. Release or tilt right as the candy approaches the funnel. If you miss, watch the same outlet for another chance. The clock keeps running.
 
@@ -611,7 +640,7 @@ You start with 60 seconds. Each yellow light turns green when you catch a candy.
 
 ## Code-Labor (Code Lab)
 
-From *Spielen*, press Down three times, Left, then OK. Complete two picture puzzles, then guide the elf to the gift in twelve mazes. The yellow outline shows what OK will select.
+From *Spielen*, press Down four times, Left, then OK. Complete two picture puzzles, then guide the elf to the gift in twelve mazes. The yellow outline shows what OK will select.
 
 1. In the **first puzzle**, press OK to pick up the first piece, Down to choose the lower slot and OK to place it. The next piece is already selected. Press OK twice to put it in the remaining slot. Select *Nächste Aufgabe* to try the three-piece puzzle.
 2. In the **first maze**, one move is already in place. Press OK to add a second move, Right twice to reach *Start*, then OK to run the program. If you stop a run, your blocks stay in place.
@@ -631,7 +660,7 @@ Back first cancels a pending action. From the puzzle tray or editor, Back opens 
 
 ## Bimmelbahnfahrt (Railroad)
 
-Press OK on *Spielen* to open *Railroad Ride*. You can also start from the featured card or the right card in the science lab (Down three times, Right, OK from *Spielen*).
+Press OK on *Spielen* to open *Railroad Ride*. You can also start from the featured card or the right card in the science lab (Down four times, Right, OK from *Spielen*).
 
 Look for the ring around an elf and press OK to throw your first gift. The 60-second clock starts when the gift arrives. Each elf you reach earns you 100 points. Deliver to all 20 for a perfect score of 2,000.
 
@@ -647,7 +676,7 @@ The ride inherits the village sound setting. Changes in the pause menu last for 
 
 ## Wichtelkiste (Elf Maker)
 
-From *Spielen*, press Down twice and OK. A dark blue ring shows the selected control. Choose a category to design your elf, or try a random outfit first.
+From *Spielen*, press Down three times and OK. A dark blue ring shows the selected control. Choose a category to design your elf, or try a random outfit first.
 
 From the top row of categories, press Up twice and OK on *Zufallswichtel*. Each press of OK creates another elf. When you like one, press Down and OK to preview the portrait.
 
@@ -665,7 +694,7 @@ Drafts stay in app storage. Sound changes last for this session. Saving writes a
 
 ## Weihnachtsmann-Selfie (Santa Selfie)
 
-From *Spielen*, press Down twice, Left, then OK. Try trimming Santa's beard first. Press OK to pick up the clippers, move the ring over the beard, then press OK again to switch them on. Move the ring to cut a path. Press Back to put the clippers down.
+From *Spielen*, press Down three times, Left, then OK. Try trimming Santa's beard first. Press OK to pick up the clippers, move the ring over the beard, then press OK again to switch them on. Move the ring to cut a path. Press Back to put the clippers down.
 
 | Button | Action |
 | --- | --- |
@@ -683,7 +712,7 @@ Losing focus pauses the editor and turns the tool off. Sound starts with the vil
 
 ## Ollie im Meer (Ollie Under the Sea)
 
-From *Spielen*, press Down twice, Right, then OK. Each visit opens the cover. **Press Right to start reading.** OK on the cover lets you play with the water. Move the ring with the D-pad, then press OK or Back to return to the book.
+From *Spielen*, press Down three times, Right, then OK. Each visit opens the cover. **Press Right to start reading.** OK on the cover lets you play with the water. Move the ring with the D-pad, then press OK or Back to return to the book.
 
 | Button | Action |
 | --- | --- |

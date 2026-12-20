@@ -21,6 +21,8 @@ internal class DorfAudio(context:Context) : AutoCloseable {
     private val bike=pool.load(app,R.raw.village_bike,1)
     private val drip=pool.load(app,R.raw.science_drip,1)
     private var music:MediaPlayer?=null
+    private val playroomLoop = RoomLoop(R.raw.playroom_ambience)
+    private val laugh = pool.load(app, R.raw.playroom_laugh, 1)
     private val scienceLoop = RoomLoop(R.raw.science_ambience)
     private val toyLoop = RoomLoop(R.raw.toy_ambience)
     private val kitchenLoop = RoomLoop(R.raw.kitchen_ambience)
@@ -80,6 +82,7 @@ internal class DorfAudio(context:Context) : AutoCloseable {
             music?.start()
         } else {
             music?.pause()
+            playroom(0f, false)
             science(0f, false)
             workshop(0f, 0)
             kitchen(0f, false)
@@ -99,6 +102,11 @@ internal class DorfAudio(context:Context) : AutoCloseable {
         if(before/5000!=now/5000) {play(skier,.24f);play(fountain,.17f)}
         if(before/14000!=now/14000)play(bike,.24f)
     }
+    fun playroom(gain: Float, laughing: Boolean) {
+        playroomLoop.volume(gain)
+        if (laughing) play(laugh, .38f * gain)
+    }
+
     fun science(gain: Float, drop: Boolean) {
         if (drop) play(drip, .45f * gain)
         scienceLoop.volume(gain)
@@ -200,6 +208,7 @@ internal class DorfAudio(context:Context) : AutoCloseable {
         closed=true
         visible(false)
         music?.release()
+        playroomLoop.release()
         scienceLoop.release()
         toyLoop.release()
         kitchenLoop.release()

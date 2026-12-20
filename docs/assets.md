@@ -83,6 +83,11 @@ export NODE_PATH="$TOOLS/node_modules"
 "$TOOLS/node_modules/.bin/playwright" install chromium
 node tools/import-tracker-map.cjs "$WEB"
 node tools/import-village.cjs "$WEB"
+node tools/import-playroom.cjs "$WEB"
+node tools/import-boatload.cjs "$WEB"
+node tools/import-matching.cjs "$WEB"
+node tools/import-postcard.cjs "$WEB"
+node tools/import-latlong.cjs "$WEB"
 node tools/import-nursery.cjs "$WEB"
 node tools/import-greenhouse.cjs "$WEB"
 node tools/import-jetpack.cjs "$WEB"
@@ -133,6 +138,11 @@ Only regeneration of the shared Natural Earth outlines needs the geographic down
 | --- | --- |
 | [Languages](../tools/import_languages.py) | Extracts messages and the order of the 22 story pages, then combines them with the TV dictionaries. The German files produced by the village, Code Lab and storybook importers remain regression references. |
 | [Village](../tools/import-village.cjs) | Rasterizes SVG and SCSS layers, extracts motion tracks, copies audio and social preview PNGs, and composes the TV banner. The two font files are local inputs. |
+| [Gingerbread Playroom](../tools/import-playroom.cjs) | Composes the two PNG layers, two loops, divider, two recordings and four game cards for a single TV row. |
+| [Gift Slingshot](../tools/import-boatload.cjs) | Rasterizes the riverbank, boats, icebergs, launcher and elf. Adapts the original release timing to the D-pad. |
+| [Memory Match](../tools/import-matching.cjs) | Extracts ten door layouts and their patterns, rasterizes the house and door sprites, and packs the sounds. |
+| [Santa Postcards](../tools/import-postcard.cjs) | Crops eight backgrounds and eight characters from the original strips and keeps the editor sprites and sounds. |
+| [Present Delivery](../tools/import-latlong.cjs) | Packs the map, conveyor, parcel labels and effects. Adds D-pad targeting and shape cues on TV. |
 | [Science Lab](../tools/import-village.cjs) | The same village import rasterizes the lab and divider SVGs. It copies two Lottie layers, three card animations, two preview images and the drop and ambience clips unchanged. The verifier compares those nine files with their source digests. |
 | [Toy Workshop](../tools/import-village.cjs) | Combines layers 0 and 1, keeps scroll layer 2 and draws layer 4 above the cards. The importer checks that the cropped foreground rows are transparent. The verifier checks the unmodified scroll animation, three card animations, three preview images and five MP3 clips against their originals. |
 | [Christmas kitchen](../tools/import-village.cjs) | Scales desktop layers 0, 2 and 4 and verifies that the rows omitted from layers 2 and 4 are transparent. Checks the desktop layer order, card order and title mapping. The verifier compares the room loop, three card animations, three preview images and two MP3 clips against the pinned source. |

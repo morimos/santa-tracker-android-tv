@@ -69,7 +69,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
     private var finaleRequested = false
     private var finaleReady = false
     private val longTitles by lazy {
-        (kitchenCards + nurseryCards + greenhouseCards + wrappingCards + discoCards + gymCards + footerCards).associateWith { cardTitle(ui[it.labelKey]) }
+        (playroomCards + kitchenCards + nurseryCards + greenhouseCards + wrappingCards + discoCards + gymCards + footerCards).associateWith { cardTitle(ui[it.labelKey], villageSections[it.row - 1].cardWidth) }
     }
     private var camera = model.camera()
     private var animator:ValueAnimator? = null
@@ -78,6 +78,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
     private var time = 0L
     private val poseStart=FloatArray(animatedCards.size)
     private var scienceTime=0L
+    private var playroomTime=0L
     private var focusTime=0L
     private var greeting: String? = null
     private var reviewAvailable = false
@@ -92,6 +93,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
     private val clip = Path()
     private val posterBadge = RectF()
     private val cardShadow = LinearGradient(0f,0f,0f,210f,intArrayOf(0,0x22000000,0x99000000.toInt()),floatArrayOf(.18f,.52f,1f),Shader.TileMode.CLAMP)
+    private val playroomShadow = LinearGradient(0f, 70f, 0f, 180f, 0, 0xb509233a.toInt(), Shader.TileMode.CLAMP)
     private val lines = introLines(ui["village_explore"])
     private val chromeButtons=listOf(Stop.MENU,Stop.SOUND)
     private val featured = ui["scene_railroad"]
@@ -126,7 +128,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         place(Stop.PICK,1364,810,339,108)
         villageSections.forEach { section ->
             section.cards.forEachIndexed { column, card ->
-                place(card, section.centerX(column), section.centerY(column), CARD_WIDTH, CARD_HEIGHT)
+                place(card, section.centerX(column), section.centerY(column), section.cardWidth, section.cardHeight)
             }
         }
         place(Stop.TOP,800,RETURN_Y,352,80)
@@ -139,7 +141,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             art.prepareSections()
             post {
                 sectionsReady=true
-                listOf("movies_2","transithub_2","transithub_3","sciencelab_1","sciencelab_2").forEach(::loadAnimation)
+                listOf("playroom_1","playroom_3","movies_2","transithub_2","transithub_3","sciencelab_1","sciencelab_2").forEach(::loadAnimation)
                 animatedCards.filter { it.row < Stop.PRESENT.row }.forEach { loadAnimation(it.asset) }
                 invalidate()
             }
@@ -394,6 +396,12 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
                 labScroll=(labScroll+labDir*delta/4500f).coerceIn(0f,1f)
                 if(labScroll==0f || labScroll==1f) labDir= -labDir
             } else if(ready && camera<450f)audio.effects(before,time)
+            if (!lab && sectionsReady && camera + VH > PLAYROOM && camera < PLAYROOM + MODULE_HEIGHT) {
+                val previous = playroomTime
+                if ("playroom_1" in animations && "playroom_3" in animations) playroomTime += delta
+                val gain = scienceGain(scrollProgress(camera, PLAYROOM.toFloat(), MODULE_HEIGHT.toFloat()))
+                audio.playroom(gain, playroomLaugh(previous, playroomTime))
+            } else audio.playroom(0f, false)
             if (!lab && sectionsReady && camera+VH>SCIENCE && camera<SCIENCE_END) {
                 val previous = scienceTime
                 scienceTime += delta
@@ -638,7 +646,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             "transithub_2" -> buffers.getOrPut(key){Texture(Rect(402,844,687,1250))}
             "transithub_3","sciencelab_2","toymaking_2","greenhouse_2","wrapping_2","disco_2" -> if(lab || animator?.isRunning==true) null
                 else buffers.getOrPut("scroll"){Texture(Rect(0,0,VW,MODULE_HEIGHT))}
-            "elfmaker","santaselfie","codelab","gumball","railroad","presentbounce","elfexpress","snowball",
+            "boatload","elfmaker","santaselfie","codelab","gumball","railroad","presentbounce","elfexpress","snowball",
             "traditions","translations","buildandbolt","jetpack","santasearch","penguindash","elfski","seasonofgiving","racer",
             "codeboogie","jamband","wrapbattle","mercator","glider","runner","snowdodgeball","presentdrop" ->
                 buffers.getOrPut(key){Texture(Rect(0,0,w.roundToInt(),h.roundToInt()))}
@@ -659,8 +667,23 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         c.restore()
     }
     private fun sections(c:Canvas) {
-        if(camera<1122)art.image(c,"divider.webp",0f,1050f,1600f,72f)
-        if(camera<=2011){
+        if (camera < PLAYROOM) art.image(c,"divider.webp",0f,1050f,1600f,72f)
+        if (camera + VH > PLAYROOM && camera < MOVIES) {
+            c.save()
+            c.translate(0f, PLAYROOM.toFloat())
+            // The desktop loops use a centred slice, slightly wider than the room.
+            val width = MODULE_HEIGHT * 1548f / 1300f
+            val left = (VW - width) / 2
+            val progress = (playroomTime % 4000L) / 4000f
+            art.image(c,"playroom_0.webp",0f,0f,VW.toFloat(),MODULE_HEIGHT.toFloat())
+            animation(c,"playroom_1",left,0f,width,MODULE_HEIGHT.toFloat(),progress)
+            art.image(c,"playroom_2.webp",0f,0f,VW.toFloat(),MODULE_HEIGHT.toFloat())
+            animation(c,"playroom_3",left,0f,width,MODULE_HEIGHT.toFloat(),progress)
+            playroomCards.forEach { card(c, it, PLAYROOM) }
+            art.image(c,"playroom_divider.webp",0f,MODULE_HEIGHT.toFloat(),VW.toFloat(),DIVIDER_HEIGHT.toFloat())
+            c.restore()
+        }
+        if(camera+VH > MOVIES && camera < TRANSIT-DIVIDER_HEIGHT){
             c.save()
             c.translate(0f,MOVIES.toFloat())
             art.image(c,"movies_0.png",0f,0f,1600f,889f)
@@ -668,8 +691,8 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             films.forEach {card(c,it,MOVIES)}
             c.restore()
         }
-        if(camera+VH>2011 && camera<SCIENCE-DIVIDER_HEIGHT) {
-            art.image(c,"movies_divider.webp",0f,2011f,1600f,72f)
+        if(camera+VH>TRANSIT-DIVIDER_HEIGHT && camera<SCIENCE-DIVIDER_HEIGHT) {
+            art.image(c,"movies_divider.webp",0f,(TRANSIT-DIVIDER_HEIGHT).toFloat(),1600f,72f)
             c.save()
             c.translate(0f,TRANSIT.toFloat())
             art.image(c,"transithub_0.png",0f,0f,1600f,1440f)
@@ -881,6 +904,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         when(k) {
             in animatedCards -> {
                 val background = when(k) {
+                    Stop.BOATLOAD -> 0xff57c4e9
                     Stop.CODE -> 0xff2a57ad
                     Stop.GUMBALL -> 0xffbf8f68
                     Stop.RAILROAD -> 0xff8053fa
@@ -910,7 +934,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
                 }
                 c.drawColor(background.toInt())
                 // Fit the web player's 1024 × 800 art into its 85% × 60% slot.
-                val width = if (k.row >= Stop.CODE.row) h*1.2f*1024/800 else w*1.7f
+                val width = if (k == Stop.BOATLOAD || k.row >= Stop.CODE.row) h*1.2f*1024/800 else w*1.7f
                 val top = if (k in longTitles) -h*.8f else -h*.7f
                 animation(c,k.asset,-width/2,top,width,h*1.2f,pose(animatedCards.indexOf(k)))
             }
@@ -919,7 +943,11 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
                 c.save()
                 c.translate(0f,-h)
                 c.scale(1f,2*h/210f)
-                paint.shader=cardShadow
+                if (k in playroomCards) {
+                    // White lettering crosses bright areas in the cropped Web preview images.
+                    paint.alpha = 255
+                    paint.shader = playroomShadow
+                } else paint.shader = cardShadow
                 c.drawRect(-w,0f,w,210f,paint)
                 paint.shader=null
                 c.restore()
@@ -947,7 +975,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         c.restore()
     }
     // Keep long translated names legible without shrinking a whole title to one line.
-    private fun cardTitle(text: String): StaticLayout {
+    private fun cardTitle(text: String, cardWidth: Int): StaticLayout {
         val font = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = lobster
             textLocale = ui.locale
@@ -956,7 +984,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             setShadowLayer(2f,0f,2.4f,0x65002338)
         }
         while (true) {
-            val layout = StaticLayout.Builder.obtain(text, 0, text.length, font, CARD_WIDTH - 30)
+            val layout = StaticLayout.Builder.obtain(text, 0, text.length, font, cardWidth - 30)
                 .setAlignment(Layout.Alignment.ALIGN_CENTER)
                 .setBreakStrategy(android.graphics.text.LineBreaker.BREAK_STRATEGY_BALANCED)
                 .setIncludePad(false).build()

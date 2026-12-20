@@ -6,13 +6,15 @@ Christmas Village TV is an independent, unofficial, non-commercial community for
 
 ## Choose a language
 
-Version `0.51.0` includes a [native offline Santa Tracker](docs/remote.md#offline-santa-tracker) with an [animated North Pole countdown](docs/remote.md#north-pole-and-takeoff), an [interactive village map](docs/remote.md#embedded-village-map), a 600-stop itinerary, [personal arrival forecasts](docs/remote.md#my-location-and-arrival-time), a [travel journal with updates from Santa](docs/remote.md#travel-journal), a [map you can explore](docs/remote.md#explore-the-map), a postcard mailbox, [20 holiday fact cards](docs/remote.md#holiday-fact-cards) and a [journey recap](docs/remote.md#journey-recap) alongside eleven village sections and 29 playable activities. The app includes **46 language variants**. On first launch it follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
+Version `0.52.0` includes a [native offline Santa Tracker](docs/remote.md#offline-santa-tracker) with an [animated North Pole countdown](docs/remote.md#north-pole-and-takeoff), an [interactive village map](docs/remote.md#embedded-village-map), a 600-stop itinerary, [personal arrival forecasts](docs/remote.md#my-location-and-arrival-time), a [travel journal with updates from Santa](docs/remote.md#travel-journal), a [map you can explore](docs/remote.md#explore-the-map), a postcard mailbox, [20 holiday fact cards](docs/remote.md#holiday-fact-cards) and a [journey recap](docs/remote.md#journey-recap) alongside twelve village sections and 33 playable activities. The app includes **46 language variants**. On first launch it follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
 
 From **Play**, press **Up** and **OK** to open the village menu. Press **Up** again to reach **Options**, then **OK** twice to open **Language**. Use **Up / Down** to move one row or **Left / Right** to skip five. **OK** saves the choice on this TV. **Back** cancels. The first row, **Use TV language**, restores automatic selection. See [Contributing translations](docs/translations.md) to improve a label or remote hint.
 
 ## Explore the village
 
-Open the [village menu](docs/remote.md#village-menu) for direct access to all 29 activities. Press **Menu** or use **Up** and **OK** from **Play**. The six-column grid uses the Web artwork and keeps your place when you return from a game. **Options → Santa's Village** jumps to a section. **Back** from the grid returns to the village.
+Open the [village menu](docs/remote.md#village-menu) for direct access to all 33 activities. Press **Menu** or use **Up** and **OK** from **Play**. The six-column grid uses the Web artwork and keeps your place when you return from a game. **Options → Santa's Village** jumps to a section. **Back** from the grid returns to the village.
+
+Press **Down** from **Play** to enter the [Gingerbread Playroom](docs/remote.md#gingerbread-playroom). The first visit starts on Memory Match. From there, press Left for Gift Slingshot, Right for Santa Postcards or Right twice for Present Delivery.
 
 Use **Left / Right** to select a card and **Up / Down** to move between sections. In the last row the left and middle columns lead to Snow Dodgeball, the right column to Present Drop. **OK** opens the selected card and **Back** returns. **Home** remains a system action.
 
@@ -22,46 +24,50 @@ Select a title below for its remote controls. The directions start at **Play** w
 | --- | --- | --- |
 | [Countdown](docs/remote.md#north-pole-and-takeoff) | Up, Right twice, OK | Visit the North Pole before takeoff, follow Santa during the flight or open the [journey recap](docs/remote.md#journey-recap) after landing. |
 | [North Pole preview](docs/remote.md#north-pole-preview) | Up twice | From 1 December until takeoff, check the countdown above the village. Press OK for Fullscreen. |
-| [Christmas cinema](docs/remote.md#weihnachtskino-christmas-cinema) | Down | Browse three posters. OK explains why playback is disabled. |
+| [Gift Slingshot](docs/remote.md#gift-slingshot) | Down, Left, OK | Move along the riverbank. Hold OK or Right and release to shoot a gift onto a boat. |
+| [Memory Match](docs/remote.md#memory-match) | Down, OK | Open doors in pairs to find the matching pictures across ten levels. |
+| [Santa Postcards](docs/remote.md#santa-postcards) | Down, Right, OK | Combine eight backgrounds and eight characters, preview the card and optionally save it on this device. |
+| [Present Delivery](docs/remote.md#present-delivery) | Down, Right twice, OK | Match each moving gift to its column symbol and numbered row before it leaves the belt. |
+| [Christmas cinema](docs/remote.md#weihnachtskino-christmas-cinema) | Down twice | Browse three posters. OK explains why playback is disabled. |
 | [Railroad Ride](docs/remote.md#bimmelbahnfahrt-railroad) | OK | Press OK to send a gift to the elf in the ring. The first delivery starts the 60-second ride. |
-| [Elf station](docs/remote.md#wichtelbahnhof-elf-station) | Down twice or choose it from the menu | Choose Santa Selfie on the left, Elf Maker in the middle or Ollie's story on the right. |
-| [Santa Selfie](docs/remote.md#weihnachtsmann-selfie-santa-selfie) | Down twice, Left, OK | Style Santa's beard, add decorations and save a portrait on the TV. |
-| [Elf Maker](docs/remote.md#wichtelkiste-elf-maker) | Down twice, OK | Dress an elf, try a dance and save a portrait on the TV. |
-| [Ollie Under The Sea](docs/remote.md#ollie-im-meer-ollie-under-the-sea) | Down twice, Right, OK | Press Right to start the 22-page story or OK on the cover to make ripples with the D-pad. |
-| [Science lab](docs/remote.md#forschungslabor-science-lab) | Down three times or choose it from the menu | Play Code Lab on the left, Gumball Tilt in the middle or Railroad Ride on the right. |
-| [Code Lab](docs/remote.md#code-labor-code-lab) | Down three times, Left, OK | Solve two picture puzzles and program an elf through twelve mazes using moves, loops and jumps. |
-| [Gumball Tilt](docs/remote.md#lolli-flipper-gumball) | Down three times, OK | Tilt the board and guide 59 candies into the funnel across 17 levels. |
-| [Toy workshop](docs/remote.md#spielzeugwerkstatt-toy-workshop) | Down four times or choose it from the menu | Play Present Bounce on the left, Elf Express in the middle or Snowball Storm on the right. |
-| [Present Bounce](docs/remote.md#geschenkeautomat-present-bounce) | Down four times, Left, OK | Move and rotate conveyors and springs to guide round and square gifts into a sack across ten levels. |
-| [Elf Express](docs/remote.md#wichtel-express-elf-express) | Down four times, OK | Pick an elf, sort toys on five floors and load eight sleighs. Watch out for snowballs and gusts. |
-| [Snowball Storm](docs/remote.md#schneeballsturm-snowball-storm) | Down four times, Right, OK | Pick a 25-elf or 100-elf match against local bots. Move and aim with the D-pad. Press OK to throw in the direction of the red arrow. Back pauses the match. |
-| [Christmas kitchen](docs/remote.md#weihnachtsküche-christmas-kitchen) | Down five times or choose it from the menu | Explore Holiday Traditions, compare languages in Translations or play Build & Bolt. |
-| [Holiday Traditions](docs/remote.md#holiday-traditions) | Down five times, Left, OK | Pick a pin on the offline world map and press OK to read one of 20 illustrated traditions. Left and Right change countries. Up and Down scroll longer stories. |
-| [Translations](docs/remote.md#translations) | Down five times, OK | Compare four holiday expressions in 24 languages and Elvish. Press Left or Right to change the phrase, Up to choose languages or shuffle, and OK on Play to hear the right side. |
-| [Build & Bolt](docs/remote.md#build--bolt) | Down five times, Right, OK | Race the clock or a second player across ten levels. Collect parts at worktables, assemble four kinds of toys and deliver them to boxes in your color. |
-| [Reindeer Daycare](docs/remote.md#rentierkindergarten-reindeer-daycare) | Down six times or use the menu | Move between three animated cards with Left and Right. |
-| [Quick Draw](docs/remote.md#quick-draw) | Down six times, Left, OK | Draw four prompts in 30 seconds each. Press OK to lower or lift the pen. Tensor guesses locally. |
-| [Santa’s Canvas](docs/remote.md#santas-canvas) | Down six times, OK | Pick a tool, change color or size, add stickers and snow, undo a stroke or save a JPEG on the TV. |
-| [Snowbox](docs/remote.md#snowbox) | Down six times, Right, OK | Place and edit eight kinds of objects, orbit the camera and export an animated GIF. |
-| [Greenhouse](docs/remote.md#gewächshaus-greenhouse) | Down seven times or choose it from the menu | Move between Elf Jetpack, Santa Search and Penguin Dash. |
-| [Elf Jetpack](docs/remote.md#elf-jetpack) | Down seven times, Left, OK | Fly with the D-pad. Collect gifts and clocks and dodge hazards before time runs out. |
-| [Santa Search](docs/remote.md#santa-search) | Down seven times, OK | Find six characters in each scene. Move the magnifier, press OK to check and hold OK to zoom. |
-| [Penguin Dash](docs/remote.md#penguin-dash) | Down seven times, Right, OK | Glide across snow and moving ice. Collect gifts and reach the finish as fast as possible. |
-| [Gift Wrapping](docs/remote.md#geschenkepackerei-gift-wrapping) | Down eight times or choose it from the menu | Move between Elf Ski, Season of Giving and Reindeer Racer. |
-| [Elf Ski](docs/remote.md#elf-ski) | Down eight times, Left, OK | Press Down to ski, steer with Left and Right, collect presents and avoid the trees. |
-| [Season of Giving](docs/remote.md#season-of-giving) | Down eight times, OK | Choose an ornament. Toggle drawing with OK, move with the arrows and press Back for tools and local PNG export. |
-| [Reindeer Racer](docs/remote.md#reindeer-racer) | Down eight times, Right, OK | Start with OK and press Up once for continuous acceleration. Steer with Left and Right. Down brakes. |
-| [Christmas Disco](docs/remote.md#weihnachts-disco-christmas-disco) | Down nine times or choose it from the menu | Move between Code Boogie, Elf Jamband and Wrap Battle. |
-| [Code Boogie](docs/remote.md#code-boogie) | Down nine times, Left, OK | Watch the teacher and arrange dance blocks or make a freestyle routine. |
-| [Elf Jamband](docs/remote.md#elf-jamband) | Down nine times, OK | Pick up an instrument with OK and place it on one of six spots. |
-| [Wrap Battle](docs/remote.md#wrap-battle) | Down nine times, Right, OK | Tap or hold the matching arrow. Press OK once for a pair. |
-| [Reindeer Gym](docs/remote.md#rentier-turnhalle-reindeer-gym) | Down ten times or choose it from the menu | Left and Right select one of the three games. |
-| [Map Quiz](docs/remote.md#map-quiz) | Down ten times, Left, OK | Pick up a country with OK, move it with the arrows and press OK to place it. |
-| [Elf Glider](docs/remote.md#elf-glider) | Down ten times, OK | Steer with the arrows. Tap OK to drop a gift or hold it for repeated drops. |
-| [Reindeer Runner](docs/remote.md#reindeer-runner) | Down ten times, Right, OK | Press Up or OK once or twice to jump. Hold Down to slide. |
-| [Village finale](docs/remote.md#dorfabschluss-village-finale) | Down eleven times or choose it from the menu | Left and Right switch games. Down selects the separate button to return to the start. |
-| [Snow Dodgeball](docs/remote.md#snow-dodgeball) | Down eleven times, OK | Select a team with Up or Down and an elf with Left or Right. OK throws at an opponent or dodges with a teammate. |
-| [Present Drop](docs/remote.md#present-drop) | Down eleven times, Right, OK | Hold Left or Right to move. Tap OK or Down to drop one gift. Each hit adds a second. |
+| [Elf station](docs/remote.md#wichtelbahnhof-elf-station) | Down three times or choose it from the menu | Choose Santa Selfie on the left, Elf Maker in the middle or Ollie's story on the right. |
+| [Santa Selfie](docs/remote.md#weihnachtsmann-selfie-santa-selfie) | Down three times, Left, OK | Style Santa's beard, add decorations and save a portrait on the TV. |
+| [Elf Maker](docs/remote.md#wichtelkiste-elf-maker) | Down three times, OK | Dress an elf, try a dance and save a portrait on the TV. |
+| [Ollie Under The Sea](docs/remote.md#ollie-im-meer-ollie-under-the-sea) | Down three times, Right, OK | Press Right to start the 22-page story or OK on the cover to make ripples with the D-pad. |
+| [Science lab](docs/remote.md#forschungslabor-science-lab) | Down four times or choose it from the menu | Play Code Lab on the left, Gumball Tilt in the middle or Railroad Ride on the right. |
+| [Code Lab](docs/remote.md#code-labor-code-lab) | Down four times, Left, OK | Solve two picture puzzles and program an elf through twelve mazes using moves, loops and jumps. |
+| [Gumball Tilt](docs/remote.md#lolli-flipper-gumball) | Down four times, OK | Tilt the board and guide 59 candies into the funnel across 17 levels. |
+| [Toy workshop](docs/remote.md#spielzeugwerkstatt-toy-workshop) | Down five times or choose it from the menu | Play Present Bounce on the left, Elf Express in the middle or Snowball Storm on the right. |
+| [Present Bounce](docs/remote.md#geschenkeautomat-present-bounce) | Down five times, Left, OK | Move and rotate conveyors and springs to guide round and square gifts into a sack across ten levels. |
+| [Elf Express](docs/remote.md#wichtel-express-elf-express) | Down five times, OK | Pick an elf, sort toys on five floors and load eight sleighs. Watch out for snowballs and gusts. |
+| [Snowball Storm](docs/remote.md#schneeballsturm-snowball-storm) | Down five times, Right, OK | Pick a 25-elf or 100-elf match against local bots. Move and aim with the D-pad. Press OK to throw in the direction of the red arrow. Back pauses the match. |
+| [Christmas kitchen](docs/remote.md#weihnachtsküche-christmas-kitchen) | Down six times or choose it from the menu | Explore Holiday Traditions, compare languages in Translations or play Build & Bolt. |
+| [Holiday Traditions](docs/remote.md#holiday-traditions) | Down six times, Left, OK | Pick a pin on the offline world map and press OK to read one of 20 illustrated traditions. Left and Right change countries. Up and Down scroll longer stories. |
+| [Translations](docs/remote.md#translations) | Down six times, OK | Compare four holiday expressions in 24 languages and Elvish. Press Left or Right to change the phrase, Up to choose languages or shuffle, and OK on Play to hear the right side. |
+| [Build & Bolt](docs/remote.md#build--bolt) | Down six times, Right, OK | Race the clock or a second player across ten levels. Collect parts at worktables, assemble four kinds of toys and deliver them to boxes in your color. |
+| [Reindeer Daycare](docs/remote.md#rentierkindergarten-reindeer-daycare) | Down seven times or use the menu | Move between three animated cards with Left and Right. |
+| [Quick Draw](docs/remote.md#quick-draw) | Down seven times, Left, OK | Draw four prompts in 30 seconds each. Press OK to lower or lift the pen. Tensor guesses locally. |
+| [Santa’s Canvas](docs/remote.md#santas-canvas) | Down seven times, OK | Pick a tool, change color or size, add stickers and snow, undo a stroke or save a JPEG on the TV. |
+| [Snowbox](docs/remote.md#snowbox) | Down seven times, Right, OK | Place and edit eight kinds of objects, orbit the camera and export an animated GIF. |
+| [Greenhouse](docs/remote.md#gewächshaus-greenhouse) | Down eight times or choose it from the menu | Move between Elf Jetpack, Santa Search and Penguin Dash. |
+| [Elf Jetpack](docs/remote.md#elf-jetpack) | Down eight times, Left, OK | Fly with the D-pad. Collect gifts and clocks and dodge hazards before time runs out. |
+| [Santa Search](docs/remote.md#santa-search) | Down eight times, OK | Find six characters in each scene. Move the magnifier, press OK to check and hold OK to zoom. |
+| [Penguin Dash](docs/remote.md#penguin-dash) | Down eight times, Right, OK | Glide across snow and moving ice. Collect gifts and reach the finish as fast as possible. |
+| [Gift Wrapping](docs/remote.md#geschenkepackerei-gift-wrapping) | Down nine times or choose it from the menu | Move between Elf Ski, Season of Giving and Reindeer Racer. |
+| [Elf Ski](docs/remote.md#elf-ski) | Down nine times, Left, OK | Press Down to ski, steer with Left and Right, collect presents and avoid the trees. |
+| [Season of Giving](docs/remote.md#season-of-giving) | Down nine times, OK | Choose an ornament. Toggle drawing with OK, move with the arrows and press Back for tools and local PNG export. |
+| [Reindeer Racer](docs/remote.md#reindeer-racer) | Down nine times, Right, OK | Start with OK and press Up once for continuous acceleration. Steer with Left and Right. Down brakes. |
+| [Christmas Disco](docs/remote.md#weihnachts-disco-christmas-disco) | Down ten times or choose it from the menu | Move between Code Boogie, Elf Jamband and Wrap Battle. |
+| [Code Boogie](docs/remote.md#code-boogie) | Down ten times, Left, OK | Watch the teacher and arrange dance blocks or make a freestyle routine. |
+| [Elf Jamband](docs/remote.md#elf-jamband) | Down ten times, OK | Pick up an instrument with OK and place it on one of six spots. |
+| [Wrap Battle](docs/remote.md#wrap-battle) | Down ten times, Right, OK | Tap or hold the matching arrow. Press OK once for a pair. |
+| [Reindeer Gym](docs/remote.md#rentier-turnhalle-reindeer-gym) | Down eleven times or choose it from the menu | Left and Right select one of the three games. |
+| [Map Quiz](docs/remote.md#map-quiz) | Down eleven times, Left, OK | Pick up a country with OK, move it with the arrows and press OK to place it. |
+| [Elf Glider](docs/remote.md#elf-glider) | Down eleven times, OK | Steer with the arrows. Tap OK to drop a gift or hold it for repeated drops. |
+| [Reindeer Runner](docs/remote.md#reindeer-runner) | Down eleven times, Right, OK | Press Up or OK once or twice to jump. Hold Down to slide. |
+| [Village finale](docs/remote.md#dorfabschluss-village-finale) | Down twelve times or choose it from the menu | Left and Right switch games. Down selects the separate button to return to the start. |
+| [Snow Dodgeball](docs/remote.md#snow-dodgeball) | Down twelve times, OK | Select a team with Up or Down and an elf with Left or Right. OK throws at an opponent or dodges with a teammate. |
+| [Present Drop](docs/remote.md#present-drop) | Down twelve times, Right, OK | Hold Left or Right to move. Tap OK or Down to drop one gift. Each hit adds a second. |
 
 In *Code Lab*, use OK to pick up and place puzzle pieces. In the first maze, add a block with OK, then press Right twice and OK to run the program. The [Code Lab controls](docs/remote.md#code-labor-code-lab) explain how to edit a loop or correct a jump. Leaving the game ends the session.
 

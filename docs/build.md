@@ -1,0 +1,58 @@
+# Build and test
+
+[Overview](../README.md) · [Player guide](guide.md) · [Remote controls](remote.md) · [Development](#development)
+
+Christmas Village TV is distributed as source code. The steps below build a debug APK for an Android TV device or emulator running **Android 11 (API 30) or later**. Railroad Ride requires OpenGL ES 3.0.
+
+The repository includes the Gradle 8.7 wrapper, the offline route, all runtime assets and all 46 language packs. You can build and run the app without API keys, private signing credentials, a Web checkout, Node or the import tools.
+
+## Set up the Android SDK
+
+Use **JDK 17** and the Android SDK command-line tools. Set `ANDROID_HOME` to your Android SDK directory and make sure `sdkmanager` is on your path. The project uses Android Gradle Plugin 8.5.2 and Kotlin 1.9.24.
+
+Clone the `develop` branch and install the SDK packages.
+
+```sh
+git clone --single-branch --branch develop https://github.com/morimos/santa-tracker-android-tv.git
+cd santa-tracker-android-tv
+sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools"
+```
+
+## Run tests and build the debug APK
+
+Run these commands from the repository root. On Windows, use `gradlew.bat` in place of `./gradlew`. The first run downloads Gradle and the required dependencies. Once those are cached, you can add `--offline` to the Gradle commands.
+
+Run the debug unit tests for both modules and build the APK.
+
+```sh
+./gradlew :tracker:testDebugUnitTest :santa-tracker:testDebugUnitTest :santa-tracker:assembleDebug
+```
+
+Run the release unit tests and Android lint checks for both modules.
+
+```sh
+./gradlew :tracker:testReleaseUnitTest :tracker:lintRelease :santa-tracker:testReleaseUnitTest :santa-tracker:lintRelease
+```
+
+## Install and launch
+
+Add the SDK's `platform-tools` directory to your path so the shell can find `adb`. With one authorized TV or emulator connected, install and launch your local build.
+
+```sh
+adb install -r santa-tracker/build/outputs/apk/debug/santa-tracker-debug.apk
+adb shell am start -n io.github.morimos.santatrackertv.debug/com.google.android.apps.santatracker.village.VillageActivity
+```
+
+The application ID is `io.github.morimos.santatrackertv`. Debug builds add `.debug` and use separate app storage.
+
+From **Play**, press **Down**, then **OK** to try [Memory Match](remote.md#memory-match). To try the tracker outside the Christmas season, open the village menu and choose **Options → Technical tests → Simulate journey**. The [debug preview](remote.md#debug-journey-preview) leaves the TV clock unchanged.
+
+## Development
+
+Base contributions on `develop`. Describe the D-pad path and test results for each change. Check focus, Back, sound and resume behavior on an offline TV emulator.
+
+Android views, Canvas, OpenGL ES and Lottie render the village without a WebView. See the [architecture](architecture.md) for focus, lifecycle and seasonal tests. The [tracker comparison](tracker-comparison.md) covers the original Android tracker, the Web version and the TV implementation.
+
+- To verify bundled assets, run `python3 tools/verify-sources.py` from the repository root. The [asset guide](assets.md#verify-the-packaged-inputs) explains what the offline checks cover.
+- Before changing a port, follow the [Web comparison steps](assets.md#compare-the-official-web-history), starting with `python3 tools/web_reference.py check`. This compares the [approved Web revision](../tools/web-revision.txt) with Google's current `main` and leaves the bundled content unchanged. Follow the [review workflow](../AGENTS.md) and obtain approval before adopting changes.
+- To improve a translation, edit the [TV dictionaries](../translations), regenerate the packs with `python3 tools/import_languages.py` and follow the [translation checks](translations.md#regenerate-and-verify-offline).

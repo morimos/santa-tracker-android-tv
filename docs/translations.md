@@ -107,7 +107,7 @@ python3 tools/verify-sources.py
 git diff --stat
 ```
 
-With the [Android build dependencies](../README.md#build-and-test) cached, run the app tests and build a debug package.
+With the [Android build dependencies](build.md) cached, run the app tests and build a debug package.
 
 ```sh
 ./gradlew --offline :santa-tracker:testDebugUnitTest :santa-tracker:assembleDebug

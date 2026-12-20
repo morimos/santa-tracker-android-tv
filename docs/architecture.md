@@ -334,7 +334,7 @@ Keep the calendar independent of rendering and focus. To review a change before 
 1. Compare the upstream departure instant, duration and year boundary with the current values in [VillageCountdown](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/VillageCountdown.kt). If they change, update the local calculation and the [boundary tests](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/VillageCountdownTest.kt) together.
 2. Test fixed instants just before and at departure, at the end of the journey and on either side of the UTC year change. Check the displayed departure in multiple time zones and confirm the clock refreshes after resuming the app. Keep the device clock untouched.
 3. Review any new artwork, text and sounds against their pinned sources. Regenerate the relevant files and update the [manifests and credits](assets.md). Retest all affected remote paths and verify the merged application permissions.
-4. Update the seasonal description and current limitations in the [README](../README.md). Keep planned changes separate from the behavior available in this checkout.
+4. Update the [Christmas journey](guide.md#follow-the-christmas-journey) and [current limits](guide.md#current-limits-and-seasonal-plans) in the player guide. Keep planned changes separate from the behavior available in this checkout.
 
 ## Native offline journey
 

@@ -1,6 +1,6 @@
 # Offline tracker comparison · 0.50.0
 
-[Overview](../README.md) · [Remote controls](remote.md#offline-santa-tracker) · [Architecture](architecture.md#native-offline-journey) · [Build and test](../README.md#build-and-test)
+[Overview](../README.md) · [Remote controls](remote.md#offline-santa-tracker) · [Architecture](architecture.md#native-offline-journey) · [Build and test](build.md)
 
 The TV tracker follows an independent 600-city route. It needs no server, location permission or downloaded map tiles. This review compares its behavior with the pinned Google sources. The performance comparison covers two versions of this TV app on the same emulator. Neither Google client was benchmarked.
 
@@ -33,7 +33,7 @@ Weather, Street View, city photo galleries, live feeds, video streams, automatic
 
 ## Regression coverage
 
-Run both modules' [offline tests](../README.md#build-and-test) with the Gradle dependencies cached. The [playback test](../tracker/src/test/java/com/google/android/apps/santatracker/tracker/JourneyPlaybackTest.kt) reuses one camera and three parcel slots at 90,001 one-second samples including takeoff and landing. It checks the sleigh's screen bounds, every tilted stop, finite parcel projections, monotonic totals and the final world view. That cadence tests state transitions. It cannot measure drawing speed.
+Run both modules' [offline tests](build.md#run-tests-and-build-the-debug-apk) with the Gradle dependencies cached. The [playback test](../tracker/src/test/java/com/google/android/apps/santatracker/tracker/JourneyPlaybackTest.kt) reuses one camera and three parcel slots at 90,001 one-second samples including takeoff and landing. It checks the sleigh's screen bounds, every tilted stop, finite parcel projections, monotonic totals and the final world view. That cadence tests state transitions. It cannot measure drawing speed.
 
 The [flight tests](../tracker/src/test/java/com/google/android/apps/santatracker/tracker/JourneyFlightTest.kt) check approach, touchdown, hold and departure at every city. The [parcel tests](../tracker/src/test/java/com/google/android/apps/santatracker/tracker/JourneyPresentsTest.kt) cover both date-line directions, camera changes, slot reuse, time jumps and the fade. The [route tests](../tracker/src/test/java/com/google/android/apps/santatracker/tracker/SantaRouteTest.kt) check gifts and distance at arrival and departure boundaries.
 

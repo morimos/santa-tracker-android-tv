@@ -37,6 +37,8 @@ async function main() {
   for (const name of [
     'static/entrypoint.js', 'static/src/core/config.js', 'prod/src/remote-config-defaults.js',
     'static/scenes/modvil/index.html', 'static/src/elements/santa-card.js',
+    'static/scenes/modvil/sass/play.scss', 'static/src/elements/santa-button.scss',
+    'static/src/elements/santa-chrome.scss',
     'static/src/elements/santa-card-player.js', 'static/scenes/modvil/sass/newtoday.scss'
   ]) read(name)
 

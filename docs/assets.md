@@ -226,6 +226,10 @@ For entrance audio, the importer matches unique MP3 IDs from the Web sound
 configuration, copies the original files unchanged and records both hashes.
 For the game transition, the same command copies `static/img/interlude/loader.json`
 and both original menu transition cues. Layer timing and easing live in Kotlin.
+The manifest also records the Web styles for the Play, Family Guide, Featured,
+menu, sound and countdown controls. `VillageButtonMotion` draws the lift, press
+and Play ripple in the existing scene. The focus outline stays visible and a
+disabled Android animation scale skips the motion.
 
 ### Family Guide
 

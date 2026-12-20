@@ -317,6 +317,7 @@ class VillageActivity : VillageScreen() {
                     return true
                 }
                 if (journey.open) leaveJourney()
+                village.press(Stop.MENU)
                 menu()
             }
             return true
@@ -359,6 +360,7 @@ class VillageActivity : VillageScreen() {
             Stop.PICK -> recommendations.featured ?: return
             else -> request
         }
+        village.press(request)
         audio.click()
         val screen = when (stop) {
             Stop.MENU -> return menu()

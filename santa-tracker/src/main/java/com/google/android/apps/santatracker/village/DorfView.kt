@@ -97,7 +97,16 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
     private val cardShadow = LinearGradient(0f,0f,0f,210f,intArrayOf(0,0x22000000,0x99000000.toInt()),floatArrayOf(.18f,.52f,1f),Shader.TileMode.CLAMP)
     private val playroomShadow = LinearGradient(0f, 70f, 0f, 180f, 0, 0xb509233a.toInt(), Shader.TileMode.CLAMP)
     private val lines = introLines(ui["village_explore"])
-    private val chromeButtons=listOf(Stop.MENU,Stop.SOUND)
+    private val chromeButtons = arrayOf(Stop.MENU, Stop.SOUND)
+    private val entranceButtons = arrayOf(Stop.PLAY, Stop.FAMILY, Stop.PICK)
+    private val buttons = mapOf(
+        Stop.PLAY to VillageButtonMotion(250, 150),
+        Stop.FAMILY to VillageButtonMotion(200, 200),
+        Stop.PICK to VillageButtonMotion(200, 200),
+        Stop.MENU to VillageButtonMotion(250, 50),
+        Stop.SOUND to VillageButtonMotion(250, 50),
+        Stop.CLOCK to VillageButtonMotion(250, 50)
+    )
     private var featured: Stop? = null
     private var playTitle = ""
     private var featuredIcons = emptyMap<String, Bitmap>()
@@ -297,6 +306,19 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
     fun syncLabels() {
         controls.getValue(Stop.SOUND).contentDescription=if (audio.muted) ui["unmute_sound"] else ui["mute_sound"]
         invalidate()
+    }
+
+    // Called with the original control before Play or Featured opens its destination.
+    fun press(stop: Stop) {
+        val motion = buttons[stop] ?: return
+        if (!ValueAnimator.areAnimatorsEnabled()) return
+        motion.press(SystemClock.uptimeMillis())
+        invalidate()
+    }
+
+    private fun updateButton(stop: Stop, focus: Stop?, now: Long, animate: Boolean): Boolean {
+        val down = !menuOpen && stop == focus && controls.getValue(stop).isPressed
+        return buttons.getValue(stop).update(now, stop == focus, animate, down)
     }
     private var mapHint: String? = null
     private var embedded = false
@@ -532,6 +554,9 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             c.translate(0f,-camera)
             if(camera<1050) {
                 art.hero(c,time)
+                val now = SystemClock.uptimeMillis()
+                val animate = active && ValueAnimator.areAnimatorsEnabled()
+                for (key in entranceButtons) updateButton(key, model.focus, now, animate)
                 header(c)
             }
             if(camera+VH>1050f && sectionsReady) sections(c)
@@ -584,18 +609,31 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         lines.forEachIndexed { i,line-> label(c,line,800f,205f+22f*i,22f,sans,408f) }
         c.save()
         c.translate(800f,342f)
-        if(model.focus==Stop.PLAY) c.scale(1.075f,1.075f)
+        val play = buttons.getValue(Stop.PLAY)
+        val raised = 1f - play.pressure
+        val scale = 1f + .075f * play.lift * raised
+        val depth = (5f + 2f * play.lift) * raised
+        if (play.ripple < 1f) {
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = 5f
+            paint.color = Color.WHITE
+            paint.alpha = (150 * (1f - play.ripple)).roundToInt()
+            c.drawCircle(0f, 0f, 74f + 14f * play.ripple, paint)
+            paint.style = Paint.Style.FILL
+        }
+        c.scale(scale, scale)
         paint.color=0x1D073A51
-        c.drawCircle(2f,1f,76f,paint)
+        c.drawCircle(depth, depth, 76f, paint)
         paint.color=Color.WHITE
         c.drawCircle(0f,0f,66f,paint)
         paint.color=0xffDE0053.toInt()
-        c.drawCircle(0f,0f,62f,paint)
+        c.drawCircle(0f,0f,60f,paint)
         paint.color=0xffff0160.toInt()
-        c.drawCircle(-3f,-4f,60f,paint)
+        c.drawCircle(-depth, -depth, 60f, paint)
         ring(c,Stop.PLAY,RectF(-65f,-65f,65f,65f),65f)
+        c.translate(-depth, -depth)
         c.rotate(-5f)
-        label(c,ui["play"],-3f,7f,30f,lobster,108f)
+        label(c,ui["play"],0f,11f,30f,lobster,108f)
         c.restore()
         if (model.focus == Stop.PLAY) {
             shape(c, playCaption, 19f, 0xd018446b)
@@ -605,15 +643,22 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
     private fun footer(c:Canvas) {
         val family=RectF(64f,811f,322f,857f)
         shape(c,RectF(65f,817f,323f,863f),25f,0xff3775b5)
+        val guide = buttons.getValue(Stop.FAMILY)
+        c.save()
+        c.translate(guide.pressure, guide.offset(6f, 2f))
         shape(c,family,25f,0xff569ff4)
         art.image(c,"family.png",70f,814f,40f,40f)
         label(c,ui["scene_family"],211f,841f,18f,sans,193f)
         ring(c,Stop.FAMILY,family,25f)
+        c.restore()
         featured?.let { stop ->
             val pick=RectF(1198f,778f,1536f,855f)
             val color=stop.cardColor().toLong()
             shape(c,RectF(1200f,788f,1538f,865f),22f,color)
             shape(c,RectF(1200f,788f,1538f,865f),22f,0x50000000)
+            val feature = buttons.getValue(Stop.PICK)
+            c.save()
+            c.translate(2f * feature.pressure, feature.offset(10f, 4f))
             shape(c,pick,22f,color)
             shape(c,RectF(1217f,763f,1340f,791f),3f,0xffffbf1e)
             label(c,ui["featured"].uppercase(ui.locale),1278f,783f,14f,bold,115f)
@@ -622,6 +667,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             }
             label(c,ui[stop.labelKey],1389f,830f,30f,lobster,256f)
             ring(c,Stop.PICK,pick,22f)
+            c.restore()
         }
         paint.style=Paint.Style.STROKE
         paint.strokeWidth=5f
@@ -642,16 +688,24 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
 
     // Both layers use the same controls and the same clock, including after takeoff.
     fun chrome(c: Canvas, focus: Stop?): Boolean {
+        val now = SystemClock.uptimeMillis()
+        val enabled = (active || menuOpen) && ValueAnimator.areAnimatorsEnabled()
+        var moving = updateButton(Stop.CLOCK, focus, now, enabled)
         if (!menuOpen && mapHint != null && model.focus.row == -1) {
             shape(c, RectF(219f, 29f, 609f, 71f), 21f, 0xff103959)
             label(c, "↑  " + mapHint, 414f, 58f, 23f, bold, 362f)
         }
         for(k in chromeButtons){
+            if (updateButton(k, focus, now, enabled)) moving = true
+            val button = buttons.getValue(k)
             val x=if(k==Stop.MENU)100f else 162f
             paint.color=0x4403263a
-            c.drawCircle(x+6,56f,27f,paint)
+            paint.alpha = (68 * (1f - button.pressure)).roundToInt()
+            c.drawCircle(x+7,56f,27f,paint)
             paint.color=if(k==Stop.MENU)0xffba2419.toInt() else 0xff770072.toInt()
-            c.drawCircle(x+2,53f,25f,paint)
+            c.drawCircle(x+3,53f,24f,paint)
+            c.save()
+            c.translate(3f * button.pressure, button.offset(5f, 2f))
             paint.color=if(k==Stop.MENU)0xffff3636.toInt() else 0xffb000ae.toInt()
             c.drawCircle(x,48f,24f,paint)
             ring(c,k,RectF(x-24,24f,x+24,72f),24f,focus)
@@ -671,21 +725,32 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
                 c.drawArc(x-11,37f,x+12,60f,-62f,if(audio.muted)76f else 124f,false,paint)
                 paint.style=Paint.Style.FILL
             }
+            c.restore()
         }
         // The village already draws moving scenery. Sample the deadline on its frames so
         // a delayed activity tick cannot prolong the last second or repeat a digit.
         val until = if (greeting == null) launchDeadline - JourneyTime.now().toEpochMilli() else 0L
-        val animate = (active || menuOpen) && JourneyTime.rate == 1 && ValueAnimator.areAnimatorsEnabled()
+        val animate = enabled && JourneyTime.rate == 1
+        c.save()
+        // The large finale moves to the centre of the screen on its own trajectory.
+        if (menuOpen || until !in 1L..LAUNCH_WINDOW_MS) {
+            val clock = buttons.getValue(Stop.CLOCK)
+            c.translate(0f, clock.offset(2f, 2f))
+        }
         val rolling = until > 0L && launch.draw(c, until, animate, focus == Stop.CLOCK, expand = !menuOpen)
+        if (until <= 0L) {
+            c.translate(8f,-5f)
+            journeyButton(c, greeting ?: ui["tracker_track"], focus)
+        }
+        c.restore()
         c.save()
         c.translate(8f,-5f)
-        if (until <= 0L) journeyButton(c, greeting ?: ui["tracker_track"], focus)
         if (JourneyTime.preview && !menuOpen) {
             shape(c, RectF(1320f,92f,1518f,124f),12f,0xff103858)
             label(c,ui["journey_simulate"],1419f,114f,18f,bold,178f)
         }
         c.restore()
-        return rolling
+        return rolling || moving
     }
     private fun journeyButton(c: Canvas, message: String, focus: Stop?) {
         shape(c,RectF(1320f,26f,1522f,92f),13f,0x3505233a)

@@ -64,6 +64,32 @@ class LanguagePacksTest(unittest.TestCase):
         self.assertEqual("Postkarten des Weihnachtsmanns", self.packs["de"]["google"]["postcard_mailbox_label"])
         self.assertIn("Apia", self.packs["en"]["google"]["postcard_note_apia"])
 
+    def test_postcard_greetings_follow_the_tv_itinerary(self):
+        for tag, pack in self.packs.items():
+            with self.subTest(tag=tag):
+                base = tag.partition("-")[0]
+                local = read(TV / (base + ".json"))
+                regional = TV / (tag + ".json")
+                if tag != base and regional.exists():
+                    local.update(read(regional))
+                for city in ("cairns", "charleston", "hilo"):
+                    key = "postcard_note_" + city
+                    greeting = pack["tv"][key]
+                    self.assertEqual(local[key], greeting, key)
+                    self.assertNotIn("Honolulu", greeting)
+                    # Several original translations already describe Charleston at night.
+                    if city != "charleston":
+                        self.assertNotEqual(pack["google"][key], greeting, key)
+
+        for tag, evening, night, farewell in (
+                ("de", "Heute Abend", "laue Nacht", r"letzten Halt|heim|Hause"),
+                ("en", "This evening", "balmy Lowcountry night", r"last stop|home")):
+            tv = self.packs[tag]["tv"]
+            self.assertIn(evening, tv["postcard_note_cairns"])
+            self.assertIn(night, tv["postcard_note_charleston"])
+            self.assertIn("Mauna Kea", tv["postcard_note_hilo"])
+            self.assertNotRegex(tv["postcard_note_hilo"], farewell)
+
     def test_home_location_and_arrival_labels(self):
         keys = {
             "home_location", "home_suggest", "home_choose", "home_country", "home_clear",

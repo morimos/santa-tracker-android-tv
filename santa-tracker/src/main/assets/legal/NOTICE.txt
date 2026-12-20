@@ -1,4 +1,4 @@
-Weihnachtsdorf TV · Test 0.30.0
+Weihnachtsdorf TV · Test 0.30.1
 Unabhängiges Open-Source-Projekt ohne kommerzielles Ziel.
 Kein offizielles Angebot von Google. Android is a trademark of Google LLC.
 Google, Google Home, Google Sans und Android TV sind Marken von Google LLC.
@@ -50,6 +50,7 @@ Bilder skaliert, Briefmarke mit Rentier, Stempel mit Stadt und Datum.
 Bildmaterial unter CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
 Texte und Vorlagen für den Briefkasten unter Apache 2.0. Bedienung,
 Darstellung und Zuordnung zur eigenen GeoNames-Route für Android TV angepasst.
+Die Grüße aus Cairns, Charleston und Hilo sind auf die eigene Reiseroute abgestimmt.
 Quellen und Prüfsummen in tracker-postcards.json und languages-sources.json.
 
 Kino · Filmplakate von Google LLC unter CC BY 4.0

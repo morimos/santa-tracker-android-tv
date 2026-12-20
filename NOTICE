@@ -21,7 +21,8 @@ Android Canvas. Takeoff and audio cues follow Google Santa Tracker Android
 (Copyright 2019 Google LLC). See tracker-art.json for the recordings.
 The tracker mailbox adapts Google Santa Tracker Web (Copyright 2026 Google LLC).
 The TV version uses the project's route, native postcard layouts and a reindeer
-stamp. See tracker-postcards.json for image credits and the city index.
+stamp. The greetings from Cairns, Charleston and Hilo were adapted to the
+local itinerary. See tracker-postcards.json for image credits and the city index.
 Build & Bolt adapts Google Santa Tracker Web (Copyright 2020 Google LLC)
 for local play with TV remotes and gamepads. See buildandbolt-sources.json
 for the workshop, level definitions, character animations and recordings.

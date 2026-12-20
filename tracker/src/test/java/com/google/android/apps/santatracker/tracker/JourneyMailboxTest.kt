@@ -2,6 +2,7 @@
 package com.google.android.apps.santatracker.tracker
 
 import java.io.File
+import java.time.ZoneId
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -47,6 +48,21 @@ class JourneyMailboxTest {
         assertEquals(0, mail.count)
         assertEquals(0, mail.selected)
         assertFalse(mail.canStep)
+    }
+
+    @Test fun localGreetingsMatchArrivalTimesAndTheLastPictureIsNotTheLastStop() {
+        fun arrivalHour(key: String): Int {
+            val index = route.stops.indices.single { mail.picture(it) == key }
+            val stop = route.stops[index]
+            return JourneySchedule.start(2026).plusMillis(stop.arrival).atZone(ZoneId.of(stop.zone)).hour
+        }
+        assertEquals(21, arrivalHour("cairns"))
+        assertEquals(1, arrivalHour("charleston"))
+
+        val hilo = route.stops.indices.last { mail.picture(it) != null }
+        assertEquals("hilo", mail.picture(hilo))
+        assertEquals("Honolulu", route.stops[hilo + 1].city)
+        assertEquals(5, route.stops.lastIndex - hilo - 1)
     }
 
     @Test fun noteStepsOntoNearestIllustratedNeighborWithWrap() {

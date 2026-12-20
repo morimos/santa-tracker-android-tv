@@ -47,6 +47,15 @@ async function main() {
     write('assets/dorf/featured/' + name + '.webp', await raster(read(dir + '/' + file), 96, 96))
   }
 
+  read('static/scenes/modvil/elements/modvil-village.js')
+  read('static/scenes/modvil/elements/modvil-village.scss')
+  const weather = read('static/src/elements/santa-weather.js').toString()
+  const clouds = [...weather.matchAll(/'(PHN2Zy[A-Za-z0-9+/=]+)'/g)]
+  if (clouds.length !== 3) throw Error('Expected three embedded SVG clouds')
+  for (const [i, match] of clouds.entries()) {
+    write('assets/dorf/cloud_' + i + '.webp', await raster(Buffer.from(match[1], 'base64'), 300, 180))
+  }
+
   write('assets/legal/village-details-sources.json',
     Buffer.from(JSON.stringify({web: revision, sha256, generated}, null, 2) + '\n'), false)
 }

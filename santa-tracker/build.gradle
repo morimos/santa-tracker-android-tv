@@ -12,8 +12,8 @@ android {
         applicationId 'io.github.morimos.santatrackertv'
         minSdk 30
         targetSdk 34
-        versionCode 63
-        versionName '0.54.0'
+        versionCode 64
+        versionName '0.55.0'
     }
     // Language changes must work without Play downloads, even in a locally built bundle.
     bundle {

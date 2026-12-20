@@ -130,6 +130,8 @@ The six editors keep their existing formats. Each calls `PictureStore.save` on a
 
 `VillageRecommendations` replaces the Web configuration service with our own 31-day December schedule. The local date comes from the journey clock and the TV time zone. `VillageActivity` records the date of the last daily pick played in local preferences. The last five distinct activities and the current suggestion survive activity recreation in the saved state. All entry points report actual launches. Play draws from the full activity grid with the Web's fourth-power bias toward earlier entries, skipping posters, recent selections and the current daily pick. A remote can still launch the daily pick repeatedly. Outside December the card leaves both the layout and the focus path.
 
+The entrance updates 40 flakes and six clouds on the existing village clock. The sky sits behind the buildings. The elf uses short clipped offsets of the existing artwork. Disabling system animations freezes the weather and stars and removes the elf effect. The embedded map clips the covered sky before drawing.
+
 ### Gingerbread Playroom
 
 The Web Android module follows the entrance. The TV version keeps its two illustrated layers, both 96-frame loops at 24 fps and its divider above the cinema. The laugh cue crosses frame 40 of the first loop. Four native activities replace the six Android launch links. Both village and menu draw the Boatload animation, the two still previews for Matching and Postcard, and a rasterized version of the LatLong loading illustration. See the [remote guide](remote.md#gingerbread-playroom).

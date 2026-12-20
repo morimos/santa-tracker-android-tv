@@ -491,6 +491,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             label(c,ui["village"],800f,456f,65f)
         } else if (embedded) {
             // Only the village below the string of lights is exposed by the map.
+            c.clipRect(0f, 642f, VW.toFloat(), VH.toFloat())
             c.translate(0f, 244f)
             art.hero(c, time)
         } else if (lab) {

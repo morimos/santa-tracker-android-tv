@@ -220,3 +220,5 @@ With the same pinned checkout and Sharp setup, run
 and its files. Append `--check` to compare bytes without writing. Featured icons
 come from `static/img/featured`. Activities without a dedicated SVG use the
 Web ticket icon. The local calendar and selection history require no service.
+The importer decodes the three embedded SVG clouds in `santa-weather.js` at
+300 × 180 pixels. Snow and the elf offsets are drawn at runtime.

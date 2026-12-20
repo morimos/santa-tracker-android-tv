@@ -28,7 +28,10 @@
     "static/img/featured/snowbox.svg": "970407c7ca617042bc7cbfdc78c6b6cdb0a299069b95ac44fcbf17a95d36dfff",
     "static/img/featured/traditions.svg": "5ce926b7b3d1a49e96b442695cfa846c543c23c1dfe43de4856d096d087b71b1",
     "static/img/featured/translations.svg": "ec0d843704934f7b22d2405187df83d408e9b4ec0831afa88ee9b1ab8a8bb480",
-    "static/img/featured/wrapbattle.svg": "9964a5bacbef857bdb4ba3819577dc29cdb74203bb1f301aaa464d9eb13c6e40"
+    "static/img/featured/wrapbattle.svg": "9964a5bacbef857bdb4ba3819577dc29cdb74203bb1f301aaa464d9eb13c6e40",
+    "static/scenes/modvil/elements/modvil-village.js": "436c3dbc280c6088faba473fa2c6f04bef3f89dcbdc4781baca2029fcc18d84a",
+    "static/scenes/modvil/elements/modvil-village.scss": "b5ef2c90f9bc9740a5d9c57246bfb4b2cc04440c7d03f81580194b76bd8da7b0",
+    "static/src/elements/santa-weather.js": "8ed2ba47e77d71bfc15c5fd780961a5678bd59f0ce9273273c8205acc4094446"
   },
   "generated": {
     "assets/dorf/featured/_video.webp": "6aa3bb592acb3815bae1c4b9edae789bb7b5830a807446e9b7879b5b2cb7eebe",
@@ -52,6 +55,9 @@
     "assets/dorf/featured/snowbox.webp": "9192b73887de95758c9d5ff69f99f4cc53e7b6399a15ad2e9fdb934b03359777",
     "assets/dorf/featured/traditions.webp": "414450617c638197de917acfd1e9d44cf561873e369d725514cf9afacc4a47bb",
     "assets/dorf/featured/translations.webp": "7720e2274b22d2a46d7fb58e64e6378d0ff5ad2ed2c8703a059738280b71987f",
-    "assets/dorf/featured/wrapbattle.webp": "f4980cc4863292481af7e4c09d527781fca5658976b44988b259683d9e271404"
+    "assets/dorf/featured/wrapbattle.webp": "f4980cc4863292481af7e4c09d527781fca5658976b44988b259683d9e271404",
+    "assets/dorf/cloud_0.webp": "a6214d9aee9d86b3d3abdc503cc64489e2362205ace40fc72cbe7cb8b482c6e2",
+    "assets/dorf/cloud_1.webp": "3c7e315148184a0944ed8a4bd04cdaf5c3ad6f225839381af72077c8028c7576",
+    "assets/dorf/cloud_2.webp": "ed147c3bb264e6d2a6f5e03a73f538813b90f82d45c5c4ed1f43c0621374d8e0"
   }
 }

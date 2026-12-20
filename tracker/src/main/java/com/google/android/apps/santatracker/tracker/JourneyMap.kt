@@ -36,7 +36,7 @@ import kotlin.math.sin
 
 /** The host draws the localized callout and remote controls after the map. */
 class JourneyMap(context: Context, route: SantaRoute, private val art: SantaArt) {
-    private val stops = route.stops
+    private val points = route.mapPoints
     private val atlas = JourneyAtlas(context.assets)
     private val sea = Paint().apply {
         shader = LinearGradient(0f, 0f, 0f, 900f, intArrayOf(
@@ -65,7 +65,7 @@ class JourneyMap(context: Context, route: SantaRoute, private val art: SantaArt)
         c: Canvas, frame: JourneyFrame, selectedIndex: Int?, zoom: Int,
         panelVisible: Boolean, timeMs: Long
     ) {
-        val target = selectedIndex?.let { stops[it].location } ?: frame.position
+        val target = selectedIndex?.let { points[it] } ?: frame.position
         val view = JourneyProjection.follow(target, zoom, panelVisible, camera, timeMs - lastDraw)
         if (view.scale != camera?.scale) {
             dashes = DashPathEffect(floatArrayOf(5f / view.scale, 12f / view.scale), 0f)
@@ -132,14 +132,14 @@ class JourneyMap(context: Context, route: SantaRoute, private val art: SantaArt)
             lastReached = 0
         }
         while (lastReached < reached) {
-            arc(trail, stops[lastReached].location, stops[lastReached + 1].location)
+            arc(trail, points[lastReached], points[lastReached + 1])
             lastReached++
         }
         if (!frame.visiting) {
             flown.rewind()
             ahead.rewind()
-            arc(flown, stops[reached].location, frame.position)
-            arc(ahead, frame.position, stops[frame.stopIndex].location)
+            arc(flown, points[reached], frame.position)
+            arc(ahead, frame.position, points[frame.stopIndex])
         }
         for (wrap in -1..1) {
             val origin = view.x(0.0) + wrap * 360f * view.scale
@@ -171,7 +171,10 @@ class JourneyMap(context: Context, route: SantaRoute, private val art: SantaArt)
     // continuous over the date line and repeat it with the land on either side.
     private fun arc(path: Path, from: GeoPoint, to: GeoPoint) {
         path.moveTo(from.lng.toFloat(), -from.lat.toFloat())
-        // The long flight from Hawaii curves sharply near the pole.
+        if (from.lng == to.lng) {
+            path.lineTo(to.lng.toFloat(), -to.lat.toFloat())
+            return
+        }
         val span = maxOf(abs(to.lat - from.lat), abs(longitudeNear(to.lng, from.lng) - from.lng))
         val samples = maxOf(4, (2 * span).toInt())
         for (i in 1..samples) {
@@ -185,7 +188,7 @@ class JourneyMap(context: Context, route: SantaRoute, private val art: SantaArt)
     ) {
         for (i in 0..frame.stopIndex) {
             if (i == selected || (i == frame.stopIndex && frame.visiting)) continue
-            val point = stops[i].location
+            val point = points[i]
             val x = view.x(point.lng)
             val y = view.y(point.lat)
             if (x !in -20f..1620f || y !in 0f..940f) continue

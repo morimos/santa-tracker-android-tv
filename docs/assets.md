@@ -17,7 +17,7 @@ The verifier compares SHA-256 digests for generated assets, raw audio, fonts and
 
 ## Android tracker sources
 
-The offline check includes both Android manifests and the library's 30 recorded outputs. The historical itinerary is a reduced copy of the Google Android test fixture. It excludes external links, photos, streams and service metadata. No route is downloaded. The [route manifest](../tracker/src/main/assets/legal/tracker-route.json) also pins the two Web references for time and spherical calculations. The [art manifest](../tracker/src/main/assets/legal/tracker-art.json) records the original Android files and renamed audio resources.
+The offline check includes both Android manifests and the library's 30 recorded outputs. The project's [600 selected GeoNames rows and schedule](../tools/route/stops.tsv) are the sole itinerary input. The table stores integer seconds since takeoff and GeoNames population snapshots. Its 23 stages and both place name columns are reviewed in Git. Neither the app nor the build downloads a route or population dump. The [route manifest](../tracker/src/main/assets/legal/tracker-route.json) also pins the two Web references for time and spherical calculations. The [art manifest](../tracker/src/main/assets/legal/tracker-art.json) records the original Android files and renamed audio resources.
 
 For an extra comparison with the local Android Git history, use a clone containing commit `ee84db8e0f58f5777bb10e4d576c73f9cbcba5c9`. These commands never fetch missing Git objects.
 
@@ -26,7 +26,7 @@ python3 tools/import-tracker-route.py --check --verify-git --web santa-tracker-w
 python3 tools/import-tracker-art.py --check --verify-git
 ```
 
-To regenerate after approval, run the [route importer](../tools/import-tracker-route.py) with `--write --web santa-tracker-web-reference` and the [art importer](../tools/import-tracker-art.py) with `--write` in a disposable checkout. Check outputs, credits and both manifests together. A future remote itinerary requires separate review of rights, privacy and offline fallback behavior.
+To regenerate the itinerary offline after approval, run the [route generator](../tools/import-tracker-route.py) with `--write`. Keep the two pole records out of the input. Verify the table and manifest with `python3 tools/import-tracker-route.py --check` and run `python3 -m unittest discover -s tools`. Review schedule boundaries, coordinates and names against the approved plan. If refreshing GeoNames, record the source date, digest, attribution and changes in the generator and [license overview](../LICENSES.md). The raw download is unnecessary for regeneration. Run the [art importer](../tools/import-tracker-art.py) with `--write` only for separately approved artwork changes in a disposable checkout.
 
 ## Compare the official Web history
 

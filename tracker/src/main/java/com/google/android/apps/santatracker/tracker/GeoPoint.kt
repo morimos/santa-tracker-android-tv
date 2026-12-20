@@ -27,7 +27,8 @@ import kotlin.math.sqrt
 
 data class GeoPoint(val lat: Double, val lng: Double)
 
-private const val EARTH_RADIUS_KM = 6378.137
+// Mean radius used by the community itinerary's great-circle distances.
+private const val EARTH_RADIUS_KM = 6371.009
 
 private fun GeoPoint.angleTo(to: GeoPoint): Double {
     val dLat = sin(Math.toRadians(to.lat - lat) / 2)
@@ -51,6 +52,7 @@ internal fun GeoPoint.headingTo(to: GeoPoint): Double {
 internal fun GeoPoint.interpolate(to: GeoPoint, fraction: Double): GeoPoint {
     if (fraction <= 0.0) return this
     if (fraction >= 1.0) return to
+    if (lng == to.lng) return GeoPoint(lat + (to.lat - lat) * fraction, lng)
     val angle = angleTo(to)
     val sinAngle = sin(angle)
     if (sinAngle < 1E-6) return this

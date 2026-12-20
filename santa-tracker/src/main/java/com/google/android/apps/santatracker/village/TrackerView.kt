@@ -12,7 +12,6 @@ import com.google.android.apps.santatracker.tracker.*
 import java.text.NumberFormat
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 import kotlin.math.roundToLong
 
 /** Coordinates, map camera, controls and focus ring all use the same TV-safe logical surface. */
@@ -30,17 +29,14 @@ internal class TrackerView(
     private val dashboard = JourneyDashboard(context, sans)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
     private val number = NumberFormat.getIntegerInstance(ui.locale)
-    private val localTime = DateTimeFormatter.ofPattern("HH:mm", ui.locale).withZone(ZoneId.systemDefault())
+    private val arrivalTime = DateTimeFormatter.ofPattern("HH:mm:ss", ui.locale).withZone(ZoneId.systemDefault())
     private val localDate = DateTimeFormatter.ofPattern("dd MMM  ·  HH:mm", ui.locale).withZone(ZoneId.systemDefault())
     private val navy = 0xff103959.toInt()
     private val red = 0xffe72948.toInt()
     private val teal = 0xff007e82.toInt()
-    private val regions by lazy {
-        Locale.getISOCountries().associate { code ->
-            val country = Locale.Builder().setRegion(code).build()
-            country.getDisplayCountry(Locale.ENGLISH) to country.getDisplayCountry(ui.locale)
-        }
-    }
+    private val places = JourneyPlaces(ui.locale, ui["journey_pole"], ui["journey_local"])
+    private val destinations = route.stops.size - 2
+    private var placeClock = ""
     private var frame: JourneyFrame? = null
     private var details: DashboardData? = null
     private var lastUpdate = -1L
@@ -53,18 +49,6 @@ internal class TrackerView(
         "OK" to ui["menu"], ui["back"] to ui["village"])
 
     init { isFocusable = true }
-
-    private fun city(stop: RouteStop) = when {
-        stop.id == "takeoff" || stop.id == "landing" -> ui["village"]
-        ui.locale.language == "de" && stop.id == "tokyo" -> "Tokio"
-        else -> stop.city
-    }
-
-    private fun region(stop: RouteStop): String {
-        if (stop.id == "takeoff" || stop.id == "landing") return ui["journey_label"]
-        val country = stop.region.substringAfterLast(", ")
-        return stop.region.removeSuffix(country) + (regions[country] ?: country)
-    }
 
     fun display(next: JourneyFrame, soundOff: Boolean) {
         controls.reconcile(next)
@@ -84,20 +68,24 @@ internal class TrackerView(
             val stop = route.stops[index]
             val live = ui[if (next.visiting) "tracker_current_stop" else "tracker_next_stop"]
             val heading = if (browsing) ui["journey_places"] else live
-            val timer = if (browsing) localTime.format(start.plusMillis(stop.arrival))
+            val arrival = start.plusMillis(stop.arrival)
+            placeClock = places.clock(stop, if (browsing) arrival else now)
+            val timer = if (browsing) arrivalTime.format(arrival)
                 else countdown(next.remainingMs).drop(1).joinToString(":")
             val label = when {
-                browsing -> ui["tracker_arrival"]
+                browsing -> ui["tracker_arrival"] + "  ·  TV"
                 next.visiting -> ui["tracker_departing_in"]
                 else -> ui["tracker_arriving_in"]
             }
-            val location = city(stop)
+            val location = places.name(stop)
+            val region = if (stop.region == "ZZ") ui["journey_label"]
+                else places.country(stop) + "  ·  " + number.format(index) + "/" + number.format(destinations)
             val gifts = number.format(next.gifts)
             val last = if (browsing) next.stopIndex else (next.stopIndex - 1).coerceAtLeast(0)
-            details = DashboardData(heading, location, region(stop), label, timer,
+            details = DashboardData(heading, location, region, label, timer,
                 ui["journey_gifts"], gifts, ui["tracker_distance_travelled"],
                 number.format(next.distanceKm.roundToLong()) + " km",
-                if (browsing) live else ui["journey_previous"], city(route.stops[last]), browsing)
+                if (browsing) live else ui["journey_previous"], places.name(route.stops[last]), browsing)
             date = localDate.format(now)
             val text = "$heading · $location · ${ui["journey_hint"]}"
             if (description != text) { description = text; contentDescription = text }
@@ -134,10 +122,10 @@ internal class TrackerView(
         pill(c, 360f, 78f, 600f, 74f, red)
         text(c, ui["santatracker"], 360f, 76f, 42f, 550f, Color.WHITE, script)
         pill(c, 899f, 78f, 435f, 62f, navy)
-        text(c, ui["journey_label"], 899f, 78f, 25f, 405f, Color.WHITE)
+        text(c, placeClock, 899f, 78f, 25f, 405f, Color.WHITE)
         pill(c, 1337f, 78f, 406f, 62f, if (JourneyTime.preview) teal else navy)
         val speed = if (JourneyTime.rate > 1) " ×" + JourneyTime.rate else ""
-        val stamp = if (JourneyTime.preview) "TEST  ·  " + date + speed else date
+        val stamp = if (JourneyTime.preview) "TEST  ·  " + date + speed else "TV  ·  " + date
         text(c, stamp, 1337f, 78f, 24f, 379f, Color.WHITE)
     }
 

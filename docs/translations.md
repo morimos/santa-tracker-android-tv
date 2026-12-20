@@ -16,7 +16,7 @@ Elf Express keeps all 27 original `elfexpress_` messages in each pack. The TV us
 
 The German launcher name, TV banner and the original language of the legal notices stay fixed. Artwork and sound are shared across languages.
 
-The tracker imports the Web `tracker_*` headings for flight, arrival and counters. Check the TV keys `journey_archive`, `journey_previous`, `journey_simulate`, `journey_clock` and `journey_hint`. The 2017 reference must remain visible. Original city names are stored in the separate offline route. German uses Tokio for Tokyo. Matching country names are localized by Android. The 46 interface packs do not contain 46 translated city lists.
+The tracker imports the Web `tracker_*` headings for flight, arrival and counters. Check the TV keys `journey_label` (600 destinations), `journey_local` (local time), `journey_pole`, `journey_previous`, `journey_simulate`, `journey_clock` and `journey_hint`. The [offline route](../tools/route/stops.tsv) contains German (`cityDe`) and international (`city`) place names. All German locales use `cityDe`. The other interface languages share `city`. Android localizes country names from two-letter codes. Check the date, country and stop number on a TV when reviewing a language.
 
 The last section uses `footer`, `scene_snowdodgeball` and `scene_presentdrop`. Translate `dodge_elf` and `dodge_avoid` in the TV dictionaries. Check `back_footer`, `dodge_select`, `dodge_throw`, `dodge_evade`, `dodge_controls` and `presentdrop_controls` on screen. The Web catalog supplies the match statistics and results. The TV displays remote instructions in place of the two mouse prompts.
 

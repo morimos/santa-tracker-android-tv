@@ -1,7 +1,6 @@
 {
   "android": "ee84db8e0f58f5777bb10e4d576c73f9cbcba5c9",
   "androidSHA256": {
-    "tracker/src/androidTest/res/raw/santa.json": "3149fbce46982d52a0457f962e798116b9285b99b7b0de2969b67c3098117510",
     "LICENSE": "7d84c4b4ced823593c8531763474bce06ff15f1cf1301e328a7e6a96f09bf4d4",
     "README.md": "0d9c1dfe810dfa6d014760d12c9ead6e75c7c9176bb9825caf1962b95f0c465d",
     "tracker/src/main/java/com/google/android/apps/santatracker/tracker/parser/ApiResponse.kt": "e868393fc28ff7543cf1ae9cba7a697234ca5259750138e460fb2cfac0b46b6d",
@@ -14,18 +13,39 @@
     "static/scenes/modvil/elements/maputils.js": "6058444938cfa9435120ccce57d2e439add1a225ff93286b3fb7e00969177ab6",
     "static/src/api/spherical.js": "709c4abed797de67dc1e65a834bc8fee46cab616db5b5156d7c8bf9cd576e2bb"
   },
-  "license": "Apache-2.0",
+  "logicLicense": "Apache-2.0",
   "credits": [
+    "GeoNames geographical database, https://www.geonames.org/ (CC BY 4.0)",
+    "Christmas Village TV contributors, itinerary and schedule, 2026",
     "Google Santa Tracker Android, Copyright 2019 Google LLC",
     "Google Santa Tracker Web, Copyright 2020 Google LLC"
   ],
+  "geonames": {
+    "source": "https://download.geonames.org/export/dump/cities500.zip",
+    "retrieved": "2026-12-20",
+    "sourceFile": "cities500.txt",
+    "sourceSHA256": "0a25a58518fe6303fafef1b4f84c2104ec0684db100b339e6592a8cb552c0bd5",
+    "license": "CC-BY-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "itinerary": {
+    "source": "tools/route/stops.tsv",
+    "sourceSHA256": "de7d8a3cfaaa78e0b9c67a9987b2bb620b3e0de11d521dfd1873b26e90ca8a51",
+    "stages": 23,
+    "cities": 600,
+    "start": "December 24 at 10:00 UTC every year",
+    "durationSeconds": 90000,
+    "presents": 8000000000,
+    "weight": "floor(sqrt(max(1, population) * 1000000))",
+    "cumulativePresents": "floor(presents * cumulativeWeight / totalWeight)"
+  },
   "changes": [
-    "Extracted offline waypoints from the 2017 English Android test fixture.",
-    "Trimmed place labels and limited times to milliseconds from takeoff through landing.",
-    "Omitted streams, media, weather, notifications and service configuration.",
-    "Adapted Android and Web timing, gift counting and spherical geometry to Kotlin."
+    "Selected GeoNames IDs, names, country codes, time zones, coordinates and populations.",
+    "Disambiguated place names, added German labels and scheduled the stops independently.",
+    "Added two North Pole endpoints, converted seconds to milliseconds and allocated gifts.",
+    "Adapted Google Android and Web timing, gift counting and spherical geometry to Kotlin."
   ],
   "generated": {
-    "assets/tracker/route.tsv": "3312d3eed7cf49e793141b667a30932ba96f6e525ec7fa11434a4d9d32738bc6"
+    "assets/tracker/route.tsv": "ee8ddcc08dc6c921ca94c3bba53d81728fabda43bc128fcb865c5ce6195e8d5f"
   }
 }

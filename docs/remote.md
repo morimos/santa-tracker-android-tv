@@ -48,7 +48,7 @@ The left station card opens the salon, the middle card opens the elf editor and 
 
 ## Offline Santa Tracker
 
-From 24 December at 10:00 UTC until 25 December at 11:00 UTC, the tracker follows the historical 2017 route. If a game is running at departure, finish or leave the game first. During travel, use the village menu or the red clock (*Weihnachtsmann orten*) to return to the map.
+From 24 December at 10:00 UTC until 25 December at 11:00 UTC, the tracker follows the same 600-stop schedule every year. If a game is running at departure, finish or leave the game first. During travel, use the village menu or the red clock (*Weihnachtsmann orten*) to return to the map.
 
 | Button | Action |
 | --- | --- |
@@ -59,7 +59,9 @@ From 24 December at 10:00 UTC until 25 December at 11:00 UTC, the tracker follow
 | Back | Close options, leave inspection or return to the village. |
 | Home | Suspend the app. When reopened, the clock and map catch up. |
 
-When inspecting a pin, the arrival time is local to the TV. The gift and distance totals continue to reflect the journey. The arrow beside a city name points to the next destination in the itinerary.
+The city panel shows the destination number and country. The center clock shows the current date and time at that destination. The upper right clock uses the TV time zone. At the North Pole the center clock uses UTC.
+
+When inspecting a pin, the center clock shows the scheduled arrival in the town's time zone. The arrival row shows that same instant in the TV time zone. The gift and distance totals continue to reflect the journey. The arrow beside a city name points to the next destination in the itinerary.
 
 ## Debug journey preview
 
@@ -70,6 +72,7 @@ In the village menu, select *Techniktests → Reise simulieren* (Technical tests
 - **−15 s** before landing tests the automatic return to the village.
 - **×1000** compresses the entire journey into 90 seconds, starting at world zoom with sound suppressed. It stops at landing.
 - **UTC** lets you select an hour, then a minute. Left and Right jump five entries. OK confirms.
+- **600 destinations** opens a stop picker. Choose a group of 25, then a city to start at its exact arrival second. Left and Right jump five entries. Try stop 1 (Kiritimati), 218 (Berlin) or 600 (Pago Pago).
 - Select *Fernsehuhr* (TV clock) to leave the preview. Stopping the debug process also clears it.
 
 ## Forschungslabor (Science Lab)

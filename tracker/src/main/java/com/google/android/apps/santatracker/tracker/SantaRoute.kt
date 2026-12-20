@@ -39,7 +39,9 @@ object JourneySchedule {
 data class RouteStop(
     val id: String,
     val city: String,
+    val cityDe: String,
     val region: String,
+    val zone: String,
     val location: GeoPoint,
     val arrival: Long,
     val departure: Long,
@@ -63,13 +65,23 @@ data class JourneyFrame(
 )
 
 class SantaRoute private constructor(val stops: List<RouteStop>) {
+    // At the North Pole all meridians coincide. Keep the canonical (90, 0) in the
+    // itinerary but put each endpoint on its flight's meridian for the cylindrical
+    // map. The marker, camera, trails and browsable pins must all use these points.
+    internal val mapPoints = stops.mapIndexed { i, stop ->
+        when (i) {
+            0 -> stop.location.copy(lng = stops[1].location.lng)
+            stops.lastIndex -> stop.location.copy(lng = stops[i - 1].location.lng)
+            else -> stop.location
+        }
+    }
     private val distances = DoubleArray(stops.size)
     private val headings = DoubleArray(stops.size)
 
     init {
         for (i in 1..stops.lastIndex) {
-            val from = stops[i - 1].location
-            val to = stops[i].location
+            val from = mapPoints[i - 1]
+            val to = mapPoints[i]
             distances[i] = distances[i - 1] + from.distanceTo(to)
             headings[i] = from.headingTo(to)
         }
@@ -78,11 +90,11 @@ class SantaRoute private constructor(val stops: List<RouteStop>) {
     /** A clock jump, resume or seek yields the same frame as uninterrupted playback. */
     fun at(elapsedMs: Long): JourneyFrame {
         if (elapsedMs < 0) {
-            return JourneyFrame(stops.first().location, headings[1], 0, true, 0, 0.0,
+            return JourneyFrame(mapPoints.first(), headings[1], 0, true, 0, 0.0,
                 -elapsedMs.coerceAtLeast(-Long.MAX_VALUE), false)
         }
         if (elapsedMs >= JourneySchedule.DURATION_MS) {
-            return JourneyFrame(stops.last().location, headings.last(), stops.lastIndex, true,
+            return JourneyFrame(mapPoints.last(), headings.last(), stops.lastIndex, true,
                 stops.last().presents, distances.last(), 0, true)
         }
 
@@ -102,28 +114,35 @@ class SantaRoute private constructor(val stops: List<RouteStop>) {
         val gifts = previous.presents + (current.presents - previous.presents) * ratio
         val km = distances[index - 1] + (distances[index] - distances[index - 1]) * travel
         return JourneyFrame(
-            previous.location.interpolate(current.location, travel), headings[index], index,
+            mapPoints[index - 1].interpolate(mapPoints[index], travel), headings[index], index,
             visiting, gifts.roundToLong(), km, end - elapsedMs, false
         )
     }
 
     companion object {
-        private const val HEADER = "id\tcity\tregion\tlat\tlng\tarrivalMs\tdepartureMs\tpresents"
+        private const val HEADER = "id\tcity\tcityDe\tregion\tzone\tlat\tlng\tarrivalMs\tdepartureMs\tpresents"
+        private val geoNamesId = Regex("[1-9][0-9]*")
+        private val regionCode = Regex("[A-Z]{2}")
+        // Check the shape here so older TV time zone databases can load the route.
+        private val areaZone = Regex("[A-Za-z_]+(/[A-Za-z0-9_+-]+)+")
+
+        private fun RouteStop.isNorthPole() =
+            location == GeoPoint(90.0, 0.0) && region == "ZZ" && zone == "UTC"
 
         fun read(input: InputStream): SantaRoute {
             val stops = input.bufferedReader(Charsets.UTF_8).use { reader ->
                 require(reader.readLine() == HEADER) { "Unexpected tracker route header" }
                 reader.lineSequence().mapIndexed { index, line ->
                     val fields = line.split('\t')
-                    require(fields.size == 8 && fields.none { it.isBlank() }) {
+                    require(fields.size == 10 && fields.none { it.isBlank() }) {
                         "Invalid tracker route row ${index + 2}"
                     }
-                    val point = GeoPoint(fields[3].toDouble(), fields[4].toDouble())
+                    val point = GeoPoint(fields[5].toDouble(), fields[6].toDouble())
                     require(point.lat in -90.0..90.0 && point.lng in -180.0..180.0) {
                         "Invalid coordinates on row ${index + 2}"
                     }
-                    RouteStop(fields[0], fields[1], fields[2], point, fields[5].toLong(),
-                        fields[6].toLong(), fields[7].toLong())
+                    RouteStop(fields[0], fields[1], fields[2], fields[3], fields[4], point,
+                        fields[7].toLong(), fields[8].toLong(), fields[9].toLong())
                 }.toList()
             }
             require(stops.size >= 3 && stops.map { it.id }.toSet().size == stops.size) {
@@ -131,17 +150,24 @@ class SantaRoute private constructor(val stops: List<RouteStop>) {
             }
             val first = stops.first()
             val last = stops.last()
-            require(first.id == "takeoff" && first.arrival == 0L && first.departure == 0L &&
-                first.presents == 0L) { "Invalid takeoff" }
-            require(last.id == "landing" && last.location == first.location &&
-                last.arrival == JourneySchedule.DURATION_MS && last.departure == last.arrival &&
-                last.presents == stops[stops.lastIndex - 1].presents) { "Invalid landing" }
-            for (i in 1..stops.lastIndex) {
+            val lastCity = stops[stops.lastIndex - 1]
+            require(first.id == "takeoff" && first.isNorthPole() &&
+                first.arrival == 0L && first.departure == 0L && first.presents == 0L) { "Invalid takeoff" }
+            require(last.id == "landing" && last.isNorthPole() &&
+                lastCity.departure < last.arrival && lastCity.presents == last.presents &&
+                last.arrival == JourneySchedule.DURATION_MS && last.departure == last.arrival) {
+                "Invalid landing"
+            }
+            for (i in 1 until stops.lastIndex) {
                 val previous = stops[i - 1]
                 val stop = stops[i]
-                require(previous.departure < stop.arrival &&
-                    (i == stops.lastIndex || stop.arrival < stop.departure) &&
-                    previous.presents <= stop.presents) { "Invalid leg on row ${i + 2}" }
+                require(geoNamesId.matches(stop.id) && regionCode.matches(stop.region) &&
+                    stop.region != "ZZ" && areaZone.matches(stop.zone) &&
+                    stop.location.lat > -90.0 && stop.location.lat < 90.0) {
+                    "Invalid destination on row ${i + 2}"
+                }
+                require(previous.departure < stop.arrival && stop.arrival < stop.departure &&
+                    previous.presents < stop.presents) { "Invalid leg on row ${i + 2}" }
             }
             return SantaRoute(Collections.unmodifiableList(stops))
         }

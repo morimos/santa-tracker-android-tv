@@ -38,6 +38,10 @@ class JourneyForecast(private val route: SantaRoute) {
     /** A saved GeoNames ID survives a route reorder. Both polar endpoints are excluded. */
     fun find(id: String?): Int? = if (id == null) null else cities.firstOrNull { route.stops[it].id == id }
 
+    /** Web closestArrival with a hand-picked point. Keep the first stop on a distance tie. */
+    internal fun nearestCity(point: GeoPoint): Int =
+        cities.minBy { point.distanceTo(route.stops[it].location) }
+
     /** Resolve once per season and TV zone. Ties retain the earlier stop in route order. */
     fun suggest(zone: ZoneId, departure: Instant): Int {
         val midnight = LocalDate.of(departure.atZone(zone).year, 12, 25).atStartOfDay(zone)

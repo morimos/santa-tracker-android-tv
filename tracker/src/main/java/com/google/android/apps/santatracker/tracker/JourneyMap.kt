@@ -72,10 +72,29 @@ class JourneyMap(
     private val focus = PointF()
     private val ground = Matrix()
     private val groundValues = FloatArray(9)
+    private val location by lazy { HomeMapLayer(house) }
 
     /** Read-only logical coordinates of the focused marker until the next draw. */
     fun focusPoint(): PointF = focus
     fun calloutX(): Float = labels.calloutX
+
+    /** Draw a clock-independent map. Redraw while the atlas is preparing a sharper page. */
+    fun drawLocation(c: Canvas, selection: HomeMapSelection, actionsOpen: Boolean): Boolean {
+        val view = JourneyProjection.explore(selection.center, selection.zoom)
+        val nearest = route.mapPoints[selection.nearest]
+        val target = HomeMapTarget(view.x(nearest), view.y(nearest), actionsOpen)
+        c.drawRect(0f, 0f, 1600f, 900f, sea)
+        c.save()
+        // The explorer's logical center is (800, 440). Center the picker on the TV.
+        c.translate(0f, 10f)
+        val loading = atlas.draw(c, view)
+        pins.layout(view, selection.zoom, route.stops.lastIndex - 1, selection.nearest)
+        location.drawPoints(c, pins, target)
+        labels.drawLocation(c, view, selection, pins, target)
+        location.drawCursor(c, target)
+        c.restore()
+        return loading
+    }
 
     /** [homecoming] runs from 0 to 1 after the final approach. A review starts at 1. */
     fun draw(

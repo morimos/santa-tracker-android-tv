@@ -8,8 +8,9 @@ Original software, tools, TV translations and documentation are licensed
 under Apache 2.0. Language packs include selected Google Web messages
 and story text organized by page. See languages-sources.json in the
 legal assets for source paths and checksums.
-The tracker adapts the time zone fallback from Google Santa Tracker Web
-(Copyright 2020 Google LLC) for the offline itinerary and TV city picker.
+The tracker adapts the nearest-stop calculation and time zone fallback
+from Google Santa Tracker Web (Copyright 2020 Google LLC). Viewers select
+a point with the TV remote to find the nearest city on the offline route.
 See tracker-route.json for the source path and checksum of maputils.js.
 The embedded map adapts the village and tracker layout of Google Santa
 Tracker Web (Copyright 2020 Google LLC) for the TV remote. The light strip

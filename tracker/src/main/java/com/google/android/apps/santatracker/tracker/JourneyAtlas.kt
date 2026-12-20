@@ -55,7 +55,9 @@ internal class JourneyAtlas(private val assets: AssetManager) {
         }
     }
 
-    fun draw(c: Canvas, view: JourneyProjection) {
+    /** A still map needs another frame if this one used a temporary atlas page. */
+    fun draw(c: Canvas, view: JourneyProjection): Boolean {
+        val loading = busy
         val page = detail
         // A square centred on Santa covers every angle with the same pixel budget
         // as a normal detail page. Leave slack for travel while the worker renders.
@@ -76,18 +78,20 @@ internal class JourneyAtlas(private val assets: AssetManager) {
                 if (pageScale > 1.32f * page.scale ||
                     !rect.contains(view.left - 64f, view.top - 64f, view.right + 64f, view.bottom + 64f)) {
                     request(view, pageScale)
+                    return true
                 }
-                return
+                return loading
             }
         }
         if (detailed) request(view, pageScale)
-        val world = overview ?: return
+        val world = overview ?: return true
         val width = 360f * view.scale
         val west = view.x(0.0) - width / 2f
         for (wrap in view.worldAt(view.left)..view.worldAt(view.right)) {
             rect.set(west + wrap * width, view.y(90.0), west + (wrap + 1) * width, view.y(-90.0))
             c.drawBitmap(world, null, rect, bitmapPaint)
         }
+        return loading || detailed
     }
 
     private fun request(view: JourneyProjection, pageScale: Float) {

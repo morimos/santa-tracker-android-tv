@@ -113,6 +113,7 @@ class LanguagePacksTest(unittest.TestCase):
     def test_home_location_and_arrival_labels(self):
         keys = {
             "home_location", "home_suggest", "home_choose", "home_country", "home_clear",
+            "home_map", "home_nearest", "home_map_distance", "home_map_use",
             "home_distance", "home_near", "home_here", "home_visited", "home_mail",
             "home_remaining", "home_postcard", "home_note",
         }
@@ -132,6 +133,19 @@ class LanguagePacksTest(unittest.TestCase):
                 self.assertNotEqual(pack["tv"]["home_postcard"], pack["tv"]["home_note"])
         self.assertEqual("Mein Standort", self.packs["de"]["tv"]["home_location"])
         self.assertEqual("Post ist da!", self.packs["de"]["tv"]["home_mail"])
+
+    def test_map_selection_guide_and_distance_labels(self):
+        for tag, pack in self.packs.items():
+            with self.subTest(tag=tag):
+                tv = pack["tv"]
+                self.assertNotEqual(tv["home_map"], tv["home_choose"])
+                self.assertNotEqual(tv["home_map_distance"], tv["home_distance"])
+                self.assertNotEqual(tv["home_nearest"], pack["google"]["tracker_next_stop"])
+                self.assertIn(f'OK → {tv["home_location"]} → {tv["home_map"]}', tv["guide"])
+                self.assertIn(f'OK  {tv["home_map_use"]} / {tv["box_zoom"]}', tv["guide"])
+        self.assertEqual("Auf der Karte auswählen", self.packs["de"]["tv"]["home_map"])
+        self.assertEqual("Nächstgelegener Halt", self.packs["de"]["tv"]["home_nearest"])
+        self.assertEqual("Choose on map", self.packs["en"]["tv"]["home_map"])
 
     def test_dashboard_modes_and_arrival_placeholder(self):
         for tag, pack in self.packs.items():

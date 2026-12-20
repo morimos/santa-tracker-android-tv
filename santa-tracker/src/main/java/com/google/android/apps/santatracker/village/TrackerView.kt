@@ -39,7 +39,7 @@ internal class TrackerView(
     private val ui = activity.ui
     private val art = SantaArt(context)
     private val sans = resources.getFont(R.font.sans)
-    private val map = JourneyMap(context, route, art, ui.locale, sans)
+    val map = JourneyMap(context, route, art, ui.locale, sans)
     val zoomLevel get() = map.level
     private val bold = Typeface.create(sans, 720, false)
     private val script = resources.getFont(R.font.lobster)

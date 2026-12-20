@@ -16,14 +16,18 @@ import android.widget.ListView
 import android.widget.TextView
 import androidx.activity.ComponentDialog
 import androidx.activity.OnBackPressedCallback
+import com.google.android.apps.santatracker.tracker.JourneyMap
 import com.google.android.apps.santatracker.tracker.SantaRoute
+import java.time.Instant
 import kotlin.math.roundToInt
 
-/** One window for all three levels. Only confirming a city or clearing it changes the preference. */
+/** The directory and map share one confirmation path. Only an explicit choice changes the preference. */
 internal class HomePicker(
     private val activity: VillageScreen,
     private val route: SantaRoute,
     private val places: JourneyPlaces,
+    private val map: JourneyMap,
+    private val departure: Instant,
     private val onSelected: (Int?) -> Unit
 ) {
     private val ui = activity.ui
@@ -46,9 +50,42 @@ internal class HomePicker(
 
     fun show(suggested: Int, selected: Int?) {
         if (showing || activity.isFinishing || activity.isDestroyed || suggested !in cities) return
-        val sheet = Sheet(suggested, selected?.takeIf { it in cities })
+        directory(suggested, selected?.takeIf { it in cities }, 0)
+    }
+
+    private fun directory(suggested: Int, selected: Int?, focus: Int) {
+        val sheet = Sheet(suggested, selected)
         dialog = sheet.window
-        sheet.open()
+        sheet.open(focus)
+    }
+
+    private fun chooseOnMap(suggested: Int, selected: Int?) {
+        dismiss()
+        val window = ComponentDialog(activity, android.R.style.Theme_Material_NoActionBar_Fullscreen)
+        dialog = window
+        val view = HomeMapView(activity, map, route, places, departure, selected ?: suggested)
+        fun back() {
+            if (dialog !== window || view.closeActions()) return
+            dismiss()
+            directory(suggested, selected, 2)
+        }
+        window.setContentView(view)
+        window.onBackPressedDispatcher.addCallback(object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() = back()
+        })
+        window.setOnKeyListener { _, code, event ->
+            if (event.action == KeyEvent.ACTION_DOWN) activity.onUserInteraction()
+            when (code) {
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_ESCAPE -> {
+                    if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) back()
+                    true
+                }
+                else -> view.handleKey(code, event, ::confirm)
+            }
+        }
+        window.setOnDismissListener { if (dialog === window) dialog = null }
+        window.show()
+        view.requestFocus()
     }
 
     fun dismiss() {
@@ -71,7 +108,7 @@ internal class HomePicker(
         private var back: () -> Unit = ::dismiss
         private fun dp(value: Int) = (value * activity.resources.displayMetrics.density).roundToInt()
 
-        fun open() {
+        fun open(focus: Int) {
             window.requestWindowFeature(Window.FEATURE_NO_TITLE)
             window.setCanceledOnTouchOutside(false)
             window.setContentView(LinearLayout(window.context).apply {
@@ -116,7 +153,7 @@ internal class HomePicker(
             window.show()
             val width = minOf(dp(520), activity.resources.displayMetrics.widthPixels * 4 / 5)
             window.window?.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT)
-            overview(0)
+            overview(focus)
         }
 
         private var inDirectory = false
@@ -125,13 +162,15 @@ internal class HomePicker(
         private fun overview(focus: Int) {
             inDirectory = false
             val title = ui["home_location"] + (selected?.let { "\n" + label(it) } ?: "")
-            val choices = mutableListOf(ui["home_suggest"] + "\n" + label(suggested), ui["home_choose"])
+            val choices = mutableListOf(ui["home_suggest"] + "\n" + label(suggested),
+                ui["home_choose"], ui["home_map"])
             if (selected != null) choices.add(ui["home_clear"])
             choices.add(ui["back"])
             page(title, choices, focus, ::dismiss) { position ->
                 when (position) {
                     0 -> confirm(suggested)
                     1 -> regions(countries.indexOfFirst { (selected ?: suggested) in it.cities })
+                    2 -> chooseOnMap(suggested, selected)
                     choices.lastIndex -> dismiss()
                     else -> confirm(null)
                 }

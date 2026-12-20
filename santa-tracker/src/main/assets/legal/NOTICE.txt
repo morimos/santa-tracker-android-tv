@@ -44,7 +44,8 @@ das Android-Weihnachtsmannbild und drei Texte aus Google Santa Tracker
 Web (© 2020 Google LLC). Quellen in tracker-art.json und languages-sources.json.
 Weitere Meldungen und deren Zeitplan stammen aus dem TV-Projekt.
 Zeit-, Flug- und Ortsberechnung auch nach Google Santa Tracker Web, © 2020 Google LLC.
-Ortsvorschlag aus maputils.js für TV-Zeitzone und lokale Route angepasst.
+Ortsvorschlag aus maputils.js für TV-Zeitzone, Kartenwahl mit der
+Fernbedienung und den nächstgelegenen Halt der lokalen Route angepasst.
 Kameraführung, Zielmarkierung und fliegende Geschenke nach dem Android-Tracker.
 Fünf Geschenkmotive werden auf dem Fernseher bewegt und ausgeblendet.
 Zoom und Rückkehr zum Schlitten nach dem Web-Tracker, für die Fernbedienung angepasst.

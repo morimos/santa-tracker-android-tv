@@ -57,7 +57,7 @@ internal class LabelSpace {
         reserve(focusX, focusY, 62f, 60f)
     }
 
-    private fun reserve(x: Float, y: Float, w: Float, h: Float) {
+    fun reserve(x: Float, y: Float, w: Float, h: Float) {
         boxes[used++] = x - w
         boxes[used++] = y - h
         boxes[used++] = x + w
@@ -123,6 +123,19 @@ internal class JourneyLabels(
         space.reset(sidebar, x, y, santaX, sy, home != null, badge, next,
             waiting = frame.stopIndex == 0, journal = journal, exploring = exploring, compact = compact,
             villagePreview = villagePreview, villageSelection = villagePreview && selected != null)
+        drawNames(c, view, zoom, selected, pins, home, frame.stopIndex, frame.visitedThrough)
+    }
+
+    /** Each visible city dot is eligible for a label regardless of the travel clock. */
+    fun drawLocation(c: Canvas, view: JourneyProjection, selection: HomeMapSelection,
+                     pins: JourneyPins, target: HomeMapTarget) {
+        space.reset(true, target.x, target.y, target.x, target.houseY, exploring = true)
+        if (target.actionsOpen) space.reserve(1322f, 425f, 242f, 280f)
+        drawNames(c, view, selection.zoom, selection.nearest, pins, null, 0, route.stops.lastIndex - 1)
+    }
+
+    private fun drawNames(c: Canvas, view: JourneyProjection, zoom: Int, selected: Int?,
+                          pins: JourneyPins, home: Int?, current: Int, through: Int) {
         val anchors = atlas.countries
         for (i in anchors.indices) {
             val a = anchors[i]
@@ -140,13 +153,13 @@ internal class JourneyLabels(
         // Text is geographic context only. Gift pins and the trail remain exclusive to visited stops.
         var budget = if (zoom == 2) 7 else 14
         for (i in order) {
-            if (i == selected || i == frame.stopIndex || i == home) continue
+            if (i == selected || i == current || i == home) continue
             val point = route.mapPoints[i]
             val cx = view.x(point)
             val cy = view.y(point)
             if (cx !in 60f..1540f || cy !in 128f..758f) continue
             val label = cities[i]
-            val visited = i <= frame.visitedThrough
+            val visited = i <= through
             if (visited && !pins.isVisible(i)) continue
             val right = if (visited) cx + 24f + label.width / 2 else cx
             val left = cx - 24f - label.width / 2

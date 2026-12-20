@@ -89,7 +89,7 @@ class TrackerActivity : VillageScreen() {
         facts = JourneyFacts(route, countries)
         forecast = JourneyForecast(route)
         screen = TrackerView(this, route, controls, mail, journal, facts, departure, forecast)
-        picker = HomePicker(this, route, screen.places) { city ->
+        picker = HomePicker(this, route, screen.places, screen.map, departure) { city ->
             screen.selectHome(city)
             refresh()
         }

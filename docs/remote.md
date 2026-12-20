@@ -171,11 +171,22 @@ A translucent pin marks the next destination when it is in view. A thin line con
 ### My location and arrival time
 
 1. Before takeoff, press **OK** twice on the North Pole map to open **My location**. While following Santa, press **OK**, **Down**, **OK**. If you are inspecting a stop, press **Back** to follow the sleigh first.
-2. Press **OK** to accept the TV time zone suggestion, or move **Down** to **Choose a city** and press **OK**. A time zone can cover many cities. The suggestion remains unsaved until confirmed.
+2. Press **OK** to accept the TV time zone suggestion. Move **Down** once for **Choose a city** or twice for [Choose on map](#choose-on-map), then press **OK**. A time zone can cover many cities. The suggestion remains unsaved until confirmed.
 3. Pick a country or territory, then a city. **Up / Down** moves one row, **Left / Right** jumps ten and **OK** confirms. **Back** returns one level and preserves your previous choice.
 4. Look for the house on the map. Zoom out with **Down** if the city is outside the current view. In Detailed and Journey timeline modes the arrival panel shows the scheduled date and time on your TV, the countdown and the straight-line distance from the sleigh. It stays tied to your city as you inspect other stops. Turning off the dashboard hides the panel.
 5. Once the trip has started, the panel changes color within 30 minutes of arrival and again during the visit. The trip and remote focus continue uninterrupted. Once Santa arrives, press **OK** while following him, then **Down** twice and **OK** to open your city's postcard or greeting. **Back** returns to the map.
 6. To remove the house and forget the city, open **My location** again and select **Clear selection**. The app only stores the confirmed route ID on this TV. It never requests device location or sends your choice anywhere.
+
+#### Choose on map
+
+Before takeoff or during the flight, open **My location → Choose on map** (*Mein Standort → Auf der Karte auswählen*). The crosshair starts on your saved city or the suggested city at zoom 5. The house identifies the closest of the 600 route cities. Dots show nearby stops, including ones Santa has yet to visit.
+
+1. Tap the **arrows** to move a short distance. Hold to move faster. Check the city, country, distance from the crosshair and scheduled arrival in TV time. The time belongs to that stop. It is an estimate for the surrounding area.
+2. To travel farther, press **OK**, move **Down** to **Zoom 1 / 5** and press **OK**. Choose a higher level for small movements. Zooming preserves the point under the crosshair.
+3. Press **OK** to open the actions and **OK** again on **Use this city** (*Diesen Ort wählen*) to save. The tracker resumes and shows the distance from Santa to the confirmed city. Its mail unlocks at arrival.
+4. **Back** from the actions resumes movement. **Back** from the map returns to **My location** with your previous choice intact.
+
+For example, from Berlin at zoom 5, tap **Left** eleven times. The nearest stop switches to Potsdam. You can check its arrival without saving the change.
 
 ### Travel journal
 

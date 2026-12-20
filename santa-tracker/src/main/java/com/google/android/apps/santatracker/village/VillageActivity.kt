@@ -3,6 +3,8 @@
  * Original sources, modifications and credits are listed in assets/legal. */
 package com.google.android.apps.santatracker.village
 
+import android.animation.ValueAnimator
+import android.app.ActivityOptions
 import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.Color
@@ -29,6 +31,15 @@ class VillageActivity : VillageScreen() {
     private var menuView: VillageMenu? = null
     private var letter: VillageLetter? = null
     private var foreground=false
+    private var curtain: VillageCurtain? = null
+    private var launched = false
+    internal val openingGame get() = curtain != null || launched
+
+    private fun cancelCurtain() {
+        curtain?.dismiss()
+        curtain = null
+    }
+
     private var entry = JourneyEntry()
     private val picks by lazy { getSharedPreferences("village-picks", MODE_PRIVATE) }
     private lateinit var recommendations: VillageRecommendations
@@ -56,7 +67,7 @@ class VillageActivity : VillageScreen() {
             syncJourney(clock)
             village.showCountdown(clock)
             menuView?.syncHeader()
-            val interactive = foreground && hasWindowFocus() && !village.lab && menuView == null && !isFinishing
+            val interactive = foreground && !openingGame && hasWindowFocus() && !village.lab && menuView == null && !isFinishing
             when (entry.step(now, JourneyTime.session, interactive)) {
                 JourneyEntry.Action.OPEN -> openJourney(clock)
                 JourneyEntry.Action.OFFER -> AlertDialog.Builder(this@VillageActivity)
@@ -77,6 +88,7 @@ class VillageActivity : VillageScreen() {
     }
 
     override fun onStop() {
+        cancelCurtain()
         entry.covered(JourneyTime.now(), JourneyTime.session)
         village.removeCallbacks(clockTick)
         menuView?.cover(true)
@@ -134,6 +146,10 @@ class VillageActivity : VillageScreen() {
         savedInstanceState?.getBundle("menu")?.let(::openMenu)
         onBackPressedDispatcher.addCallback(this,object:OnBackPressedCallback(true){
             override fun handleOnBackPressed() {
+                if (openingGame) {
+                    if (!launched) cancelCurtain()
+                    return
+                }
                 if (menuView != null) closeMenu()
                 else if (journey.open) {
                     if (preview?.closeLetter() != true && !journey.leaveSelection()) leaveJourney()
@@ -167,14 +183,30 @@ class VillageActivity : VillageScreen() {
         }
         super.onSaveInstanceState(outState)
     }
-    override fun onResume() {super.onResume();foreground=true;refresh()}
-    override fun onPause() {foreground=false;refresh();super.onPause()}
+    override fun onResume() {
+        super.onResume()
+        launched = false
+        cancelCurtain()
+        foreground = true
+        refresh()
+    }
+
+    override fun onPause() {
+        foreground = false
+        if (!launched) cancelCurtain()
+        refresh()
+        super.onPause()
+    }
     override fun onDestroy() {
         releasePreview()
         audio.close()
         super.onDestroy()
     }
-    override fun onWindowFocusChanged(hasFocus:Boolean) {super.onWindowFocusChanged(hasFocus);refresh()}
+    override fun onWindowFocusChanged(hasFocus:Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (!hasFocus && !launched) cancelCurtain()
+        refresh()
+    }
     private fun refresh() {
         if(!::village.isInitialized)return
         val show=foreground && hasWindowFocus()
@@ -219,6 +251,9 @@ class VillageActivity : VillageScreen() {
     }
 
     override fun onKeyDown(code:Int,event:KeyEvent):Boolean {
+        if (openingGame && (KeyEvent.isGamepadButton(code) || code in KeyEvent.KEYCODE_DPAD_UP..KeyEvent.KEYCODE_DPAD_CENTER ||
+            code == KeyEvent.KEYCODE_ENTER || code == KeyEvent.KEYCODE_NUMPAD_ENTER ||
+            code == KeyEvent.KEYCODE_MENU || code == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)) return true
         village.stopPreview()
         val way=when(code) {
             KeyEvent.KEYCODE_DPAD_LEFT -> Way.LEFT
@@ -288,6 +323,8 @@ class VillageActivity : VillageScreen() {
         return super.onKeyUp(code, event)
     }
     private fun activate(request: Stop) {
+        if (openingGame || !foreground) return
+        village.stopPreview()
         updateCalendar(JourneyTime.now())
         val stop = when (request) {
             Stop.PLAY -> recommendations.play
@@ -342,7 +379,26 @@ class VillageActivity : VillageScreen() {
             Stop.DASH -> PenguinActivity::class.java
             Stop.BOOK -> BookActivity::class.java
         }
-        startActivity(Intent(this, screen).putExtra("muted", audio.muted))
+        val intent = Intent(this, screen).putExtra("muted", audio.muted)
+        if (!ValueAnimator.areAnimatorsEnabled()) {
+            startGame(stop, intent, false)
+            return
+        }
+        audio.curtain()
+        curtain = VillageCurtain(this, opening = false) {
+            if (foreground && hasWindowFocus() && !isFinishing && !launched) {
+                startGame(stop, intent, true)
+            } else cancelCurtain()
+        }.also { it.show() }
+    }
+
+    private fun startGame(stop: Stop, intent: Intent, animated: Boolean) {
+        launched = true
+        if (animated) {
+            intent.putExtra(VillageCurtain.REVEAL, true).putExtra(VillageCurtain.SOUND, audio.audible)
+            startActivity(intent, ActivityOptions.makeCustomAnimation(this, 0, 0).toBundle())
+        } else startActivity(intent)
+
         if (recommendations.launched(stop)) {
             picks.edit().putString("played", calendarDay.toString()).apply()
         }

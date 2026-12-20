@@ -15,6 +15,8 @@ If you selected an unfamiliar language, press Up from the top card row, then OK 
 
 ## Village menu
 
+When you start an activity, press **OK** once. **Back** during the closing curtain cancels the launch. The curtain is skipped when system animations are disabled.
+
 After eight seconds without input, another card may briefly animate in the menu or village. The white outline stays on your selection. **OK** always opens the outlined card.
 
 The village menu opens over the current scene. From *Spielen*, press **Up** then **OK**. You can also press the remote's **Menu** button while browsing a section.

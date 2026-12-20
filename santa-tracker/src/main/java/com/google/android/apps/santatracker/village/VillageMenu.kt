@@ -22,7 +22,7 @@ import kotlin.math.roundToInt
 /** A separate focus scope. Launching an activity leaves this grid and the village beneath it intact. */
 @android.annotation.SuppressLint("ViewConstructor")
 internal class VillageMenu(
-    screen: VillageScreen,
+    private val screen: VillageActivity,
     private val village: DorfView,
     saved: Bundle?,
     private val activate: (Stop) -> Unit,
@@ -253,6 +253,7 @@ internal class VillageMenu(
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (screen.openingGame) return super.dispatchKeyEvent(event)
         if (event.action == KeyEvent.ACTION_DOWN) schedulePreview()
         val way = when (event.keyCode) {
             KeyEvent.KEYCODE_DPAD_LEFT -> Way.LEFT

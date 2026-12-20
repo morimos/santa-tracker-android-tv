@@ -136,6 +136,10 @@ The square, cinema and station mix their own ambience by scroll position. `Villa
 
 After eight idle seconds, `VillageCardPreview` can temporarily change the artwork pose of a fully visible, loaded, unfocused card. It never selects a card or plays a sound. The village uses its frame clock and the menu schedules only the start and end of a preview. Both reset on interaction or loss of visibility and respect the system animation switch.
 
+### Game curtain
+
+All 33 game starts share the same route through `VillageActivity`. A 240 ms cover follows the Web layer order and easing. The first game frame starts a 200 ms reveal in `VillageScreen`. The loader is optional and cannot delay a launch. The overlay never takes focus. Back or losing the window cancels an unfinished cover. Repeated starts are ignored until the village resumes. A muted village skips the two sound cues. Disabling system animations bypasses both halves. Dialogs, posters, the tracker and returns keep their normal behavior.
+
 ### Gingerbread Playroom
 
 The Web Android module follows the entrance. The TV version keeps its two illustrated layers, both 96-frame loops at 24 fps and its divider above the cinema. The laugh cue crosses frame 40 of the first loop. Four native activities replace the six Android launch links. Both village and menu draw the Boatload animation, the two still previews for Matching and Postcard, and a rasterized version of the LatLong loading illustration. See the [remote guide](remote.md#gingerbread-playroom).

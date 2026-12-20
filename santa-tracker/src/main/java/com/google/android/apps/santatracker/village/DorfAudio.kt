@@ -15,6 +15,7 @@ internal class DorfAudio(context:Context) : AutoCloseable {
     private val attributes=AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME)
         .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build()
     private val pool=SoundPool.Builder().setAudioAttributes(attributes).setMaxStreams(4).build()
+    private val transition = pool.load(app, R.raw.village_transition_in, 1)
     private val tap=pool.load(app,R.raw.village_tap,1)
     private val squareCues = VillageSquareCues()
     private val skier = SquareSound(.24f, R.raw.village_skier, R.raw.village_skier2, R.raw.village_skier3)
@@ -58,7 +59,7 @@ internal class DorfAudio(context:Context) : AutoCloseable {
     private var closed=false
     var muted=prefs.getBoolean("muted",true)
         private set
-    private val audible get() = visible && !muted && ownsFocus && !closed
+    val audible get() = visible && !muted && ownsFocus && !closed
     private val request=AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
         .setAudioAttributes(attributes)
         .setOnAudioFocusChangeListener { change ->
@@ -110,6 +111,7 @@ internal class DorfAudio(context:Context) : AutoCloseable {
         if(audible) pool.play(id,level,level,1,0,1f)
     }
     fun click()=play(tap,.3f)
+    fun curtain() = play(transition, .19f)
     fun entrance(camera: Float, before: Long, now: Long, squareReady: Boolean, sectionsReady: Boolean) {
         if (!audible) return
         val gain = if (squareReady) villageSquareGain(camera) else 0f

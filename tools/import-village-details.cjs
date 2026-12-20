@@ -57,7 +57,11 @@ async function main() {
   }
 
   read('static/third_party/lib/klang/config.js')
+  read('static/src/elements/santa-interlude.js')
+  read('static/src/elements/santa-interlude.scss')
+  write('assets/dorf/interlude.json', read('static/img/interlude/loader.json'))
   const sounds = {
+    village_transition_in: 14796, village_transition_out: 14795,
     village_ambience: 14804, movies_ambience: 14949, transit_ambience: 14803,
     village_skier2: 14906, village_skier3: 14905,
     village_surprise1: 14894, village_surprise2: 14896, village_surprise3: 14895

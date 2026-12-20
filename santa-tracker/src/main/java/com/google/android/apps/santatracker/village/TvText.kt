@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 package com.google.android.apps.santatracker.village
 
+import android.animation.ValueAnimator
+import android.os.Bundle
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Paint
@@ -44,6 +46,22 @@ internal fun Context.viewText(): TvText {
 abstract class VillageScreen : ComponentActivity() {
     internal lateinit var ui: TvText
         private set
+
+    private var reveal: VillageCurtain? = null
+
+    override fun onPostCreate(savedInstanceState: Bundle?) {
+        super.onPostCreate(savedInstanceState)
+        if (savedInstanceState == null && this !is VillageActivity &&
+            intent.getBooleanExtra(VillageCurtain.REVEAL, false) && ValueAnimator.areAnimatorsEnabled()) {
+            reveal = VillageCurtain(this, opening = true).also { it.show() }
+        }
+    }
+
+    override fun onPause() {
+        reveal?.dismiss()
+        reveal = null
+        super.onPause()
+    }
 
     override fun attachBaseContext(base: Context) {
         val tag = languageTag(base.settings.getString(LANGUAGE, null),

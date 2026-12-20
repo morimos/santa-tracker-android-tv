@@ -85,6 +85,19 @@ class VillageJourneyNavTest {
         }
     }
 
+    @Test fun rememberTheLastDeliveryOnlyWithinOneVillagePreview() {
+        assertTrue(nav.enter(Stop.MENU, flying))
+        nav.lastPicture = 2
+        nav.move(Way.RIGHT)
+        nav.restore(Stop.MENU, flying, nav.departure, nav.mailboxFocused, nav.lastPicture)
+        assertEquals(2, nav.lastPicture)
+        nav.move(Way.DOWN)
+        assertTrue(nav.enter(Stop.MENU, flying))
+        assertEquals(0, nav.lastPicture)
+        nav.restore(Stop.MENU, nextSeason, start.epochSecond, true, 2)
+        assertEquals(0, nav.lastPicture)
+    }
+
     @Test fun recreationRequiresAHeaderAndTheSameActiveJourney() {
         for (mailbox in listOf(false, true)) {
             nav.restore(Stop.CLOCK, flying, start.epochSecond, mailbox)

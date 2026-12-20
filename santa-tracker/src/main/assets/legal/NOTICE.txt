@@ -1,4 +1,4 @@
-Weihnachtsdorf TV · Test 0.37.0
+Weihnachtsdorf TV · Test 0.40.0
 Unabhängiges Open-Source-Projekt ohne kommerzielles Ziel.
 Kein offizielles Angebot von Google. Android is a trademark of Google LLC.
 Google, Google Home, Google Sans und Android TV sind Marken von Google LLC.
@@ -59,6 +59,8 @@ tracker-route.json, tracker-art.json und tracker-map.json. Keine externe Live-Or
 
 Weltkarte · Google Santa Tracker Web, Copyright 2020 Google LLC.
 Im Dorf ist die Reiseansicht aus modvil für die Fernbedienung angepasst.
+Flugpfeil und Ortsmarke aus modvil-tracker-stats.js als native Pfade
+gezeichnet. Die Ankunftsschätzung verwendet die lokal gewählte Stadt.
 Die Lichterleiste aus divider-tracker.svg wird als PNG wiederholt.
 Quellen in tracker-map.json und languages-sources.json.
 Die Heimkehr orientiert sich an der Kameraführung aus modvil-tracker.js
@@ -73,6 +75,8 @@ unverändert übernommen, auf dem Fernseher skaliert und teilweise beschnitten.
 Farben, Flugspur, Bewegung und Infotafel für die Offline-TV-Karte angepasst.
 
 Postkarten · Google Santa Tracker Web, Copyright 2026 Google LLC.
+Die Dorfansicht übernimmt die Zustellanimation aus modvil-tracker-mailbox.js
+und passt deren Flugbahn an die verkleinerte Karte an.
 https://github.com/google/santa-tracker-web/tree/569b9e8837739e4e230c7afdd753fae9d7f60674/static/img/postcards
 190 Stadtbilder, Briefkasten und Poststempel unverändert übernommen.
 Briefmarkenrahmen und fünf Sticker von SVG in PNG umgewandelt.

@@ -328,6 +328,10 @@ The [Android base](https://github.com/google/santa-tracker-android/tree/ee84db8e
 
 [VillageJourneyView](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/VillageJourneyView.kt) samples the same offline route as the full tracker. The [map](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/VillageJourneyMap.kt), [stats and thumbnail](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/VillageJourneyPanel.kt) and mailbox share that frame. The camera crops the map without stretching the coastline. The latest delivered picture is independent of the letter being read. The reader uses the existing postcard carousel.
 
+[VillageArrival](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/VillageArrival.kt) resolves the saved route ID once when the preview opens or returns from Fullscreen. It uses the home stop’s scheduled arrival and the same elapsed time as the map. The next-stop timer can refer to a different city. Both displays share `ArrivalEstimate` for the ten-minute cutoff and half-hour rounding. [VillageJourneyStats](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/VillageJourneyStats.kt) wraps the localized estimate and draws the Web tracker’s transit and stop paths.
+
+[VillagePostFlight](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/VillagePostFlight.kt) uses `PostcardDelivery` and the projected sleigh position after the map crop. The preview keeps the previous thumbnail while the new picture decodes off the UI thread. It draws one moving card and fades its thumbnail back in after departure. The last illustrated stop is remembered for the current preview so Home and Fullscreen do not replay a delivery. Closing the preview clears that state.
+
 The activity releases the preview before opening the full tracker and on focus loss. It saves the selected action, open letter and side for the same flight. This keeps only one active map and lets the village keep its sound setting. No new location source, network service or audio player is involved.
 
 ### North Pole and takeoff

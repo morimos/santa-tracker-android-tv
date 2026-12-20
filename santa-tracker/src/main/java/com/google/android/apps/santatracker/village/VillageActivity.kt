@@ -69,7 +69,7 @@ class VillageActivity : VillageScreen() {
             model.page=it.getInt("page")
             model.select(Stop.valueOf(it.getString("focus") ?: "PLAY"))
             journey.restore(model.focus, VillageCountdown.at(JourneyTime.now()),
-                it.getLong("inlineDeparture"), it.getBoolean("inlineMailbox"))
+                it.getLong("inlineDeparture"), it.getBoolean("inlineMailbox"), it.getInt("inlinePicture"))
             if (journey.mailboxFocused && it.containsKey("inlineLetter")) {
                 letter = VillageLetter(it.getInt("inlineLetter"), it.getBoolean("inlineFlipped"))
             }
@@ -100,6 +100,7 @@ class VillageActivity : VillageScreen() {
         outState.putInt("column",model.column)
         outState.putLong("inlineDeparture", journey.departure)
         outState.putBoolean("inlineMailbox", journey.mailboxFocused)
+        outState.putInt("inlinePicture", journey.lastPicture)
         (preview?.letter ?: letter)?.let {
             outState.putInt("inlineLetter", it.stop)
             outState.putBoolean("inlineFlipped", it.flipped)

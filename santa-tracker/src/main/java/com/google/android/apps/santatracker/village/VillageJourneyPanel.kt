@@ -17,6 +17,7 @@ import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.PointF
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
@@ -35,9 +36,11 @@ import kotlin.math.roundToLong
 /** The map occupies the upper part of the village's 1600 × 900 viewport. */
 internal class VillageJourneyPanel(
     activity: VillageScreen, private val route: SantaRoute, private val mail: JourneyMailbox,
-    private val places: JourneyPlaces, private val departure: Instant
+    private val places: JourneyPlaces, private val departure: Instant, lastPicture: Int
 ) {
     private val ui = activity.ui
+    private val stats = VillageJourneyStats(activity)
+    private val flight = VillagePostFlight(lastPicture)
     private val assets = activity.assets
     private val bold = Typeface.create(activity.resources.getFont(R.font.sans), 740, false)
     private val script = activity.resources.getFont(R.font.lobster)
@@ -49,9 +52,7 @@ internal class VillageJourneyPanel(
     }
     private val box = RectF()
     private val navy = 0xff103959.toInt()
-    private val emerald = 0xff00cc81.toInt()
     private val gold = 0xffffdc6a.toInt()
-    private val lemon = 0xffeefda5.toInt()
     private val header = LinearGradient(0f, 0f, 0f, 185f, 0x8c103959.toInt(), Color.TRANSPARENT, Shader.TileMode.CLAMP)
     private val shade = LinearGradient(0f, 517f, 0f, 600f, Color.TRANSPARENT, 0xdb10263e.toInt(), Shader.TileMode.CLAMP)
     private val chevron = Path().apply {
@@ -65,12 +66,12 @@ internal class VillageJourneyPanel(
     private val fullscreen = ui["fullscreen"]
     private val explore = ui["explore"]
     private val cards = ui["journey_cards"]
-    private val distanceLabel = ui["tracker_distance_travelled"]
-    private val giftsLabel = ui["journey_gifts"]
     private val mailbox = image("mailbox.png", 2)
     private val worker = Executors.newSingleThreadExecutor()
     @Volatile private var wanted: String? = null
-    @Volatile private var thumbnail: Bitmap? = null
+    private data class Front(val stop: Int, val image: Bitmap?, val city: String, val date: String)
+    @Volatile private var decoded: Front? = null
+    private var displayed: Front? = null
     private var lastSample = -1L
     private var seconds = -1L
     private var index = -1
@@ -80,13 +81,12 @@ internal class VillageJourneyPanel(
     private var city = ""
     private var country = ""
     private var heading = ""
-    private var timerLabel = ""
     private var timer = ""
     private var gifts = ""
     private var distance = ""
     private var count = ""
     private var postcardCity = ""
-    private var postcardDate = ""
+    private var caption: String? = null
     var description = ""
         private set
 
@@ -95,32 +95,37 @@ internal class VillageJourneyPanel(
             BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample })
         }
 
-    /** Keep one 300 px front. Decoding it must not block a flight frame or move the mailbox. */
+    /** Decode off the UI thread. Keep the previous front until the next delivery starts. */
     private fun updatePostcard() {
         lastCount = mail.count
         count = number.format(lastCount)
         val stop = mail.latestPicture
         val key = mail.picture(stop)
         wanted = key
-        thumbnail = null
-        if (key == null) return
+        decoded = null
+        if (key == null) {
+            displayed = null
+            return
+        }
         val destination = route.stops[stop]
-        postcardCity = places.name(destination)
-        postcardDate = date.format(departure.plusMillis(destination.arrival).atZone(places.zone(destination)))
+        val name = places.name(destination)
+        postcardCity = name
+        val day = date.format(departure.plusMillis(destination.arrival).atZone(places.zone(destination)))
         worker.execute {
             if (wanted != key) return@execute
             val bitmap = try { image("$key.webp", 4) } catch (_: IOException) { null }
-            if (wanted == key) thumbnail = bitmap
+            if (wanted == key) decoded = Front(stop, bitmap, name, day)
         }
     }
 
     fun close() {
         wanted = null
         worker.shutdownNow()
-        thumbnail = null
+        decoded = null
+        displayed = null
     }
 
-    private fun update(frame: JourneyFrame, now: Long, mailboxFocused: Boolean) {
+    private fun update(frame: JourneyFrame, now: Long, mailboxFocused: Boolean, estimate: String?) {
         val moved = index != frame.stopIndex || visiting != frame.visiting
         val delivered = lastCount != mail.count
         if (delivered) updatePostcard()
@@ -131,7 +136,6 @@ internal class VillageJourneyPanel(
             city = places.name(stop)
             country = if (stop.region == "ZZ") "" else places.country(stop)
             heading = ui[if (visiting) "tracker_current_stop" else "tracker_next_stop"]
-            timerLabel = ui[if (visiting) "tracker_departing_in" else "tracker_arriving_in"]
         }
         val tick = (frame.remainingMs + 999L) / 1000L
         if (seconds != tick) {
@@ -144,19 +148,23 @@ internal class VillageJourneyPanel(
             distance = number.format(frame.distanceKm.roundToLong()) + " km"
         }
         // Keep the description stable while the one-second clock and gift counter run.
-        if (moved || delivered || reading != mailboxFocused) {
+        if (moved || delivered || reading != mailboxFocused || caption != estimate) {
             reading = mailboxFocused
+            caption = estimate
             val action = when {
                 !reading -> fullscreen
                 mail.count == 0 -> ui["postcard_mailbox_empty"]
                 else -> ui["postcard_mailbox_label"] + " · $count · $postcardCity"
             }
-            description = "$heading · $city · OK · $action · ↓ $explore"
+            val personal = estimate?.let { " · $it" }.orEmpty()
+            description = "$heading · $city$personal · OK · $action · ↓ $explore"
         }
     }
 
-    fun draw(canvas: Canvas, frame: JourneyFrame, now: Long, mailboxFocused: Boolean) {
-        update(frame, now, mailboxFocused)
+    fun draw(canvas: Canvas, frame: JourneyFrame, now: Long, mailboxFocused: Boolean,
+             estimate: String?, motion: Boolean, anchor: PointF) {
+        update(frame, now, mailboxFocused, estimate)
+        flight.update(frame, now, mail.latestPicture, motion, anchor.x, anchor.y)
         paint.color = Color.WHITE
         paint.shader = header
         canvas.drawRect(0f, 0f, 1600f, 185f, paint)
@@ -165,7 +173,7 @@ internal class VillageJourneyPanel(
         text(canvas, title, 800f, 87f, 738f, 49f, Color.WHITE, script)
         action(canvas, 75f, 385f, fullscreen, !mailboxFocused, false)
         action(canvas, 1190f, 1517f, cards, mailboxFocused, true)
-        statistics(canvas)
+        stats.draw(canvas, estimate, distance, gifts, visiting, city, country, timer)
         postcard(canvas)
         // The down arrow is a navigation hint. Only the two top actions take focus.
         paint.color = 0x3213314b
@@ -215,43 +223,39 @@ internal class VillageJourneyPanel(
         text(c, label, start + width / 2f, 90f, width, 27f, ink)
     }
 
-    private fun statistics(c: Canvas) {
-        rect(c, 468f, 431f, 1068f, 619f, 21f, 0x3213314b)
-        rect(c, 465f, 418f, 1065f, 611f, 21f, emerald)
-        rect(c, 465f, 425f, 1065f, 611f, 21f, 0xff007453.toInt())
-        paint.color = 0x4dffffff
-        c.drawRect(484f, 507f, 1046f, 509f, paint)
-        c.drawRect(764f, 439f, 766f, 494f, paint)
-        c.drawRect(835f, 520f, 837f, 597f, paint)
-        text(c, distanceLabel, 615f, 449f, 267f, 21f, Color.WHITE)
-        text(c, distance, 615f, 481f, 267f, 32f, lemon)
-        text(c, giftsLabel, 915f, 449f, 267f, 21f, Color.WHITE)
-        text(c, gifts, 915f, 481f, 267f, 32f, lemon)
-        text(c, heading, 650f, 529f, 330f, 20f, Color.WHITE)
-        text(c, city, 650f, if (country.isEmpty()) 573f else 560f, 330f, 33f, lemon)
-        text(c, country, 650f, 589f, 330f, 20f, Color.WHITE)
-        text(c, timerLabel, 950f, 537f, 195f, 21f, Color.WHITE)
-        text(c, timer, 950f, 576f, 195f, 34f, lemon)
-    }
-
     private fun postcard(c: Canvas) {
+        val latest = mail.latestPicture
+        if (flight.visible) decoded?.takeIf { it.stop == latest }?.let { displayed = it }
+        val card = displayed
+        // A single card moves from Santa to the preview and then to the envelope.
+        // Keep the old image still while the new image is pending or being decoded.
+        val moving = card != null && card.stop == latest
+        if (moving && !flight.visible) return
         c.save()
-        c.rotate(3f, 1216f, 516f)
+        if (moving) {
+            c.translate(flight.x, flight.y)
+            c.rotate(flight.rotation)
+            c.scale(flight.scale, flight.scale)
+            c.translate(-1216f, -516f)
+        } else c.rotate(3f, 1216f, 516f)
+        val fade = moving && flight.alpha < 1f
+        if (fade) c.saveLayerAlpha(1090f, 420f, 1348f, 619f, (255f * flight.alpha).toInt())
         rect(c, 1097f, 430f, 1345f, 616f, 10f, 0x3213314b)
         rect(c, 1092f, 423f, 1340f, 609f, 10f, Color.WHITE)
-        val photo = thumbnail
+        val photo = card?.image
         if (photo != null) {
             bitmap(c, photo, 1098f, 429f, 236f)
             paint.shader = shade
             c.drawRect(1098f, 517f, 1334f, 603f, paint)
             paint.shader = null
             rect(c, 1107f, 438f, 1200f, 468f, 15f, 0xbd103959.toInt())
-            text(c, postcardDate, 1153f, 453f, 79f, 18f, Color.WHITE)
-            text(c, postcardCity, 1216f, 577f, 218f, 33f, Color.WHITE, script)
+            text(c, card.date, 1153f, 453f, 79f, 18f, Color.WHITE)
+            text(c, card.city, 1216f, 577f, 218f, 33f, Color.WHITE, script)
         } else {
             mailbox?.let { bitmap(c, it, 1165f, 444f, 102f) }
-            text(c, if (lastCount == 0) "$cards · $count" else postcardCity, 1216f, 568f, 213f, 24f, navy)
+            text(c, card?.city ?: "$cards · $count", 1216f, 568f, 213f, 24f, navy)
         }
+        if (fade) c.restore()
         c.restore()
     }
 

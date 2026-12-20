@@ -9,6 +9,8 @@ internal class VillageJourneyNav {
     val open get() = departure != 0L
     var mailboxFocused = false
         private set
+    // Keep an arrival consumed when the same preview is rebuilt after Home or Fullscreen.
+    var lastPicture = 0
 
     fun enter(from: Stop, clock: VillageCountdown): Boolean {
         sync(clock)
@@ -30,14 +32,18 @@ internal class VillageJourneyNav {
     fun close() {
         departure = 0L
         mailboxFocused = false
+        lastPicture = 0
     }
 
     fun sync(clock: VillageCountdown) {
         if (open && (!clock.flying || departure != clock.departure.epochSecond)) close()
     }
 
-    fun restore(from: Stop, clock: VillageCountdown, departure: Long, mailbox: Boolean) {
+    fun restore(from: Stop, clock: VillageCountdown, departure: Long, mailbox: Boolean, picture: Int = 0) {
         close()
-        if (departure == clock.departure.epochSecond && enter(from, clock)) mailboxFocused = mailbox
+        if (departure == clock.departure.epochSecond && enter(from, clock)) {
+            mailboxFocused = mailbox
+            lastPicture = picture
+        }
     }
 }

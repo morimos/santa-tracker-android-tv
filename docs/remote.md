@@ -68,7 +68,11 @@ From 24 December at 10:00 UTC until 25 December at 11:00 UTC, the tracker follow
 
 ### Embedded village map
 
-While Santa is travelling, press **Up** from any of the three village header controls. From *Spielen*, press **Up** twice, releasing the button between presses. The map appears above the village. It follows Santa and shows the latest delivered picture even if the current stop only has a text greeting.
+While Santa is travelling, press **Up** from any of the three village header controls. From *Spielen*, press **Up** twice, releasing the button between presses. The map appears above the village. A curved arrow indicates the next destination. A pin marks a stop while Santa delivers gifts.
+
+The upper left of the green panel uses the [city you confirmed](#my-location-and-arrival-time) in the full tracker. More than ten minutes before Santa arrives there, it shows the same estimate as [Compact mode](#santa-stats). With ten minutes or less to go, after arrival or without a selection, it shows distance travelled. The countdown on the right always refers to Santa’s current flight or stop. You can change or clear your city in Fullscreen and press **Back** to see the result.
+
+The mailbox count changes immediately at an illustrated stop. Five seconds later, the postcard flies from Santa to the preview. If you open the map during a stop, the wait is about half a second. At departure the card slips into the mailbox and its thumbnail returns. A text-only stop leaves the latest picture in place. You can read your post throughout the journey. Opening the reader, disabling Android animations or using the accelerated preview skips the flight animation.
 
 | Button | Action |
 | --- | --- |

@@ -8,6 +8,7 @@
  */
 package com.google.android.apps.santatracker.village
 
+import android.animation.ValueAnimator
 import android.graphics.BitmapFactory
 import android.graphics.BitmapShader
 import android.graphics.Canvas
@@ -32,7 +33,8 @@ internal class VillageJourneyView(
     private val places = JourneyPlaces(activity.ui.locale, activity.ui["journey_pole"], activity.ui["journey_local"])
     private val mail = JourneyMailbox(route, activity.assets.open("tracker/postcards/index.tsv"))
     private val map = VillageJourneyMap(activity, route)
-    private val panel = VillageJourneyPanel(activity, route, mail, places, departure)
+    private val arrival = VillageArrival(activity, route)
+    private val panel = VillageJourneyPanel(activity, route, mail, places, departure, nav.lastPicture)
     private val reader = lazy { TrackerMailbox(activity, route, mail, places, departure) }
     private val anchor = PointF()
     private val divider = Paint(Paint.FILTER_BITMAP_FLAG).apply {
@@ -54,7 +56,8 @@ internal class VillageJourneyView(
         }
     }
 
-    private fun sample() = route.at(JourneyTime.now().toEpochMilli() - departure.toEpochMilli())
+    private fun elapsed() = JourneyTime.now().toEpochMilli() - departure.toEpochMilli()
+    private fun sample() = route.at(elapsed())
 
     fun closeLetter(): Boolean {
         if (!mail.open) return false
@@ -79,15 +82,19 @@ internal class VillageJourneyView(
     }
 
     override fun onDraw(canvas: Canvas) {
-        val frame = sample()
+        val elapsedMs = elapsed()
+        val frame = route.at(elapsedMs)
         // The village clock removes the whole section at landing. Never preview a future trip.
         if (frame.finished || frame.stopIndex == 0) return
         val now = SystemClock.uptimeMillis()
+        val effects = JourneyTime.rate == 1 && ValueAnimator.areAnimatorsEnabled()
         mail.update(frame)
         canvas.save()
         canvas.scale(width.toFloat() / VW, height.toFloat() / VH)
-        map.draw(canvas, frame, now)
-        panel.draw(canvas, frame, now, nav.mailboxFocused)
+        map.draw(canvas, frame, now, effects, anchor)
+        panel.draw(canvas, frame, now, nav.mailboxFocused, arrival.estimate(elapsedMs, frame),
+            effects && !mail.open, anchor)
+        nav.lastPicture = mail.latestPicture
         canvas.save()
         canvas.translate(0f, 642f)
         canvas.drawRect(0f, 0f, VW.toFloat(), 72f, divider)

@@ -30,12 +30,19 @@ internal class HomePicker(
     private val stops = route.stops
     private val cities = 1 until stops.lastIndex
     private val countries by lazy { homeCountries(route, places, ui.locale) }
-    private val prefs = activity.getSharedPreferences("journey_home", Context.MODE_PRIVATE)
     private var dialog: ComponentDialog? = null
     val showing get() = dialog?.isShowing == true
 
-    // JourneyForecast.find resolves and validates the ID against this season's route.
-    fun savedId(): String? = prefs.getString("city", null)
+    companion object {
+        private const val CITY = "city"
+        private fun preferences(context: Context) =
+            context.getSharedPreferences("journey_home", Context.MODE_PRIVATE)
+
+        // JourneyForecast.find resolves and validates the ID against this season's route.
+        fun savedId(context: Context): String? = preferences(context).getString(CITY, null)
+    }
+
+    fun savedId(): String? = savedId(activity)
 
     fun show(suggested: Int, selected: Int?) {
         if (showing || activity.isFinishing || activity.isDestroyed || suggested !in cities) return
@@ -52,7 +59,7 @@ internal class HomePicker(
     private fun confirm(index: Int?) {
         if (!showing || activity.isFinishing || activity.isDestroyed) return
         // SharedPreferences removes the key when passed null. Never persist an inferred location.
-        prefs.edit().putString("city", index?.let { stops[it].id }).apply()
+        preferences(activity).edit().putString(CITY, index?.let { stops[it].id }).apply()
         dismiss()
         onSelected(index)
     }

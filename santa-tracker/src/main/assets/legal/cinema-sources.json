@@ -1,0 +1,9 @@
+{
+  "web": "569b9e8837739e4e230c7afdd753fae9d7f60674",
+  "sha256": {
+    "static/audio/13742_62cfc6b90b41d59d1ab88c1a1c56ca3c_fireplace_loop.mp3": "72b090e7a0e976f5b2ecb3712df1e8865a17a61d1e92d7ea326a388950660717"
+  },
+  "generated": {
+    "res/raw/cinema_fireplace.mp3": "72b090e7a0e976f5b2ecb3712df1e8865a17a61d1e92d7ea326a388950660717"
+  }
+}

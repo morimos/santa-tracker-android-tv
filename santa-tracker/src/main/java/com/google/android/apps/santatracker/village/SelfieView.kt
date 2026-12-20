@@ -10,6 +10,7 @@ import kotlin.math.*
 
 internal class SelfieView(context: android.content.Context) : View(context) {
     private val ui = context.viewText()
+    private val returnHint = ui[context.studioReturn("style_nav", "cinema_style_nav")]
     val game=SelfieGame()
     private val art=SelfieArt(context.assets,game)
     private val paint=Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
@@ -128,7 +129,7 @@ internal class SelfieView(context: android.content.Context) : View(context) {
             else -> ui[game.tool.labelKey]
         }
         val text=if(until>clock) hint else when(game.area) {
-            SelfieArea.TOOLS -> ui["style_nav"]
+            SelfieArea.TOOLS -> returnHint
             SelfieArea.TABS -> ui["tab_nav"]
             SelfieArea.ACTIONS -> ui["self_actions"]
             SelfieArea.COLOR -> ui["choose_nav"]

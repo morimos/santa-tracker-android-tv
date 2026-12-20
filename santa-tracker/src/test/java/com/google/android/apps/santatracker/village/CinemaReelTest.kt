@@ -1,0 +1,85 @@
+// Copyright 2026 Christmas Village TV contributors. SPDX-License-Identifier: Apache-2.0
+package com.google.android.apps.santatracker.village
+
+import kotlin.random.Random
+import org.junit.Assert.*
+import org.junit.Test
+
+class CinemaReelTest {
+    private val ids = (50L downTo 1L).toList()
+
+    @Test fun premiereShowsEveryPictureBetweenCountdownAndGreeting() {
+        val reel = CinemaReel(CinemaProgram.PREMIERE, ids.take(2), true)
+        reel.advance(4999)
+        assertEquals(1L, reel.introLeftMs)
+        reel.advance(1)
+        reel.advance(8000)
+        assertEquals(49L, reel.id())
+        assertEquals(50L, reel.id(-reel.direction))
+        reel.advance(8000)
+        assertTrue(reel.outroMs > 0)
+        reel.advance(3999)
+        assertEquals(50L, reel.id())
+        assertEquals(5000L, reel.introLeftMs)
+        assertEquals(0, reel.direction)
+    }
+
+    @Test fun pauseFreezesCountdownClockAndManualSelection() {
+        val reel = CinemaReel(CinemaProgram.PREMIERE, ids, true)
+        reel.paused = true
+        reel.advance(12000)
+        assertEquals(0L, reel.timeMs)
+        assertEquals(5000L, reel.introLeftMs)
+        reel.step(-1)
+        assertEquals(0L, reel.introLeftMs)
+        assertEquals(0, reel.direction)
+        assertEquals(1L, reel.id())
+        reel.advance(40000)
+        assertEquals(1L, reel.id())
+        reel.paused = false
+        reel.step(1)
+        assertEquals(50L, reel.id())
+    }
+
+    @Test fun onePictureAndReducedMotionNeedNoSpecialArtwork() {
+        for (program in CinemaProgram.values()) {
+            val reel = CinemaReel(program, listOf(7L), false)
+            assertEquals(0L, reel.introLeftMs)
+            reel.advance(reel.durationMs)
+            assertEquals(0L, reel.outroMs)
+            assertEquals(listOf(7L), reel.window())
+            assertEquals(0, reel.direction)
+        }
+    }
+
+    @Test fun shuffleKeepsAllIdsAndPreviousReallyGoesBack() {
+        val shuffled = CinemaProgram.ELVES.order(ids, Random(42))
+        assertEquals(ids.sorted(), shuffled.sorted())
+        assertNotEquals(ids, shuffled)
+        val reel = CinemaReel(CinemaProgram.ELVES, shuffled, true)
+        repeat(50) {
+            assertEquals(5, reel.window().size)
+            val previous = reel.id()
+            reel.step(1)
+            assertEquals(previous, reel.id(-1))
+        }
+        assertEquals(shuffled.first(), reel.id())
+        assertEquals(2, CinemaReel(CinemaProgram.ELVES, ids.take(2), true).window().size)
+    }
+
+    @Test fun fireplaceIntervalsWrapAndAllowAnEntireSnowboxLoop() {
+        val reel = CinemaReel(CinemaProgram.HEARTH, ids, true)
+        assertEquals(18000L, reel.durationMs)
+        val intervals = List(5) { reel.nextInterval(); reel.interval }
+        assertEquals(listOf(30, 5, 8, 12, 18), intervals)
+        assertTrue(intervals.all { it * 1000 >= 3200 + 1000 })
+        assertEquals(3, reel.window().size)
+    }
+
+    @Test fun restoringADeletedPictureReturnsToTheFirstAvailableOne() {
+        val reel = CinemaReel(CinemaProgram.PREMIERE, ids, true, startId = 51L, seconds = -1)
+        assertEquals(50L, reel.id())
+        assertEquals(8, reel.interval)
+        assertEquals(0L, reel.introLeftMs)
+    }
+}

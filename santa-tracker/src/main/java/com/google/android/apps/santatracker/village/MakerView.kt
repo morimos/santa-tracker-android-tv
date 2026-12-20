@@ -11,6 +11,7 @@ import kotlin.math.*
 
 internal class MakerView(context: android.content.Context) : View(context) {
     private val ui = context.viewText()
+    private val returnHint = ui[context.studioReturn("category_nav", "cinema_category_nav")]
     val art=MakerArt(context.assets)
     private val m=art.model
     private val brush=Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
@@ -198,7 +199,7 @@ internal class MakerView(context: android.content.Context) : View(context) {
         if(m.hasItems) items(end+34f)
         fill(0f,855f,1600f,45f,0f,0xfff0f2f5.toInt())
         val hint=when(m.area) {
-            MakerArea.CATEGORY -> ui["category_nav"]
+            MakerArea.CATEGORY -> returnHint
             MakerArea.COLOR -> ui("color_nav",if(m.hasItems) ui["next_button"] else ui["apply"])
             MakerArea.ITEM -> ui["item_nav"]
             else -> ui["action_nav"]

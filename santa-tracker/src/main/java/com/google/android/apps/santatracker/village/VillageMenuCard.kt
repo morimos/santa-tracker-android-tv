@@ -63,7 +63,7 @@ internal class VillageMenuCard(context: Context, val stop: Stop) : View(context)
         color = Color.WHITE
         textSize = 15f
     } else null
-    private val poster = if (film) ui["poster"] else ""
+    private val poster = if (film) ui["gallery_title"] else ""
     private var image: Bitmap? = null
     private var player: LottieDrawable? = null
     private var nearby = false
@@ -81,7 +81,7 @@ internal class VillageMenuCard(context: Context, val stop: Stop) : View(context)
         isFocusable = true
         setDefaultFocusHighlightEnabled(false)
         isSoundEffectsEnabled = false
-        contentDescription = if (film) title + ui["film_suffix"] else title
+        contentDescription = if (film) "$title · $poster" else title
     }
 
     fun active(value: Boolean) {

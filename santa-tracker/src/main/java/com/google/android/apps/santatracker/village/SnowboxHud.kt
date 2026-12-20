@@ -11,6 +11,7 @@ import com.google.android.apps.santatracker.R
 @SuppressLint("ViewConstructor")
 internal class SnowboxHud(context: VillageScreen, private val game: SnowboxGame) : View(context) {
     private val ui = context.ui
+    private val exitKey = context.studioReturn("back_nursery")
     private val script = resources.getFont(R.font.lobster)
     private val bold = Typeface.create(resources.getFont(R.font.sans),700,false)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply { textAlign = Paint.Align.CENTER }
@@ -92,7 +93,7 @@ internal class SnowboxHud(context: VillageScreen, private val game: SnowboxGame)
         label(ui[if (reset) "restart_game" else "pause_label"],640f,top+58f,46f,w-64f,ink,script)
         val selected = if (reset) (if (game.confirm) 1 else 0) else game.pauseItem
         val items = if (reset) listOf("cancel","confirm") else
-            listOf("resume","restart_game",if (game.muted) "sound_on" else "sound_off","back_nursery")
+            listOf("resume","restart_game",if (game.muted) "sound_on" else "sound_off",exitKey)
         items.forEachIndexed { i,key ->
             val y = top + 146f + 80f*i
             box(640f,y,w-88f,66f,if (i == selected) gold else 0xffe6f4ff.toInt(),32f)

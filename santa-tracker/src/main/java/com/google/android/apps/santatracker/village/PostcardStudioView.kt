@@ -31,7 +31,7 @@ internal class PostcardStudioView(
     private val saveLabel = ui["save"]
     private val editLabel = ui["edit"]
     private val previewHint = "OK   " + ui["preview"]
-    private val backHint = ui["back_playroom"]
+    private val backHint = ui[context.studioReturn("back_playroom")]
     private var backgroundHint = ""
     private var characterHint = ""
     private var soundHint = ""

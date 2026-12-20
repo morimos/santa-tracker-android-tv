@@ -82,6 +82,8 @@ The [upstream web license](santa-tracker/src/main/assets/legal/Google-Santa-Trac
 
 The three unmodified poster images (`likealight.png`, `yulelog.png` and `penguinproof.png`) are © Google LLC, CC BY 4.0, from [prod/images/og](https://github.com/google/santa-tracker-web/tree/569b9e8837739e4e230c7afdd753fae9d7f60674/prod/images/og). The TV view draws its own controls, labels and focus frames. The ordering follows the [original village cards](https://github.com/google/santa-tracker-web/blob/569b9e8837739e4e230c7afdd753fae9d7f60674/static/scenes/modvil/index.html#L434-L436). The season follows [maputils.js](https://github.com/google/santa-tracker-web/blob/569b9e8837739e4e230c7afdd753fae9d7f60674/static/scenes/modvil/elements/maputils.js#L36-L68). The [village manifest](santa-tracker/src/main/assets/legal/village-sources.json) records these inputs.
 
+The [fireplace loop](santa-tracker/src/main/assets/legal/cinema-sources.json) is an unchanged MP3 from Google Santa Tracker Web, © Google LLC, CC BY 4.0. The cinema reuses the credited Ollie, Snowbox and village soundtracks. The three shows are original Canvas scenes displaying locally saved artwork.
+
 The poster credits apply only to the images. Rights to play the films and use external streaming infrastructure remain unresolved. The app includes no movies, playback endpoints or streaming client.
 
 ## Fonts

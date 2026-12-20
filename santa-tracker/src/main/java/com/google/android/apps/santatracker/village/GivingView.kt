@@ -14,6 +14,7 @@ import kotlin.math.*
 @android.annotation.SuppressLint("ViewConstructor") // Built by GivingActivity with its retained drawing board.
 internal class GivingView(context: GivingActivity,private val board: GivingBoard) : View(context) {
     private val ui = context.ui
+    private val backHint = ui[context.studioReturn("back_wrapping")]
     private val game = board.game
     private val catalog = board.catalog
     private val sans = resources.getFont(R.font.sans)
@@ -87,7 +88,7 @@ internal class GivingView(context: GivingActivity,private val board: GivingBoard
         GivingAction.CLEAR -> ui["reset"]
         GivingAction.SOUND -> ui[if (game.muted) "sound_on" else "sound_off"]
         GivingAction.GALLERY -> ui["giving_gallery"]
-        GivingAction.EXIT -> ui["back_wrapping"]
+        GivingAction.EXIT -> backHint
     }
     private fun refresh() {
         val state = when (game.mode) {
@@ -185,7 +186,7 @@ internal class GivingView(context: GivingActivity,private val board: GivingBoard
             text(c,catalog.organizations[i],x,705f,257f,24f)
         }
         panel(c,800f,823f,1350f,72f,pine,36f)
-        text(c,"← →   "+ui["select"]+"      OK   "+ui["open"]+"      "+ui["back_wrapping"],800f,823f,1280f,30f)
+        text(c,"← →   "+ui["select"]+"      OK   "+ui["open"]+"      "+backHint,800f,823f,1280f,30f)
     }
 
     private fun editor(c: Canvas) {

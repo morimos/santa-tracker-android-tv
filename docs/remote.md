@@ -22,7 +22,7 @@ After eight seconds without input, another card may briefly animate in the menu 
 The village menu opens over the current scene. From *Spielen*, press **Up** then **OK**. You can also press the remote's **Menu** button while browsing a section.
 
 - The white outline starts on the current card, or on *Weihnachtsmann-Selfie* at the entrance. **Left / Right** moves one card in the row. **Up / Down** keeps your column even across a double-width poster or the shorter final row.
-- Press **OK** to start any of the 33 activities. Leaving the game restores its menu card. The three film posters open a local notice. There is no streaming.
+- Press **OK** to start any of the 33 activities. Leaving the game restores its menu card. The three cinema cards start [offline shows](#weihnachtskino-christmas-cinema) using your saved pictures.
 - Press **Down** from the last row for **Language**, **Family Guide** and **Sources and licenses**. Move **Left / Right** between these shortcuts and press **OK** to open one. **Up** returns to the card you came from, even after moving sideways. **Back** from a shortcut panel restores its menu selection.
 - Press **Up** from the first row for *Optionen*. Move **Left** for sound and left again to close the menu. Move **Right** from *Optionen* for the countdown, tracker or journey recap. **Down** restores the last selected card.
 - Choose *Optionen → Weihnachtsdorf* to jump to a section. *Optionen* also holds language, [My pictures](#my-pictures), the Family Guide, technical tests and credits. Scroll long text with **Up / Down** or page with **Left / Right**.
@@ -59,7 +59,7 @@ Select an activity in the table for its controls. The titles match the German TV
 | Section | Left | Middle | Right |
 | --- | --- | --- | --- |
 | [Lebkuchen-Spielstube](#gingerbread-playroom) | [Geschenkeschleuder](#gift-slingshot) | [Memory](#memory-match) / [Postkarten vom Weihnachtsmann](#santa-postcards) | [Geschenkepost](#present-delivery) |
-| Weihnachtskino | Knipst die Lichter aus! | Christklotz | Pinguin-Passwortschutz |
+| [Weihnachtskino](#weihnachtskino-christmas-cinema) | Die große Premiere | Kaminzauber | Wichtel-Galerie |
 | Wichtelbahnhof | [Weihnachtsmann-Selfie](#weihnachtsmann-selfie-santa-selfie) | [Wichtelkiste](#wichtelkiste-elf-maker) | [Ollie im Meer](#ollie-im-meer-ollie-under-the-sea) |
 | Forschungslabor | [Code-Labor](#code-labor-code-lab) | [Lolli-Flipper](#lolli-flipper-gumball) | [Bimmelbahnfahrt](#bimmelbahnfahrt-railroad) |
 | Spielzeugwerkstatt | [Geschenkeautomat](#geschenkeautomat-present-bounce) | [Wichtel-Express](#wichtel-express-elf-express) | [Schneeballsturm](#schneeballsturm-snowball-storm) |
@@ -79,7 +79,7 @@ Select an activity in the table for its controls. The titles match the German TV
 | Left or Right | Move between adjacent cards. The focus stops at the outer edges. At the entrance, Left reaches *Leitfaden für Familien* and Right reaches the featured card in December. In other months Right stays on *Spielen*. |
 | OK on the speaker | Toggle village sound. Sound starts muted and the app remembers the choice locally. |
 | OK on the countdown | Visit the [North Pole](#north-pole-and-takeoff) before takeoff, reopen the tracker during the flight or open the [journey recap](#journey-recap) after landing. |
-| OK on a poster | Open the local playback notice. Back returns to the selected poster. |
+| OK on a poster | Play a show from My pictures. Back returns to the selected poster. |
 | Menu | Toggle the [village menu](#village-menu) for direct game access and *Optionen*. |
 | Back | Dismiss a dialog or move up one section. Back from *Spielen* exits the village. |
 | Home | Return to Android. The village pauses audio and animation in the background. |
@@ -114,7 +114,17 @@ Each correct delivery earns ten points and three seconds. A wrong cell costs no 
 
 ## Weihnachtskino (Christmas cinema)
 
-From *Spielen*, press Down twice. Use Left and Right to browse the three posters. OK opens a notice explaining that playback is disabled. Press Back to close it. Down takes you to the station card directly below the poster.
+From *Spielen*, press **Down** twice. Choose a show with **Left / Right** and press **OK**. You can also start a show from the village menu. The posters use public artwork. Starting a show displays everything in [My pictures](#my-pictures) on this TV, including animated GIFs.
+
+| Show | What you see | Default per picture |
+| --- | --- | --- |
+| The Big Premiere (*Die große Premiere*) | A curtain, a countdown, full-screen pictures from newest to oldest and a Christmas greeting. | 8 seconds |
+| Fireside Magic (*Kaminzauber*) | The newest picture first, framed above a crackling fire. | 18 seconds |
+| Elf Gallery (*Wichtel-Galerie*) | Up to three prints at once, shuffled when you open the show. | 8 seconds |
+
+Shows repeat until you leave. Press **OK** to pause or resume, **Left / Right** to step through pictures and **Down** to cycle through 5, 8, 12, 18 and 30 seconds. **Up** toggles the soundtrack for this showing. It starts with the village sound setting. **Back** returns to the same poster.
+
+If you haven't saved anything, use the arrows and **OK** to open one of the six creative activities. Save your work and leave the editor to see it in your chosen show. The cinema makes no copies and cannot delete pictures. Use **Menu → Options → My pictures** to manage them.
 
 ## Wichtelbahnhof (Elf station)
 

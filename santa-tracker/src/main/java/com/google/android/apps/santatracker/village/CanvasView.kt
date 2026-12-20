@@ -11,6 +11,8 @@ import kotlin.math.*
 @android.annotation.SuppressLint("ViewConstructor") // Created only by CanvasActivity with its retained board.
 internal class CanvasView(context: CanvasActivity, private val board: CanvasBoard) : View(context) {
     private val ui = context.ui
+    private val backHint = ui[context.studioReturn(CanvasCommand.LEAVE.text)]
+    private val destination = ui[context.studioReturn("nursery", "cinema")]
     private val game = board.game
     private val art = board.art
     private val sans = resources.getFont(R.font.sans)
@@ -53,6 +55,7 @@ internal class CanvasView(context: CanvasActivity, private val board: CanvasBoar
     }
     private fun command(item: CanvasCommand): String = when (item) {
         CanvasCommand.SOUND -> ui[if (game.muted) "sound_on" else "sound_off"]
+        CanvasCommand.LEAVE -> backHint
         CanvasCommand.SIZE -> ui[item.text] + "  " + game.size*5 + "%"
         CanvasCommand.TURN -> ui[item.text] + "  " + game.angle + "°"
         else -> ui[item.text]
@@ -188,7 +191,7 @@ internal class CanvasView(context: CanvasActivity, private val board: CanvasBoar
         }
         label(c,"↔ ↕   " + ui["move"] + "       OK   " + ui["select"] + "       " +
             ui["menu"] + "   " + ui["tools"] + "       " + ui["back"] + "   " +
-            if (game.mode == CanvasMode.GROUP) ui["nursery"] else ui["tools"],800f,861f,1420f,25f)
+            if (game.mode == CanvasMode.GROUP) destination else ui["tools"],800f,861f,1420f,25f)
     }
     private fun dialog(c: Canvas) {
         c.drawColor(0xa0000034.toInt())

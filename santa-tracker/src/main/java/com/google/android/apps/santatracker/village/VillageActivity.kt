@@ -373,17 +373,20 @@ class VillageActivity : VillageScreen() {
             }
             Stop.FAMILY -> return guide()
             Stop.TOP -> return village.choose(Stop.PLAY)
-            Stop.LIGHT, Stop.LOG, Stop.PENGUIN -> return film(stop)
+            Stop.LIGHT, Stop.LOG, Stop.PENGUIN -> {
+                launched = true
+                return startActivity(Intent(this, PictureShowActivity::class.java)
+                    .putExtra("show", stop.name).putExtra("muted", audio.muted))
+            }
+            Stop.ELF, Stop.SELFIE, Stop.POSTCARD, Stop.CANVAS, Stop.GIVING, Stop.SNOWBOX ->
+                pictureStudios.getValue(stop)
             Stop.PLAY, Stop.PICK -> return
             Stop.RAILROAD -> RailroadActivity::class.java
             Stop.CODE -> CodeLabActivity::class.java
             Stop.GUMBALL -> GumballActivity::class.java
             Stop.BOATLOAD -> BoatloadActivity::class.java
             Stop.MATCHING -> MatchingActivity::class.java
-            Stop.POSTCARD -> PostcardStudioActivity::class.java
             Stop.LATLONG -> LatLongActivity::class.java
-            Stop.SELFIE -> SelfieActivity::class.java
-            Stop.ELF -> MakerActivity::class.java
             Stop.PRESENT -> BounceActivity::class.java
             Stop.EXPRESS -> ExpressActivity::class.java
             Stop.SNOWBALL -> SnowActivity::class.java
@@ -391,10 +394,7 @@ class VillageActivity : VillageScreen() {
             Stop.TRANSLATIONS -> TranslationsActivity::class.java
             Stop.BUILD -> BuildBoltActivity::class.java
             Stop.SKETCH -> SketchActivity::class.java
-            Stop.CANVAS -> CanvasActivity::class.java
-            Stop.SNOWBOX -> SnowboxActivity::class.java
             Stop.SKI -> SkiActivity::class.java
-            Stop.GIVING -> GivingActivity::class.java
             Stop.RACER -> RacerActivity::class.java
             Stop.BOOGIE -> BoogieActivity::class.java
             Stop.JAM -> JamActivity::class.java
@@ -433,10 +433,6 @@ class VillageActivity : VillageScreen() {
             picks.edit().putString("played", calendarDay.toString()).apply()
         }
         village.suggestions(recommendations.featured, recommendations.play)
-    }
-
-    private fun film(k: Stop) {
-        menuMessage(ui[k.labelKey], ui["poster_message"], ui[if (menuView == null) "back_cinema" else "back"])
     }
 
     private fun menu() {
@@ -548,7 +544,7 @@ class VillageActivity : VillageScreen() {
             "gym-sources.json","mercator-sources.json","glider-sources.json","runner-sources.json",
             "footer-sources.json","snowdodgeball-sources.json","presentdrop-sources.json",
             "playroom-sources.json","boatload-sources.json","matching-sources.json","postcard-sources.json","latlong-sources.json",
-            "tracker-route.json","tracker-art.json","tracker-map.json","village-details-sources.json","family-guide-sources.json","village-focus-sources.json")
+            "tracker-route.json","tracker-art.json","tracker-map.json","village-details-sources.json","family-guide-sources.json","village-focus-sources.json","cinema-sources.json")
         menuChoices(ui["credits"],listOf(ui["notices"],"Google Santa Tracker Web",
             "Google Santa Tracker Android","Lobster","Google Sans",ui["trademarks"],
             ui["libraries"],ui["boost"],ui["files"],ui["scene_railroad"],ui["scene_elfmaker"],ui["scene_santaselfie"],ui["scene_ollieundersea"],ui["scene_codelab"],
@@ -560,7 +556,7 @@ class VillageActivity : VillageScreen() {
             ui["gym"],ui["scene_mercator"],ui["scene_glider"],ui["scene_runner"],
             ui["footer"],ui["scene_snowdodgeball"],ui["scene_presentdrop"],
             ui["playroom"],ui["scene_boatload"],ui["scene_matching"],ui["scene_postcard"],ui["scene_latlong"],
-            ui["journey_label"],ui["santatracker"],ui["santatracker"] + " · Web",ui["village"] + " · Web",ui["scene_family"],ui["village"] + " · MP3")){i->
+            ui["journey_label"],ui["santatracker"],ui["santatracker"] + " · Web",ui["village"] + " · Web",ui["scene_family"],ui["village"] + " · MP3",ui["cinema"])){i->
             val content=assets.open("legal/"+sources[i]).bufferedReader().use {it.readText()}
             menuMessage(sources[i],content,ui["back"])
         }

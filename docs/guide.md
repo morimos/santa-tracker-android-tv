@@ -11,7 +11,7 @@ holiday traditions, creativity and story time. Press **Left** from **Play** to o
 
 ## Choose a language
 
-Version `0.63.0` includes [46 offline language variants](translations.md#supported-variants). On first launch the app follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
+Version `0.64.0` includes [46 offline language variants](translations.md#supported-variants). On first launch the app follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
 
 1. From **Play**, press **Up**, then **OK** to open the village menu.
 2. Press **Up** again to reach **Options**, then **OK** twice to open **Language**.
@@ -54,7 +54,7 @@ Press **Down** from **Play**. On your first visit, Memory Match is selected.
 
 ### [Christmas cinema](remote.md#weihnachtskino-christmas-cinema)
 
-Press **Down** twice to browse the three posters. **OK** explains why playback is disabled.
+From **Play**, press **Down** twice. Choose **The Big Premiere** for a full-screen show, **Fireside Magic** for a picture above the fireplace or **Elf Gallery** for a shuffled string of prints. Press **OK** to show the pictures and GIFs you saved on this TV. If the gallery is empty, choose one of six activities to make your first picture. [Cinema controls](remote.md#weihnachtskino-christmas-cinema)
 
 ### [Elf station](remote.md#wichtelbahnhof-elf-station)
 

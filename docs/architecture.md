@@ -106,7 +106,7 @@ When adding a section, register its cards in left-to-right order, place the row 
 
 [VillageMenu](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/VillageMenu.kt) overlays the current scene at the same 1600 × 900 design size. It reuses the village header and clock. The countdown stays in the corner during the last ten seconds so the cards remain usable. The village stops drawing animation frames and blocks input to its underlying controls. Automatic tracker entry waits until the menu closes.
 
-[VillageMenuGrid](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/VillageMenuGrid.kt) arranges the available activities and posters in a fixed offline order based on the Web menu. Each row has six 200-unit cells with 20-unit gaps. A film takes two cells. The model remembers the preferred column across a wide poster or the short bottom row. The focused card, first visible row and selected header control survive activity recreation. Selecting a card calls the same activity launcher as the village. Only an explicit section jump changes the underlying page.
+[VillageMenuGrid](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/VillageMenuGrid.kt) arranges the available activities and posters in a fixed offline order based on the Web menu. Each row has six 200-unit cells with 20-unit gaps. A cinema poster takes two cells. The model remembers the preferred column across a wide poster or the short bottom row. The focused card, first visible row and selected header control survive activity recreation. Selecting a card calls the same activity launcher as the village. Only an explicit section jump changes the underlying page.
 
 [VillageMenuCard](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/VillageMenuCard.kt) draws a localized title, poster, storybook cover or Lottie preview. Only visible rows, including the partial row, request artwork. Focus animates the selected card. Leaving the screen releases the card drawables. [VillageOptions](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/VillageOptions.kt) provides the TV controls in place of the Web install prompt. It also displays offline notices and licenses.
 
@@ -154,7 +154,11 @@ The Web Android module follows the entrance. The TV version keeps its two illust
 
 ### Cinema
 
-`DorfArt` preloads three local PNG posters. The TV layer draws a white triangle inside a dark circle. OK opens an explanation in the same activity. There is no playback service, remote configuration switch, hidden URL or player dependency. Keep the posters independent of any later decision on film rights. A new dependency can add permissions via manifest merging. Verify the built manifest as well as the source manifest.
+The village and menu draw only the three static posters. Selecting one starts the private `PictureShowActivity`. A worker reads the same scoped `PictureStore.list` as My pictures on each resume. Only this installation’s saved pictures are eligible. With no pictures, `CinemaLobby` links to the six editors through the same `pictureStudios` map as the village. The editor returns to the show after saving or cancelling.
+
+`CinemaReel` owns the current media ID, sequence, pause state and timing. `CinemaProjection` decodes a bounded window on the worker, up to three drawables for the premiere and fireplace or five for the moving gallery. It discards stale results, skips unreadable items for this showing and releases drawables on pause. The three Canvas scenes draw through `CinemaFrame`. The slideshow clock, GIFs and audio pause on lost focus. With system animations disabled the slides still advance, without camera effects or the animated countdown.
+
+`CinemaSound` uses bundled music and a local fire loop. It releases audio focus on pause and never changes the village preference. The cinema has no write or delete path, external film client or network permission. Verify the merged manifest when dependencies change.
 
 ### Forschungslabor
 

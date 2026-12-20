@@ -1,4 +1,4 @@
-Weihnachtsdorf TV · Test 0.63.0
+Weihnachtsdorf TV · Test 0.64.0
 Unabhängiges Open-Source-Projekt ohne kommerzielles Ziel.
 Kein offizielles Angebot von Google. Android is a trademark of Google LLC.
 Google, Google Home, Google Sans und Android TV sind Marken von Google LLC.
@@ -106,7 +106,10 @@ prod/images/og/likealight.png, yulelog.png und penguinproof.png.
 Unveränderte Bilddateien mit eigenen Beschriftungen und Bedienelementen
 bei der Anzeige. Zuordnung aus static/scenes/modvil/index.html.
 Die Wiedergaberechte der Filme sind ungeklärt. Dieses Projekt enthält
-keine Filme und ruft sie nicht ab. Es zeigt nur die Plakate.
+keine Filme und ruft sie nicht ab. Die drei Vorstellungen zeigen eigene
+Bilder und GIFs aus „Meine Bilder“. Kaminfeuer aus Google Santa Tracker Web,
+© Google LLC, CC BY 4.0, unveränderte MP3. Quelle in cinema-sources.json.
+Musik aus Ollie im Meer, Schneebox und Weihnachtsdorf.
 
 Google Santa Tracker Web, © 2020 Google LLC. Bilder und Ton unter CC BY 4.0
 https://creativecommons.org/licenses/by/4.0/

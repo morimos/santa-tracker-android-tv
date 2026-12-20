@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="docs/build.md"><strong>Build from source</strong></a> &nbsp;·&nbsp;
+  <a href="docs/build.md"><strong>Build v0.64.0 from source</strong></a> &nbsp;·&nbsp;
   <a href="docs/guide.md#all-33-activities"><strong>All activities</strong></a> &nbsp;·&nbsp;
   <a href="docs/compatibility.md"><strong>Tested TVs</strong></a>
 </p>
@@ -26,7 +26,7 @@
 | **[Santa Selfie](docs/remote.md#weihnachtsmann-selfie-santa-selfie)** | **[Santa Postcards](docs/remote.md#santa-postcards)** |
 | [![Santa in the barbershop with the hair clippers selected](docs/images/santa-selfie.webp)](docs/images/santa-selfie.webp) | [![Postcard editor with an elf on a pogo stick under an airship](docs/images/santa-postcards.webp)](docs/images/santa-postcards.webp) |
 
-*Android TV emulator · v0.52.0 · [Simulated journey](docs/remote.md#debug-journey-preview) · Select a screenshot to enlarge it.*
+*Android TV emulator · [Simulated journey](docs/remote.md#debug-journey-preview) · Select a screenshot to enlarge it.*
 
 ## Play on your TV
 
@@ -34,11 +34,11 @@ You’ll need Android 11 or later. We publish **source code only**, with no preb
 
 From **Play**, press **OK** to start the suggested activity or **↓** to visit the Gingerbread Playroom. Press **↑** then **OK** to browse every activity.
 
-[Player guide](docs/guide.md) · [Remote controls](docs/remote.md) · [My pictures](docs/remote.md#my-pictures) · [Change language](docs/guide.md#choose-a-language) · [Known limits](docs/guide.md#current-limits-and-seasonal-plans)
+[Player guide](docs/guide.md) · [Remote controls](docs/remote.md) · [My pictures](docs/remote.md#my-pictures) · [Christmas cinema](docs/remote.md#weihnachtskino-christmas-cinema) · [Change language](docs/guide.md#choose-a-language) · [Known limits](docs/guide.md#current-limits-and-seasonal-plans)
 
 ## Tested TVs
 
-We tested the countdown, takeoff and flight in v0.51.0 and the **My pictures** gallery in v0.53.0 on a **Philips UHD Android TV** running Android TV 11.
+We regularly test Christmas Village TV on a **Philips UHD Android TV**.
 
 **[See device results](docs/compatibility.md)** · **[Report your TV](https://github.com/morimos/santa-tracker-android-tv/issues/new?template=tv-compatibility.yml)** · [Add a row by pull request](docs/compatibility.md#share-your-results)
 

@@ -69,7 +69,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
     private var finaleRequested = false
     private var finaleReady = false
     private val longTitles by lazy {
-        (playroomCards + kitchenCards + nurseryCards + greenhouseCards + wrappingCards + discoCards + gymCards + footerCards).associateWith { cardTitle(ui[it.labelKey], villageSections[it.row - 1].cardWidth) }
+        (playroomCards + films + kitchenCards + nurseryCards + greenhouseCards + wrappingCards + discoCards + gymCards + footerCards).associateWith { cardTitle(ui[it.labelKey], villageSections[it.row - 1].cardWidth) }
     }
     private var camera = model.camera()
     private var animator:ValueAnimator? = null
@@ -279,7 +279,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             stateListAnimator=null
             text=""
             contentDescription=when {
-                k in films -> ui[k.labelKey] + ui["film_suffix"]
+                k in films -> ui[k.labelKey] + " · " + ui["gallery_title"]
                 else -> ui[k.labelKey]
             }
             isFocusable=true
@@ -1103,9 +1103,9 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
                     paint.color = 0xe5163d53.toInt()
                     c.drawCircle(-w + 35f, -h + 35f, 22f, paint)
                     iconPlay(c, -w + 35f, -h + 35f, 10f)
-                    posterBadge.set(-w+64f, -h+16f, -w+168f, -h+54f)
+                    posterBadge.set(-w+64f, -h+16f, -w+220f, -h+54f)
                     shape(c, posterBadge, 19f, 0xe5163d53)
-                    label(c, ui["poster"], posterBadge.centerX(), -h+42f, 19f, bold, 90f)
+                    label(c, ui["gallery_title"], posterBadge.centerX(), -h+42f, 19f, bold, 140f)
                 }
             }
         }

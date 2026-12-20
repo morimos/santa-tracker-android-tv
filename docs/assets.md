@@ -188,7 +188,9 @@ The [source manifest](../santa-tracker/src/main/assets/legal/gumball-sources.jso
 
 The fixed background was generated with Playwright's Chromium and a 1600 × 900 viewport at device scale 1.2. A different browser or operating system may produce a different raster. Compare changed files visually and verify the source hashes before accepting a new manifest.
 
-### Poster provenance
+### Cinema sound and posters
+
+The three shows use the existing Ollie, Snowbox and village music. The fireplace recording is the only additional audio. Check the original MP3 and its [manifest](../santa-tracker/src/main/assets/legal/cinema-sources.json) with `node tools/import-cinema.cjs santa-tracker-web-reference --check`. Omit `--check` only for an approved regeneration.
 
 Use the three files named `likealight.png`, `yulelog.png` and `penguinproof.png` from `prod/images/og`. These originals contain the artwork without an embedded player control. Keep the filenames under `assets/dorf`. Android draws the indicator separately. The importer records the village card definitions and the calendar reference for provenance without running the Web application.
 

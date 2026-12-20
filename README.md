@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="docs/build.md"><strong>Build v0.66.0 from source</strong></a> &nbsp;·&nbsp;
+  <a href="docs/build.md"><strong>Build v0.67.0 from source</strong></a> &nbsp;·&nbsp;
   <a href="docs/guide.md#all-33-activities"><strong>All activities</strong></a> &nbsp;·&nbsp;
   <a href="docs/compatibility.md"><strong>Tested TVs</strong></a>
 </p>
@@ -34,7 +34,7 @@ You’ll need Android 11 or later. We publish **source code only**, with no preb
 
 From **Play**, press **OK** to start the suggested activity or **↓** to visit the Gingerbread Playroom. Press **↑** then **OK** to browse every activity.
 
-[Player guide](docs/guide.md) · [Remote controls](docs/remote.md) · [My pictures](docs/remote.md#my-pictures) · [Christmas cinema](docs/remote.md#weihnachtskino-christmas-cinema) · [Change language](docs/guide.md#choose-a-language) · [Known limits](docs/guide.md#current-limits-and-seasonal-plans)
+[Player guide](docs/guide.md) · [Remote controls](docs/remote.md) · [My records](docs/remote.md#my-records) · [My pictures](docs/remote.md#my-pictures) · [Christmas cinema](docs/remote.md#weihnachtskino-christmas-cinema) · [Change language](docs/guide.md#choose-a-language) · [Known limits](docs/guide.md#current-limits-and-seasonal-plans)
 
 ## Tested TVs
 

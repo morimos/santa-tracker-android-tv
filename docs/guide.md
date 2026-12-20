@@ -11,7 +11,7 @@ holiday traditions, creativity and story time. Press **Left** from **Play** to o
 
 ## Choose a language
 
-Version `0.66.0` includes [46 offline language variants](translations.md#supported-variants). On first launch the app follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
+Version `0.67.0` includes [46 offline language variants](translations.md#supported-variants). On first launch the app follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
 
 1. From **Play**, press **Up**, then **OK** to open the village menu.
 2. Press **Up** again to reach **Options**, then **OK** twice to open **Language**.
@@ -28,6 +28,8 @@ See [Contributing translations](translations.md) to improve a label or remote hi
 - From **Play**, press **Up**, **Right** twice, then **OK** on the [red clock](remote.md#north-pole-and-takeoff). The clock opens the North Pole before takeoff, Santa's route in flight or the [recap](remote.md#journey-recap) after landing.
 
 ## My records
+
+Open **Menu → Options → My records** to [browse the leaderboards](remote.md#my-records), launch a game or clear old results.
 
 21 activities show the best result for the current challenge at the start of a round. A new best appears above the game's own results. Only completed attempts with a positive result count. Pausing, leaving or restarting a round never awards a score. Records stay on this TV across updates and Christmas seasons.
 

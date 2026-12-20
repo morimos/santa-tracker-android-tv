@@ -26,6 +26,12 @@ internal class RecordStore(context: Context) {
         return positions
     }
 
+    fun clear(board: RecordBoard) {
+        prefs.edit().remove(board.key).remove("top.${board.key}").apply()
+    }
+
+    fun clearAll() = prefs.edit().clear().apply()
+
     fun recent(): List<RecordPlayer> = RecordBoard.games.flatMap(RecordBoard::forGame)
         .flatMap(::read).sortedByDescending { it.id }.map { it.player }
         .filter { it.elf >= 0 || it.name.isNotEmpty() }.distinct().take(4)

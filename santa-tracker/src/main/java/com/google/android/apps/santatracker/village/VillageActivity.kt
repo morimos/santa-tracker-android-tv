@@ -29,6 +29,7 @@ class VillageActivity : VillageScreen() {
     }
     private var preview: VillageJourneyView? = null
     private var menuView: VillageMenu? = null
+    private var leaderboard: RecordGallery? = null
     private var family: FamilyGuideView? = null
     private var letter: VillageLetter? = null
     private var foreground=false
@@ -84,7 +85,7 @@ class VillageActivity : VillageScreen() {
     override fun onStart() {
         super.onStart()
         entry.resumed(JourneyTime.now())
-        menuView?.cover(family != null)
+        menuView?.cover(family != null || leaderboard != null)
         clockTick.run()
     }
 
@@ -146,6 +147,7 @@ class VillageActivity : VillageScreen() {
         village.choose(model.focus,false)
         savedInstanceState?.getBundle("menu")?.let(::openMenu)
         savedInstanceState?.getBundle("family")?.let(::showFamily)
+        savedInstanceState?.getInt("records", -1)?.takeIf { it >= 0 }?.let(::showRecords)
         onBackPressedDispatcher.addCallback(this,object:OnBackPressedCallback(true){
             override fun handleOnBackPressed() {
                 if (openingGame) {
@@ -153,7 +155,8 @@ class VillageActivity : VillageScreen() {
                     return
                 }
                 audio.cancelFocusSound()
-                if (family != null) closeFamily()
+                if (leaderboard != null) backRecords()
+                else if (family != null) closeFamily()
                 else if (menuView != null) closeMenu()
                 else if (journey.open) {
                     if (preview?.closeLetter() != true && !journey.leaveSelection()) leaveJourney()
@@ -169,6 +172,7 @@ class VillageActivity : VillageScreen() {
         outState.putStringArray("recent", recommendations.recent.map { it.name }.toTypedArray())
         outState.putString("handledJourney", entry.handled)
         menuView?.let { outState.putBundle("menu", it.save()) }
+        leaderboard?.let { outState.putInt("records", it.pageIndex) }
         family?.let { outState.putBundle("family", it.save()) }
         outState.putString("focus",model.focus.name)
         outState.putInt("page",model.page)
@@ -191,6 +195,7 @@ class VillageActivity : VillageScreen() {
     override fun onResume() {
         super.onResume()
         launched = false
+        leaderboard?.refresh()
         cancelCurtain()
         foreground = true
         refresh()
@@ -267,6 +272,20 @@ class VillageActivity : VillageScreen() {
             KeyEvent.KEYCODE_DPAD_UP -> Way.UP
             KeyEvent.KEYCODE_DPAD_DOWN -> Way.DOWN
             else -> null
+        }
+        leaderboard?.let { gallery ->
+            when {
+                way != null -> if (event.repeatCount % 4 == 0 && gallery.move(way)) audio.focus(gallery.selected)
+                code == KeyEvent.KEYCODE_BUTTON_B || code == KeyEvent.KEYCODE_ESCAPE ||
+                    code == KeyEvent.KEYCODE_MENU || code == KeyEvent.KEYCODE_BUTTON_START ->
+                    if (event.repeatCount == 0) backRecords()
+                code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_BUTTON_A ||
+                    code == KeyEvent.KEYCODE_ENTER || code == KeyEvent.KEYCODE_NUMPAD_ENTER ||
+                    code == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE ->
+                    if (event.repeatCount == 0) gallery.confirm(::activate)
+                else -> return super.onKeyDown(code, event)
+            }
+            return true
         }
         family?.let { guide ->
             when {
@@ -470,7 +489,7 @@ class VillageActivity : VillageScreen() {
 
     private fun options() {
         val language = if (ui.locale.language == "en") ui["language"] else ui["select_language"]
-        val choices = listOf(language, ui["village"], ui["gallery_title"], ui["scene_family"], ui["technical"], ui["credits"])
+        val choices = listOf(language, ui["village"], ui["gallery_title"], ui["records_title"], ui["scene_family"], ui["technical"], ui["credits"])
         menuChoices(ui["menu_options"], choices) { index ->
             when (index) {
                 0 -> chooseLanguage()
@@ -482,9 +501,10 @@ class VillageActivity : VillageScreen() {
                     }
                 }
                 2 -> openPictureGallery()
-                3 -> guide()
-                4 -> tools()
-                5 -> credits()
+                3 -> showRecords(0)
+                4 -> guide()
+                5 -> tools()
+                6 -> credits()
             }
         }
     }
@@ -499,6 +519,31 @@ class VillageActivity : VillageScreen() {
                 2 -> { closeMenu(); JourneyTime.configure(this) }
             }
         }
+    }
+
+    private fun showRecords(page: Int) {
+        audio.cancelFocusSound()
+        val surface = RecordGallery(this, page)
+        leaderboard = surface
+        menuView?.cover(true)
+        (village.parent as FrameLayout).addView(surface, FrameLayout.LayoutParams(village.layoutParams).apply {
+            gravity = Gravity.CENTER
+        })
+        surface.requestFocus()
+        menuView?.visibility = android.view.View.INVISIBLE
+    }
+
+    private fun backRecords() {
+        val surface = leaderboard ?: return
+        if (surface.back()) return
+        leaderboard = null
+        menuView?.run {
+            visibility = android.view.View.VISIBLE
+            focusSelection()
+            cover(false)
+        }
+        (village.parent as FrameLayout).removeView(surface)
+        refresh()
     }
 
     private fun guide() = showFamily(null)

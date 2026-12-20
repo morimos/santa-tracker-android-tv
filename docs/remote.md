@@ -25,7 +25,7 @@ The village menu opens over the current scene. From *Spielen*, press **Up** then
 - Press **OK** to start any of the 33 activities. Leaving the game restores its menu card. The three cinema cards start [offline shows](#weihnachtskino-christmas-cinema) using your saved pictures.
 - Press **Down** from the last row for **Language**, **Family Guide** and **Sources and licenses**. Move **Left / Right** between these shortcuts and press **OK** to open one. **Up** returns to the card you came from, even after moving sideways. **Back** from a shortcut panel restores its menu selection.
 - Press **Up** from the first row for *Optionen*. Move **Left** for sound and left again to close the menu. Move **Right** from *Optionen* for the countdown, tracker or journey recap. **Down** restores the last selected card.
-- Choose *Optionen → Weihnachtsdorf* to jump to a section. *Optionen* also holds language, [My pictures](#my-pictures), the Family Guide, technical tests and credits. Scroll long text with **Up / Down** or page with **Left / Right**.
+- Choose *Optionen → Weihnachtsdorf* to jump to a section. *Optionen* also holds language, [My pictures](#my-pictures), [My records](#my-records), the Family Guide, technical tests and credits. Scroll long text with **Up / Down** or page with **Left / Right**.
 - **Back** dismisses an open panel. **Back** or **Menu** from the grid returns to the original village position.
 
 ### Family Guide
@@ -35,6 +35,23 @@ Use **Up / Down** to pick a topic and **Left / Right** to choose an activity.
 **OK** opens one of ten activities. Leaving it restores your selection.
 Below the fourth topic, choose **Help** and press **OK** for the original remote
 instructions. **Back** closes the guide and restores the village or menu.
+
+## My records
+
+From **Play**, open the menu with **Up**, **OK**. Press **Up**, **OK** for **Options**, then **Down** three times and **OK** for **My records** (*Meine Rekorde*).
+
+| Action | Remote |
+| --- | --- |
+| Browse the 29 boards for 21 games | **Left / Right** moves between challenges and wraps at either end. |
+| Play | **OK** opens the game with its usual start screen and mode choices. Leaving the game returns to the same board. |
+| Name a top-five result | Hold **OK** on the game's results. Pick the player first if both players placed in a duel. Short **OK** keeps its usual action. |
+| Choose an elf | Use **Left / Right**, then **Down** to the optional nickname field. **OK** opens the TV keyboard. **Down** again moves to **Confirm**. |
+| Reuse a player | Press **Up** from the elves, choose one of the last four players still on a board and press **OK**. Review and confirm. **Guest** removes your name and elf from this result. |
+| Clear one board | From **Play** inside My records press **Down**, then **OK** on **Reset**. |
+| Clear all records and names | From the same **Play** button press **Down**, **Right**, then **OK**. |
+| Confirm or cancel | **Cancel** has focus first. **Down** then **OK** deletes the selected records permanently. Pictures and settings stay intact. **Back** cancels. |
+
+**Up** or **Back** from the reset buttons returns to **Play**. **Back** from **Play** restores the village menu. See [scoring and local storage](guide.md#my-records).
 
 ## My pictures
 

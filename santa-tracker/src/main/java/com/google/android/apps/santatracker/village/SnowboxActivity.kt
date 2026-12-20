@@ -2,12 +2,9 @@
  * Native TV adaptation under Apache-2.0. See assets/legal for attribution. */
 package com.google.android.apps.santatracker.village
 
-import android.content.ContentValues
 import android.graphics.Color
 import android.opengl.GLSurfaceView
 import android.os.Bundle
-import android.os.Environment
-import android.provider.MediaStore
 import android.view.Choreographer
 import android.view.Gravity
 import android.view.KeyEvent
@@ -150,38 +147,22 @@ class SnowboxActivity : VillageScreen(), Choreographer.FrameCallback {
         renderer.capture = { buffer ->
             if (buffer == null) {
                 renderer.capture = null
-                saved(false)
+                saved(PictureResult.ERROR)
             } else if (gif.append(buffer)) {
-                thread(name = "Snowbox GIF") { saved(runCatching { write(gif) }.isSuccess) }
+                thread(name = "Snowbox GIF") {
+                    saved(PictureStore.save(applicationContext, "Snowbox", gif::write))
+                }
             } else surface.requestRender()
         }
     }
 
-    private fun saved(success: Boolean) = runOnUiThread {
+    private fun saved(result: PictureResult) = runOnUiThread {
         if (!isDestroyed && !isFinishing && game.mode == SnowboxMode.GIF) {
             game.mode = SnowboxMode.TOOLS
-            game.message = if (success) "box_saved" else "save_error"
-            if (success) sound.play(SnowboxCue.SAVED)
+            game.message = if (result.stored) "box_saved" else null
+            if (result.stored) sound.play(SnowboxCue.SAVED)
             refresh()
-        }
-    }
-
-    private fun write(gif: SnowboxGif) {
-        val values = ContentValues().apply {
-            put(MediaStore.Images.Media.DISPLAY_NAME,"Snowbox-"+System.currentTimeMillis()+".gif")
-            put(MediaStore.Images.Media.MIME_TYPE,"image/gif")
-            put(MediaStore.Images.Media.RELATIVE_PATH,Environment.DIRECTORY_PICTURES+"/Weihnachtsdorf")
-            put(MediaStore.Images.Media.IS_PENDING,1)
-        }
-        val uri = checkNotNull(contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI,values))
-        try {
-            checkNotNull(contentResolver.openOutputStream(uri)).buffered().use(gif::write)
-            values.clear()
-            values.put(MediaStore.Images.Media.IS_PENDING,0)
-            check(contentResolver.update(uri,values,null,null)>0)
-        } catch (e: Exception) {
-            contentResolver.delete(uri,null,null)
-            throw e
+            if (result != PictureResult.SAVED) pictureFeedback(result, "box_saved")
         }
     }
 }

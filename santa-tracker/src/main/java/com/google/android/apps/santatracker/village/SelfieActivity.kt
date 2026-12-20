@@ -2,17 +2,13 @@
  * Attribution and transformations are listed in assets/legal. */
 package com.google.android.apps.santatracker.village
 
-import android.content.ContentValues
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.os.Bundle
-import android.os.Environment
-import android.provider.MediaStore
 import android.view.Gravity
 import android.view.KeyEvent
 import android.widget.FrameLayout
-import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import kotlin.concurrent.thread
 
@@ -99,36 +95,18 @@ class SelfieActivity:VillageScreen() {
     /** Only an explicit confirmation publishes a local PNG. No camera or storage permission. */
     private fun save(photo:Bitmap) {
         screen.saving=true
-        val resolver=applicationContext.contentResolver
         thread(name="Selfiefoto") {
-            val result=runCatching {
-                val values=ContentValues().apply {
-                    put(MediaStore.Images.Media.DISPLAY_NAME,"Weihnachtsmann-"+System.currentTimeMillis()+".png")
-                    put(MediaStore.Images.Media.MIME_TYPE,"image/png")
-                    put(MediaStore.Images.Media.RELATIVE_PATH,Environment.DIRECTORY_PICTURES+"/Weihnachtsdorf")
-                    put(MediaStore.Images.Media.IS_PENDING,1)
-                }
-                val uri=checkNotNull(resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI,values))
-                try {
-                    checkNotNull(resolver.openOutputStream(uri)).use { check(photo.compress(Bitmap.CompressFormat.PNG,100,it)) }
-                    values.clear()
-                    values.put(MediaStore.Images.Media.IS_PENDING,0)
-                    check(resolver.update(uri,values,null,null)>0)
-                } catch(e:Exception) {
-                    resolver.delete(uri,null,null)
-                    throw e
-                }
+            val result = PictureStore.save(applicationContext, "Weihnachtsmann") {
+                check(photo.compress(Bitmap.CompressFormat.PNG, 100, it))
             }
             runOnUiThread {
                 if(isDestroyed || isFinishing) return@runOnUiThread
                 screen.saving=false
-                if(result.isSuccess) {
+                if (result.stored) {
                     game.closeDialog()
                     screen.update(SelfieAction.CLOSE)
                 }
-                val text=if(result.isSuccess) ui["saved"]
-                    else ui["save_error"]
-                Toast.makeText(this,text,Toast.LENGTH_LONG).show()
+                pictureFeedback(result)
             }
         }
     }

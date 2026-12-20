@@ -20,8 +20,22 @@ The village menu opens over the current scene. From *Spielen*, press **Up** then
 - The white outline starts on the current card, or on *Weihnachtsmann-Selfie* at the entrance. **Left / Right** moves one card in the row. **Up / Down** keeps your column even across a double-width poster or the shorter final row.
 - Press **OK** to start any of the 33 activities. Leaving the game restores its menu card. The three film posters open a local notice. There is no streaming.
 - Press **Up** from the first row for *Optionen*. Move **Left** for sound and left again to close the menu. Move **Right** from *Optionen* for the countdown, tracker or journey recap. **Down** restores the last selected card.
-- Choose *Optionen → Weihnachtsdorf* to jump to a section. *Optionen* also holds language, family help, technical tests and credits. Scroll long text with **Up / Down** or page with **Left / Right**.
+- Choose *Optionen → Weihnachtsdorf* to jump to a section. *Optionen* also holds language, [My pictures](#my-pictures), family help, technical tests and credits. Scroll long text with **Up / Down** or page with **Left / Right**.
 - **Back** dismisses an open panel. **Back** or **Menu** from the grid returns to the original village position.
+
+## My pictures
+
+From *Play*, press **Up**, **OK** to open the village menu. Press **Up** from the first row and **OK** on *Options* (*Optionen*). Press **Down** twice and **OK** on *My pictures* (*Meine Bilder*). The newest picture comes first. The two meters show the number of files and the space they use.
+
+| Action | Remote |
+| --- | --- |
+| View a picture or animated GIF | Move with the arrows and press **OK**. In full screen, use **Left / Right** to browse. **OK** or **Back** returns to the grid. |
+| Delete one picture | In full screen press **Down** to ask for confirmation. |
+| Select several pictures | From the first row press **Up**, then **OK** on *Select pictures*. Move with the arrows and press **OK** to mark or unmark each picture. **Back** clears the selection. |
+| Delete the selection | Press **Up** above the first row, or press **Menu** from any row. Press **OK** on *Delete* to check the number of pictures. |
+| Confirm or cancel | *Cancel* has focus first. Press **OK** or **Back** to keep everything. Press **Down** then **OK** on *Delete* to permanently remove only the chosen files. |
+
+**Back** from the regular grid returns to the village menu or the editor that opened the gallery. See [storage limits and existing pictures](guide.md#my-pictures).
 
 ## Village
 

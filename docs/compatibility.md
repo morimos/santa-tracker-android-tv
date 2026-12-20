@@ -8,12 +8,14 @@ Each report covers one app version and the features listed. Other models from th
 
 | Device and OS | App | Result |
 | --- | --- | --- |
+| **2021/22 Philips UHD Android TV**<br>Android TV 11 (API 30) | 0.53.0 | **Worked.** After updating from 0.52.0, we saved two postcards and a Snowbox GIF. We checked duplicate detection, full-screen browsing, animation, cancellation and both deletion modes. Existing entries were unchanged. |
 | **2021/22 Philips UHD Android TV**<br>Android TV 11 (API 30) | 0.51.0 | **Ran with some late frames.** The countdown, North Pole preview, full map, takeoff, flight and city stops ran at 1920 × 1080. Android reported late frames during the countdown, at the North Pole and at some stops. |
 
 ## Emulator
 
 | Virtual device and OS | App | Result |
 | --- | --- | --- |
+| **Android TV emulator**<br>Android TV 12 (API 31) | 0.53.0 | **Worked.** The gallery found 33 earlier exports after an update. We checked all six editors, both file and byte limits, the 500 MB reserve and retrying a postcard after freeing space. A file from another owner stayed outside the gallery. |
 | **Android TV emulator**<br>Android TV 12 (API 31) | 0.52.0 | **Worked.** We opened the village menu, switched languages and revealed pictures in Memory Match at 1280 × 720. |
 
 ## Share your results

@@ -8,7 +8,7 @@ Start at **Play** (*Spielen* in German). Press **OK** to ride the railroad or **
 
 ## Choose a language
 
-Version `0.52.0` includes [46 offline language variants](translations.md#supported-variants). On first launch the app follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
+Version `0.53.0` includes [46 offline language variants](translations.md#supported-variants). On first launch the app follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
 
 1. From **Play**, press **Up**, then **OK** to open the village menu.
 2. Press **Up** again to reach **Options**, then **OK** twice to open **Language**.
@@ -23,6 +23,14 @@ See [Contributing translations](translations.md) to improve a label or remote hi
 - Use **Up / Down** to move between the twelve sections and **Left / Right** to select a card. **OK** opens the selected card and **Back** returns. **Home** remains a system action.
 - The village starts muted. Press **Up**, **Right**, then **OK** from **Play** to toggle sound. In *Translations*, choosing **Listen** plays one phrase even with background music off.
 - From **Play**, press **Up**, **Right** twice, then **OK** on the [red clock](remote.md#north-pole-and-takeoff). The clock opens the North Pole before takeoff, Santa's route in flight or the [recap](remote.md#journey-recap) after landing.
+
+## My pictures
+
+Open **Menu → Options → My pictures** to [view and manage artwork](remote.md#my-pictures) saved on this TV. Elf Maker, Santa Selfie, Santa Postcards, Santa’s Canvas, Season of Giving and Snowbox share one gallery. Snowbox GIFs play in full screen.
+
+The gallery warns you at **40 files or 8 MB**. It refuses saves that would exceed **50 files or 10 MB** or leave less than **500 MB** available on the TV. Identical files are saved only once. If a save is blocked, choose **Manage pictures** to free space, then press **Back** to return and try again. The app never removes old pictures automatically.
+
+An update keeps pictures from this installation. The files are in the TV’s shared `Pictures/Weihnachtsdorf` folder, so other apps with media access may see them. Reinstalling the app can leave old files outside its control. A saved picture is a finished export, separate from any editable draft.
 
 ## All 33 activities
 

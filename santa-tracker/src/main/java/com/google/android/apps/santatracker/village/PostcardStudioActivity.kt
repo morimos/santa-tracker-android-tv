@@ -3,15 +3,10 @@
  * The local export uses the TV photo workflow. See assets/legal/postcard-sources.json. */
 package com.google.android.apps.santatracker.village
 
-import android.content.ContentResolver
-import android.content.ContentValues
 import android.graphics.Bitmap
 import android.os.Bundle
-import android.os.Environment
 import android.os.SystemClock
-import android.provider.MediaStore
 import android.view.KeyEvent
-import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import kotlin.concurrent.thread
 
@@ -72,38 +67,17 @@ class PostcardStudioActivity : VillageScreen() {
     }
 
     private fun save(card: Bitmap) {
-        val resolver = applicationContext.contentResolver
         thread(name = "Postcard PNG") {
-            val success = runCatching { publish(resolver, card) }.isSuccess
+            val result = PictureStore.save(applicationContext, "Postkarte") {
+                check(card.compress(Bitmap.CompressFormat.PNG, 100, it))
+            }
             card.recycle()
             runOnUiThread {
                 if (isDestroyed || isFinishing) return@runOnUiThread
-                studio.saved(success)
+                studio.saved(result.stored)
                 screen.refresh()
-                Toast.makeText(this, ui[if (success) "saved" else "save_error"], Toast.LENGTH_LONG).show()
+                pictureFeedback(result)
             }
-        }
-    }
-
-    /** Publish only after the closed stream holds a complete picture. No storage permission. */
-    private fun publish(resolver: ContentResolver, card: Bitmap) {
-        val values = ContentValues().apply {
-            put(MediaStore.Images.Media.DISPLAY_NAME, "Postkarte-" + System.currentTimeMillis() + ".png")
-            put(MediaStore.Images.Media.MIME_TYPE, "image/png")
-            put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Weihnachtsdorf")
-            put(MediaStore.Images.Media.IS_PENDING, 1)
-        }
-        val uri = checkNotNull(resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values))
-        try {
-            checkNotNull(resolver.openOutputStream(uri)).use {
-                check(card.compress(Bitmap.CompressFormat.PNG, 100, it))
-            }
-            values.clear()
-            values.put(MediaStore.Images.Media.IS_PENDING, 0)
-            check(resolver.update(uri, values, null, null) > 0)
-        } catch (error: Exception) {
-            resolver.delete(uri, null, null)
-            throw error
         }
     }
 

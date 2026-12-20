@@ -2,16 +2,12 @@
  * Native TV adaptation, Apache-2.0. See assets/legal for attribution. */
 package com.google.android.apps.santatracker.village
 
-import android.content.ContentValues
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.os.Bundle
-import android.os.Environment
 import android.os.Handler
 import android.os.Looper
-import android.provider.MediaStore
 import android.view.KeyEvent
-import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -21,7 +17,7 @@ import kotlin.concurrent.thread
 internal class CanvasSession : ViewModel() {
     lateinit var board: CanvasBoard
     var saving = false
-    var onSave: ((Boolean) -> Unit)? = null
+    var onSave: ((PictureResult) -> Unit)? = null
     fun open(activity: CanvasActivity): CanvasBoard {
         if (!::board.isInitialized) {
             val art = CanvasArt(activity.assets)
@@ -33,34 +29,17 @@ internal class CanvasSession : ViewModel() {
         if (saving) return
         val image = Bitmap.createBitmap(1600,900,Bitmap.Config.ARGB_8888)
         board.render(Canvas(image),0f)
-        val resolver = activity.applicationContext.contentResolver
+        val app = activity.applicationContext
         saving = true
         thread(name="CanvasExport") {
-            val success = runCatching {
-                val values = ContentValues().apply {
-                    put(MediaStore.Images.Media.DISPLAY_NAME,"Santa-"+System.currentTimeMillis()+".jpg")
-                    put(MediaStore.Images.Media.MIME_TYPE,"image/jpeg")
-                    put(MediaStore.Images.Media.RELATIVE_PATH,Environment.DIRECTORY_PICTURES+"/Weihnachtsdorf")
-                    put(MediaStore.Images.Media.IS_PENDING,1)
-                }
-                val uri = checkNotNull(resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI,values))
-                try {
-                    checkNotNull(resolver.openOutputStream(uri)).use {
-                        check(image.compress(Bitmap.CompressFormat.JPEG,93,it))
-                    }
-                    values.clear()
-                    values.put(MediaStore.Images.Media.IS_PENDING,0)
-                    check(resolver.update(uri,values,null,null)>0)
-                } catch (error: Exception) {
-                    resolver.delete(uri,null,null)
-                    throw error
-                }
-            }.isSuccess
+            val outcome = PictureStore.save(app, "Santa") {
+                check(image.compress(Bitmap.CompressFormat.JPEG, 93, it))
+            }
             image.recycle()
             Handler(Looper.getMainLooper()).post {
                 saving = false
-                if (success) board.game.dirty = false
-                onSave?.invoke(success)
+                if (outcome.stored) board.game.dirty = false
+                onSave?.invoke(outcome)
             }
         }
     }
@@ -79,9 +58,9 @@ class CanvasActivity : VillageScreen() {
         session = ViewModelProvider(this)[CanvasSession::class.java]
         screen = CanvasView(this,session.open(this))
         screen.saving = session.saving
-        session.onSave = { success ->
+        session.onSave = { result ->
             screen.saving = false
-            Toast.makeText(this,ui[if (success) "saved" else "save_error"],Toast.LENGTH_LONG).show()
+            pictureFeedback(result)
         }
         audio = CanvasSound(this)
         setContentView(screen)

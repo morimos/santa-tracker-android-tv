@@ -34,11 +34,11 @@ You’ll need Android 11 or later. We publish **source code only**, with no preb
 
 From **Play**, press **OK** to ride the train or **↓** to visit the Gingerbread Playroom. Press **↑** then **OK** to browse every activity.
 
-[Player guide](docs/guide.md) · [Remote controls](docs/remote.md) · [Change language](docs/guide.md#choose-a-language) · [Known limits](docs/guide.md#current-limits-and-seasonal-plans)
+[Player guide](docs/guide.md) · [Remote controls](docs/remote.md) · [My pictures](docs/remote.md#my-pictures) · [Change language](docs/guide.md#choose-a-language) · [Known limits](docs/guide.md#current-limits-and-seasonal-plans)
 
 ## Tested TVs
 
-We tested the countdown, takeoff and flight in v0.51.0 on a **Philips UHD Android TV** running Android TV 11. So far, we’ve tested v0.52.0 only on the emulator.
+We tested the countdown, takeoff and flight in v0.51.0 and the **My pictures** gallery in v0.53.0 on a **Philips UHD Android TV** running Android TV 11.
 
 **[See device results](docs/compatibility.md)** · **[Report your TV](https://github.com/morimos/santa-tracker-android-tv/issues/new?template=tv-compatibility.yml)** · [Add a row by pull request](docs/compatibility.md#share-your-results)
 

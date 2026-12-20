@@ -1,5 +1,7 @@
 {
   "candy": "Bonbons",
+  "gallery_delete": "Supprimer la sélection? ({0})",
+  "gallery_space": "Il n’y a pas assez d’espace libre sur la télé.",
   "hair": "Cheveux",
   "home_choose": "Sélectionner une ville",
   "home_here": "Le père Noël est là!",

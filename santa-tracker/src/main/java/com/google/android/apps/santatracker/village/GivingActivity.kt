@@ -2,17 +2,13 @@
  * Apache-2.0. Native TV adaptation of Season of Giving. See assets/legal for attribution. */
 package com.google.android.apps.santatracker.village
 
-import android.content.ContentValues
 import android.content.Context
 import android.graphics.Bitmap
 import android.media.*
 import android.os.Bundle
-import android.os.Environment
 import android.os.Handler
 import android.os.Looper
-import android.provider.MediaStore
 import android.view.KeyEvent
-import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -25,7 +21,7 @@ internal class GivingSession : ViewModel() {
     lateinit var board: GivingBoard
     var saving = false
         private set
-    var result: ((Boolean) -> Unit)? = null
+    var result: ((PictureResult) -> Unit)? = null
     fun open(activity: GivingActivity): GivingBoard {
         if (!::board.isInitialized) board = GivingBoard(activity.assets,activity.intent.getBooleanExtra("muted",true))
         return board
@@ -33,34 +29,17 @@ internal class GivingSession : ViewModel() {
     fun save(context: Context) {
         if (saving) return
         val image = board.capture()
-        val resolver = context.applicationContext.contentResolver
+        val app = context.applicationContext
         saving = true
         thread(name="GivingExport") {
-            val success = runCatching {
-                val values = ContentValues().apply {
-                    put(MediaStore.Images.Media.DISPLAY_NAME,"Ornament-"+System.currentTimeMillis()+".png")
-                    put(MediaStore.Images.Media.MIME_TYPE,"image/png")
-                    put(MediaStore.Images.Media.RELATIVE_PATH,Environment.DIRECTORY_PICTURES+"/Weihnachtsdorf")
-                    put(MediaStore.Images.Media.IS_PENDING,1)
-                }
-                val uri = checkNotNull(resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI,values))
-                try {
-                    checkNotNull(resolver.openOutputStream(uri)).use {
-                        check(image.compress(Bitmap.CompressFormat.PNG,100,it))
-                    }
-                    values.clear()
-                    values.put(MediaStore.Images.Media.IS_PENDING,0)
-                    check(resolver.update(uri,values,null,null)>0)
-                } catch (error: Exception) {
-                    resolver.delete(uri,null,null)
-                    throw error
-                }
-            }.isSuccess
+            val outcome = PictureStore.save(app, "Ornament") {
+                check(image.compress(Bitmap.CompressFormat.PNG, 100, it))
+            }
             image.recycle()
             Handler(Looper.getMainLooper()).post {
                 saving = false
-                if (success) board.game.saved()
-                result?.invoke(success)
+                if (outcome.stored) board.game.saved()
+                result?.invoke(outcome)
             }
         }
     }
@@ -78,9 +57,9 @@ class GivingActivity : VillageScreen() {
         session = ViewModelProvider(this)[GivingSession::class.java]
         screen = GivingView(this,session.open(this))
         screen.saving = session.saving
-        session.result = { ok ->
+        session.result = { result ->
             screen.saving = false
-            Toast.makeText(this,ui[if (ok) "saved" else "save_error"],Toast.LENGTH_LONG).show()
+            pictureFeedback(result)
         }
         audio = GivingAudio(this)
         setContentView(screen)

@@ -338,7 +338,7 @@ class VillageActivity : VillageScreen() {
 
     private fun options() {
         val language = if (ui.locale.language == "en") ui["language"] else ui["select_language"]
-        val choices = listOf(language, ui["village"], ui["scene_family"], ui["technical"], ui["credits"])
+        val choices = listOf(language, ui["village"], ui["gallery_title"], ui["scene_family"], ui["technical"], ui["credits"])
         menuChoices(ui["menu_options"], choices) { index ->
             when (index) {
                 0 -> chooseLanguage()
@@ -349,9 +349,10 @@ class VillageActivity : VillageScreen() {
                         village.choose(model.inPage(page))
                     }
                 }
-                2 -> guide()
-                3 -> tools()
-                4 -> credits()
+                2 -> openPictureGallery()
+                3 -> guide()
+                4 -> tools()
+                5 -> credits()
             }
         }
     }

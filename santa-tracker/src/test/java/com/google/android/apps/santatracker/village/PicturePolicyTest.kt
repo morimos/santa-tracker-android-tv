@@ -1,0 +1,88 @@
+// Copyright 2026 Christmas Village TV contributors. SPDX-License-Identifier: Apache-2.0
+package com.google.android.apps.santatracker.village
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class PicturePolicyTest {
+    private fun result(count: Int = 0, bytes: Long = 0, added: Long = 1, free: Long = Long.MAX_VALUE) =
+        PicturePolicy.check(count, bytes, added, free)
+
+    @Test fun warnForTheFortiethAndAllowTheFiftieth() {
+        assertEquals(PictureResult.SAVED, result(38))
+        assertEquals(PictureResult.WARNING, result(39))
+        assertEquals(PictureResult.WARNING, result(49))
+        assertEquals(PictureResult.LIMIT, result(50))
+        assertEquals(PictureResult.LIMIT, result(120))
+    }
+
+    @Test fun decimalByteLimitsIncludeTheNewPictureAndKeepLegacyOveragesBlocked() {
+        assertEquals(PictureResult.SAVED, result(bytes = 7_999_998))
+        assertEquals(PictureResult.WARNING, result(bytes = 7_999_999))
+        assertEquals(PictureResult.WARNING, result(bytes = 9_999_999))
+        assertEquals(PictureResult.WARNING, result(added = 10_000_000))
+        assertEquals(PictureResult.LIMIT, result(bytes = 9_999_999, added = 2))
+        assertEquals(PictureResult.LIMIT, result(bytes = 10_000_100))
+        assertEquals(PictureResult.LIMIT, result(bytes = Long.MAX_VALUE))
+        assertEquals(PictureResult.ERROR, result(added = 0))
+    }
+
+    @Test fun reserveMustRemainAfterWriting() {
+        assertEquals(PictureResult.LOW_SPACE, result(added = 21, free = 500_000_020))
+        assertEquals(PictureResult.SAVED, result(added = 21, free = 500_000_021))
+        assertEquals(PictureResult.LOW_SPACE, result(39, free = 500_000_000))
+    }
+
+    private fun owns(
+        name: String = "Postkarte-1797600000000.png", mime: String? = "image/png",
+        owner: String? = "app", path: String? = "Pictures/Weihnachtsdorf/", pending: Int = 0
+    ) = PicturePolicy.owns("app", owner, path, pending, name, mime)
+
+    @Test fun allSixOriginalFilenameFormatsIncludeAndroidCollisionSuffixes() {
+        for (prefix in listOf("Postkarte", "Wichtel", "Weihnachtsmann", "Ornament")) {
+            assertTrue(owns("$prefix-1797600000000.png"))
+            assertTrue(owns("$prefix-1797600000000 (1).png"))
+        }
+        assertTrue(owns("Santa-1797600000000.jpg", "image/jpeg"))
+        assertTrue(owns("Snowbox-1797600000000 (10).gif", "image/gif"))
+    }
+
+    @Test fun onlyPublishedPicturesOfThisInstallationAndFolderQualify() {
+        assertFalse(owns(owner = null))
+        assertFalse(owns(owner = "app.debug"))
+        assertFalse(owns(path = null))
+        assertFalse(owns(path = "Pictures/Weihnachtsdorf/other/"))
+        assertFalse(owns(path = "Pictures/Weihnachtsdorf-old/"))
+        assertFalse(owns(pending = 1))
+        assertFalse(owns("Snowbox-1797600000000.png"))
+        assertFalse(owns("Santa-1797600000000.jpg"))
+        assertFalse(owns("Wichtel-copy.png"))
+        assertFalse(owns("Wichtel2-1797600000000.png"))
+        assertFalse(owns("Unknown-1797600000000.png"))
+        assertFalse(owns(mime = null))
+    }
+
+    @Test fun duplicateRequiresExactBytesAndEndOfStream() {
+        val bytes = ByteArray(20_000) { it.toByte() }
+        val encoded = EncodedPicture().apply { write(bytes) }
+        assertTrue(encoded.matches(bytes.inputStream()))
+        assertFalse(encoded.matches(bytes.copyOf(bytes.size - 1).inputStream()))
+        assertFalse(encoded.matches((bytes + 0.toByte()).inputStream()))
+        bytes[bytes.lastIndex]++
+        assertFalse(encoded.matches(bytes.inputStream()))
+    }
+
+    @Test fun anOversizedEncodingCannotGrowTheBufferOrPublishATruncatedPicture() {
+        val encoded = EncodedPicture()
+        val chunk = ByteArray(100_000)
+        repeat(100) { encoded.write(chunk) }
+        assertEquals(10_000_000, encoded.size())
+        assertFalse(encoded.tooLarge)
+        encoded.write(0)
+        assertTrue(encoded.tooLarge)
+        encoded.write(chunk)
+        assertEquals(10_000_000, encoded.size())
+    }
+}

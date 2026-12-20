@@ -1,6 +1,9 @@
 {
   "beard": "Jalar la barba",
   "earrings": "Aretes",
+  "gallery_delete_error": "No se pudieron eliminar algunas imágenes.",
+  "gallery_error": "No se pudieron cargar las imágenes.",
+  "gallery_manage": "Administrar imágenes",
   "glasses": "Lentes",
   "hair": "Cabello",
   "hint_present": "Guía los regalos al saco con cintas y resortes.",

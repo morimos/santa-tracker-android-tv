@@ -109,6 +109,14 @@ When adding a section, register its cards in left-to-right order, place the row 
 
 For future ports, add a launcher, bundled art, translations and a tested return path before enabling a tile. The four playroom cards follow Snow Dodgeball in the menu. Check [grid navigation](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/VillageMenuGridTest.kt) whenever the catalog changes.
 
+## Saved pictures
+
+The six editors keep their existing formats. Each calls `PictureStore.save` on a worker with an encoder for PNG, JPEG or GIF. The store serializes writes and deletions. It compares the bounded output with equal-size files byte for byte, then applies `PicturePolicy` to the projected count, decimal bytes and remaining space on primary storage. Only successful writes publish a pending MediaStore row. Both ordinary success and a warning indicate a completed save. Blocked writes leave the editor open. See [gallery limits](guide.md#my-pictures).
+
+`PictureGalleryActivity` reads MediaStore when it resumes. The query requires ownership by this package, the primary volume, the original directory, a known export name and matching MIME type. Trashed and pending rows are excluded. There is no separate gallery database or broad media permission. Before deleting, the store checks the confirmed rows again and constrains each delete to the matching URI and metadata.
+
+`PictureNavigation` keeps focus and marks by media ID. The gallery decodes thumbnails only for the visible rows and sizes the full-screen drawable to at most 1920 × 1080. A generation counter discards stale loads. Leaving the viewer stops animated GIF playback.
+
 ## Drawing and lifetime
 
 - The activity centers a 16∶9 village viewport. `VW` and `VH` define its 1600 × 900 logical coordinates. A single scale maps artwork and focusable controls to physical pixels. Scene cards use the camera translation, while the top controls remain fixed.

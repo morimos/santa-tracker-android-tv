@@ -1,6 +1,10 @@
 {
   "candy": "Bonbons",
   "hair": "Cheveux",
+  "home_choose": "Sélectionner une ville",
+  "home_here": "Le père Noël est là!",
+  "home_mail": "Le courrier est arrivé!",
+  "home_near": "Le père Noël approche!",
   "save": "Enregistrer sur la télé",
   "saved": "Photo enregistrée sur la télé.",
   "select": "Sélectionner"

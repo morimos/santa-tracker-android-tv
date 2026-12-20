@@ -45,6 +45,7 @@ class JourneyMailbox(private val route: SantaRoute, index: InputStream) {
     }
 
     fun picture(stop: Int): String? = pictures.getOrNull(stop)
+    fun delivered(stop: Int): Boolean = stop in 1..through
 
     /** Same unsigned polynomial hash as the Web fallback, using our stable GeoNames ID. */
     fun noteVariant(stop: Int) = Integer.remainderUnsigned(route.stops[stop].id.hashCode(), 5) + 1
@@ -60,7 +61,7 @@ class JourneyMailbox(private val route: SantaRoute, index: InputStream) {
 
     /** The gallery collects pictures only. A map pin can additionally open a note. */
     fun show(stop: Int = 0, back: Boolean = false) {
-        selected = if (stop in 1..through) stop else illustrated.getOrNull(count - 1) ?: 0
+        selected = if (delivered(stop)) stop else illustrated.getOrNull(count - 1) ?: 0
         flipped = back && picture(selected) != null
         open = true
     }

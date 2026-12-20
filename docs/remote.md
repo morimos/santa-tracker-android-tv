@@ -65,7 +65,7 @@ From 24 December at 10:00 UTC until 25 December at 11:00 UTC, the tracker follow
 | Left / Right | Start at the previous stop or at the North Pole, then move backward or forward through visited stops. |
 | Up / Down | Zoom in or out through five levels. |
 | OK | Open options while following the sleigh. Read the selected city's card or note. At the North Pole, return to the sleigh. |
-| Menu | Open options directly. Read postcards, resume following, toggle the dashboard or sound, or return to the village. |
+| Menu | Open options directly. Read postcards, set your location, resume following, toggle the dashboard or sound, or return to the village. |
 | Back | Close the mailbox or options, leave inspection or return to the village. |
 | Home | Suspend the app. When reopened, the clock and map catch up. |
 
@@ -74,6 +74,15 @@ The city panel shows the destination number and country. The upper left clock sh
 When inspecting a pin, the upper left clock shows the scheduled arrival in the town's time zone. The arrival row shows that same instant in the TV time zone. The gift and distance totals continue to reflect the journey. The arrow before a city name identifies the next destination. The sleigh itself faces the direction of travel.
 
 The green line shows the part of the current flight already covered and up to 20 recent flights. Gift pins appear at visited stops. Nearby pins are hidden at lower zoom levels, but Left and Right still visit every stop in order. The selected pin stays visible. Its information panel turns purple. The ice floe marks the North Pole.
+
+### My location and arrival time
+
+1. While following Santa, press **OK**, **Down**, **OK** to open **My location**. If you are inspecting a stop, press **Back** to follow the sleigh first.
+2. Press **OK** to accept the TV time zone suggestion, or move **Down** to **Choose a city** and press **OK**. A time zone can cover many cities. The suggestion remains unsaved until confirmed.
+3. Pick a country or territory, then a city. **Up / Down** moves one row, **Left / Right** jumps ten and **OK** confirms. **Back** returns one level and preserves your previous choice.
+4. Look for the house on the map. Zoom out with **Down** if the city is outside the current view. The arrival panel shows the scheduled date and time on your TV, the countdown and the straight-line distance from the sleigh. It stays tied to your city as you inspect other stops. Turning off the dashboard hides the panel.
+5. The panel changes color 30 minutes before arrival and again during the visit. The trip and remote focus continue uninterrupted. Once Santa arrives, press **OK** while following him, then **Down** twice and **OK** to open your city's postcard or greeting. **Back** returns to the map.
+6. To remove the house and forget the city, open **My location** again and select **Clear selection**. The app only stores the confirmed route ID on this TV. It never requests device location or sends your choice anywhere.
 
 ### Postcards
 

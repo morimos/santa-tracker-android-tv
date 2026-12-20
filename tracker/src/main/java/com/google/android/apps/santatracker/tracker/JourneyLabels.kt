@@ -8,18 +8,31 @@ import android.graphics.Typeface
 import java.util.Locale
 import kotlin.math.abs
 
+internal fun calloutCenter(focusX: Float, focusY: Float, panel: Boolean, home: Boolean): Float {
+    val aboveCard = focusY + 110f <= 480f
+    val max = if (panel && home && !aboveCard) 984f else 1326f
+    return focusX.coerceIn(if (panel) 705f else 274f, max)
+}
+
 /** Reserve the UI and moving artwork before laying out any text. Coordinates are in TV units. */
 internal class LabelSpace {
     private val boxes = FloatArray(4 * 30)
     private var used = 0
     private var margin = 0f
 
-    fun reset(panel: Boolean, focusX: Float, focusY: Float, santaX: Float, santaY: Float) {
+    var calloutX = 0f
+        private set
+
+    fun reset(panel: Boolean, focusX: Float, focusY: Float, santaX: Float, santaY: Float,
+              home: Boolean = false, badge: HomeMarker? = null) {
         used = 0
         margin = if (panel) 508f else 60f
-        val x = focusX.coerceIn(if (panel) 705f else 274f, 1326f)
+        val card = home && panel
+        if (card) reserve(1368f, 636f, 182f, 128f)
+        if (badge != null) reserve(badge.x, badge.y, 32f, 32f)
         val y = (focusY + 110f).coerceIn(173f, 740f)
-        reserve(x, y, 208f, 38f)
+        calloutX = calloutCenter(focusX, focusY, panel, home)
+        reserve(calloutX, y, 208f, 38f)
         reserve(santaX, santaY + 30f, 90f, 118f)
         reserve(focusX, focusY, 62f, 60f)
     }
@@ -72,9 +85,10 @@ internal class JourneyLabels(
         route.stops[it].presents - route.stops[it - 1].presents
     }.toIntArray()
     private val space = LabelSpace()
+    val calloutX get() = space.calloutX
 
     fun draw(c: Canvas, view: JourneyProjection, zoom: Int, panel: Boolean,
-             frame: JourneyFrame, selected: Int?, pins: JourneyPins) {
+             frame: JourneyFrame, selected: Int?, pins: JourneyPins, home: Int?, badge: HomeMarker?) {
         val focus = selected?.let { route.mapPoints[it] } ?: frame.position
         val x = view.x(focus.lng)
         val y = view.y(focus.lat)
@@ -82,7 +96,7 @@ internal class JourneyLabels(
         val sy = view.y(frame.position.lat)
         val displaced = selected != null && abs(sx - x) < 100f && abs(sy - y) < 108f
         val santaX = if (!displaced) sx else if (sx >= x) x + 124f else x - 124f
-        space.reset(panel, x, y, santaX, sy)
+        space.reset(panel, x, y, santaX, sy, home != null, badge)
         val anchors = atlas.countries
         for (i in anchors.indices) {
             val a = anchors[i]
@@ -100,7 +114,7 @@ internal class JourneyLabels(
         // Text is geographic context only. Gift pins and the trail remain exclusive to visited stops.
         var budget = if (zoom == 2) 7 else 14
         for (i in order) {
-            if (i == selected || i == frame.stopIndex) continue
+            if (i == selected || i == frame.stopIndex || i == home) continue
             val point = route.mapPoints[i]
             val cx = view.x(point.lng)
             val cy = view.y(point.lat)

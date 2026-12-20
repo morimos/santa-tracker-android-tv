@@ -10,11 +10,13 @@ import android.os.Bundle
 import android.view.KeyEvent
 import androidx.activity.OnBackPressedCallback
 import com.google.android.apps.santatracker.tracker.JourneyControls
+import com.google.android.apps.santatracker.tracker.JourneyForecast
 import com.google.android.apps.santatracker.tracker.JourneyMailbox
 import com.google.android.apps.santatracker.tracker.JourneySchedule
 import com.google.android.apps.santatracker.tracker.SantaRoute
 import com.google.android.apps.santatracker.tracker.TrackerSound
 import java.time.Instant
+import java.time.ZoneId
 
 class TrackerActivity : VillageScreen() {
     private lateinit var screen: TrackerView
@@ -23,6 +25,8 @@ class TrackerActivity : VillageScreen() {
     private lateinit var departure: Instant
     private lateinit var controls: JourneyControls
     private lateinit var mail: JourneyMailbox
+    private lateinit var picker: HomePicker
+    private lateinit var forecast: JourneyForecast
     private var muted = true
     private var resumed = false
     private var options: AlertDialog? = null
@@ -45,7 +49,14 @@ class TrackerActivity : VillageScreen() {
         if (savedInstanceState?.getBoolean("reading") == true) {
             mail.show(savedInstanceState.getInt("letter"), savedInstanceState.getBoolean("flipped"))
         }
-        screen = TrackerView(this, route, controls, mail, departure)
+        forecast = JourneyForecast(route)
+        screen = TrackerView(this, route, controls, mail, departure, forecast)
+        picker = HomePicker(this, route, screen.places) { city ->
+            screen.selectHome(city)
+            if (city != null) controls.panel = true
+            refresh()
+        }
+        screen.selectHome(forecast.find(picker.savedId()))
         setContentView(screen)
         screen.requestFocus()
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -61,14 +72,15 @@ class TrackerActivity : VillageScreen() {
             if (!resumed || isFinishing) return
             val elapsed = elapsed()
             if (elapsed !in 0L until JourneySchedule.DURATION_MS) {
-                options?.dismiss()
                 finish()
+                options?.dismiss()
+                picker.dismiss()
                 return
             }
-            val visible = hasWindowFocus() && options == null
+            val visible = hasWindowFocus() && options == null && !picker.showing
             val frame = route.at(elapsed)
             mail.update(frame)
-            if (visible) screen.display(frame, muted)
+            if (visible) screen.display(frame, muted, elapsed)
             sound.sync(visible && JourneyTime.rate == 1, muted, frame.visiting)
             screen.postDelayed(this, if (visible) 33L else 250L)
         }
@@ -86,6 +98,7 @@ class TrackerActivity : VillageScreen() {
 
     override fun onDestroy() {
         options?.dismiss()
+        if (::picker.isInitialized) picker.dismiss()
         if (::sound.isInitialized) sound.close()
         super.onDestroy()
     }
@@ -110,24 +123,29 @@ class TrackerActivity : VillageScreen() {
     }
 
     private fun menu() {
-        if (options != null || isFinishing) return
-        val items = listOf(
-            ui["postcard_mailbox_label"] + "  ·  " + mail.count,
-            ui["tracker_track"],
-            ui["journey_data"] + " · " + ui[if (controls.panel) "off" else "on"],
-            ui[if (muted) "unmute_sound" else "mute_sound"],
-            ui["gotovillage"]
-        )
+        if (options != null || picker.showing || isFinishing) return
+        mail.update(route.at(elapsed()))
+        val items = mutableListOf<Pair<String, () -> Unit>>()
+        fun item(title: String, action: () -> Unit) { items.add(title to action) }
+        item(ui["postcard_mailbox_label"] + "  ·  " + mail.count) { mail.show(controls.selected ?: 0) }
+        item(ui["home_location"]) {
+            picker.show(forecast.suggest(ZoneId.systemDefault(), departure), screen.homeIndex)
+        }
+        screen.homeIndex?.let { city ->
+            if (mail.delivered(city)) {
+                val type = ui[if (mail.picture(city) == null) "home_note" else "home_postcard"]
+                item(type + "  ·  " + screen.places.name(route.stops[city])) { mail.show(city) }
+            }
+        }
+        item(ui["tracker_track"]) { controls.follow() }
+        item(ui["journey_data"] + " · " + ui[if (controls.panel) "off" else "on"]) {
+            controls.panel = !controls.panel
+        }
+        item(ui[if (muted) "unmute_sound" else "mute_sound"]) { muted = !muted }
+        item(ui["gotovillage"]) { finish() }
         options = AlertDialog.Builder(this).setTitle(ui["santatracker"])
-            .setItems(items.toTypedArray()) { _, i ->
-                when (i) {
-                    0 -> mail.show(controls.selected ?: 0)
-                    1 -> controls.follow()
-                    2 -> controls.panel = !controls.panel
-                    3 -> muted = !muted
-                    4 -> finish()
-                }
-            }.setNegativeButton(ui["back"], null)
+            .setItems(items.map { it.first }.toTypedArray()) { _, i -> items[i].second() }
+            .setNegativeButton(ui["back"], null)
             .setOnDismissListener { options = null; refresh() }.create()
         options?.show()
         options?.listView?.requestFocus()

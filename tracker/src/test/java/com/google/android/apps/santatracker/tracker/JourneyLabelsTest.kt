@@ -23,6 +23,39 @@ class JourneyLabelsTest {
         assertTrue(space.place(300f, 480f, 70f, pins))
     }
 
+    @Test fun homeMarkerKeepsItsAnchorAndReservesSpaceForTheForecast() {
+        val house = HomeMarker()
+        assertFalse(house.place(-10f, 600f, true, 1015f, 440f, 1015f, 440f))
+        assertTrue(house.place(1368f, 642f, true, 1015f, 440f, 1015f, 440f))
+        assertEquals(1368f, house.anchorX, 0f)
+        assertEquals(642f, house.anchorY, 0f)
+        assertTrue(house.y < 492f)
+        space.reset(true, 1015f, 440f, 1015f, 440f, true, house)
+        assertFalse(space.place(1368f, 642f, 70f, pins))
+        assertFalse(space.place(house.x, house.y, 70f, pins))
+        assertTrue(space.calloutX + 202f < 1196f)
+        space.reset(true, 1015f, 440f, 1015f, 440f)
+        assertTrue(space.place(1368f, 642f, 70f, pins))
+        assertEquals(1015f, space.calloutX, 0f)
+    }
+
+    @Test fun houseClearsTheSleighDuringTheVisitAndInspection() {
+        val house = HomeMarker()
+        for (panel in listOf(false, true)) for (zoom in 0..4) {
+            for (p in route.mapPoints) {
+                val view = JourneyProjection.follow(p, zoom, panel)
+                val x = view.anchorX
+                val y = view.y(p.lat)
+                for (santa in listOf(x, x - 124f, x + 124f)) {
+                    assertTrue(house.place(x, y, panel, x, y, santa, y))
+                    assertTrue(kotlin.math.abs(house.x - santa) >= 105f)
+                    assertTrue(kotlin.math.abs(house.x - x) >= 105f)
+                    assertTrue(house.y in 150f..732f)
+                }
+            }
+        }
+    }
+
     @Test fun labelsNeverCoverVisibleMarkersAtAnyZoom() {
         for (index in listOf(0, 3, 4, 39, 218, 238, 530, 600)) {
             val p = route.mapPoints[index]

@@ -17,10 +17,14 @@ class JourneyMailboxTest {
         for (i in 1 until route.stops.lastIndex) {
             val stop = route.stops[i]
             mail.update(route.at(stop.arrival - 1))
+            assertFalse(mail.delivered(i))
             mail.show(i)
             assertNotEquals(i, mail.selected)
             assertEquals(count, mail.count)
             mail.update(route.at(stop.arrival))
+            assertTrue(mail.delivered(i))
+            assertFalse(mail.delivered(0))
+            assertFalse(mail.delivered(route.stops.lastIndex))
             mail.show(i)
             assertEquals(i, mail.selected)
             val key = mail.picture(i)

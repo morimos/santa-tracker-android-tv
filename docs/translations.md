@@ -44,6 +44,10 @@ The [language importer](../tools/import_languages.py) reads the 25 language name
 
 To improve the TV controls, edit `tr_phrase`, `tr_source`, `tr_target`, `tr_listen`, `tr_shuffle` or `tr_unavailable` in your dictionary. Override `tr_controls` and `tr_options` for word order if needed. Check both long Chinese language names, an Arabic expression, the longest Polish expression and the unavailable-voice message.
 
+### Personal arrival forecast
+
+Translate the 13 TV-only `home_*` entries in each language file. Keep the time zone suggestion distinct from the chosen city. `home_remaining` labels a countdown and `home_distance` labels kilometers from the sleigh. Keep `home_near`, `home_here` and `home_visited` short enough for the arrival panel. Check both `home_postcard` and `home_note` with `home_mail`. The time next to `tracker_arrival` uses the TV time zone. Test the menu with long country and city names.
+
 ## Supported variants
 
 The 46 tags match the message files at the [approved Web revision](../tools/web-revision.txt).

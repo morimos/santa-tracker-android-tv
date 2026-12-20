@@ -22,7 +22,8 @@ internal class TrackerView(
     private val route: SantaRoute,
     private val controls: JourneyControls,
     private val mail: JourneyMailbox,
-    departure: Instant
+    private val departure: Instant,
+    private val forecast: JourneyForecast
 ) : View(activity) {
     private val ui = activity.ui
     private val art = SantaArt(context)
@@ -33,12 +34,16 @@ internal class TrackerView(
     private val dashboard = JourneyDashboard(context, sans)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
     private val number = NumberFormat.getIntegerInstance(ui.locale)
-    private val arrivalTime = DateTimeFormatter.ofPattern("HH:mm:ss", ui.locale).withZone(ZoneId.systemDefault())
-    private val localDate = DateTimeFormatter.ofPattern("dd MMM  ·  HH:mm", ui.locale).withZone(ZoneId.systemDefault())
+    private var tvZone = ZoneId.systemDefault()
+    private val arrivalTime = DateTimeFormatter.ofPattern("HH:mm:ss", ui.locale)
+    private val localDate = DateTimeFormatter.ofPattern("dd MMM  ·  HH:mm", ui.locale)
     private val navy = 0xff103959.toInt()
     private val red = 0xffe72948.toInt()
     private val teal = 0xff00785a.toInt()
-    private val places = JourneyPlaces(ui.locale, ui["journey_pole"], ui["journey_local"])
+    val places = JourneyPlaces(ui.locale, ui["journey_pole"], ui["journey_local"])
+    private val homeCard = HomeCard(ui, sans)
+    var homeIndex: Int? = null
+        private set
     private val mailbox = TrackerMailbox(activity, route, mail, places, departure)
     private val destinations = route.stops.size - 2
     private var placeClock = ""
@@ -58,6 +63,14 @@ internal class TrackerView(
     override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
         super.onWindowFocusChanged(hasWindowFocus)
         if (!hasWindowFocus) art.pause()
+        else {
+            // The TV may have switched time zones while system settings were in front.
+            val zone = ZoneId.systemDefault()
+            if (zone != tvZone) {
+                tvZone = zone
+                selectHome(homeIndex)
+            }
+        }
     }
 
     override fun onDetachedFromWindow() {
@@ -66,28 +79,38 @@ internal class TrackerView(
         super.onDetachedFromWindow()
     }
 
-    fun display(next: JourneyFrame, soundOff: Boolean) {
+    fun selectHome(index: Int?) {
+        homeIndex = index
+        if (index != null) {
+            val stop = route.stops[index]
+            homeCard.select(places.name(stop), departure.plusMillis(stop.arrival).atZone(tvZone),
+                mail.picture(index) != null)
+        }
+        lastUpdate = -1L
+    }
+
+    fun display(next: JourneyFrame, soundOff: Boolean, elapsedMs: Long) {
         controls.reconcile(next)
         val time = SystemClock.uptimeMillis()
         mailbox.update(next, controls.selected != null, time)
         val previous = frame
         frame = next
         muted = soundOff
-        if (previous == null || time - lastUpdate >= 125 || lastSelection != controls.selected ||
+        if (previous == null || lastUpdate < 0 || time - lastUpdate >= 125 || lastSelection != controls.selected ||
             lastPanel != controls.panel || next.stopIndex != previous.stopIndex || next.visiting != previous.visiting) {
             lastSelection = controls.selected
             lastPanel = controls.panel
             lastUpdate = time
-            val now = JourneyTime.now()
-            val start = VillageCountdown.at(now).departure
+            // Use one time sample for the sleigh, arrival forecast and both clocks, even at 1000x.
+            val now = departure.plusMillis(elapsedMs)
             val browsing = controls.selected != null
             val index = controls.selected ?: next.stopIndex
             val stop = route.stops[index]
             val live = ui[if (next.visiting) "tracker_current_stop" else "tracker_next_stop"]
             val heading = if (browsing) ui["journey_places"] else live
-            val arrival = start.plusMillis(stop.arrival)
+            val arrival = departure.plusMillis(stop.arrival)
             placeClock = places.clock(stop, if (browsing) arrival else now)
-            val timer = if (browsing) arrivalTime.format(arrival)
+            val timer = if (browsing) arrivalTime.format(arrival.atZone(tvZone))
                 else countdown(next.remainingMs).drop(1).joinToString(":")
             val label = when {
                 browsing -> ui["tracker_arrival"] + "  ·  TV"
@@ -105,9 +128,13 @@ internal class TrackerView(
                 if (browsing) live else ui["journey_previous"], places.name(route.stops[last]), browsing,
                 // Avoid rapid illustration changes in the accelerated debug journey.
                 if (JourneyTime.rate > 1) 3 else index % 4)
-            date = localDate.format(now)
+            date = localDate.format(now.atZone(tvZone))
             val hint = if (browsing && index != 0) "OK · " + ui["postcard_mailbox_label"] else ui["journey_hint"]
             mapDescription = "$heading · $location · $hint"
+            homeIndex?.let {
+                homeCard.update(forecast.at(it, elapsedMs, next))
+                if (controls.panel) mapDescription += " · " + homeCard.description
+            }
         }
         val text = if (mail.open) mailbox.description else mapDescription
         if (contentDescription != text) contentDescription = text
@@ -123,11 +150,11 @@ internal class TrackerView(
         canvas.translate((width - VW * scale) / 2f, (height - VH * scale) / 2f)
         canvas.scale(scale, scale)
         canvas.clipRect(0, 0, VW, VH)
-        map.draw(canvas, current, controls.selected, controls.zoom, controls.panel, time)
+        map.draw(canvas, current, controls.selected, controls.zoom, controls.panel, time, homeIndex)
         val anchor = map.focusPoint()
         val mark = if (data.browsing || current.visiting) data.city else "→  " + data.city
         val y = (anchor.y + 110f).coerceIn(173f, 740f)
-        val x = anchor.x.coerceIn(if (controls.panel) 705f else 274f, 1326f)
+        val x = map.calloutX()
         paint.typeface = bold
         paint.textSize = 26f
         val w = (paint.measureText(mark) + 52f).coerceIn(142f, 404f)
@@ -135,6 +162,7 @@ internal class TrackerView(
         text(canvas, mark, x, y, 26f, w - 24f, if (data.browsing) teal else navy)
         if (controls.panel) dashboard.draw(canvas, data)
         if (!mail.open) {
+            if (homeIndex != null && controls.panel) homeCard.draw(canvas)
             header(canvas)
             footer(canvas, data.browsing)
         }

@@ -35,6 +35,8 @@ class JourneyMap(
     private val atlas = JourneyAtlas(context.assets)
     private val labels = JourneyLabels(route, locale, font, atlas)
     private val pins = JourneyPins(route.mapPoints)
+    private val house = JourneyHouse()
+    private val marker = HomeMarker()
     private val sea = Paint().apply { color = 0xff8ee0dd.toInt() }
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = 0xff22a528.toInt()
@@ -53,10 +55,11 @@ class JourneyMap(
 
     /** Read-only logical coordinates of the focused marker until the next draw. */
     fun focusPoint(): PointF = focus
+    fun calloutX(): Float = labels.calloutX
 
     fun draw(
         c: Canvas, frame: JourneyFrame, selectedIndex: Int?, zoom: Int,
-        panelVisible: Boolean, timeMs: Long
+        panelVisible: Boolean, timeMs: Long, home: Int? = null
     ) {
         val target = selectedIndex?.let { route.mapPoints[it] } ?: frame.position
         val view = JourneyProjection.follow(target, zoom, panelVisible, camera, timeMs - lastDraw)
@@ -67,19 +70,21 @@ class JourneyMap(
         atlas.draw(c, view)
         drawRoute(c, view, frame)
         pins.layout(view, zoom, frame.visitedThrough, selectedIndex, frame.stopIndex == route.stops.lastIndex)
-        labels.draw(c, view, zoom, panelVisible, frame, selectedIndex, pins)
-        pins.draw { index, x, y, scale ->
-            art.drawPin(c, x, y, false, index == 0, scale)
-        }
-
         val x = view.x(frame.position.lng)
         val y = view.y(frame.position.lat)
         var santaX = x
         if (selectedIndex != null && abs(x - focus.x) < 100f && abs(y - focus.y) < 108f) {
             // Separate coincident artwork but retain the geographic anchor.
             santaX = focus.x + if (x >= focus.x) 124f else -124f
-            c.drawLine(x, y, santaX, y, tether)
         }
+        val badge = home?.let { route.mapPoints[it] }?.let {
+            if (marker.place(view.x(it.lng), view.y(it.lat), panelVisible, focus.x, focus.y, santaX, y))
+                marker else null
+        }
+        labels.draw(c, view, zoom, panelVisible, frame, selectedIndex, pins, home, badge)
+        pins.draw { index, px, py, scale -> art.drawPin(c, px, py, false, index == 0, scale) }
+        if (badge != null) house.pin(c, badge.anchorX, badge.anchorY, badge.x, badge.y)
+        if (santaX != x) c.drawLine(x, y, santaX, y, tether)
         if (santaX in -180f..1780f && y in -180f..1080f) {
             art.drawSanta(c, santaX, y, frame.heading, frame.visiting, timeMs)
         } else {

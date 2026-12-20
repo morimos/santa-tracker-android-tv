@@ -6,7 +6,7 @@ Christmas Village TV is an independent, unofficial, non-commercial community for
 
 ## Choose a language
 
-Version `0.27.0` includes a [native offline Santa Tracker](docs/remote.md#offline-santa-tracker) with a 600-stop itinerary and a postcard mailbox alongside eleven village sections and 29 playable activities. The app includes **46 language variants**. On first launch it follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
+Version `0.28.0` includes a [native offline Santa Tracker](docs/remote.md#offline-santa-tracker) with a 600-stop itinerary, [personal arrival forecasts](docs/remote.md#my-location-and-arrival-time) and a postcard mailbox alongside eleven village sections and 29 playable activities. The app includes **46 language variants**. On first launch it follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
 
 From **Play**, press **Up** and **OK** to open the village menu. Choose the first item, **Language**. Use **Up / Down** to move one row or **Left / Right** to skip five. **OK** saves the choice on this TV. **Back** cancels. The first row, **Use TV language**, restores automatic selection. See [Contributing translations](docs/translations.md) to improve a label or remote hint.
 
@@ -84,6 +84,8 @@ Move **Left / Right** to inspect past stops. **Up / Down** changes the zoom. Pre
 
 While following Santa, press **OK** and choose the first option to [open the mailbox](docs/remote.md#postcards). Collect up to **190 original Google illustrations** as the sleigh visits the corresponding cities. **Left / Right** browses the collection, **OK** flips a card and **Back** returns to the map. The other 410 cities have personal notes with stickers, accessible from their pins. The trip continues while you read. All pictures, greetings and controls work offline in every supported language.
 
+During the flight, choose **OK → My location** to see a suggestion based on your TV's time zone or pick a city by country or territory. A house marks your choice on the map. The panel shows Santa's distance, scheduled arrival in TV time and a countdown. In the last 30 minutes it announces his approach. Once Santa arrives, you can open your city's postcard or greeting directly from the tracker menu. Only the confirmed city ID is saved on this TV. You can change or clear it at any time during the flight.
+
 ## Current limits and seasonal plans
 
 The village runs offline. It has no network permissions. Holiday Traditions uses [Natural Earth](LICENSES.md) outlines and Google's original pins, text and illustrations. Borders and zoom levels can differ from the Web map. Film streaming stays disabled until playback and hosting rights are clear. Some web activities and the full family guide remain unavailable.
@@ -100,7 +102,7 @@ The Disco works offline. Code Boogie and Elf Jamband omit online sharing. Wrap B
 
 Map Quiz draws the existing Natural Earth map offline. Borders can differ slightly from Google Maps. Both the pieces and their targets use the same Web level outlines. No map tiles, API keys or online services are required.
 
-After the journey the village shows a holiday greeting until the next UTC year. Place names largely retain the original English spelling. Region names use the Android locale when a country name matches. No live photos, streams or postcards are included.
+After the journey the village shows a holiday greeting until the next UTC year. German uses the itinerary's German city names. Other languages share the international names. Android supplies localized country names. Forecasts refer to scheduled stops, so choose a nearby city if your town is missing. All postcards are bundled. The app has no live photo or video feed.
 
 We are modernizing the [original Google Android tracker](https://github.com/google/santa-tracker-android/tree/ee84db8e0f58f5777bb10e4d576c73f9cbcba5c9/tracker) so contributors can review the dates, test the seasonal transitions and update the route and artwork independently. See the [seasonal architecture](docs/architecture.md#native-offline-journey) and [source checks](docs/assets.md#android-tracker-sources).
 

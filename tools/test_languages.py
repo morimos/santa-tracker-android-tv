@@ -64,6 +64,29 @@ class LanguagePacksTest(unittest.TestCase):
         self.assertEqual("Postkarten des Weihnachtsmanns", self.packs["de"]["google"]["postcard_mailbox_label"])
         self.assertIn("Apia", self.packs["en"]["google"]["postcard_note_apia"])
 
+    def test_home_location_and_arrival_labels(self):
+        keys = {
+            "home_location", "home_suggest", "home_choose", "home_country", "home_clear",
+            "home_distance", "home_near", "home_here", "home_visited", "home_mail",
+            "home_remaining", "home_postcard", "home_note",
+        }
+        for tag, pack in self.packs.items():
+            with self.subTest(tag=tag):
+                # Regions can inherit their base language, including the Brazilian pt dictionary.
+                base = tag.partition("-")[0]
+                local = read(TV / (base + ".json"))
+                override = TV / (tag + ".json")
+                if tag != base and override.exists():
+                    local.update(read(override))
+                for key in keys:
+                    value = pack["tv"][key]
+                    self.assertEqual(local[key], value, key)
+                    self.assertNotRegex(value, r"[{}\n\r]", key)
+                self.assertNotEqual(pack["tv"]["home_near"], pack["tv"]["home_here"])
+                self.assertNotEqual(pack["tv"]["home_postcard"], pack["tv"]["home_note"])
+        self.assertEqual("Mein Standort", self.packs["de"]["tv"]["home_location"])
+        self.assertEqual("Post ist da!", self.packs["de"]["tv"]["home_mail"])
+
     def test_journey_labels_and_guide(self):
         for tag, pack in self.packs.items():
             with self.subTest(tag=tag):

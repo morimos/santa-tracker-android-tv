@@ -231,6 +231,10 @@ menu, sound and countdown controls. `VillageButtonMotion` draws the lift, press
 and Play ripple in the existing scene. The focus outline stays visible and a
 disabled Android animation scale skips the motion.
 
+The same importer records the menu footer layout references and copies
+`static/img/santa-menu.png` unchanged. The shortcuts reuse the existing offline
+language picker, guide and notices.
+
 ### Family Guide
 
 Run `node tools/import-family-guide.cjs santa-tracker-web-reference` to copy the desktop

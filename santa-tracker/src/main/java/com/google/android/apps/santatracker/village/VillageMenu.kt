@@ -4,18 +4,24 @@
 package com.google.android.apps.santatracker.village
 
 import android.animation.ValueAnimator
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.StateListDrawable
 import android.os.Bundle
 import android.os.SystemClock
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.TextView
 import com.google.android.apps.santatracker.R
 import kotlin.math.roundToInt
 
@@ -26,18 +32,25 @@ internal class VillageMenu(
     private val village: DorfView,
     saved: Bundle?,
     private val activate: (Stop) -> Unit,
-    options: () -> Unit
+    options: () -> Unit,
+    action: (VillageMenuAction) -> Unit
 ) : FrameLayout(screen) {
     private enum class Header(val stop: Stop?) {
         CLOSE(Stop.MENU), SOUND(Stop.SOUND), OPTIONS(null), CLOCK(Stop.CLOCK)
     }
 
-    private val grid = VillageMenuGrid(saved?.getString("tile")?.let(Stop::valueOf) ?: village.model.focus)
+    private val grid = VillageMenuGrid(
+        saved?.getString("tile")?.let(Stop::valueOf) ?: village.model.focus,
+        saved?.getInt("column", -1),
+        saved?.getString("action")?.let(VillageMenuAction::valueOf)
+    )
     private var header = saved?.getString("header")?.let(Header::valueOf)
     private var firstRow = saved?.getInt("firstRow") ?: (grid.focused.row - 2).coerceAtLeast(0)
     private val scale = village.layoutParams.width.toFloat() / VW
     private val cards = grid.tiles.associate { it.stop to VillageMenuCard(screen, it.stop) }
     private val controls = Header.values().associateWith { View(screen) }
+    private val footer = FrameLayout(screen)
+    private val links = VillageMenuAction.values().associateWith { TextView(screen) }
     private val rows = FrameLayout(screen)
     private val interpolator = DecelerateInterpolator()
     private val caption = screen.ui["menu_options"].uppercase(screen.ui.locale)
@@ -98,6 +111,7 @@ internal class VillageMenu(
             button.contentDescription = key.stop?.let(village::headerLabel) ?: screen.ui["menu_options"]
             button.setOnFocusChangeListener { _, focused ->
                 if (focused) {
+                    if (grid.action != null) grid.select(grid.focused.stop)
                     header = key
                     highlight()
                 }
@@ -114,6 +128,7 @@ internal class VillageMenu(
                 Header.CLOCK -> box(1305, 14, 224, 68)
             })
         }
+        addFooter(action)
         loadWindow()
         if (saved == null && ValueAnimator.areAnimatorsEnabled()) {
             var delay = 0L
@@ -129,13 +144,65 @@ internal class VillageMenu(
         }
     }
 
+    private fun addFooter(action: (VillageMenuAction) -> Unit) {
+        // The last full row ends at y=750. Keep it visible when the footer opens.
+        footer.setBackgroundColor(0xff3a068d.toInt())
+        footer.visibility = if (grid.action != null) VISIBLE else GONE
+        addView(footer, box(0, 766, VW, VH - 766))
+        val ui = screen.ui
+        val language = ui.locale.getDisplayName(ui.locale).replaceFirstChar { it.titlecase(ui.locale) }
+        for ((key, link) in links) {
+            link.text = when (key) {
+                VillageMenuAction.LANGUAGE -> ui["language"] + " · " + language
+                VillageMenuAction.FAMILY -> ui["scene_family"]
+                VillageMenuAction.CREDITS -> ui["credits"]
+            }
+            link.textLocale = ui.locale
+            link.typeface = resources.getFont(R.font.sans)
+            link.setTextColor(Color.WHITE)
+            link.maxLines = 2
+            link.setPadding(px(12), 0, px(12), 0)
+            link.setAutoSizeTextTypeUniformWithConfiguration(px(16), px(24), 1, TypedValue.COMPLEX_UNIT_PX)
+            link.gravity = Gravity.CENTER
+            link.isFocusable = true
+            link.setDefaultFocusHighlightEnabled(false)
+            link.isSoundEffectsEnabled = false
+            link.background = StateListDrawable().apply {
+                addState(intArrayOf(android.R.attr.state_focused), GradientDrawable().apply {
+                    cornerRadius = px(20).toFloat()
+                    setColor(0x33ffffff)
+                    setStroke(px(3), Color.WHITE)
+                })
+            }
+            link.setOnFocusChangeListener { _, focused ->
+                if (focused) {
+                    header = null
+                    grid.select(key)
+                    highlight()
+                }
+            }
+            link.setOnClickListener {
+                link.requestFocus()
+                action(key)
+            }
+            footer.addView(link, box(150 + key.ordinal * 400, 27, 375, 80))
+        }
+        val santa = ImageView(screen)
+        santa.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+        santa.setImageBitmap(screen.assets.open("dorf/santa-menu.png").use { BitmapFactory.decodeStream(it) })
+        footer.addView(santa, box(1359, 7, 91, 119))
+    }
+
     fun save() = Bundle().apply {
         putString("tile", grid.focused.stop.name)
+        putInt("column", grid.preferredColumn)
+        putString("action", grid.action?.name)
         putString("header", header?.name)
         putInt("firstRow", firstRow)
     }
 
-    private fun selected(): View = header?.let(controls::getValue) ?: cards.getValue(grid.focused.stop)
+    private fun selected(): View = header?.let(controls::getValue) ?: grid.action?.let(links::getValue)
+        ?: cards.getValue(grid.focused.stop)
 
     fun focusSelection() {
         selected().requestFocus()
@@ -144,7 +211,9 @@ internal class VillageMenu(
 
     private fun highlight() {
         schedulePreview()
-        for ((stop, card) in cards) card.active(header == null && stop == grid.focused.stop)
+        val inGrid = header == null && grid.action == null
+        for ((stop, card) in cards) card.active(inGrid && stop == grid.focused.stop)
+        footer.visibility = if (grid.action != null) VISIBLE else GONE
         invalidate()
     }
 
@@ -152,7 +221,7 @@ internal class VillageMenu(
     private fun schedulePreview(reset: Boolean = true) {
         removeCallbacks(previewTick)
         val now = SystemClock.uptimeMillis()
-        val enabled = visible && !covered && hasWindowFocus() && ValueAnimator.areAnimatorsEnabled()
+        val enabled = visible && !covered && grid.action == null && hasWindowFocus() && ValueAnimator.areAnimatorsEnabled()
         val previous = preview.stop
         if (reset || !enabled) {
             preview.reset(now)
@@ -245,11 +314,14 @@ internal class VillageMenu(
             }
             target.requestFocus()
         } else if (grid.move(way)) {
-            cards.getValue(grid.focused.stop).requestFocus()
+            selected().requestFocus()
+        } else if (way == Way.DOWN && grid.enterFooter()) {
+            footer.visibility = VISIBLE
+            selected().requestFocus()
         } else if (way == Way.UP) {
             controls.getValue(Header.OPTIONS).requestFocus()
         } else return
-        village.audio.focus(if (header == null) grid.focused.stop else null)
+        village.audio.focus(if (header == null && grid.action == null) grid.focused.stop else null)
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
@@ -302,6 +374,13 @@ internal class VillageMenu(
         }
         ink.style = Paint.Style.FILL
         canvas.drawText(caption, left + 32f, 48f - (ink.ascent() + ink.descent()) / 2f, ink)
+        if (header == null && grid.action == null && grid.focused.row == grid.rowCount - 1) {
+            // Signal the final Down step below the three remaining cards.
+            val x = 250f + grid.focused.column * 220f
+            ink.strokeWidth = 4f
+            canvas.drawLine(x - 11f, 798f, x, 808f, ink)
+            canvas.drawLine(x, 808f, x + 11f, 798f, ink)
+        }
         canvas.restore()
     }
 }

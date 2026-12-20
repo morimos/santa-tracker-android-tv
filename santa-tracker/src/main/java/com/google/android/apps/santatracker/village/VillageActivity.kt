@@ -445,7 +445,7 @@ class VillageActivity : VillageScreen() {
 
     private fun openMenu(saved: Bundle? = null) {
         audio.cancelFocusSound()
-        val surface = VillageMenu(this, village, saved, ::activate, ::options)
+        val surface = VillageMenu(this, village, saved, ::activate, ::options, ::footerAction)
         menuView = surface
         refresh()
         // Select before attaching. Otherwise Android can focus the first poster on restore.
@@ -461,6 +461,15 @@ class VillageActivity : VillageScreen() {
         menuView = null
         (village.parent as FrameLayout).removeView(surface)
         refresh()
+    }
+
+    private fun footerAction(action: VillageMenuAction) {
+        audio.click()
+        when (action) {
+            VillageMenuAction.LANGUAGE -> chooseLanguage()
+            VillageMenuAction.FAMILY -> guide()
+            VillageMenuAction.CREDITS -> credits()
+        }
     }
 
     private fun options() {
@@ -503,24 +512,26 @@ class VillageActivity : VillageScreen() {
         val surface = FamilyGuideView(this, saved)
         family = surface
         menuView?.cover(true)
-        menuView?.visibility = android.view.View.INVISIBLE
         refresh()
         (village.parent as FrameLayout).addView(surface, FrameLayout.LayoutParams(village.layoutParams).apply {
             gravity = Gravity.CENTER
         })
         surface.requestFocus()
+        menuView?.visibility = android.view.View.INVISIBLE
     }
 
     private fun closeFamily() {
         audio.cancelFocusSound()
         val surface = family ?: return
         family = null
-        (village.parent as FrameLayout).removeView(surface)
+        // Transfer focus while the guide still owns it. Removing it first makes
+        // Android select the first poster and overwrites the saved menu position.
         menuView?.run {
             visibility = android.view.View.VISIBLE
-            cover(false)
             focusSelection()
+            cover(false)
         }
+        (village.parent as FrameLayout).removeView(surface)
         refresh()
     }
 

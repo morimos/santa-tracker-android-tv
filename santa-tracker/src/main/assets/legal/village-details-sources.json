@@ -9,8 +9,11 @@
     "static/scenes/modvil/sass/play.scss": "730f7053819950e111df94e8220caae0aac75633d8db9f64bc1c137310ae4b00",
     "static/src/elements/santa-button.scss": "1cec1255a9283be4d44123c1201885361da6dc2b21e45826a22d652fcd22b5bf",
     "static/src/elements/santa-chrome.scss": "03907407537b9ec3532befd8938ae969cda88171660c945a424518b16e8f2d5d",
+    "static/src/elements/santa-cardnav.js": "902834ac06b31b0c6b455dbc182c2ff35993c310f56ffa6b9acd9194cc0526ea",
+    "static/src/elements/santa-cardnav.scss": "f2bff1d5f099c5a63bda18a9bb4532c8837b68af0cedb6080c7dd4eec8afe34a",
     "static/src/elements/santa-card-player.js": "5dc9e47511e65b56df464f0a9a8767a30fd81187ba69af30ca2282cac1abff94",
     "static/scenes/modvil/sass/newtoday.scss": "52f4e5a5d3cbff3c5b7aa0f051c9ae845dc6069b43dd0b5f3e2c17a746469b28",
+    "static/img/santa-menu.png": "d58e68bcebdff5f7edbf4953175497f208698603c0ed85b864b8647b37f8c2c6",
     "static/img/featured/_video.svg": "9318193fecad31ea93c6278f89fc59ec3fe08132d57891ee6a403c11d439e883",
     "static/img/featured/boatload.svg": "44fc593a8ef177957ac26d74dbaad318f733f9478670dfc8d6a59181fc9e503a",
     "static/img/featured/buildandbolt.svg": "cba0a6c596358eafec26d385d1b44e3309abef62481dea9bff5503c8f5b6d323",
@@ -52,6 +55,7 @@
     "static/audio/14895_9e0f479f64b1055d76b2e6dba42cb792_village_top_surprise_short3_r2.mp3": "4a5303d4663bfe0f6066621bbb10ff61919a54c4dd2d4a13b9185922a5f05212"
   },
   "generated": {
+    "assets/dorf/santa-menu.png": "d58e68bcebdff5f7edbf4953175497f208698603c0ed85b864b8647b37f8c2c6",
     "assets/dorf/featured/_video.webp": "6aa3bb592acb3815bae1c4b9edae789bb7b5830a807446e9b7879b5b2cb7eebe",
     "assets/dorf/featured/boatload.webp": "c4921e54fdd8a55b8f8afbc5aaefb1301e240d5f910ff9f18cac2cc7276faf23",
     "assets/dorf/featured/buildandbolt.webp": "8bb2575126722bdbe7e99d3424e550bef387be6b1114a89b93fe00f2105fcac7",

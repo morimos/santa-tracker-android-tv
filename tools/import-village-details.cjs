@@ -39,9 +39,11 @@ async function main() {
     'static/scenes/modvil/index.html', 'static/src/elements/santa-card.js',
     'static/scenes/modvil/sass/play.scss', 'static/src/elements/santa-button.scss',
     'static/src/elements/santa-chrome.scss',
+    'static/src/elements/santa-cardnav.js', 'static/src/elements/santa-cardnav.scss',
     'static/src/elements/santa-card-player.js', 'static/scenes/modvil/sass/newtoday.scss'
   ]) read(name)
 
+  write('assets/dorf/santa-menu.png', read('static/img/santa-menu.png'))
   const dir = 'static/img/featured'
   for (const file of fs.readdirSync(path.join(web, dir)).sort()) {
     if (!file.endsWith('.svg') || ['holidayslopes.svg', 'snowflake.svg'].includes(file)) continue

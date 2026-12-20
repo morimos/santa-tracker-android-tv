@@ -1,4 +1,4 @@
-Weihnachtsdorf TV · Test 0.61.0
+Weihnachtsdorf TV · Test 0.62.0
 Unabhängiges Open-Source-Projekt ohne kommerzielles Ziel.
 Kein offizielles Angebot von Google. Android is a trademark of Google LLC.
 Google, Google Home, Google Sans und Android TV sind Marken von Google LLC.
@@ -518,3 +518,7 @@ und languages-sources.json für die Texte.
 Kartentöne · Google Santa Tracker Web, © 2020 Google LLC.
 26 unveränderte MP3-Dateien (CC BY 4.0). Auswahl und Lautstärke für die
 Fernbedienung angepasst (Apache 2.0). Siehe village-focus-sources.json.
+
+Dorfknöpfe und Menüfuß · Google Santa Tracker Web, © 2020 Google LLC.
+Bedienung und Darstellung für Android TV angepasst (Apache 2.0).
+Menüillustration unverändert (CC BY 4.0). Siehe village-details-sources.json.

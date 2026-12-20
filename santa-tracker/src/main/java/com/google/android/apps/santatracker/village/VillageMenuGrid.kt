@@ -5,8 +5,14 @@ package com.google.android.apps.santatracker.village
 
 internal data class MenuTile(val stop: Stop, val row: Int, val column: Int, val span: Int)
 
+internal enum class VillageMenuAction { LANGUAGE, FAMILY, CREDITS }
+
 /** Navigation for the menu overlay. Village sections keep their own focus and ordering. */
-internal class VillageMenuGrid(initial: Stop = Stop.SELFIE) {
+internal class VillageMenuGrid(
+    initial: Stop = Stop.SELFIE,
+    savedColumn: Int? = null,
+    savedAction: VillageMenuAction? = null
+) {
     companion object {
         const val COLUMNS = 6
 
@@ -43,16 +49,44 @@ internal class VillageMenuGrid(initial: Stop = Stop.SELFIE) {
     val rowCount: Int = tiles.last().row + 1
     var focused: MenuTile = tiles.firstOrNull { it.stop == initial } ?: tiles.first { it.stop == Stop.SELFIE }
         private set
-    private var preferredColumn = focused.column
+    // A card in the short row can have been reached from any column to its right.
+    var preferredColumn = savedColumn?.takeIf { column ->
+        column in 0 until COLUMNS && tiles.lastOrNull { it.row == focused.row && it.column <= column } == focused
+    } ?: focused.column
+        private set
+    var action = savedAction?.takeIf { focused.row == rowCount - 1 }
+        private set
 
     fun select(stop: Stop) {
+        action = null
         if (focused.stop == stop) return
         focused = tiles.firstOrNull { it.stop == stop } ?: return
         preferredColumn = focused.column
     }
 
+    fun enterFooter(): Boolean {
+        if (action != null || focused.row != rowCount - 1) return false
+        action = VillageMenuAction.values().getOrElse(focused.column) { VillageMenuAction.CREDITS }
+        return true
+    }
+
+    fun select(item: VillageMenuAction) {
+        if (action != null) action = item
+    }
+
     /** Return false at the edges so the host can move up into the header. */
     fun move(way: Way): Boolean {
+        val current = action
+        if (current != null) {
+            // Moving along the footer never changes the return card or the column above it.
+            action = when (way) {
+                Way.UP -> null
+                Way.DOWN -> return false
+                Way.LEFT -> VillageMenuAction.values().getOrNull(current.ordinal - 1) ?: return false
+                Way.RIGHT -> VillageMenuAction.values().getOrNull(current.ordinal + 1) ?: return false
+            }
+            return true
+        }
         val next = when (way) {
             Way.LEFT -> tiles.firstOrNull { it.row == focused.row && it.column + it.span == focused.column }
             Way.RIGHT -> tiles.firstOrNull { it.row == focused.row && it.column == focused.column + focused.span }

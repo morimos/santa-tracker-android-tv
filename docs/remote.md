@@ -23,6 +23,7 @@ The village menu opens over the current scene. From *Spielen*, press **Up** then
 
 - The white outline starts on the current card, or on *Weihnachtsmann-Selfie* at the entrance. **Left / Right** moves one card in the row. **Up / Down** keeps your column even across a double-width poster or the shorter final row.
 - Press **OK** to start any of the 33 activities. Leaving the game restores its menu card. The three film posters open a local notice. There is no streaming.
+- Press **Down** from the last row for **Language**, **Family Guide** and **Sources and licenses**. Move **Left / Right** between these shortcuts and press **OK** to open one. **Up** returns to the card you came from, even after moving sideways. **Back** from a shortcut panel restores its menu selection.
 - Press **Up** from the first row for *Optionen*. Move **Left** for sound and left again to close the menu. Move **Right** from *Optionen* for the countdown, tracker or journey recap. **Down** restores the last selected card.
 - Choose *Optionen → Weihnachtsdorf* to jump to a section. *Optionen* also holds language, [My pictures](#my-pictures), the Family Guide, technical tests and credits. Scroll long text with **Up / Down** or page with **Left / Right**.
 - **Back** dismisses an open panel. **Back** or **Menu** from the grid returns to the original village position.

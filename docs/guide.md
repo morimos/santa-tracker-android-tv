@@ -11,7 +11,7 @@ holiday traditions, creativity and story time. Press **Left** from **Play** to o
 
 ## Choose a language
 
-Version `0.61.0` includes [46 offline language variants](translations.md#supported-variants). On first launch the app follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
+Version `0.62.0` includes [46 offline language variants](translations.md#supported-variants). On first launch the app follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
 
 1. From **Play**, press **Up**, then **OK** to open the village menu.
 2. Press **Up** again to reach **Options**, then **OK** twice to open **Language**.
@@ -22,7 +22,7 @@ See [Contributing translations](translations.md) to improve a label or remote hi
 
 ## Explore the village
 
-- Press **Menu** or use **Up**, then **OK** from **Play** to open the [village menu](remote.md#village-menu). The six-column grid uses the Web artwork and keeps your place when you return from a game. **Options → Santa's Village** jumps to a section. **Back** from the grid returns to the village.
+- Press **Menu** or use **Up**, then **OK** from **Play** to open the [village menu](remote.md#village-menu). The six-column grid uses the Web artwork and keeps your place when you return from a game. Press **Down** below the final row to change language, open the Family Guide or read the credits. **Options → Santa's Village** jumps to a section. **Back** from the grid returns to the village.
 - Use **Up / Down** to move between the twelve sections and **Left / Right** to select a card. **OK** opens the selected card and **Back** returns. **Home** remains a system action.
 - The village starts muted. Press **Up**, **Right**, then **OK** from **Play** to toggle sound. When sound is on, moving between activities in the village, menu or Family Guide plays a short cue. Pausing on a card for its automatic preview does not trigger a cue. In *Translations*, choosing **Listen** plays one phrase even with background music off.
 - From **Play**, press **Up**, **Right** twice, then **OK** on the [red clock](remote.md#north-pole-and-takeoff). The clock opens the North Pole before takeoff, Santa's route in flight or the [recap](remote.md#journey-recap) after landing.

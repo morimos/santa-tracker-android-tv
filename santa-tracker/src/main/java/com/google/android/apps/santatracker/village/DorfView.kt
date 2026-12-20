@@ -414,7 +414,8 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             if(lab) {
                 labScroll=(labScroll+labDir*delta/4500f).coerceIn(0f,1f)
                 if(labScroll==0f || labScroll==1f) labDir= -labDir
-            } else if(ready && camera<450f)audio.effects(before,time)
+            }
+            audio.entrance(camera, before, time, ready && !lab, sectionsReady && !lab)
             if (!lab && sectionsReady && camera + VH > PLAYROOM && camera < PLAYROOM + MODULE_HEIGHT) {
                 val previous = playroomTime
                 if ("playroom_1" in animations && "playroom_3" in animations) playroomTime += delta
@@ -476,7 +477,10 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             launch.reset()
             last=SystemClock.uptimeMillis()
             postOnAnimation(frames)
-        } else animator?.end()
+        } else {
+            animator?.end()
+            audio.pauseScenes()
+        }
     }
     override fun onDetachedFromWindow() {
         playing(false)

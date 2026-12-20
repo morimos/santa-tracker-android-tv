@@ -132,6 +132,8 @@ The six editors keep their existing formats. Each calls `PictureStore.save` on a
 
 The entrance updates 40 flakes and six clouds on the existing village clock. The sky sits behind the buildings. The elf uses short clipped offsets of the existing artwork. Disabling system animations freezes the weather and stars and removes the elf effect. The embedded map clips the covered sky before drawing.
 
+The square, cinema and station mix their own ambience by scroll position. `VillageSquareCues` follows the visible animation clock. Short effects use SoundPool. The bicycle and ambient loops use asynchronously prepared MediaPlayers. Closing a scene, losing focus or muting releases them. The menu keeps music and navigation clicks only.
+
 ### Gingerbread Playroom
 
 The Web Android module follows the entrance. The TV version keeps its two illustrated layers, both 96-frame loops at 24 fps and its divider above the cinema. The laugh cue crosses frame 40 of the first loop. Four native activities replace the six Android launch links. Both village and menu draw the Boatload animation, the two still previews for Matching and Postcard, and a rasterized version of the LatLong loading illustration. See the [remote guide](remote.md#gingerbread-playroom).

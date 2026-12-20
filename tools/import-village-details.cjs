@@ -56,6 +56,19 @@ async function main() {
     write('assets/dorf/cloud_' + i + '.webp', await raster(Buffer.from(match[1], 'base64'), 300, 180))
   }
 
+  read('static/third_party/lib/klang/config.js')
+  const sounds = {
+    village_ambience: 14804, movies_ambience: 14949, transit_ambience: 14803,
+    village_skier2: 14906, village_skier3: 14905,
+    village_surprise1: 14894, village_surprise2: 14896, village_surprise3: 14895
+  }
+  const clips = fs.readdirSync(path.join(web, 'static/audio'))
+  for (const [name, id] of Object.entries(sounds)) {
+    const matches = clips.filter(file => file.startsWith(id + '_') && file.endsWith('.mp3'))
+    if (matches.length !== 1) throw Error('Expected one MP3 for ' + id)
+    write('res/raw/' + name + '.mp3', read('static/audio/' + matches[0]))
+  }
+
   write('assets/legal/village-details-sources.json',
     Buffer.from(JSON.stringify({web: revision, sha256, generated}, null, 2) + '\n'), false)
 }

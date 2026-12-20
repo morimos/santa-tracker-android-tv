@@ -16,21 +16,29 @@ internal class DorfAudio(context:Context) : AutoCloseable {
         .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build()
     private val pool=SoundPool.Builder().setAudioAttributes(attributes).setMaxStreams(4).build()
     private val tap=pool.load(app,R.raw.village_tap,1)
-    private val skier=pool.load(app,R.raw.village_skier,1)
-    private val fountain=pool.load(app,R.raw.village_fountain,1)
-    private val bike=pool.load(app,R.raw.village_bike,1)
+    private val squareCues = VillageSquareCues()
+    private val skier = SquareSound(.24f, R.raw.village_skier, R.raw.village_skier2, R.raw.village_skier3)
+    private val surprise = SquareSound(.25f, R.raw.village_surprise1, R.raw.village_surprise2, R.raw.village_surprise3)
+    private val fountain = SquareSound(.17f, R.raw.village_fountain)
+    // The 13-second stereo ride is too long for a short SoundPool sample.
+    private val bike = RoomTrack(R.raw.village_bike, looping = false, scale = .24f)
     private val drip=pool.load(app,R.raw.science_drip,1)
     private var music:MediaPlayer?=null
-    private val playroomLoop = RoomLoop(R.raw.playroom_ambience)
+    private val squareLoop = RoomTrack(R.raw.village_ambience)
+    private val cinemaLoop = RoomTrack(R.raw.movies_ambience, scale = .79f)
+    private val stationLoop = RoomTrack(R.raw.transit_ambience)
+    private val playroomLoop = RoomTrack(R.raw.playroom_ambience)
     private val laugh = pool.load(app, R.raw.playroom_laugh, 1)
-    private val scienceLoop = RoomLoop(R.raw.science_ambience)
-    private val toyLoop = RoomLoop(R.raw.toy_ambience)
-    private val kitchenLoop = RoomLoop(R.raw.kitchen_ambience)
-    private val nurseryLoop = RoomLoop(R.raw.nursery_ambience)
-    private val greenhouseLoop = RoomLoop(R.raw.greenhouse_ambience)
-    private val wrappingLoop = RoomLoop(R.raw.wrapping_ambience)
-    private val discoLoop = RoomLoop(R.raw.disco_ambience)
-    private val gymLoop = RoomLoop(R.raw.gym_ambience)
+    private val scienceLoop = RoomTrack(R.raw.science_ambience)
+    private val toyLoop = RoomTrack(R.raw.toy_ambience)
+    private val kitchenLoop = RoomTrack(R.raw.kitchen_ambience)
+    private val nurseryLoop = RoomTrack(R.raw.nursery_ambience)
+    private val greenhouseLoop = RoomTrack(R.raw.greenhouse_ambience)
+    private val wrappingLoop = RoomTrack(R.raw.wrapping_ambience)
+    private val discoLoop = RoomTrack(R.raw.disco_ambience)
+    private val gymLoop = RoomTrack(R.raw.gym_ambience)
+    private val tracks = arrayOf(squareLoop, bike, playroomLoop, cinemaLoop, stationLoop, scienceLoop,
+        toyLoop, kitchenLoop, nurseryLoop, greenhouseLoop, wrappingLoop, discoLoop, gymLoop)
     private val grunts = intArrayOf(R.raw.gym_grunt1, R.raw.gym_grunt2, R.raw.gym_grunt3, R.raw.gym_grunt4)
         .map { pool.load(app, it, 1) }
     private val kick = pool.load(app, R.raw.disco_kick, 1)
@@ -50,11 +58,12 @@ internal class DorfAudio(context:Context) : AutoCloseable {
     private var closed=false
     var muted=prefs.getBoolean("muted",true)
         private set
+    private val audible get() = visible && !muted && ownsFocus && !closed
     private val request=AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
         .setAudioAttributes(attributes)
         .setOnAudioFocusChangeListener { change ->
             if(!closed) {
-                ownsFocus=change==AudioManager.AUDIOFOCUS_GAIN
+                ownsFocus=visible && !muted && change==AudioManager.AUDIOFOCUS_GAIN
                 update()
             }
         }.build()
@@ -74,7 +83,7 @@ internal class DorfAudio(context:Context) : AutoCloseable {
         update()
     }
     private fun update() {
-        if(visible && !muted && ownsFocus && !closed) {
+        if(audible) {
             if(music==null) music=MediaPlayer.create(app,R.raw.village_music,attributes,0)?.apply {
                 isLooping=true
                 setVolume(.26f,.26f)
@@ -82,25 +91,37 @@ internal class DorfAudio(context:Context) : AutoCloseable {
             music?.start()
         } else {
             music?.pause()
-            playroom(0f, false)
-            science(0f, false)
-            workshop(0f, 0)
-            kitchen(0f, false)
-            nursery(0f, false)
-            greenhouse(0f, false)
-            wrapping(0f, 0)
-            disco(0f, false)
-            gym(0f, false)
-            pool.autoPause()
+            pauseScenes()
         }
     }
+    // The village menu can stop the frame clock without losing window focus.
+    fun pauseScenes() {
+        tracks.forEach { it.release() }
+        squareCues.reset()
+        skier.update(0f, false)
+        fountain.update(0f, false)
+        surprise.update(0f, false)
+        if (kickStream != 0) pool.stop(kickStream)
+        kickStream = 0
+        pool.autoPause()
+    }
+
     private fun play(id:Int,level:Float) {
-        if(visible && !muted && ownsFocus && !closed) pool.play(id,level,level,1,0,1f)
+        if(audible) pool.play(id,level,level,1,0,1f)
     }
     fun click()=play(tap,.3f)
-    fun effects(before:Long,now:Long) {
-        if(before/5000!=now/5000) {play(skier,.24f);play(fountain,.17f)}
-        if(before/14000!=now/14000)play(bike,.24f)
+    fun entrance(camera: Float, before: Long, now: Long, squareReady: Boolean, sectionsReady: Boolean) {
+        if (!audible) return
+        val gain = if (squareReady) villageSquareGain(camera) else 0f
+        squareLoop.volume(gain)
+        cinemaLoop.volume(if (sectionsReady) cinemaGain(camera) else 0f)
+        stationLoop.volume(if (sectionsReady) stationGain(camera) else 0f)
+        if (gain == 0f) squareCues.reset()
+        val cues = if (gain > 0f) squareCues.advance(before, now) else 0
+        skier.update(gain, cues and VillageSquareCues.SKIER != 0)
+        fountain.update(gain, cues and VillageSquareCues.FOUNTAIN != 0)
+        surprise.update(gain, cues and VillageSquareCues.SURPRISE != 0)
+        bike.volume(gain, cues and VillageSquareCues.BIKE != 0)
     }
     fun playroom(gain: Float, laughing: Boolean) {
         playroomLoop.volume(gain)
@@ -157,50 +178,89 @@ internal class DorfAudio(context:Context) : AutoCloseable {
         wrappingLoop.volume(gain)
     }
 
-    // Adjacent rooms can both be audible while scrolling through the divider.
-    private inner class RoomLoop(private val resource: Int) {
+    private inner class SquareSound(private val scale: Float, vararg resources: Int) {
+        private val clips = resources.map { pool.load(app, it, 1) }
+        private var stream = 0
+        private var previous = 0f
+
+        fun update(gain: Float, trigger: Boolean) {
+            if (!trigger && gain == previous) return
+            previous = gain
+            val level = scale * gain
+            if (stream != 0 && (trigger || gain == 0f)) {
+                pool.stop(stream)
+                stream = 0
+            }
+            if (trigger) stream = pool.play(clips.random(), level, level, 1, 0, 1f)
+            else if (stream != 0) pool.setVolume(stream, level, level)
+        }
+    }
+
+    // Adjacent rooms overlap at dividers. Retain a decoder only while its room is audible.
+    private inner class RoomTrack(
+        private val resource: Int,
+        private val looping: Boolean = true,
+        private val scale: Float = .56f
+    ) {
         private var player: MediaPlayer? = null
         private var ready = false
         private var failed = false
         private var level = 0f
 
-        fun volume(gain: Float) {
-            val volume = if (visible && ownsFocus && !muted && !closed) gain else 0f
-            if (volume == level || failed) return
-            if (player == null) {
-                player = MediaPlayer().apply {
+        fun volume(gain: Float, start: Boolean = looping) {
+            if (gain <= 0f || !audible) {
+                if (player != null) release()
+                return
+            }
+            if (failed || (player == null && !start)) return
+            if (!looping && start) release()
+            val volume = gain * scale
+            if (level == volume) return
+            level = volume
+            if (player != null) {
+                if (ready) player?.setVolume(level, level)
+                return
+            }
+            try {
+                val track = MediaPlayer()
+                player = track
+                track.apply {
                     setAudioAttributes(attributes)
                     app.resources.openRawResourceFd(resource).use {
                         setDataSource(it.fileDescriptor, it.startOffset, it.length)
                     }
                     setOnPreparedListener {
-                        if (!closed) {
-                            it.isLooping = true
+                        // The user may already be in another room or activity.
+                        if (player === it && audible && level > 0f) {
+                            it.isLooping = looping
+                            it.setVolume(level, level)
+                            it.start()
                             ready = true
                         }
                     }
+                    if (!looping) setOnCompletionListener { if (player === it) this@RoomTrack.release() }
                     setOnErrorListener { source, _, _ ->
-                        failed = true
-                        source.release()
-                        player = null
+                        if (player === source) {
+                            failed = true
+                            this@RoomTrack.release()
+                        }
                         true
                     }
                     prepareAsync()
                 }
+            } catch (_: Exception) {
+                // A missing decoder must not prevent navigation.
+                failed = true
+                release()
             }
-            if (!ready) return
-            player?.let {
-                if (volume == 0f) it.pause() else {
-                    it.setVolume(.56f * volume, .56f * volume)
-                    if (level == 0f) it.start()
-                }
-            }
-            level = volume
         }
 
         fun release() {
-            player?.release()
+            val previous = player
             player = null
+            ready = false
+            level = 0f
+            previous?.release()
         }
     }
 
@@ -208,15 +268,6 @@ internal class DorfAudio(context:Context) : AutoCloseable {
         closed=true
         visible(false)
         music?.release()
-        playroomLoop.release()
-        scienceLoop.release()
-        toyLoop.release()
-        kitchenLoop.release()
-        nurseryLoop.release()
-        greenhouseLoop.release()
-        wrappingLoop.release()
-        discoLoop.release()
-        gymLoop.release()
         pool.release()
     }
 }

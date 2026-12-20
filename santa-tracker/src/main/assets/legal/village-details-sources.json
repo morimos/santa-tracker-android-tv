@@ -31,7 +31,16 @@
     "static/img/featured/wrapbattle.svg": "9964a5bacbef857bdb4ba3819577dc29cdb74203bb1f301aaa464d9eb13c6e40",
     "static/scenes/modvil/elements/modvil-village.js": "436c3dbc280c6088faba473fa2c6f04bef3f89dcbdc4781baca2029fcc18d84a",
     "static/scenes/modvil/elements/modvil-village.scss": "b5ef2c90f9bc9740a5d9c57246bfb4b2cc04440c7d03f81580194b76bd8da7b0",
-    "static/src/elements/santa-weather.js": "8ed2ba47e77d71bfc15c5fd780961a5678bd59f0ce9273273c8205acc4094446"
+    "static/src/elements/santa-weather.js": "8ed2ba47e77d71bfc15c5fd780961a5678bd59f0ce9273273c8205acc4094446",
+    "static/third_party/lib/klang/config.js": "c96e9754094e25c489cdeda77f8d0a6fe9e0b3c17937bf0f4734253862b49fce",
+    "static/audio/14804_49e27d25df568d017128253b9f9280ed_village_amb_top_r1.mp3": "0923f140b1b33026faac9b573fcfdf490f899b03056d5ec6f16b93bb9f0f1a03",
+    "static/audio/14949_826cd4c64101de4e1659e3e900cedf9b_village_amb_movie_theatre_r1.mp3": "469dee6efecc4aaf983598ea6e4c7ead1688583ec90a0e69eec5960be8252603",
+    "static/audio/14803_d6300cde3032fc46f8ad1b3af5fa1512_village_amb_transport_hub_r2.mp3": "af21ae4a5d57471a06f034ca0e5bfa036bdc69e45892628e9406d7359be6cfef",
+    "static/audio/14906_de5a2a5655fae4642464ef1ddddef54a_village_top_skier2_r1.mp3": "7804c9369e7125550dc5e88c96d3602f5aabe8d77cdf7b7e7a3594452d3d9491",
+    "static/audio/14905_6f6923477cf6c8d59cdbeb6fce2e4a59_village_top_skier3_r1.mp3": "4005adac3b1b373ac05a35ee10b3c0ce0e13301805ebeaede3e0469acae4bb52",
+    "static/audio/14894_c1a369f5adf8e5314fba02fcdccf9d62_village_top_surprise_short1_r1.mp3": "5b273fb15ecca83b48912ed79d8a726d31cf36609be0559ff2ad6fdee8323eaa",
+    "static/audio/14896_c5d9a8181a961925a8b5b41dc7e96110_village_top_surprise_short2_r1.mp3": "fa65d0753184736d8fbf9ee4c0a41e79cfe4bd5f5367b0b36b9aa1eae1424b5a",
+    "static/audio/14895_9e0f479f64b1055d76b2e6dba42cb792_village_top_surprise_short3_r2.mp3": "4a5303d4663bfe0f6066621bbb10ff61919a54c4dd2d4a13b9185922a5f05212"
   },
   "generated": {
     "assets/dorf/featured/_video.webp": "6aa3bb592acb3815bae1c4b9edae789bb7b5830a807446e9b7879b5b2cb7eebe",
@@ -58,6 +67,14 @@
     "assets/dorf/featured/wrapbattle.webp": "f4980cc4863292481af7e4c09d527781fca5658976b44988b259683d9e271404",
     "assets/dorf/cloud_0.webp": "a6214d9aee9d86b3d3abdc503cc64489e2362205ace40fc72cbe7cb8b482c6e2",
     "assets/dorf/cloud_1.webp": "3c7e315148184a0944ed8a4bd04cdaf5c3ad6f225839381af72077c8028c7576",
-    "assets/dorf/cloud_2.webp": "ed147c3bb264e6d2a6f5e03a73f538813b90f82d45c5c4ed1f43c0621374d8e0"
+    "assets/dorf/cloud_2.webp": "ed147c3bb264e6d2a6f5e03a73f538813b90f82d45c5c4ed1f43c0621374d8e0",
+    "res/raw/village_ambience.mp3": "0923f140b1b33026faac9b573fcfdf490f899b03056d5ec6f16b93bb9f0f1a03",
+    "res/raw/movies_ambience.mp3": "469dee6efecc4aaf983598ea6e4c7ead1688583ec90a0e69eec5960be8252603",
+    "res/raw/transit_ambience.mp3": "af21ae4a5d57471a06f034ca0e5bfa036bdc69e45892628e9406d7359be6cfef",
+    "res/raw/village_skier2.mp3": "7804c9369e7125550dc5e88c96d3602f5aabe8d77cdf7b7e7a3594452d3d9491",
+    "res/raw/village_skier3.mp3": "4005adac3b1b373ac05a35ee10b3c0ce0e13301805ebeaede3e0469acae4bb52",
+    "res/raw/village_surprise1.mp3": "5b273fb15ecca83b48912ed79d8a726d31cf36609be0559ff2ad6fdee8323eaa",
+    "res/raw/village_surprise2.mp3": "fa65d0753184736d8fbf9ee4c0a41e79cfe4bd5f5367b0b36b9aa1eae1424b5a",
+    "res/raw/village_surprise3.mp3": "4a5303d4663bfe0f6066621bbb10ff61919a54c4dd2d4a13b9185922a5f05212"
   }
 }

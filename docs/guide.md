@@ -11,7 +11,7 @@ holiday traditions, creativity and story time. Press **Left** from **Play** to o
 
 ## Choose a language
 
-Version `0.71.0` includes [46 offline language variants](translations.md#supported-variants). On first launch the app follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
+Version `0.72.0` includes [46 offline language variants](translations.md#supported-variants). On first launch the app follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
 
 1. From **Play**, press **Up**, then **OK** to open the village menu.
 2. Press **Up** again to reach **Options**, then **OK** twice to open **Language**.
@@ -174,7 +174,7 @@ The [offline Santa Tracker](remote.md#offline-santa-tracker) follows a 25-hour s
 
 The preview above the village is a seasonal shortcut for TV. As takeoff approaches, the red ribbon drops the days, hours and minutes in turn. Only the numbers that change roll upward. For the last ten seconds the ribbon moves to the center of the screen.
 
-In a [debug build](build.md#install-and-launch), choose **Options → Technical tests → Simulate journey** to [preview the flight](remote.md#debug-journey-preview) at any time.
+In a [debug build](build.md#install-and-launch), highlight **Options**, hold **OK** and choose **Simulate journey** to [preview the flight](remote.md#debug-journey-preview) at any time.
 
 ### Read the route
 

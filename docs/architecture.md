@@ -361,7 +361,7 @@ The camera control renders the character into a bitmap. It never requests the de
 `BookText` lays out each of the 22 translated pages in the text areas of the original illustrations, adjusting the type size to fit. `BookView` decodes regions of the original illustrations on a worker and renders the page, text, page-turn animation and water grid. `BookSound` follows both activity visibility and window focus. Release the decoder and sound resources when the activity is destroyed.
 ### Diagnostics
 
-`Techniktests` includes a greenhouse scene and an isolated 3D test. The greenhouse lazily loads its Lottie compositions and lets the remote step the camera. The 3D test reports input-to-render-start latency. It cannot measure wireless remote latency or the display panel's response time.
+Only debug builds expose `Techniktests`. Hold OK on the Options header to open it. A tap opens the same six choices as a release build. The debug menu includes a greenhouse scene and an isolated 3D test. The greenhouse lazily loads its Lottie compositions and lets the remote step the camera. The 3D test reports input-to-render-start latency. It cannot measure wireless remote latency or the display panel's response time.
 
 ## Extending the village
 

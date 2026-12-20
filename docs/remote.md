@@ -25,7 +25,7 @@ The village menu opens over the current scene. From *Spielen*, press **Up** then
 - Press **OK** to start any of the 33 activities. Leaving the game restores its menu card. The three cinema cards start [offline shows](#weihnachtskino-christmas-cinema) using your saved pictures.
 - Press **Down** from the last row for **Language**, **Family Guide** and **Sources and licenses**. Move **Left / Right** between these shortcuts and press **OK** to open one. **Up** returns to the card you came from, even after moving sideways. **Back** from a shortcut panel restores its menu selection.
 - Press **Up** from the first row for *Optionen*. Move **Left** for sound and left again to close the menu. Move **Right** from *Optionen* for the countdown, tracker or journey recap. **Down** restores the last selected card.
-- Choose *Optionen → Weihnachtsdorf* to jump to a section. *Optionen* also holds language, [My pictures](#my-pictures), [My records](#my-records), the Family Guide, technical tests and credits. Scroll long text with **Up / Down** or page with **Left / Right**.
+- Choose *Optionen → Weihnachtsdorf* to jump to a section. *Optionen* also holds language, [My pictures](#my-pictures), [My records](#my-records), the Family Guide and credits. Scroll long text with **Up / Down** or page with **Left / Right**.
 - **Back** dismisses an open panel. **Back** or **Menu** from the grid returns to the original village position.
 
 ### Family Guide
@@ -361,7 +361,7 @@ Use **Left / Right** to choose a view and **OK** to open it.
 
 ## Debug journey preview
 
-In the village menu, select *Optionen → Techniktests → Reise simulieren* (Options → Technical tests → Simulate journey). Simulation exists only in debug builds. No changes are made to the TV clock.
+In the village menu, highlight *Optionen* (Options) and hold **OK** for half a second. Choose *Reise simulieren* (Simulate journey) in *Techniktests*. A short press opens the regular options. Simulation exists only in debug builds. No changes are made to the TV clock.
 
 - Choose **−60 s** to watch the last minute in the village or open the red clock to watch from the North Pole. You can also start at takeoff.
 - Tokyo and New York begin 30 seconds before arrival. Berlin opens at arrival.

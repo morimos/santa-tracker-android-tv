@@ -33,12 +33,14 @@ internal class VillageMenu(
     saved: Bundle?,
     private val activate: (Stop) -> Unit,
     options: () -> Unit,
+    private val debugTools: () -> Unit,
     action: (VillageMenuAction) -> Unit
 ) : FrameLayout(screen) {
     private enum class Header(val stop: Stop?) {
         CLOSE(Stop.MENU), SOUND(Stop.SOUND), OPTIONS(null), CLOCK(Stop.CLOCK)
     }
 
+    private val optionsPress = VillageMapPress()
     private val grid = VillageMenuGrid(
         saved?.getString("tile")?.let(Stop::valueOf) ?: village.model.focus,
         saved?.getInt("column", -1),
@@ -248,6 +250,7 @@ internal class VillageMenu(
     }
 
     override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
+        if (!hasWindowFocus) optionsPress.cancel()
         super.onWindowFocusChanged(hasWindowFocus)
         schedulePreview()
     }
@@ -335,6 +338,7 @@ internal class VillageMenu(
             else -> null
         }
         if (way != null) {
+            optionsPress.cancel()
             if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount % 4 == 0) move(way)
             return true
         }
@@ -345,7 +349,22 @@ internal class VillageMenu(
             }
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER,
             KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_BUTTON_A -> {
-                if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) selected().performClick()
+                // Only debug builds distinguish a tap from a hold on the Options header.
+                if (JourneyTime.hasControls && header == Header.OPTIONS &&
+                    event.keyCode != KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) {
+                    if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                        optionsPress.begin(event.keyCode, event.deviceId, event.eventTime)
+                    } else if (optionsPress.matches(event.keyCode, event.deviceId)) {
+                        when {
+                            event.isCanceled -> optionsPress.cancel()
+                            event.isLongPress && optionsPress.hold() -> debugTools()
+                            event.action == KeyEvent.ACTION_UP ->
+                                if (optionsPress.release(event.eventTime)) debugTools() else selected().performClick()
+                        }
+                    }
+                } else if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                    selected().performClick()
+                }
                 return true
             }
         }

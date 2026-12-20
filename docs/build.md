@@ -45,7 +45,7 @@ adb shell am start -n io.github.morimos.santatrackertv.debug/com.google.android.
 
 The application ID is `io.github.morimos.santatrackertv`. Debug builds add `.debug` and use separate app storage.
 
-From **Play**, press **Down**, then **OK** to try [Memory Match](remote.md#memory-match). To try the tracker outside the Christmas season, open the village menu and choose **Options → Technical tests → Simulate journey**. The [debug preview](remote.md#debug-journey-preview) leaves the TV clock unchanged.
+From **Play**, press **Down**, then **OK** to try [Memory Match](remote.md#memory-match). To try the tracker outside the Christmas season, open the village menu and highlight **Options**, hold **OK** and choose **Simulate journey**. The [debug preview](remote.md#debug-journey-preview) leaves the TV clock unchanged.
 
 ## Development
 

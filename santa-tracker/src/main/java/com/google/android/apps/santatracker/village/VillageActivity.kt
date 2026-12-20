@@ -514,7 +514,7 @@ class VillageActivity : VillageScreen() {
 
     private fun openMenu(saved: Bundle? = null) {
         audio.cancelFocusSound()
-        val surface = VillageMenu(this, village, saved, ::activate, ::options, ::footerAction)
+        val surface = VillageMenu(this, village, saved, ::activate, ::options, ::tools, ::footerAction)
         menuView = surface
         refresh()
         // Select before attaching. Otherwise Android can focus the first poster on restore.
@@ -543,7 +543,7 @@ class VillageActivity : VillageScreen() {
 
     private fun options() {
         val language = if (ui.locale.language == "en") ui["language"] else ui["select_language"]
-        val choices = listOf(language, ui["village"], ui["gallery_title"], ui["records_title"], ui["scene_family"], ui["technical"], ui["credits"])
+        val choices = listOf(language, ui["village"], ui["gallery_title"], ui["records_title"], ui["scene_family"], ui["credits"])
         menuChoices(ui["menu_options"], choices) { index ->
             when (index) {
                 0 -> chooseLanguage()
@@ -557,15 +557,14 @@ class VillageActivity : VillageScreen() {
                 2 -> openPictureGallery()
                 3 -> showRecords(0)
                 4 -> guide()
-                5 -> tools()
-                6 -> credits()
+                5 -> credits()
             }
         }
     }
 
     private fun tools() {
-        val tools = mutableListOf(ui["greenhouse_name"], ui["graphics"])
-        if (JourneyTime.hasControls) tools.add(ui["journey_simulate"])
+        if (!JourneyTime.hasControls) return
+        val tools = listOf(ui["greenhouse_name"], ui["graphics"], ui["journey_simulate"])
         menuChoices(ui["technical"], tools) {
             when (it) {
                 0 -> { closeMenu(); village.enterLab() }

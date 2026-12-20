@@ -62,6 +62,8 @@ From 24 December at 10:00 UTC until 25 December at 11:00 UTC, the tracker follow
 
 ### North Pole and takeoff
 
+The village, the preview and Fullscreen share the same red countdown. With 300 days or more left, it shows only days. From 299 days on, it shows all four units. Below 24 hours it drops the days, below one hour it drops the hours and below one minute only the seconds remain. The right edge stays in place. If you have the clock selected, it keeps focus as the ribbon shrinks. Turn off system animations to make the numbers change in place.
+
 1. Before departure, start at *Spielen*. Press **Up**, **Right** twice, then **OK** on the red clock. The ice floe marks the North Pole. Compare UTC with the TV clock and check the dashboard for the scheduled departure in TV time. Gifts and distance start at zero.
 2. Press **Up / Down** to zoom. **OK** or **Menu** opens **My location**, the **Santa Stats** menu and the sound switch, and the way back to the village. **Back** from the map returns to the village even after zooming. Visited stops and the mailbox become available during the trip.
 3. Stay on the map or return to the village. A large red sign counts down from **10** to **01**. At zero the map follows Santa to London on Kiritimati without another button press. With sound enabled, listen for his laugh at takeoff and the sleigh bells in flight. The tracker starts with the village's sound setting. Changes in the tracker last for that visit.

@@ -79,13 +79,11 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
     private val poseStart=FloatArray(animatedCards.size)
     private var scienceTime=0L
     private var focusTime=0L
-    private var remaining = countdown(0)
     private var greeting: String? = null
     private var reviewAvailable = false
     private var launchDeadline = 0L
-    private val launchFinale by lazy { LaunchFinale(ctx, ui) }
+    private val launch = LaunchClock(ctx, ui, top = 14f, right = 1526f, height = 66f)
     private val clockSign = RectF(1316f,19f,1518f,85f)
-    private val clockOrigin = RectF(clockSign).apply { offset(8f, -5f) }
     var lab = false
         private set
     private var labScroll = 0f
@@ -95,9 +93,6 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
     private val posterBadge = RectF()
     private val cardShadow = LinearGradient(0f,0f,0f,210f,intArrayOf(0,0x22000000,0x99000000.toInt()),floatArrayOf(.18f,.52f,1f),Shader.TileMode.CLAMP)
     private val lines = introLines(ui["village_explore"])
-    private val names = listOf("days", "hours", "minutes", "seconds").map {
-        ui["countdown_$it"].uppercase(ui.locale)
-    }
     private val chromeButtons=listOf(Stop.MENU,Stop.SOUND)
     private val featured = ui["scene_railroad"]
 
@@ -299,14 +294,12 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             clock.flying -> ui["tracker_track"]
             else -> null
         }
-        remaining = countdown(clock.remainingMillis)
         reviewAvailable = clock.reviewAvailable
         greeting = if (clock.flying) ui["tracker_track"] else clock.greetingKey?.let { ui[it] }
-        // The activity ticks once a second. During the last minute render against the
-        // actual deadline, independent of village animation speed and dropped frames.
-        launchDeadline = if (clock.remainingMillis in 1L..60_000L) clock.departure.toEpochMilli() else 0L
+        launchDeadline = clock.departure.toEpochMilli()
+        if (clock.waiting) launch.update(clock.remainingMillis)
         val button = controls.getValue(Stop.CLOCK)
-        val label = if (clock.remainingMillis in 1L..LAUNCH_WINDOW_MS) remaining.last() + " " + names.last()
+        val label = if (clock.remainingMillis in 1L..LAUNCH_WINDOW_MS) launch.description
             else greeting ?: ui("depart_at", clock.departureDate(ZoneId.systemDefault(), ui.locale))
         val description = if (reviewAvailable) "$label · " + ui["journey_review"] else label
         if (button.contentDescription != description) button.contentDescription = description
@@ -450,6 +443,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         active=value
         removeCallbacks(frames)
         if(value) {
+            launch.reset()
             last=SystemClock.uptimeMillis()
             postOnAnimation(frames)
         } else animator?.end()
@@ -603,40 +597,27 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
                 paint.style=Paint.Style.FILL
             }
         }
-        val until = if (launchDeadline == 0L) 0L else launchDeadline - JourneyTime.now().toEpochMilli()
-        val finale = if (active && until in 1L..LAUNCH_WINDOW_MS) {
-            launchFinale.clockFocused = model.focus == Stop.CLOCK
-            launchFinale.draw(c, until, clockOrigin, JourneyTime.rate == 1 && ValueAnimator.areAnimatorsEnabled())
-        } else false
+        // The village already draws moving scenery. Sample the deadline on its frames so
+        // a delayed activity tick cannot prolong the last second or repeat a digit.
+        val until = if (greeting == null) launchDeadline - JourneyTime.now().toEpochMilli() else 0L
+        if (until > 0L) {
+            val animate = active && JourneyTime.rate == 1 && ValueAnimator.areAnimatorsEnabled()
+            launch.draw(c, until, animate, model.focus == Stop.CLOCK)
+        }
         c.save()
         c.translate(8f,-5f)
-        if (!finale) {
-            // Avoid flashing 01 if the last frame crosses takeoff just before the activity tick.
-            val departed = launchDeadline != 0L && until <= 0L
-            smallClock(c, if (departed) ui["tracker_track"] else greeting)
-        }
+        if (until <= 0L) journeyButton(c, greeting ?: ui["tracker_track"])
         if (JourneyTime.preview) {
             shape(c, RectF(1320f,92f,1518f,124f),12f,0xff103858)
             label(c,ui["journey_simulate"],1419f,114f,18f,bold,178f)
         }
         c.restore()
     }
-    private fun smallClock(c: Canvas, message: String?) {
+    private fun journeyButton(c: Canvas, message: String) {
         shape(c,RectF(1320f,26f,1522f,92f),13f,0x3505233a)
         shape(c,clockSign,11f,0xffff3937)
         ring(c,Stop.CLOCK,clockSign,11f)
-        if (message == null) {
-            remaining.forEachIndexed { i,digits ->
-                val x=1341.25f+50.5f*i
-                if(i!=0){
-                    paint.color=0x45000000
-                    paint.strokeWidth=1f
-                    c.drawLine(x-25f,26f,x-25f,79f,paint)
-                }
-                label(c,digits,x,59f,31f,lobster,44f)
-                label(c,names[i],x,75f,10f,bold,46f)
-            }
-        } else if (reviewAvailable) {
+        if (reviewAvailable) {
             label(c,message,1417f,49f,25f,lobster,194f)
             label(c,ui["journey_review"],1417f,75f,16f,bold,190f)
         } else label(c,message,1417f,61f,27f,lobster,194f)

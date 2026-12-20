@@ -18,7 +18,7 @@ import android.graphics.PointF
 import android.graphics.Shader
 import android.os.SystemClock
 import android.view.KeyEvent
-import android.view.View
+import android.widget.FrameLayout
 import com.google.android.apps.santatracker.tracker.JourneyFrame
 import com.google.android.apps.santatracker.tracker.JourneyMailbox
 import com.google.android.apps.santatracker.tracker.JourneyTargets
@@ -32,7 +32,7 @@ internal data class VillageLetter(val stop: Int, val flipped: Boolean)
 internal class VillageJourneyView(
     private val activity: VillageScreen, private val nav: VillageJourneyNav, restored: VillageLetter?,
     private val fullscreen: () -> Unit
-) : View(activity) {
+) : FrameLayout(activity) {
     private val departure = Instant.ofEpochSecond(nav.departure)
     private val route = JourneyData.route(activity)
     private val places = JourneyPlaces(activity.ui.locale, activity.ui["journey_pole"], activity.ui["journey_local"])
@@ -40,7 +40,7 @@ internal class VillageJourneyView(
     private val map = VillageJourneyMap(activity, route, places)
     private val targets = JourneyTargets(route)
     private val ui = activity.ui
-    private val launch by lazy { LaunchClock(context, ui, 40f) }
+    private val launch = MapCountdownView(activity, departure, 40f)
     private var dialog: AlertDialog? = null
     val showingDialog get() = dialog != null
     val exploring get() = nav.center != null && !mail.open
@@ -63,6 +63,8 @@ internal class VillageJourneyView(
         isFocusable = true
         isFocusableInTouchMode = true
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
+        setWillNotDraw(false)
+        addView(launch)
         if (restored != null) {
             mail.update(sample())
             nav.updateSelection(mail.deliveredThrough, SystemClock.uptimeMillis(), reading = true)
@@ -210,15 +212,15 @@ internal class VillageJourneyView(
     override fun onDraw(canvas: Canvas) {
         val elapsedMs = elapsed()
         val frame = route.at(elapsedMs)
+        val waiting = frame.stopIndex == 0
+        launch.update(if (waiting && nav.waiting) frame.remainingMs else 0L)
         // The activity owns the one-time handoff to Fullscreen and removes the map at landing.
-        if (frame.finished || (frame.stopIndex == 0 && !nav.waiting)) return
+        if (frame.finished || (waiting && !nav.waiting)) return
         val now = SystemClock.uptimeMillis()
         val effects = JourneyTime.rate == 1 && ValueAnimator.areAnimatorsEnabled()
         canvas.save()
         canvas.scale(width.toFloat() / VW, height.toFloat() / VH)
-        val waiting = frame.stopIndex == 0
         if (waiting) {
-            launch.update(frame.remainingMs)
             map.draw(canvas, frame, now, effects, anchor)
             panel.drawPole(canvas, frame.remainingMs <= LAUNCH_WINDOW_MS)
         } else {
@@ -234,9 +236,7 @@ internal class VillageJourneyView(
         canvas.translate(0f, 642f)
         canvas.drawRect(0f, 0f, VW.toFloat(), 72f, divider)
         canvas.restore()
-        if (waiting) {
-            launch.draw(canvas, frame.remainingMs, effects)
-        } else if (mail.open) {
+        if (!waiting && mail.open) {
             reader.value.update(frame, inspecting = true, now)
             reader.value.draw(canvas, anchor, now)
         }

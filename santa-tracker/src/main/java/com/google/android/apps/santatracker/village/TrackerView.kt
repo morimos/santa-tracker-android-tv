@@ -7,7 +7,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Typeface
 import android.os.SystemClock
-import android.view.View
+import android.widget.FrameLayout
 import com.google.android.apps.santatracker.R
 import com.google.android.apps.santatracker.tracker.*
 import java.text.NumberFormat
@@ -34,7 +34,7 @@ internal class TrackerView(
     private val facts: JourneyFacts,
     private val departure: Instant,
     private val forecast: JourneyForecast
-) : View(activity) {
+) : FrameLayout(activity) {
     private val ui = activity.ui
     private val art = SantaArt(context)
     private val sans = resources.getFont(R.font.sans)
@@ -73,7 +73,7 @@ internal class TrackerView(
     private var sample = departure
     private val exploreKeys = arrayOf("←↑↓→", "OK", ui["menu"], ui["back"])
     var returnToVillageMap = false
-    private val launch by lazy { LaunchClock(context, ui, 128f) }
+    private val launch = MapCountdownView(activity, departure, 128f)
     private var clockSecond = -1L
     private val destinations = route.stops.size - 2
     private var placeClock = ""
@@ -91,7 +91,11 @@ internal class TrackerView(
     private val hints = arrayOf("← →" to ui["journey_places"], "↑ ↓" to ui["box_zoom"],
         "OK" to ui["menu"], ui["back"] to ui["village"])
 
-    init { isFocusable = true }
+    init {
+        isFocusable = true
+        setWillNotDraw(false)
+        addView(launch)
+    }
 
     override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
         super.onWindowFocusChanged(hasWindowFocus)
@@ -140,7 +144,7 @@ internal class TrackerView(
             journal.recent(next) else emptyList()
         val second = if (waiting || controls.compact || controls.chronicle) (next.remainingMs - 1L) / 1000L else -1L
         val tick = second != clockSecond
-        if (waiting) launch.update(next.remainingMs)
+        launch.update(if (waiting) next.remainingMs else 0L)
         clockSecond = second
         val previous = frame
         frame = next
@@ -281,6 +285,7 @@ internal class TrackerView(
         lastJournalEntry = journal.entry
         review = state
         frame = landing
+        launch.update(0L)
         center = point
         targets = nearby
         sample = now
@@ -405,9 +410,7 @@ internal class TrackerView(
                 footer(canvas, data.browsing, waiting)
             }
         }
-        if (waiting) {
-            launch.draw(canvas, current.remainingMs, effects)
-        } else if (mail.open || (!journal.open && center == null && returning == null)) {
+        if (!waiting && (mail.open || (!journal.open && center == null && returning == null))) {
             mailbox.draw(canvas, anchor, time)
             facts.preview(time)?.let { factPanel.draw(canvas, facts, it) }
         }

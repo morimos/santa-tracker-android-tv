@@ -50,9 +50,7 @@ internal class JourneyFlight(private val route: SantaRoute) {
         val entry = resumedAt?.let { ease((uptimeMs - it) / 2_000.0) } ?: 1.0
         val index = frame.stopIndex
         val stop = route.stops[index]
-        val duration = stop.arrival - route.stops[index - 1].departure
-        if (duration < MIN_FLIGHT_MS) return
-
+        // Every city gets a landing shot, regardless of the length of the incoming leg.
         if (frame.visiting) {
             // Two-second landing, then a quiet close-up until the last five seconds.
             val elapsed = stop.departure - stop.arrival - frame.remainingMs
@@ -62,6 +60,10 @@ internal class JourneyFlight(private val route: SantaRoute) {
             zoomOffset = .45 * weight
             return
         }
+
+        // Only a cruise needs a full minute to fit its pan between departure and approach.
+        val duration = stop.arrival - route.stops[index - 1].departure
+        if (duration < MIN_FLIGHT_MS) return
 
         // Leave the opening overview and the entire approach to the classic camera.
         val elapsed = duration - frame.remainingMs - 10_000L

@@ -185,7 +185,7 @@ While following the sleigh, press **OK → Automatic camera** (*Automatische Kam
 | --- | --- |
 | **Off** (*Aus*) | Your zoom stays fixed. You can inspect a stop or explore until you choose to return. |
 | **Classic** (*Klassisch*) | The view faces north. It shows the next destination at departure, follows the sleigh and moves closer during the last 15 seconds. |
-| **Dynamic** (*Dynamisch*) | On flights of at least one minute the camera also pans, tilts and follows the sleigh from changing angles. At the stop the view moves in for a closer look. Shorter flights and their stops keep the Classic view. |
+| **Dynamic** (*Dynamisch*) | On flights of at least one minute the camera also pans, tilts and follows the sleigh from changing angles. Shorter flights stay level. The camera moves in for a closer look at all 600 stops, including those after short flights. |
 
 The default is **Classic**. Upgrading keeps the previous automatic camera setting. An enabled camera becomes **Classic**, a disabled one stays **Off**.
 

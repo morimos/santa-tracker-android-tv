@@ -395,14 +395,14 @@ The map, mailbox and [arrival panel](../santa-tracker/src/main/java/com/google/a
 
 [JourneyFlight](../tracker/src/main/java/com/google/android/apps/santatracker/tracker/JourneyFlight.kt) adapts [MoveAroundSanta](https://github.com/google/santa-tracker-android/blob/ee84db8e0f58f5777bb10e4d576c73f9cbcba5c9/tracker/src/main/java/com/google/android/apps/santatracker/tracker/ui/followsanta/MoveAroundSanta.kt) and [AtLocation](https://github.com/google/santa-tracker-android/blob/ee84db8e0f58f5777bb10e4d576c73f9cbcba5c9/tracker/src/main/java/com/google/android/apps/santatracker/tracker/ui/followsanta/AtLocation.kt). The stop index and route clock select repeatable views. A late start or resume samples the current phase directly.
 
-- Flights shorter than 60 seconds and their stops use the Classic view. On longer flights the first 10 seconds and final 15 seconds keep the normal departure and approach.
+- Flights shorter than 60 seconds use Classic framing until touchdown. All 600 cities use the same landing sequence. On longer flights the first 10 seconds and final 15 seconds keep the normal departure and approach.
 - During cruise the view pans for 10 seconds and leads the sleigh by up to three seconds. The lead falls back to zero over five seconds. The next view starts after 40 seconds if the remaining cruise window can fit it. The view faces north again by the start of the approach.
 - At a stop, a two-second turn brings the map closer with a tilt of up to 35 degrees and a change of heading within 45 degrees. The camera levels out in the last five seconds before departure.
 - Manual controls take priority. Inspecting a stop, exploring, reading, returning to Santa or starting a manual turn suspends the dynamic view. When it resumes, Android uptime eases the perspective back in over two seconds.
 
 The map remains a flat surface. [JourneyMap](../tracker/src/main/java/com/google/android/apps/santatracker/tracker/JourneyMap.kt) applies a perspective matrix around the sleigh to the atlas and route. The same transform projects pins, gift paths and upright labels. The inverse projection of the viewport corners determines how much map the atlas must cover. The untransformed follow position stays available for zoom and return calculations.
 
-Use the Tokyo preview to check the one-minute threshold, the Berlin stop to interrupt the landing view and the short flight to Potsdam to check Classic framing. Verify both menus, the saved mode after relaunch and the manual turn with Android animations disabled.
+Use the Tokyo preview to check the one-minute threshold, the Berlin stop to interrupt the landing view and the short flight to Potsdam to check the transition from a level approach to a tilted landing. Verify both menus, the saved mode after relaunch and the manual turn with Android animations disabled.
 
 ### Fly around the sleigh
 

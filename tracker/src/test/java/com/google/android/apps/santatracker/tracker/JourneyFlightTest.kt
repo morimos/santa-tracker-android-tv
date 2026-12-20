@@ -13,7 +13,7 @@ class JourneyFlightTest {
     private fun shot(at: Long, dynamic: Boolean = true) = JourneyCamera(route)
         .frame(route.at(at), null, 2, true, true, at, dynamic = dynamic)
 
-    @Test fun allShortHopsAndBothEndsOfTheTripRetainTheClassicView() {
+    @Test fun shortFlightsStayLevelUntilTouchdownAndBothPolesRetainTheClassicView() {
         fun classic(t: Long) = assertEquals(shot(t, false), shot(t))
         classic(-1L)
         classic(JourneySchedule.DURATION_MS)
@@ -24,11 +24,25 @@ class JourneyFlightTest {
             classic(stop.arrival - 15_000)
             classic(stop.arrival - 1)
             if (stop.arrival - start < 60_000L) {
-                classic(start + 20_000)
-                classic(stop.arrival + 3_000)
+                for (time in start until stop.arrival step 1_000L) classic(time)
             } else {
                 assertTrue("No perspective on flight $i", shot(start + 20_000).tilt > 0f)
             }
+        }
+    }
+
+    @Test fun everyCityGetsAStableLandingAndLevelsOutBeforeDeparture() {
+        val cities = route.stops.subList(1, route.stops.lastIndex)
+        assertEquals(600, cities.size)
+        for (city in cities) {
+            val label = city.city
+            assertEquals(label, shot(city.arrival, false), shot(city.arrival))
+            val close = shot(city.arrival + 2_000)
+            assertEquals(label, 35f, close.tilt, .001f)
+            assertTrue(label, close.scale > shot(city.arrival + 2_000, false).scale)
+            assertEquals(label, close, shot(city.departure - 5_000))
+            assertEquals(label, 17.5f, shot(city.departure - 2_500).tilt, .001f)
+            assertEquals(label, shot(city.departure, false), shot(city.departure))
         }
     }
 

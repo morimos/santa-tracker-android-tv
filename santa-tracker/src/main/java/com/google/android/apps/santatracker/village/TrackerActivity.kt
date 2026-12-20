@@ -109,10 +109,11 @@ class TrackerActivity : VillageScreen() {
             mail.update(frame)
             journal.update(frame)
             val uptime = SystemClock.uptimeMillis()
+            val greet = controls.updateOrbit(uptime, visible)
             controls.updateIdle(uptime, visible && !mail.open && !journal.open)
             if (!controls.exploring && explorer.open) explorer.close()
             if (visible) screen.display(frame, muted, elapsed, explorer.center, nearby(frame))
-            sound.sync(visible && JourneyTime.rate == 1, muted, frame, elapsed)
+            sound.sync(visible && JourneyTime.rate == 1, muted, frame, elapsed, manualGreeting = greet)
             // Before the finale the overview is still. Wake for each second or zoom,
             // then draw at flight cadence and schedule the last tick at takeoff.
             val delay = when {
@@ -136,7 +137,12 @@ class TrackerActivity : VillageScreen() {
 
     override fun onResume() { super.onResume(); resumed = true; refresh() }
     override fun onWindowFocusChanged(hasFocus: Boolean) { super.onWindowFocusChanged(hasFocus); refresh() }
-    override fun onPause() { resumed = false; refresh(); super.onPause() }
+    override fun onPause() {
+        resumed = false
+        if (::controls.isInitialized) controls.cancelOrbit()
+        refresh()
+        super.onPause()
+    }
 
     override fun onDestroy() {
         options?.dismiss()
@@ -169,6 +175,7 @@ class TrackerActivity : VillageScreen() {
 
     private fun back() {
         when {
+            controls.orbiting -> controls.cancelOrbit()
             mail.open -> {
                 mail.close()
                 if (controls.exploring || controls.selected != null) controls.interact(SystemClock.uptimeMillis())
@@ -184,6 +191,7 @@ class TrackerActivity : VillageScreen() {
 
     private fun menu() {
         if (options != null || picker.showing || isFinishing) return
+        controls.cancelOrbit()
         controls.cancelReturn()
         if (controls.exploring) return zoomMenu()
         mail.update(route.at(elapsed()))
@@ -206,6 +214,9 @@ class TrackerActivity : VillageScreen() {
             item(ui["journey_explore"]) {
                 explorer.start(route, controls.selected, route.at(elapsed()))
                 controls.explore(SystemClock.uptimeMillis(), screen.zoomLevel)
+            }
+            if (controls.canOrbit && JourneyTime.rate == 1) {
+                item(ui["journey_orbit"]) { controls.requestOrbit() }
             }
             item(ui["tracker_track"]) { controls.follow() }
         }

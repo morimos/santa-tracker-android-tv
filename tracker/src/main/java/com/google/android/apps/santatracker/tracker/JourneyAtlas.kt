@@ -57,7 +57,11 @@ internal class JourneyAtlas(private val assets: AssetManager) {
 
     fun draw(c: Canvas, view: JourneyProjection) {
         val page = detail
-        val detailed = view.scale > 2048f / 360
+        // A square centred on Santa covers every angle with the same pixel budget
+        // as a normal detail page. Leave slack for travel while the worker renders.
+        val pageScale = if (view.bearing == 0f) view.scale else
+            view.scale * (ORBIT_SIDE / 2f) / (view.radius + 160f)
+        val detailed = pageScale > 2048f / 360
         if (page != null && detailed) {
             // Reproject the current page during continuous zoom. Refresh only near
             // an edge or when magnification would blur the detail substantially.
@@ -67,34 +71,40 @@ internal class JourneyAtlas(private val assets: AssetManager) {
             val dx = page.image.width * ratio / 2f
             val dy = page.image.height * ratio / 2f
             rect.set(x - dx, y - dy, x + dx, y + dy)
-            if (rect.contains(0f, 0f, 1600f, 900f)) {
+            if (rect.contains(view.left, view.top, view.right, view.bottom)) {
                 c.drawBitmap(page.image, null, rect, bitmapPaint)
-                if (ratio > 1.32f || !rect.contains(-64f, -64f, 1664f, 964f)) {
-                    request(view)
+                if (pageScale > 1.32f * page.scale ||
+                    !rect.contains(view.left - 64f, view.top - 64f, view.right + 64f, view.bottom + 64f)) {
+                    request(view, pageScale)
                 }
                 return
             }
         }
-        if (detailed) request(view)
+        if (detailed) request(view, pageScale)
         val world = overview ?: return
-        val halfWidth = 180f * view.scale
-        for (wrap in -1..1) {
-            val x = view.x(0.0) + wrap * 2 * halfWidth
-            rect.set(x - halfWidth, view.y(90.0), x + halfWidth, view.y(-90.0))
-            if (rect.left < 1600 && rect.right > 0) c.drawBitmap(world, null, rect, bitmapPaint)
+        val width = 360f * view.scale
+        val west = view.x(0.0) - width / 2f
+        for (wrap in view.worldAt(view.left)..view.worldAt(view.right)) {
+            rect.set(west + wrap * width, view.y(90.0), west + (wrap + 1) * width, view.y(-90.0))
+            c.drawBitmap(world, null, rect, bitmapPaint)
         }
     }
 
-    private fun request(view: JourneyProjection) {
+    private fun request(view: JourneyProjection, pageScale: Float) {
         if (busy) return
         busy = true
-        val lng = longitudeNear(view.lng + (800f - view.anchorX) / view.scale, 0.0)
-        val lat = view.lat - 10f / view.scale
+        val lng = longitudeNear(view.lng + (view.pivotX - view.anchorX) / view.scale, 0.0)
+        val lat = view.lat - (view.pivotY - 440f) / view.scale
         ForkJoinPool.commonPool().execute {
-            val image = render(1984, 1280, lng, lat, view.scale)
-            detail = Page(image, lng, lat, view.scale)
+            val image = if (view.bearing == 0f) render(1984, 1280, lng, lat, pageScale)
+                else render(ORBIT_SIDE, ORBIT_SIDE, lng, lat, pageScale)
+            detail = Page(image, lng, lat, pageScale)
             busy = false
         }
+    }
+
+    private companion object {
+        const val ORBIT_SIDE = 1584
     }
 
     // tools/import-traditions.cjs encodes Natural Earth polygons as outer rings and holes.

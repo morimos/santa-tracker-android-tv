@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0
  * Adapted from Google Santa Tracker Android, Copyright 2019 Google LLC.
- * SantaMarker.kt and PresentMarker.kt now draw on a north-up TV canvas.
+ * SantaMarker.kt and PresentMarker.kt now draw on a TV canvas with camera-relative headings.
  * Layering, motion and markers adapted from Google Santa Tracker Web, Copyright 2020 Google LLC.
  * Graphics CC BY 4.0. See assets/legal/tracker-{art,map}.json for sources and changes. */
 package com.google.android.apps.santatracker.tracker
@@ -26,9 +26,10 @@ import kotlin.math.abs
 
 /** Clockwise from north. Keyframes follow santa-santa.scss in the pinned Web source. */
 internal object MarkerMotion {
-    fun direction(heading: Double): Int {
-        if (!heading.isFinite()) return 4
-        val angle = (heading % 360.0 + 360.0) % 360.0
+    // SantaMarker.setMovingIcon uses the bearing of the camera relative to true north.
+    fun direction(heading: Double, bearing: Float = 0f): Int {
+        if (!heading.isFinite() || !bearing.isFinite()) return 4
+        val angle = ((heading - bearing) % 360.0 + 360.0) % 360.0
         return (angle / 45.0).roundToInt() % 8
     }
 
@@ -145,13 +146,15 @@ class SantaArt(context: Context) {
     }
 
     /** Draw behind Santa so each parcel emerges from the sleigh or chimney. */
-    internal fun drawPresents(c: Canvas, x: Float, y: Float, visiting: Boolean, zoom: Int, timeMs: Long) {
+    internal fun drawPresents(c: Canvas, x: Float, y: Float, visiting: Boolean, zoom: Int, timeMs: Long,
+                              view: JourneyProjection) {
         for (slot in 0 until JourneyPresents.SLOTS) {
             if (!present.sample(slot, timeMs, visiting, zoom)) continue
             val bitmap = gifts[present.sprite]
             val width = present.size * bitmap.width / maxOf(bitmap.width, bitmap.height)
-            val cx = x + present.dx
-            val cy = y + present.dy
+            // Rotate the parcel's path with the map but keep its own tumble and shadow.
+            val cx = x + view.rotateX(present.dx, present.dy)
+            val cy = y + view.rotateY(present.dx, present.dy)
             c.save()
             c.rotate(present.angle, cx, cy)
             paint.colorFilter = shadow
@@ -162,8 +165,10 @@ class SantaArt(context: Context) {
         }
     }
 
-    fun drawSanta(c: Canvas, x: Float, y: Float, heading: Double, visiting: Boolean, timeMs: Long) {
+    fun drawSanta(c: Canvas, x: Float, y: Float, heading: Double, visiting: Boolean, timeMs: Long,
+                  bearing: Float = 0f) {
         if (visiting) {
+            // The chimney is tied to this visit, even when the camera rotates.
             val current = chimney[MarkerMotion.chimney(heading)]
             if (running !== current) {
                 pause()
@@ -180,7 +185,7 @@ class SantaArt(context: Context) {
             return
         }
         if (running != null) pause()
-        val layers = flying[MarkerMotion.direction(heading)]
+        val layers = flying[MarkerMotion.direction(heading, bearing)]
         val body = y + MarkerMotion.lift(timeMs, true) * 1.6f
         val rider = y + MarkerMotion.lift(timeMs, false) * 1.6f
         val width = 102f * .85f * 1.6f

@@ -6,7 +6,7 @@ Christmas Village TV is an independent, unofficial, non-commercial community for
 
 ## Choose a language
 
-Version `0.32.0` includes a [native offline Santa Tracker](docs/remote.md#offline-santa-tracker) with a [North Pole countdown](docs/remote.md#north-pole-and-takeoff), a 600-stop itinerary, [personal arrival forecasts](docs/remote.md#my-location-and-arrival-time), a [travel journal](docs/remote.md#travel-journal), a [map you can explore](docs/remote.md#explore-the-map) and a postcard mailbox alongside eleven village sections and 29 playable activities. The app includes **46 language variants**. On first launch it follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
+Version `0.33.0` includes a [native offline Santa Tracker](docs/remote.md#offline-santa-tracker) with a [North Pole countdown](docs/remote.md#north-pole-and-takeoff), a 600-stop itinerary, [personal arrival forecasts](docs/remote.md#my-location-and-arrival-time), a [travel journal](docs/remote.md#travel-journal), a [map you can explore](docs/remote.md#explore-the-map) and a postcard mailbox alongside eleven village sections and 29 playable activities. The app includes **46 language variants**. On first launch it follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
 
 From **Play**, press **Up** and **OK** to open the village menu. Choose the first item, **Language**. Use **Up / Down** to move one row or **Left / Right** to skip five. **OK** saves the choice on this TV. **Back** cancels. The first row, **Use TV language**, restores automatic selection. See [Contributing translations](docs/translations.md) to improve a label or remote hint.
 
@@ -82,7 +82,7 @@ The schedule repeats each year. The TV calculates the sleigh's position from its
 
 The map combines the offline coastline and borders with [original Google Santa Tracker Web artwork](tracker/src/main/assets/legal/tracker-map.json). Follow the sleigh in eight directions, look for the chimney at a stop and find the North Pole by its ice floe. The green trail fades over the last 20 flights. A translucent pin marks the next destination. Solid gift pins mark places already visited. Zoom in to separate nearby stops. The panel illustrations are from the village. No online map tiles, place photos or tracking services are used.
 
-The [automatic camera](docs/remote.md#automatic-camera) frames the next stop at departure and moves closer on approach. Colorful presents fly from the sleigh and chimney. The map stays north-up.
+The [automatic camera](docs/remote.md#automatic-camera) frames the next stop at departure and moves closer on approach. Colorful presents fly from the sleigh and chimney. Choose **OK → [Fly around the sleigh](docs/remote.md#fly-around-the-sleigh)** for Santa's greeting and a four-second view of the journey from every direction.
 
 Move **Left / Right** to inspect past stops. **Up / Down** changes the zoom. Press **OK** on a visited city to read its postcard or note. **Back** closes the card. Press it again to follow the sleigh, or wait 20 seconds on the map. You can turn off the automatic camera in the tracker menu. In a debug build, choose **Technical tests → Simulate journey** to [preview the flight](docs/remote.md#debug-journey-preview) at any time.
 

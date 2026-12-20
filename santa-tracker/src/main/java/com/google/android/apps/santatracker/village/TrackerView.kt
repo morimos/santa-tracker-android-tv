@@ -220,7 +220,11 @@ internal class TrackerView(
                 if (controls.panel) mapDescription += " · " + homeCard.description
             }
         }
-        val text = if (!waiting && mail.open) mailbox.description else mapDescription
+        val text = when {
+            controls.orbiting -> ui["journey_orbit"] + " · " + ui["journey_greeting"]
+            !waiting && mail.open -> mailbox.description
+            else -> mapDescription
+        }
         if (contentDescription != text) contentDescription = text
         invalidate()
     }
@@ -247,7 +251,8 @@ internal class TrackerView(
         val returning = controls.returning
         map.draw(canvas, current, focus, controls.zoom, center == null && (controls.panel || journal.open), time, homeIndex,
             automatic = effects && controls.autoFollowing, presents = effects && !mail.open,
-            showPole = !finale, journal = journal.open, explorer = center, returning = returning)
+            showPole = !finale, journal = journal.open, explorer = center, returning = returning,
+            bearing = if (effects) controls.bearing else 0f)
         val anchor = map.focusPoint()
         if (!finale && center == null && returning == null) {
             val pending = journal.open && !journal.readable(mail)
@@ -380,13 +385,14 @@ internal class TrackerView(
     }
 
     private fun header(c: Canvas) {
-        // Lobster title above the map, with a dark outline for land and water contrast.
+        // The greeting stays readable with sound or system animations disabled.
+        val title = ui[if (controls.orbiting) "journey_greeting" else "santatracker"]
         paint.style = Paint.Style.STROKE
         paint.strokeWidth = 6f
         paint.strokeJoin = Paint.Join.ROUND
-        text(c, ui["santatracker"], 800f, 73f, 42f, 530f, teal, script)
+        text(c, title, 800f, 73f, 42f, 530f, if (controls.orbiting) red else teal, script)
         paint.style = Paint.Style.FILL
-        text(c, ui["santatracker"], 800f, 73f, 42f, 530f, Color.WHITE, script)
+        text(c, title, 800f, 73f, 42f, 530f, Color.WHITE, script)
         pill(c, 272f, 74f, 424f, 61f, Color.WHITE)
         text(c, placeClock, 272f, 74f, 24f, 389f, navy)
         if (returnBadge(c)) return
@@ -403,6 +409,7 @@ internal class TrackerView(
             val x = if (waiting) 800f + (i - 2) * 465f else 245f + i * 370f
             val key = pair.first
             val action = when {
+                i == 3 && controls.orbiting -> ui["cancel"]
                 i == 2 && browsing && controls.selected != 0 -> ui["read"]
                 i >= 2 && browsing -> ui["journey_follow"]
                 !waiting && i == 3 && controls.automatic && !controls.autoFollowing -> ui["journey_follow"]

@@ -62,16 +62,25 @@ class JourneyMap(
         c: Canvas, frame: JourneyFrame, selectedIndex: Int?, zoom: Int,
         panelVisible: Boolean, timeMs: Long, home: Int? = null,
         automatic: Boolean = true, presents: Boolean = true, showPole: Boolean = true,
-        journal: Boolean = false, explorer: GeoPoint? = null, returning: JourneyReturn? = null
+        journal: Boolean = false, explorer: GeoPoint? = null, returning: JourneyReturn? = null,
+        bearing: Float = 0f
     ) {
         // The selected pin stays at its true position under the freely moving reticle.
         val target = selectedIndex?.let { route.mapPoints[it] } ?: explorer ?: frame.position
         val view = camera.frame(frame, selectedIndex, zoom, panelVisible, automatic, timeMs, explorer, returning)
-        focus.set(view.x(target.lng), view.y(target.lat))
+            .orbit(frame.position, bearing)
+        focus.set(view.x(target), view.y(target))
         c.drawRect(0f, 0f, 1600f, 900f, sea)
+        // Rotate the geography only. Project anchors through the same transform below,
+        // keeping text, badges and sprites upright with screen-space collision bounds.
+        if (view.bearing != 0f) {
+            c.save()
+            c.rotate(-view.bearing, view.pivotX, view.pivotY)
+        }
         atlas.draw(c, view)
         val waiting = frame.stopIndex == 0
         if (!waiting) drawRoute(c, view, frame)
+        if (view.bearing != 0f) c.restore()
         val flyingHome = frame.stopIndex == route.stops.lastIndex
         // Keep the next pin at its hit-test coordinate in free view and during the flight
         // back. Only follow mode may move it aside and draw a line to the destination.
@@ -79,15 +88,15 @@ class JourneyMap(
         val fixedNext = inFlight && (explorer != null || returning != null)
         val through = if (fixedNext && !flyingHome) frame.stopIndex else frame.visitedThrough
         pins.layout(view, level, through, selectedIndex, flyingHome)
-        val x = view.x(frame.position.lng)
-        val y = view.y(frame.position.lat)
+        val x = view.x(frame.position)
+        val y = view.y(frame.position)
         var santaX = x
         if (selectedIndex != null && abs(x - focus.x) < 100f && abs(y - focus.y) < 108f) {
             // Separate coincident artwork but retain the geographic anchor.
             santaX = focus.x + if (x >= focus.x) 124f else -124f
         }
         val badge = home?.let { route.mapPoints[it] }?.let {
-            if (marker.place(view.x(it.lng), view.y(it.lat), panelVisible, focus.x, focus.y, santaX, y, waiting))
+            if (marker.place(view.x(it), view.y(it), panelVisible, focus.x, focus.y, santaX, y, waiting))
                 marker else null
         }
         if (waiting) {
@@ -100,11 +109,11 @@ class JourneyMap(
         }
         val next = if (inFlight && !fixedNext && selectedIndex == null) {
             val point = route.mapPoints[frame.stopIndex]
-            if (destination.place(view.x(point.lng), view.y(point.lat), flyingHome, santaX, y,
+            if (destination.place(view.x(point), view.y(point), flyingHome, santaX, y,
                     panelVisible, home != null, badge)) destination else null
         } else null
         if (presents && selectedIndex == null && !frame.finished) {
-            art.drawPresents(c, santaX, y, frame.visiting, level, timeMs)
+            art.drawPresents(c, santaX, y, frame.visiting, level, timeMs, view)
         }
         labels.draw(c, view, level, panelVisible, frame, selectedIndex, pins, home, badge, next,
             journal, exploring = explorer != null)
@@ -123,7 +132,7 @@ class JourneyMap(
         if (badge != null) house.pin(c, badge.anchorX, badge.anchorY, badge.x, badge.y)
         if (santaX != x) c.drawLine(x, y, santaX, y, tether)
         if (santaX in -180f..1780f && y in -180f..1080f) {
-            art.drawSanta(c, santaX, y, frame.heading, frame.visiting, timeMs)
+            art.drawSanta(c, santaX, y, frame.heading, frame.visiting, timeMs, view.bearing)
         } else {
             art.pause()
         }
@@ -139,10 +148,7 @@ class JourneyMap(
             paths[end % paths.size].update(route, end, if (active) frame else null)
         }
         line.strokeWidth = 2f / view.scale
-        for (wrap in -1..1) {
-            val origin = view.x(0.0) + wrap * 360f * view.scale
-            // An unrolled leg can extend beyond ±180°. Keep the adjacent world copy.
-            if (origin + 360 * view.scale < 0 || origin - 360 * view.scale > 1600) continue
+        view.forEachTrailOrigin { origin ->
             c.save()
             c.translate(origin, view.y(0.0))
             c.scale(view.scale, view.scale)

@@ -19,9 +19,21 @@
 package com.google.android.apps.santatracker.tracker
 
 import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.floor
 import kotlin.math.roundToInt
 
 internal const val TRAIL_LENGTH = 20
+
+/** Before canvas rotation a corner can lie outside 0..1600. Include the copies on
+ * either side of the visible area since a leg can cross the date line unrolled. */
+internal inline fun JourneyProjection.forEachTrailOrigin(draw: (Float) -> Unit) {
+    val origin = x(0.0)
+    val width = 360f * scale
+    val first = floor((left - origin) / width).toInt()
+    val last = ceil((right - origin) / width).toInt()
+    for (wrap in first..last) draw(origin + wrap * width)
+}
 
 internal val JourneyFrame.visitedThrough: Int
     get() = if (visiting) stopIndex else stopIndex - 1
@@ -111,8 +123,8 @@ internal class JourneyPins(private val points: List<GeoPoint>) {
     private fun reserve(
         view: JourneyProjection, index: Int, selected: Boolean, scale: Float, point: GeoPoint = points[index]
     ) {
-        val x = view.x(point.lng)
-        val y = view.y(point.lat)
+        val x = view.x(point)
+        val y = view.y(point)
         // SantaArt centers the iceberg but anchors each ribbon at its bottom tip.
         val home = index == 0
         val w = if (home) (if (selected) 64f else 52f) else if (selected) 21f else 12f * scale

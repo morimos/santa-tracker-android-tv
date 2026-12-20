@@ -83,6 +83,14 @@ When inspecting a pin, the upper left clock shows the scheduled arrival in the t
 
 The green line shows the part of the current flight already covered and up to 20 recent flights. Gift pins appear at visited stops. Nearby pins are hidden at lower zoom levels, but Left and Right still visit every stop in order. The selected pin stays visible. Its information panel turns purple. The ice floe marks the North Pole.
 
+### Fly around the sleigh
+
+While following Santa, press **OK** and choose **Fly around the sleigh** (*Rundflug um den Schlitten*). If you are browsing stops or exploring, return to the sleigh first.
+
+- Santa greets you with “Ho ho ho!” and the camera makes two half-turns in four seconds. The route keeps advancing. The clocks, place names and dashboard stay upright. The map ends facing north.
+- Press **Back** to end the turn and stay on the tracker. An arrow stops the turn and performs its usual action immediately. **OK** reopens the menu.
+- The greeting is visible even when muted. With Android animations disabled the map stays still relative to north. You can start a turn with automatic camera movement switched off. The option is available during regular travel, including stops, but is hidden before launch and in the accelerated debug preview.
+
 ### Explore the map
 
 During the flight press **OK → Explore map** (*Karte erkunden*). To start at a stop you are inspecting, use **Menu → Explore map**. The sleigh keeps moving while you explore. The top row shows its current or next stop.
@@ -99,7 +107,7 @@ The ring turns gold over visited stops and the current flight destination. It al
 
 ### Automatic camera
 
-With **Automatic camera** on, the map shows the departure area and next stop together for the first few seconds. It eases back to the sleigh by the tenth second. During the final 15 seconds of a flight the camera moves closer. It stays close during the visit. North stays at the top.
+With **Automatic camera** on, the map shows the departure area and next stop together for the first few seconds. It eases back to the sleigh by the tenth second. During the final 15 seconds of a flight the camera moves closer. It stays close during the visit. North stays at the top except during a manual turn.
 
 A translucent pin marks the next destination when it is in view. A thin line connects a displaced pin to its actual location. On the final flight, look for the translucent ice floe instead. The [travel journal](#travel-journal) can focus the flight target before arrival. The map arrows still browse visited stops only. Flying parcels are decorative. The gift total and mailbox follow the schedule even when animations are off.
 

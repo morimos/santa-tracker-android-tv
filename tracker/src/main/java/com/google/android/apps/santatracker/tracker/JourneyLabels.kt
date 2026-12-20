@@ -105,10 +105,10 @@ internal class JourneyLabels(
              frame: JourneyFrame, selected: Int?, pins: JourneyPins, home: Int?, badge: HomeMarker?,
              next: NextMarker?, journal: Boolean = false, exploring: Boolean = false) {
         val focus = selected?.let { route.mapPoints[it] } ?: frame.position
-        val x = view.x(focus.lng)
-        val y = view.y(focus.lat)
-        val sx = view.x(frame.position.lng)
-        val sy = view.y(frame.position.lat)
+        val x = view.x(focus)
+        val y = view.y(focus)
+        val sx = view.x(frame.position)
+        val sy = view.y(frame.position)
         val displaced = selected != null && abs(sx - x) < 100f && abs(sy - y) < 108f
         val santaX = if (!displaced) sx else if (sx >= x) x + 124f else x - 124f
         val sidebar = if (exploring) selected != null else panel
@@ -117,8 +117,8 @@ internal class JourneyLabels(
         val anchors = atlas.countries
         for (i in anchors.indices) {
             val a = anchors[i]
-            val cx = view.x(a.center.lng)
-            val cy = view.y(a.center.lat)
+            val cx = view.x(a.center)
+            val cy = view.y(a.center)
             if (cx !in 60f..1540f || cy !in 128f..758f || a.span * view.scale < 48f) continue
             val label = countries.getOrPut(a.code) {
                 val name = Locale.Builder().setRegion(a.code).build().getDisplayCountry(locale)
@@ -133,8 +133,8 @@ internal class JourneyLabels(
         for (i in order) {
             if (i == selected || i == frame.stopIndex || i == home) continue
             val point = route.mapPoints[i]
-            val cx = view.x(point.lng)
-            val cy = view.y(point.lat)
+            val cx = view.x(point)
+            val cy = view.y(point)
             if (cx !in 60f..1540f || cy !in 128f..758f) continue
             val label = cities[i]
             val visited = i <= frame.visitedThrough

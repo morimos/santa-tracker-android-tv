@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0
  * Adapted from Google Santa Tracker Android, Copyright 2019 Google LLC.
  * TrackerSoundPlayer and TrackerMapFragment cues gated by visibility, mute and audio focus.
- * On TV the bells follow the current flight and the laugh belongs to a single route transition.
+ * The bells follow the current flight. Route transitions and manual orbits share one laugh.
  * Audio CC BY 4.0. See assets/legal/tracker-art.json for original files. */
 package com.google.android.apps.santatracker.tracker
 
@@ -38,8 +38,9 @@ internal class JourneySoundEvents(private val route: SantaRoute) {
         lastAudible = -1L
     }
 
-    /** Return true once for a fresh departure or arrival. Consume missed events silently. */
-    fun update(visible: Boolean, muted: Boolean, focused: Boolean, frame: JourneyFrame?, elapsedMs: Long): Boolean {
+    /** A manual request is a single tick. Consume route events even when a laugh is still playing. */
+    fun update(visible: Boolean, muted: Boolean, focused: Boolean, frame: JourneyFrame?, elapsedMs: Long,
+               manualGreeting: Boolean = false, greetingPlaying: Boolean = false): Boolean {
         if (frame == null || !frame.isRunning(elapsedMs)) {
             interrupt()
             return false
@@ -50,15 +51,15 @@ internal class JourneySoundEvents(private val route: SantaRoute) {
 
         val start = if (frame.visiting) route.stops[frame.stopIndex].arrival
             else route.stops[frame.stopIndex - 1].departure
-        if (start <= latestBoundary) return false
-
         // The tracker can be launched at takeoff before its window first receives focus.
         val takeoff = start == 0L && elapsedMs <= 3_000L
         if (takeoff && !visible && !muted) return false
-        latestBoundary = start
+        val fresh = start > latestBoundary
+        if (fresh) latestBoundary = start
         // A normal frame takes 33 ms. Allow a brief stall, but don't announce a clock jump.
         val crossed = previous >= 0L && previous < start && elapsedMs - previous in 1L..1_500L
-        return cue != TrackerCue.QUIET && (takeoff || crossed)
+        return cue != TrackerCue.QUIET && !greetingPlaying &&
+            (manualGreeting || (fresh && (takeoff || crossed)))
     }
 }
 
@@ -89,7 +90,9 @@ class TrackerSound(context: Context, route: SantaRoute) : AutoCloseable {
             }
         }.build()
 
-    fun sync(visible: Boolean, muted: Boolean, frame: JourneyFrame?, elapsedMs: Long) {
+    /** Pass manualGreeting once, on the first visible frame after choosing the orbit. */
+    fun sync(visible: Boolean, muted: Boolean, frame: JourneyFrame?, elapsedMs: Long,
+             manualGreeting: Boolean = false) {
         if (closed) return
         val active = visible && !muted && frame != null && frame.isRunning(elapsedMs)
         if (audible != active) {
@@ -102,10 +105,15 @@ class TrackerSound(context: Context, route: SantaRoute) : AutoCloseable {
             }
         }
         val previous = events.cue
-        val greet = events.update(visible, muted, focused, frame, elapsedMs)
+        val greet = events.update(visible, muted, focused, frame, elapsedMs, manualGreeting,
+            greetingPlaying = greeting != null)
         if (previous != events.cue) {
-            releasePlayers()
-            if (events.cue == TrackerCue.FLIGHT) bells = play(R.raw.tracker_sleighbells, true)
+            // A stop can start or end during the orbit. Let the greeting finish in either case.
+            when (events.cue) {
+                TrackerCue.QUIET -> releasePlayers()
+                TrackerCue.FLIGHT -> bells = play(R.raw.tracker_sleighbells, true)
+                TrackerCue.ARRIVAL -> releaseBells()
+            }
         }
         if (greet) {
             greeting = play(R.raw.tracker_ho_ho_ho, false)
@@ -125,9 +133,13 @@ class TrackerSound(context: Context, route: SantaRoute) : AutoCloseable {
             start()
         }
 
-    private fun releasePlayers() {
+    private fun releaseBells() {
         bells?.release()
         bells = null
+    }
+
+    private fun releasePlayers() {
+        releaseBells()
         greeting?.release()
         greeting = null
     }

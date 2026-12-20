@@ -19,6 +19,40 @@ class JourneyControls(selected: Int? = null, zoom: Int = 2, var panel: Boolean =
     private var previousZoom: Int? = null
     private var lastActiveMs = -1L
     private var remainingMs = IDLE_MS
+    private val orbit = JourneyOrbit()
+    private var orbitRequested = false
+    val canOrbit get() = !waiting && !exploring && selected == null && returning == null
+    val orbiting get() = orbit.active
+    var bearing = 0f
+        private set
+
+    /** The options dialog still owns focus when the viewer selects the greeting. */
+    fun requestOrbit() {
+        if (canOrbit && !orbiting) orbitRequested = true
+    }
+
+    /** Emit the greeting only on the first visible frame, once the dialog is gone. */
+    fun updateOrbit(nowMs: Long, visible: Boolean): Boolean {
+        if (!visible) {
+            if (orbiting) cancelOrbit()
+            return false
+        }
+        val start = orbitRequested && canOrbit
+        orbitRequested = false
+        if (start) {
+            // A manual zoom must not expire halfway through the turn.
+            if (previousZoom != null) interact(nowMs)
+            orbit.start(nowMs)
+        }
+        bearing = orbit.bearing(nowMs)
+        return start
+    }
+
+    fun cancelOrbit() {
+        orbitRequested = false
+        orbit.cancel()
+        bearing = 0f
+    }
 
     /** Save the stable zoom across activity recreation, not a temporary inspection level. */
     val baseZoom: Int get() = previousZoom ?: zoom
@@ -66,6 +100,7 @@ class JourneyControls(selected: Int? = null, zoom: Int = 2, var panel: Boolean =
 
     /** Call before each D-pad action, including repeats at the limits of a list or zoom. */
     fun interact(nowMs: Long, displayedZoom: Int = zoom) {
+        cancelOrbit()
         cancelReturn()
         if (waiting || !automatic) return
         if (previousZoom == null) {

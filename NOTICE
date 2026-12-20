@@ -18,6 +18,10 @@ Google Santa Tracker Web's modvil-tracker.js (Copyright 2020 Google LLC).
 The TV map adapts Web map gestures for the D-pad and the return countdown
 and camera movement from FollowSantaButton and TrackerMapFragment in
 Google Santa Tracker Android (Copyright 2019 Google LLC).
+Fly around the sleigh adapts TrackerMapFragment.whirl, SantaMarker and
+TrackerSoundPlayer from Google Santa Tracker Android (Copyright 2019
+Google LLC). The offline camera returns to true north and reuses the
+bundled directional artwork and original greeting.
 The travel journal adapts the destination list and side panel from Google
 Santa Tracker Android (Copyright 2019 Google LLC) to the local itinerary,
 TV remote and bundled postcard illustrations.

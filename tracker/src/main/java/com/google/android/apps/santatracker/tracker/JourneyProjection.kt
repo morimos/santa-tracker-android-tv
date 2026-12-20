@@ -3,9 +3,13 @@
 package com.google.android.apps.santatracker.tracker
 
 import kotlin.math.atan
+import kotlin.math.cos
 import kotlin.math.exp
+import kotlin.math.floor
+import kotlin.math.hypot
 import kotlin.math.pow
 import kotlin.math.round
+import kotlin.math.sin
 import kotlin.math.sinh
 
 /** Unroll a longitude onto the same side of the date line as the preceding point. */
@@ -16,12 +20,38 @@ internal fun longitudeNear(lng: Double, reference: Double) =
 internal fun atlasLatitude(mercatorY: Float): Float =
     -Math.toDegrees(atan(sinh(Math.toRadians(mercatorY.toDouble())))).toFloat()
 
-/** North-up, equidistant cylindrical projection. Keep the Arctic coast visible at takeoff. */
+/** Equidistant cylindrical projection with an optional camera turn around the moving sleigh. */
 internal data class JourneyProjection(
-    val lng: Double, val lat: Double, val scale: Float, val anchorX: Float
+    val lng: Double, val lat: Double, val scale: Float, val anchorX: Float,
+    val bearing: Float = 0f, val pivotX: Float = 800f, val pivotY: Float = 450f
 ) {
+    // Keep the underlying camera north-up. Never feed an orbit back into the follow easing.
+    fun orbit(santa: GeoPoint, degrees: Float) = if (degrees == 0f) this else
+        copy(bearing = degrees, pivotX = x(santa.lng), pivotY = y(santa.lat))
+
+    // The atlas and paths use a rotated canvas with unrotated map coordinates.
     fun x(longitude: Double) = anchorX + ((longitudeNear(longitude, lng) - lng) * scale).toFloat()
     fun y(latitude: Double) = 440f + ((lat - latitude) * scale).toFloat()
+
+    // Labels and markers stay upright. Their anchors rotate opposite to the camera.
+    private val cosine = if (bearing == 0f) 1f else cos(Math.toRadians(bearing.toDouble())).toFloat()
+    private val sine = if (bearing == 0f) 0f else sin(Math.toRadians(bearing.toDouble())).toFloat()
+    fun rotateX(dx: Float, dy: Float) = dx * cosine + dy * sine
+    fun rotateY(dx: Float, dy: Float) = dy * cosine - dx * sine
+    fun x(point: GeoPoint) = if (bearing == 0f) x(point.lng) else
+        pivotX + rotateX(x(point.lng) - pivotX, y(point.lat) - pivotY)
+    fun y(point: GeoPoint) = if (bearing == 0f) y(point.lat) else
+        pivotY + rotateY(x(point.lng) - pivotX, y(point.lat) - pivotY)
+
+    // The farthest screen corner sets a stable coverage radius for the whole turn,
+    // including the off-centre shot beside the dashboard and the polar offsets.
+    val radius = if (bearing == 0f) 0f else
+        hypot(maxOf(pivotX, 1600f - pivotX), maxOf(pivotY, 900f - pivotY)) + 1f
+    val left get() = if (bearing == 0f) 0f else pivotX - radius
+    val right get() = if (bearing == 0f) 1600f else pivotX + radius
+    val top get() = if (bearing == 0f) 0f else pivotY - radius
+    val bottom get() = if (bearing == 0f) 900f else pivotY + radius
+    fun worldAt(pixel: Float) = floor((pixel - x(0.0)) / (360f * scale) + .5f).toInt()
 
     companion object {
         fun scaleFor(zoom: Double, panelVisible: Boolean): Float {

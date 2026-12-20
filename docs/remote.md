@@ -43,15 +43,15 @@ From **Play**, open the menu with **Up**, **OK**. Press **Up**, **OK** for **Opt
 | Action | Remote |
 | --- | --- |
 | Browse the 29 boards for 21 games | **Left / Right** moves between challenges and wraps at either end. |
-| Play | **OK** opens the game with its usual start screen and mode choices. Leaving the game returns to the same board. |
+| Play | **OK** starts the highlighted game. Santa Search, Snowball Storm and Build & Bolt preselect the board’s map or mode. Confirm or change it on the start screen. Leaving the game returns to the same board. |
 | Name a top-five result | Hold **OK** on the game's results. Pick the player first if both players placed in a duel. Short **OK** keeps its usual action. |
 | Choose an elf | Use **Left / Right**, then **Down** to the optional nickname field. **OK** opens the TV keyboard. **Down** again moves to **Confirm**. |
 | Reuse a player | Press **Up** from the elves, choose one of the last four players still on a board and press **OK**. Review and confirm. **Guest** removes your name and elf from this result. |
-| Clear one board | From **Play** inside My records press **Down**, then **OK** on **Reset**. |
-| Clear all records and names | From the same **Play** button press **Down**, **Right**, then **OK**. |
+| Clear one board | From the game card inside My records press **Down**, then **OK** on **Reset**. |
+| Clear all records and names | From the same card press **Down**, **Right**, then **OK**. |
 | Confirm or cancel | **Cancel** has focus first. **Down** then **OK** deletes the selected records permanently. Pictures and settings stay intact. **Back** cancels. |
 
-**Up** or **Back** from the reset buttons returns to **Play**. **Back** from **Play** restores the village menu. See [scoring and local storage](guide.md#my-records).
+**Up** or **Back** from the reset buttons returns to the card. **Back** from the card restores the village menu. See [scoring and local storage](guide.md#my-records).
 
 ## My pictures
 

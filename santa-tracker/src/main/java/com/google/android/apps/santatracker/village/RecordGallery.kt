@@ -14,10 +14,15 @@ import kotlin.math.roundToInt
 /** A single village card stays loaded. The suspended village menu keeps its own focus and scroll. */
 @Suppress("ViewConstructor")
 internal class RecordGallery(private val screen: VillageActivity, page: Int) : FrameLayout(screen) {
+    companion object {
+        const val EXTRA_VARIANT = "record_variant"
+    }
+
     private val ui = screen.ui
     private val store = RecordStore(screen)
     private val nav = RecordNavigation(page)
     val selected get() = nav.current.game
+    val launchVariant get() = nav.launchVariant
     val pageIndex get() = nav.page
     private val title = resources.getFont(R.font.lobster)
     private val bold = Typeface.create(resources.getFont(R.font.sans), 680, false)
@@ -29,7 +34,9 @@ internal class RecordGallery(private val screen: VillageActivity, page: Int) : F
     private var card: VillageMenuCard? = null
     private var rows = emptyList<RecordEntry>()
     private var subtitle = ""
-    private val hints = "← →   ${ui["select"]}       OK   ${ui["confirm"]}       ↩   ${ui["back"]}"
+    private val playHint = "OK   ${ui["play"]}"
+    private val browseHints = "← →   ${ui["select"]}       ↓   ${ui["reset"]}       ↩   ${ui["back"]}"
+    private val resetHints = "← →   ${ui["select"]}       OK   ${ui["confirm"]}       ↑   ${ui["play"]}       ↩   ${ui["back"]}"
 
     init {
         isFocusableInTouchMode = true
@@ -61,7 +68,7 @@ internal class RecordGallery(private val screen: VillageActivity, page: Int) : F
             card = VillageMenuCard(screen, selected).also {
                 addView(it, LayoutParams(px(414), px(414), Gravity.TOP or Gravity.START).apply {
                     leftMargin = px(206)
-                    topMargin = px(196)
+                    topMargin = px(174)
                 })
                 it.visibleInGrid(true)
             }
@@ -124,9 +131,9 @@ internal class RecordGallery(private val screen: VillageActivity, page: Int) : F
 
     private fun button(c: Canvas, x: Float, w: Float, action: RecordAction, value: String) {
         val active = action == nav.action
-        if (active) panel(c, x - 5f, 679f, w + 10f, 91f, white)
-        panel(c, x, 684f, w, 81f, if (active) 0xffe60058.toInt() else 0xff582ba6.toInt())
-        text(c, value, x + w/2, 724f, w-54f, 33f)
+        if (active) panel(c, x - 5f, 695f, w + 10f, 91f, white)
+        panel(c, x, 700f, w, 81f, if (active) 0xffe60058.toInt() else 0xff582ba6.toInt())
+        text(c, value, x + w/2, 740f, w-54f, 33f)
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -134,8 +141,12 @@ internal class RecordGallery(private val screen: VillageActivity, page: Int) : F
         canvas.scale(width / VW.toFloat(), height / VH.toFloat())
         text(canvas, ui["records_title"], 800f, 92f, 990f, 76f, white, title)
         text(canvas, "${nav.page + 1} / ${nav.boards.size}", 1370f, 95f, 200f, 32f, gold)
-        text(canvas, "◀", 118f, 400f, 60f, 44f)
-        text(canvas, "▶", 704f, 400f, 60f, 44f)
+        val browsing = nav.action == RecordAction.PLAY
+        if (browsing) {
+            text(canvas, "◀", 118f, 380f, 60f, 44f)
+            text(canvas, "▶", 704f, 380f, 60f, 44f)
+            text(canvas, playHint, 413f, 636f, 470f, 36f, gold)
+        }
         panel(canvas, 775f, 160f, 695f, 492f, purple)
         text(canvas, "★   $subtitle", 1122f, 204f, 610f, 36f, gold)
         for (i in 0..4) {
@@ -155,10 +166,10 @@ internal class RecordGallery(private val screen: VillageActivity, page: Int) : F
             text(canvas, row.player.label(ui), 962f, y, 241f, 32f, white, bold, Paint.Align.LEFT)
             text(canvas, nav.current.format(row.value), 1412f, y, 190f, 34f, gold, bold, Paint.Align.RIGHT)
         }
-        button(canvas, 160f, 506f, RecordAction.PLAY, "OK    ${ui["play"]}")
-        button(canvas, 775f, 328f, RecordAction.CLEAR_BOARD, ui["reset"])
-        button(canvas, 1128f, 342f, RecordAction.CLEAR_ALL, ui["record_reset_all_button"])
-        text(canvas, hints, 800f, 831f, 1380f, 28f)
+        // The card itself starts the game. Down moves to a separate row of reset actions.
+        button(canvas, 160f, 506f, RecordAction.CLEAR_BOARD, ui["reset"])
+        button(canvas, 869f, 506f, RecordAction.CLEAR_ALL, ui["record_reset_all_button"])
+        text(canvas, if (browsing) browseHints else resetHints, 800f, 835f, 1380f, 28f)
         canvas.restore()
     }
 }

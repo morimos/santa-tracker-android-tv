@@ -19,6 +19,12 @@ import com.google.android.apps.santatracker.R
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
+/** Penguin shares a player across two boards. Keep each rank with its own metric. */
+internal fun Placement.dashCaption(points: String, time: String): String {
+    val metric = if (score.board.timed) time else points
+    return if (rank > 0) "$metric #$rank" else metric
+}
+
 /** All game models stay independent of Android storage and the result overlay. */
 internal fun VillageScreen.watchRecords(stop: Stop, observe: RoundObserver.() -> Unit) {
     val content = findViewById<FrameLayout>(android.R.id.content)
@@ -46,9 +52,16 @@ internal fun VillageScreen.watchRecords(stop: Stop, observe: RoundObserver.() ->
     val input = RecordInput(this, window.callback)
     fun show(lines: List<String>, brief: Boolean) {
         label.removeCallbacks(hide)
-        label.text = lines.joinToString(if (brief) "\n" else "     ·     ")
+        val dashResult = stop == Stop.DASH && !brief
+        label.text = lines.joinToString(if (brief || dashResult) "\n" else "     ·     ")
         val position = label.layoutParams as FrameLayout.LayoutParams
-        position.gravity = Gravity.TOP or if (brief) Gravity.START else Gravity.CENTER_HORIZONTAL
+        position.gravity = when {
+            brief -> Gravity.TOP or Gravity.START
+            // The top of Penguin's results screen already has Back and the finish banner.
+            dashResult -> Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            else -> Gravity.TOP or Gravity.CENTER_HORIZONTAL
+        }
+        position.bottomMargin = if (dashResult) px(44) else 0
         position.marginStart = if (brief) px(48) else 0
         label.layoutParams = position
         label.visibility = if (lines.isEmpty()) View.GONE else View.VISIBLE
@@ -61,7 +74,10 @@ internal fun VillageScreen.watchRecords(stop: Stop, observe: RoundObserver.() ->
         val placed = placements.filter { it.rank > 0 }.distinctBy { it.id }
         val lines = placements.map { entry ->
             val (board, value, player) = entry.score
-            val prefix = when (player) {
+            val prefix = if (stop == Stop.DASH) {
+                entry.dashCaption(ui["points"], ui["time"]) + "  " +
+                    if (value == entry.best) "" else board.format(value) + "   ·   "
+            } else when (player) {
                 1 -> ui["buildandbolt-player-one-label"] + "  "
                 2 -> ui["buildandbolt-player-two-label"] + "  "
                 else -> ""
@@ -81,7 +97,10 @@ internal fun VillageScreen.watchRecords(stop: Stop, observe: RoundObserver.() ->
         if (placed.isNotEmpty()) {
             fun row(p: Placement) = store.read(p.score.board).firstOrNull { it.id == p.id }?.player ?: RecordPlayer()
             fun edit(p: Placement) {
-                chooseRecordPlayer(ui[stop.labelKey] + "   ·   #${p.rank}", row(p), store.recent()) { player ->
+                val ranks = if (stop == Stop.DASH) {
+                    placements.filter { it.rank > 0 }.joinToString("   ·   ") { it.dashCaption(ui["points"], ui["time"]) }
+                } else "#${p.rank}"
+                chooseRecordPlayer(ui[stop.labelKey] + "   ·   " + ranks, row(p), store.recent()) { player ->
                     store.assign(placements, p.id, player)
                     display()
                 }
@@ -93,7 +112,8 @@ internal fun VillageScreen.watchRecords(stop: Stop, observe: RoundObserver.() ->
                 }
             }
             val names = placed.joinToString("  ") {
-                "#${it.rank}  " + row(it).label(ui)
+                val name = row(it).label(ui)
+                if (stop == Stop.DASH) name else "#${it.rank}  $name"
             }
             lines += "$names    ·    ${ui["record_entry"]}"
         } else input.editRecord = null
@@ -105,7 +125,8 @@ internal fun VillageScreen.watchRecords(stop: Stop, observe: RoundObserver.() ->
         placements = emptyList()
         show(current.mapNotNull { board ->
             val best = store.read(board).firstOrNull()?.value
-            if (best != null) "★  ${ui["record_best"]}  ${board.format(best)}" else null
+            val metric = if (stop == Stop.DASH) ui[if (board.timed) "time" else "points"] + "  " else ""
+            if (best != null) "$metric★  ${ui["record_best"]}  ${board.format(best)}" else null
         }, brief = true)
     }, { scores ->
         placements = store.save(scores)

@@ -141,7 +141,7 @@ internal class BoltView(context: VillageScreen, private val game: BoltGame,
         if (join) {
             pill(c,800f,825f,1150f,74f,purple)
             label(c,joinHint(),800f,825f,32f,1080f)
-        } else label(c,"←   →    "+ui["select"]+"          "+ui["back"]+"   "+ui["kitchen"],
+        } else label(c,"←   →    "+ui["select"]+"          "+ui["back"]+"   "+ui.destination("kitchen"),
             800f,826f,29f,1280f,ink)
     }
 

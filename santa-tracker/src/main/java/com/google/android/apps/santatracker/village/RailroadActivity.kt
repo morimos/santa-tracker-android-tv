@@ -149,8 +149,8 @@ private class RailHud(ctx: android.content.Context) : View(ctx) {
         state=s
         invalidate()
     }
-    private fun options(s:RailHudState)=if(s.mode==RailMode.OVER) listOf(ui["again"],ui["back_home"])
-        else listOf(ui["resume"],ui["restart"],if(s.muted)ui["unmute_sound"] else ui["mute_sound"],ui["back_home"])
+    private fun options(s:RailHudState)=if(s.mode==RailMode.OVER) listOf(ui["again"],ui["back_lab"])
+        else listOf(ui["resume"],ui["restart"],if(s.muted)ui["unmute_sound"] else ui["mute_sound"],ui["back_lab"])
 
     private fun Canvas.text(word:String,x:Float,y:Float,size:Float,type:Typeface=bold,color:Int=white,limit:Float=1400f) {
         brush.color=color

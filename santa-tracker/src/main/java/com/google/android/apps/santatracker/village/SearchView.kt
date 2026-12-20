@@ -187,7 +187,7 @@ internal class SearchView(context: SearchActivity, private val game: SearchGame)
             label(c,mapNames[i],x,699f,311f,36f,if (focus) gold else white)
         }
         label(c,"← →   "+ui["select"]+"       OK   "+ui["santasearch_level_select"]+
-            "       "+ui["back"]+"   "+ui["greenhouse"],800f,828f,1430f,31f)
+            "       "+ui["back"]+"   "+ui.destination("greenhouse"),800f,828f,1430f,31f)
     }
     private fun search(c: Canvas, now: Long) {
         val t = if (tweenLength == 0L) 1f else progress(now,tweenStart,tweenLength)

@@ -11,6 +11,26 @@ class BoltGameTest {
     private val pad = 17
     private val cues = mutableListOf<BoltCue>()
     private fun BoltGame.ok(id: Int = remote) = key(id,BoltKey.OK)
+    @Test fun suggestedDuelStillRequiresTwoDevicesAndCanBeChangedToSolo() {
+        val g = BoltGame(levels, true, initialDuel = true)
+        assertEquals(BoltPhase.SELECT, g.phase)
+        assertTrue(g.two)
+        g.ok()
+        g.ok()
+        assertEquals(BoltPhase.JOIN, g.phase)
+        assertEquals(1, g.missing)
+        g.ok(pad)
+        assertEquals(BoltPhase.HELP, g.phase)
+        g.key(remote, BoltKey.BACK)
+        g.key(remote, BoltKey.LEFT)
+        g.ok()
+        assertEquals(BoltPhase.HELP, g.phase)
+        val restored = BoltGame(levels, true, initialDuel = true)
+        restored.restore(g.save())
+        assertFalse(restored.two)
+        assertEquals(BoltPhase.HELP, restored.phase)
+    }
+
     private fun start(two: Boolean = false, first: Int = 0): BoltGame {
         val game = BoltGame(levels.drop(first),true,cues::add)
         if (two) game.key(remote,BoltKey.RIGHT)

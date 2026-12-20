@@ -44,8 +44,8 @@ internal class SnowHud(context: VillageScreen, private val game: SnowGame) : Vie
     private val nav = ui["snow_nav"]
     private val choose = ui["snow_choose"]
     private val hint = ui["hint_snowball"]
-    private val result = arrayOf(ui["again"],ui["snow_modes"],ui["workshop"])
-    private val menu = arrayOf(ui["resume"],ui["restart_game"],ui["sound_on"],ui["workshop"])
+    private val result = arrayOf(ui["again"],ui["snow_modes"],ui.destination("workshop"))
+    private val menu = arrayOf(ui["resume"],ui["restart_game"],ui["sound_on"],ui.destination("workshop"))
     private var count = -1
     private var total = 0
     private var counter = ""

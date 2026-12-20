@@ -44,7 +44,8 @@ internal enum class SearchInput(val dx: Int = 0, val dy: Int = 0) {
 }
 internal enum class SearchEffect { MOVE, OPEN, CLOSE, FOUND, MISS, HINT, ZOOM, SOUND, EXIT }
 
-internal class SearchGame(val maps: List<SearchMap>, var muted: Boolean, private val random: Random = Random.Default) {
+internal class SearchGame(val maps: List<SearchMap>, var muted: Boolean,
+                          private val random: Random = Random.Default, initialMap: Int = 0) {
     companion object {
         const val WIDTH = 5120
         const val HEIGHT = 2880
@@ -52,7 +53,7 @@ internal class SearchGame(val maps: List<SearchMap>, var muted: Boolean, private
     }
     var mode = SearchMode.CHOOSE
         private set
-    var choice = 0
+    var choice = initialMap.takeIf { it in maps.indices } ?: 0
         private set
     var action = SearchAction.ZOOM
         private set

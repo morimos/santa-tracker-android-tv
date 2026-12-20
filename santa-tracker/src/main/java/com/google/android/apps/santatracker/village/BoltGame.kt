@@ -82,10 +82,10 @@ internal class BoltElf(val id: Int, private val spawn: Pair<Float,Float>) {
 }
 
 internal class BoltGame(val levels: List<BoltLevel>, var muted: Boolean,
-                        private val sound: (BoltCue) -> Unit = {}) {
+                        private val sound: (BoltCue) -> Unit = {}, initialDuel: Boolean = false) {
     var phase = BoltPhase.SELECT
         private set
-    var two = false
+    var two = initialDuel
         private set
     private val devices = IntArray(2) { NO_DEVICE }
     val missing get() = devices.indexOf(NO_DEVICE)

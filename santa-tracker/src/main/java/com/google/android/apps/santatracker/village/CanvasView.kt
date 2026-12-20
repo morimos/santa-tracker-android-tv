@@ -12,7 +12,7 @@ import kotlin.math.*
 internal class CanvasView(context: CanvasActivity, private val board: CanvasBoard) : View(context) {
     private val ui = context.ui
     private val backHint = ui[context.studioReturn(CanvasCommand.LEAVE.text)]
-    private val destination = ui[context.studioReturn("nursery", "cinema")]
+    private val destination = ui.destination(context.studioReturn("nursery", "cinema"))
     private val game = board.game
     private val art = board.art
     private val sans = resources.getFont(R.font.sans)

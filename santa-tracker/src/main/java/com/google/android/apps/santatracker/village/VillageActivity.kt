@@ -276,8 +276,8 @@ class VillageActivity : VillageScreen() {
         leaderboard?.let { gallery ->
             when {
                 way != null -> if (event.repeatCount % 4 == 0 && gallery.move(way)) audio.focus(gallery.selected)
-                code == KeyEvent.KEYCODE_BUTTON_B || code == KeyEvent.KEYCODE_ESCAPE ||
-                    code == KeyEvent.KEYCODE_MENU || code == KeyEvent.KEYCODE_BUTTON_START ->
+                code == KeyEvent.KEYCODE_BUTTON_B || code == KeyEvent.KEYCODE_ESCAPE -> Unit
+                code == KeyEvent.KEYCODE_MENU || code == KeyEvent.KEYCODE_BUTTON_START ->
                     if (event.repeatCount == 0) backRecords()
                 code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_BUTTON_A ||
                     code == KeyEvent.KEYCODE_ENTER || code == KeyEvent.KEYCODE_NUMPAD_ENTER ||
@@ -290,8 +290,8 @@ class VillageActivity : VillageScreen() {
         family?.let { guide ->
             when {
                 way != null -> if (event.repeatCount % 4 == 0 && guide.move(way)) audio.focus(guide.selected)
-                code == KeyEvent.KEYCODE_BUTTON_B || code == KeyEvent.KEYCODE_ESCAPE ||
-                    code == KeyEvent.KEYCODE_MENU || code == KeyEvent.KEYCODE_BUTTON_START ->
+                code == KeyEvent.KEYCODE_BUTTON_B || code == KeyEvent.KEYCODE_ESCAPE -> Unit
+                code == KeyEvent.KEYCODE_MENU || code == KeyEvent.KEYCODE_BUTTON_START ->
                     if (event.repeatCount == 0) closeFamily()
                 code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_BUTTON_A ||
                     code == KeyEvent.KEYCODE_ENTER || code == KeyEvent.KEYCODE_NUMPAD_ENTER ||
@@ -367,6 +367,14 @@ class VillageActivity : VillageScreen() {
         return super.onKeyDown(code,event)
     }
     override fun onKeyUp(code: Int, event: KeyEvent): Boolean {
+        // Keep the overlay until release so the same key cannot also close the menu below it.
+        if ((code == KeyEvent.KEYCODE_BUTTON_B || code == KeyEvent.KEYCODE_ESCAPE) &&
+            (leaderboard != null || family != null)) {
+            if (!event.isCanceled) {
+                if (leaderboard != null) backRecords() else closeFamily()
+            }
+            return true
+        }
         if (preview?.mapRelease(event) == true) return true
         return super.onKeyUp(code, event)
     }
@@ -428,7 +436,12 @@ class VillageActivity : VillageScreen() {
             Stop.DASH -> PenguinActivity::class.java
             Stop.BOOK -> BookActivity::class.java
         }
+        val origin = GameReturn.from(request, leaderboard != null, family != null, menuView != null)
         val intent = Intent(this, screen).putExtra("muted", audio.muted)
+            .putExtra(GameReturn.EXTRA, origin.name)
+        leaderboard?.takeIf { it.selected == stop }?.launchVariant?.let {
+            intent.putExtra(RecordGallery.EXTRA_VARIANT, it)
+        }
         if (!ValueAnimator.areAnimatorsEnabled()) {
             startGame(stop, intent, false)
             return

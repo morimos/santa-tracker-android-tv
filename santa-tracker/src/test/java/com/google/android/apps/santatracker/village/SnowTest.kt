@@ -18,6 +18,20 @@ class SnowTest {
         assertEquals(SnowMode.PLAY,mode)
     }
 
+    @Test fun suggestedModeWaitsForConfirmationAndCanBeChanged() {
+        val arena = SnowGame(rules, true, initialMode = 1) { 42 }
+        assertEquals(SnowMode.SELECT, arena.mode)
+        assertEquals(1, arena.index)
+        assertNull(arena.match)
+        arena.start()
+        assertEquals(rules[1], arena.match?.rules)
+        val quick = SnowGame(rules, true, initialMode = 1) { 42 }
+        quick.tap(SnowKey.LEFT)
+        quick.start()
+        assertEquals(rules[0], quick.match?.rules)
+        assertEquals(0, SnowGame(rules, true, initialMode = -1).index)
+    }
+
     @Test fun bothLocalModesMatchTheWebConfiguration() {
         assertEquals(listOf(SnowRules(25,12,.1,32,32,300), SnowRules(100,25,.15,64,64,625)),rules)
         for (r in rules) {

@@ -21,7 +21,10 @@ internal class TvText(context: Context, val tag: String) {
     private val pack = context.assets.open("i18n/$tag.json").bufferedReader().use { JSONObject(it.readText()) }
     private val google = pack.getJSONObject("google")
     private val tv = pack.getJSONObject("tv")
-    operator fun get(id: String): String = if (tv.has(id)) tv.getString(id) else google.getString(id)
+    var origin = GameReturn.SECTION
+    private fun raw(id: String): String = if (tv.has(id)) tv.getString(id) else google.getString(id)
+    operator fun get(id: String): String = origin.caption(id, ::raw)
+    fun destination(section: String): String = raw(origin.title ?: section)
     operator fun invoke(id: String, vararg args: Any): String {
         var result = get(id)
         args.forEachIndexed { index, value -> result = result.replace("{$index}", value.toString()) }
@@ -48,6 +51,11 @@ abstract class VillageScreen : ComponentActivity() {
         private set
 
     private var reveal: VillageCurtain? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        ui.origin = GameReturn.restore(intent.getStringExtra(GameReturn.EXTRA))
+        super.onCreate(savedInstanceState)
+    }
 
     override fun onPostCreate(savedInstanceState: Bundle?) {
         super.onPostCreate(savedInstanceState)

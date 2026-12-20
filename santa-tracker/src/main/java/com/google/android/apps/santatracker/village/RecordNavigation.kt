@@ -10,6 +10,13 @@ internal class RecordNavigation(initial: Int) {
     val current get() = boards[page]
     var action = RecordAction.PLAY
         private set
+    // Only genuine choices on a game's start screen can be preselected.
+    // Dodge levels and Penguin's scoring metrics are never entry points.
+    val launchVariant: Int?
+        get() = when (current.game) {
+            Stop.SEARCH, Stop.SNOWBALL, Stop.BUILD -> current.variant.takeIf { action == RecordAction.PLAY }
+            else -> null
+        }
 
     fun move(way: Way): Boolean {
         val old = action

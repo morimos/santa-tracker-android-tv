@@ -18,6 +18,20 @@ class SearchGameTest {
         move((target.cx-x)*SearchGame.SCALE*zoom,(target.cy-y)*SearchGame.SCALE*zoom)
     }
 
+    @Test fun suggestedMapLeavesTheChoiceOpenAndRestoredRoundsTakePriority() {
+        for (index in maps.indices) {
+            val g = SearchGame(maps, true, initialMap = index)
+            assertEquals(SearchMode.CHOOSE, g.mode)
+            assertEquals(index, g.choice)
+            g.press(RIGHT, OK)
+            val restored = SearchGame(maps, true, initialMap = index)
+            restored.restore(g.save())
+            assertEquals(SearchMode.FIND, restored.mode)
+            assertEquals((index + 1) % maps.size, restored.choice)
+        }
+        assertEquals(0, SearchGame(maps, true, initialMap = maps.size).choice)
+    }
+
     @Test fun packedImagesHaveValidOffsetsAndCoverEveryMapAndOriginalSpot() {
         for (name in SearchMap.maps+"ui") {
             val rows = SearchFrame.read(dir.resolve("$name.tsv").inputStream())

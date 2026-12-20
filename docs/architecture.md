@@ -116,6 +116,8 @@ For future ports, add a launcher, bundled art, translations and a tested return 
 
 ## Local game records
 
+The village keeps the launching surface beneath each game. `GameReturn` carries a caption hint through recreation, so exits can name the section, village, menu, Family Guide or records. A board can preselect a map or mode, never a locked level or a second controller. Penguin Dash uses one player identity for the two independently ranked results.
+
 Each of the 21 scored activities registers its start and final states through `watchRecords`. Frame sampling runs on the main thread after the game draws, before input and on pause. Railroad Ride exposes an immutable HUD snapshot from its GL thread. The observer only reads the local store on a new challenge and only writes on a qualifying finish. It does not keep a timer or request new frames. For Santa Search, active time starts after the map opens and stops at the last key. Tools and loss of focus hide the picture and stop the clock.
 
 `RecordBoard` uses the game asset ID, mode and metric as a stable key. The 29 boards include four Santa Search maps, three Snow Dodgeball levels, both Snowball Storm sizes, solo and duel Build & Bolt and separate time and score boards for Penguin Dash. The other 16 games each use one board. Scores sort high to low, times low to high. Earlier runs win ties. Each board holds up to five attempts, including repeat players. A duel ranks both players in one update. One nickname applies to both Penguin Dash metrics from the same run.

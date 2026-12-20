@@ -26,6 +26,11 @@ class RecordStandingsTest {
         val second = save(33, RoundScore(points, 75), RoundScore(time, 94000))
         assertEquals(listOf(2, 1), second.map { it.rank })
         assertEquals(listOf(100, 94000), second.map { it.best })
+        assertEquals(1, second.distinctBy { it.id }.size)
+        assertEquals(listOf("Points #2", "Time #1"), second.map { it.dashCaption("Points", "Time") })
+        repeat(3) { save(36L + it, RoundScore(points, 100)) }
+        val timeOnly = save(40, RoundScore(points, 30), RoundScore(time, 93000))
+        assertEquals(listOf("Points", "Time #1"), timeOnly.map { it.dashCaption("Points", "Time") })
     }
 
     @Test fun secondDuelistCanDisplaceFirstInSameUpdate() {

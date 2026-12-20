@@ -22,7 +22,8 @@ class BuildBoltActivity : VillageScreen(), InputManager.InputDeviceListener {
         super.onCreate(savedInstanceState)
         val levels = BoltLevel.read(assets.open("bolt/levels.txt"))
         audio = BoltSound(this)
-        game = BoltGame(levels, intent.getBooleanExtra("muted",true), audio::play)
+        game = BoltGame(levels, intent.getBooleanExtra("muted",true), audio::play,
+            initialDuel = intent.getIntExtra(RecordGallery.EXTRA_VARIANT, 0) == 1)
         savedInstanceState?.getByteArray("round")?.let(game::restore)
         screen = BoltView(this, game) { audio.sync(game,visible) }
         screen.setOnKeyListener { _, _, event -> handleKey(event) }

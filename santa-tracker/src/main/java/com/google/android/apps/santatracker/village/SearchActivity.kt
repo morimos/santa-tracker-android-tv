@@ -26,7 +26,8 @@ class SearchActivity : VillageScreen() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val maps = SearchMap.read { assets.open("search/$it") }
-        game = SearchGame(maps,intent.getBooleanExtra("muted",true))
+        game = SearchGame(maps, intent.getBooleanExtra("muted",true),
+            initialMap = intent.getIntExtra(RecordGallery.EXTRA_VARIANT, 0))
         savedInstanceState?.getIntArray("search")?.let(game::restore)
         audio = SearchSound(this)
         screen = SearchView(this,game)

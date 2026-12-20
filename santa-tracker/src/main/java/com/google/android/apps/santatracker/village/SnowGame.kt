@@ -11,11 +11,11 @@ internal enum class SnowMode { SELECT, INTRO, PLAY, PAUSE, WON, LOST }
 internal enum class SnowKey { LEFT, RIGHT, UP, DOWN, OK, BACK, MENU }
 internal enum class SnowCue { TOSS, HIT, FROZEN, PICK }
 
-internal class SnowGame(private val rules: List<SnowRules>, var muted: Boolean,
+internal class SnowGame(private val rules: List<SnowRules>, var muted: Boolean, initialMode: Int = 0,
                         private val seed: () -> Int = { Random.nextInt() }) {
     var mode = SnowMode.SELECT
         private set
-    var index = 0
+    var index = initialMode.takeIf { it in rules.indices } ?: 0
         private set
     var choice = 0
         private set

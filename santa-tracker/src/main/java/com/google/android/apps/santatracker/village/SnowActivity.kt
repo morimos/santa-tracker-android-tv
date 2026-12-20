@@ -36,7 +36,8 @@ class SnowActivity : VillageScreen(), Choreographer.FrameCallback {
         val state = ViewModelProvider(this)[SnowState::class.java]
         game = state.game ?: run {
             val rules = assets.open("snowball/modes.txt").bufferedReader().use { SnowRules.read(it.readLines()) }
-            SnowGame(rules,intent.getBooleanExtra("muted",true)).also { state.game = it }
+            SnowGame(rules, intent.getBooleanExtra("muted",true),
+                initialMode = intent.getIntExtra(RecordGallery.EXTRA_VARIANT, 0)).also { state.game = it }
         }
         sound = SnowSound(this)
         game.sound = sound::play

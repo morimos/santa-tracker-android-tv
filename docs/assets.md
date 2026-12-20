@@ -211,3 +211,12 @@ The importer encodes color variants concurrently. Finished layers may arrive in 
 ```
 
 Do not commit generated packages, developer keystores, local device identifiers, SDK configuration or personal captures.
+
+## Village details
+
+With the same pinned checkout and Sharp setup, run
+`node tools/import-village-details.cjs santa-tracker-web-reference` to regenerate the
+[manifest](../santa-tracker/src/main/assets/legal/village-details-sources.json)
+and its files. Append `--check` to compare bytes without writing. Featured icons
+come from `static/img/featured`. Activities without a dedicated SVG use the
+Web ticket icon. The local calendar and selection history require no service.

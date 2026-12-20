@@ -30,9 +30,28 @@ class VillageActivity : VillageScreen() {
     private var letter: VillageLetter? = null
     private var foreground=false
     private var entry = JourneyEntry()
+    private val picks by lazy { getSharedPreferences("village-picks", MODE_PRIVATE) }
+    private lateinit var recommendations: VillageRecommendations
+    private var calendarDay: java.time.LocalDate? = null
+
+    private fun updateCalendar(now: java.time.Instant, state: Bundle? = null) {
+        val today = now.atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+        if (today == calendarDay) return
+        val date = today.toString()
+        if (!::recommendations.isInitialized) {
+            val recent = state?.getStringArray("recent").orEmpty().map { Stop.valueOf(it) }
+            val play = state?.takeIf { it.getString("day") == date }?.getString("play")?.let(Stop::valueOf)
+            recommendations = VillageRecommendations(recent = recent, initialPlay = play)
+        }
+        calendarDay = today
+        recommendations.update(today, picks.getString("played", null) == date)
+        village.suggestions(recommendations.featured, recommendations.play)
+    }
+
     private val clockTick = object : Runnable {
         override fun run() {
             val now = JourneyTime.now()
+            updateCalendar(now)
             val clock = VillageCountdown.at(now)
             syncJourney(clock)
             village.showCountdown(clock)
@@ -109,6 +128,7 @@ class VillageActivity : VillageScreen() {
         val area=windowManager.currentWindowMetrics.bounds
         val w=minOf(area.width(),area.height()*VW/VH)
         stage.addView(village, FrameLayout.LayoutParams(w,w*VH/VW,Gravity.CENTER))
+        updateCalendar(JourneyTime.now(), savedInstanceState)
         setContentView(stage)
         village.choose(model.focus,false)
         savedInstanceState?.getBundle("menu")?.let(::openMenu)
@@ -124,6 +144,9 @@ class VillageActivity : VillageScreen() {
     }
 
     override fun onSaveInstanceState(outState:Bundle) {
+        outState.putString("day", calendarDay.toString())
+        outState.putString("play", recommendations.play.name)
+        outState.putStringArray("recent", recommendations.recent.map { it.name }.toTypedArray())
         outState.putString("handledJourney", entry.handled)
         menuView?.let { outState.putBundle("menu", it.save()) }
         outState.putString("focus",model.focus.name)
@@ -218,7 +241,7 @@ class VillageActivity : VillageScreen() {
                 audio.click()
                 refresh()
             } else if(event.repeatCount==0 || event.repeatCount%4==0) {
-                val k=model.move(way)
+                val k=model.move(way, recommendations.featured != null)
                 if(k!=model.focus) {audio.click();village.choose(k)}
             }
             return true
@@ -263,53 +286,68 @@ class VillageActivity : VillageScreen() {
         if (preview?.mapRelease(event) == true) return true
         return super.onKeyUp(code, event)
     }
-    private fun activate(stop:Stop) {
-        audio.click()
-        when(stop) {
-            Stop.MENU -> menu()
-            Stop.CLOCK -> showDeparture()
-            Stop.SOUND -> {audio.toggle(); village.syncLabels(); menuView?.syncHeader()}
-            Stop.PLAY, Stop.PICK, Stop.RAILROAD -> railroad()
-            Stop.CODE -> startActivity(Intent(this,CodeLabActivity::class.java).putExtra("muted",audio.muted))
-            Stop.GUMBALL -> startActivity(Intent(this,GumballActivity::class.java).putExtra("muted",audio.muted))
-            Stop.BOATLOAD -> startActivity(Intent(this,BoatloadActivity::class.java).putExtra("muted",audio.muted))
-            Stop.MATCHING -> startActivity(Intent(this,MatchingActivity::class.java).putExtra("muted",audio.muted))
-            Stop.POSTCARD -> startActivity(Intent(this,PostcardStudioActivity::class.java).putExtra("muted",audio.muted))
-            Stop.LATLONG -> startActivity(Intent(this,LatLongActivity::class.java).putExtra("muted",audio.muted))
-            Stop.SELFIE -> startActivity(Intent(this,SelfieActivity::class.java).putExtra("muted",audio.muted))
-            Stop.ELF -> startActivity(Intent(this,MakerActivity::class.java).putExtra("muted",audio.muted))
-            Stop.FAMILY -> guide()
-            Stop.PRESENT -> startActivity(Intent(this,BounceActivity::class.java).putExtra("muted",audio.muted))
-            Stop.EXPRESS -> startActivity(Intent(this,ExpressActivity::class.java).putExtra("muted",audio.muted))
-            Stop.SNOWBALL -> startActivity(Intent(this,SnowActivity::class.java).putExtra("muted",audio.muted))
-            Stop.TRADITIONS -> startActivity(Intent(this,TraditionsActivity::class.java).putExtra("muted",audio.muted))
-            Stop.TRANSLATIONS -> startActivity(Intent(this,TranslationsActivity::class.java).putExtra("muted",audio.muted))
-            Stop.BUILD -> startActivity(Intent(this,BuildBoltActivity::class.java).putExtra("muted",audio.muted))
-            Stop.SKETCH -> startActivity(Intent(this,SketchActivity::class.java).putExtra("muted",audio.muted))
-            Stop.CANVAS -> startActivity(Intent(this,CanvasActivity::class.java).putExtra("muted",audio.muted))
-            Stop.SNOWBOX -> startActivity(Intent(this,SnowboxActivity::class.java).putExtra("muted",audio.muted))
-            Stop.SKI -> startActivity(Intent(this,SkiActivity::class.java).putExtra("muted",audio.muted))
-            Stop.GIVING -> startActivity(Intent(this,GivingActivity::class.java).putExtra("muted",audio.muted))
-            Stop.RACER -> startActivity(Intent(this,RacerActivity::class.java).putExtra("muted",audio.muted))
-            Stop.BOOGIE -> startActivity(Intent(this,BoogieActivity::class.java).putExtra("muted",audio.muted))
-            Stop.JAM -> startActivity(Intent(this,JamActivity::class.java).putExtra("muted",audio.muted))
-            Stop.BATTLE -> startActivity(Intent(this,BattleActivity::class.java).putExtra("muted",audio.muted))
-            Stop.MERCATOR -> startActivity(Intent(this,MercatorActivity::class.java).putExtra("muted",audio.muted))
-            Stop.GLIDER -> startActivity(Intent(this,GliderActivity::class.java).putExtra("muted",audio.muted))
-            Stop.DODGE -> startActivity(Intent(this,DodgeActivity::class.java).putExtra("muted",audio.muted))
-            Stop.DROP -> startActivity(Intent(this,PresentDropActivity::class.java).putExtra("muted",audio.muted))
-            Stop.RUNNER -> startActivity(Intent(this,RunnerActivity::class.java).putExtra("muted",audio.muted))
-            Stop.JETPACK -> startActivity(Intent(this,JetpackActivity::class.java).putExtra("muted",audio.muted))
-            Stop.SEARCH -> startActivity(Intent(this,SearchActivity::class.java).putExtra("muted",audio.muted))
-            Stop.DASH -> startActivity(Intent(this,PenguinActivity::class.java).putExtra("muted",audio.muted))
-            Stop.TOP -> village.choose(Stop.PLAY)
-            Stop.BOOK -> startActivity(Intent(this,BookActivity::class.java).putExtra("muted",audio.muted))
-            Stop.LIGHT,Stop.LOG,Stop.PENGUIN -> film(stop)
+    private fun activate(request: Stop) {
+        updateCalendar(JourneyTime.now())
+        val stop = when (request) {
+            Stop.PLAY -> recommendations.play
+            Stop.PICK -> recommendations.featured ?: return
+            else -> request
         }
+        audio.click()
+        val screen = when (stop) {
+            Stop.MENU -> return menu()
+            Stop.CLOCK -> return showDeparture()
+            Stop.SOUND -> {
+                audio.toggle()
+                village.syncLabels()
+                menuView?.syncHeader()
+                return
+            }
+            Stop.FAMILY -> return guide()
+            Stop.TOP -> return village.choose(Stop.PLAY)
+            Stop.LIGHT, Stop.LOG, Stop.PENGUIN -> return film(stop)
+            Stop.PLAY, Stop.PICK -> return
+            Stop.RAILROAD -> RailroadActivity::class.java
+            Stop.CODE -> CodeLabActivity::class.java
+            Stop.GUMBALL -> GumballActivity::class.java
+            Stop.BOATLOAD -> BoatloadActivity::class.java
+            Stop.MATCHING -> MatchingActivity::class.java
+            Stop.POSTCARD -> PostcardStudioActivity::class.java
+            Stop.LATLONG -> LatLongActivity::class.java
+            Stop.SELFIE -> SelfieActivity::class.java
+            Stop.ELF -> MakerActivity::class.java
+            Stop.PRESENT -> BounceActivity::class.java
+            Stop.EXPRESS -> ExpressActivity::class.java
+            Stop.SNOWBALL -> SnowActivity::class.java
+            Stop.TRADITIONS -> TraditionsActivity::class.java
+            Stop.TRANSLATIONS -> TranslationsActivity::class.java
+            Stop.BUILD -> BuildBoltActivity::class.java
+            Stop.SKETCH -> SketchActivity::class.java
+            Stop.CANVAS -> CanvasActivity::class.java
+            Stop.SNOWBOX -> SnowboxActivity::class.java
+            Stop.SKI -> SkiActivity::class.java
+            Stop.GIVING -> GivingActivity::class.java
+            Stop.RACER -> RacerActivity::class.java
+            Stop.BOOGIE -> BoogieActivity::class.java
+            Stop.JAM -> JamActivity::class.java
+            Stop.BATTLE -> BattleActivity::class.java
+            Stop.MERCATOR -> MercatorActivity::class.java
+            Stop.GLIDER -> GliderActivity::class.java
+            Stop.DODGE -> DodgeActivity::class.java
+            Stop.DROP -> PresentDropActivity::class.java
+            Stop.RUNNER -> RunnerActivity::class.java
+            Stop.JETPACK -> JetpackActivity::class.java
+            Stop.SEARCH -> SearchActivity::class.java
+            Stop.DASH -> PenguinActivity::class.java
+            Stop.BOOK -> BookActivity::class.java
+        }
+        startActivity(Intent(this, screen).putExtra("muted", audio.muted))
+        if (recommendations.launched(stop)) {
+            picks.edit().putString("played", calendarDay.toString()).apply()
+        }
+        village.suggestions(recommendations.featured, recommendations.play)
     }
-    private fun railroad() {
-        startActivity(Intent(this,RailroadActivity::class.java).putExtra("muted",audio.muted))
-    }
+
     private fun film(k: Stop) {
         menuMessage(ui[k.labelKey], ui["poster_message"], ui[if (menuView == null) "back_cinema" else "back"])
     }
@@ -385,7 +423,7 @@ class VillageActivity : VillageScreen() {
             "gym-sources.json","mercator-sources.json","glider-sources.json","runner-sources.json",
             "footer-sources.json","snowdodgeball-sources.json","presentdrop-sources.json",
             "playroom-sources.json","boatload-sources.json","matching-sources.json","postcard-sources.json","latlong-sources.json",
-            "tracker-route.json","tracker-art.json","tracker-map.json")
+            "tracker-route.json","tracker-art.json","tracker-map.json","village-details-sources.json")
         menuChoices(ui["credits"],listOf(ui["notices"],"Google Santa Tracker Web",
             "Google Santa Tracker Android","Lobster","Google Sans",ui["trademarks"],
             ui["libraries"],ui["boost"],ui["files"],ui["scene_railroad"],ui["scene_elfmaker"],ui["scene_santaselfie"],ui["scene_ollieundersea"],ui["scene_codelab"],
@@ -397,7 +435,7 @@ class VillageActivity : VillageScreen() {
             ui["gym"],ui["scene_mercator"],ui["scene_glider"],ui["scene_runner"],
             ui["footer"],ui["scene_snowdodgeball"],ui["scene_presentdrop"],
             ui["playroom"],ui["scene_boatload"],ui["scene_matching"],ui["scene_postcard"],ui["scene_latlong"],
-            ui["journey_label"],ui["santatracker"],ui["santatracker"] + " · Web")){i->
+            ui["journey_label"],ui["santatracker"],ui["santatracker"] + " · Web",ui["village"] + " · Web")){i->
             val content=assets.open("legal/"+sources[i]).bufferedReader().use {it.readText()}
             menuMessage(sources[i],content,ui["back"])
         }

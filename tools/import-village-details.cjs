@@ -1,0 +1,53 @@
+// SPDX-License-Identifier: Apache-2.0
+// Optional offline importer. Read only the pinned Web checkout, never execute its scripts.
+const fs = require('node:fs')
+const path = require('node:path')
+const crypto = require('node:crypto')
+const sharp = require('sharp')
+const {path: web, revision} = require('./web-source.cjs')(process.argv[2])
+const root = path.join(__dirname, '../santa-tracker/src/main')
+const check = process.argv.includes('--check')
+const sha256 = {}
+const generated = {}
+const hash = data => crypto.createHash('sha256').update(data).digest('hex')
+
+function read(name) {
+  const data = fs.readFileSync(path.join(web, name))
+  sha256[name] = hash(data)
+  return data
+}
+
+function write(name, data, record = true) {
+  if (record) generated[name] = hash(data)
+  const target = path.join(root, name)
+  if (check) {
+    if (!fs.readFileSync(target).equals(data)) throw Error('Mismatch: ' + name)
+  } else {
+    fs.mkdirSync(path.dirname(target), {recursive: true})
+    fs.writeFileSync(target, data)
+  }
+}
+
+function raster(data, w, h) {
+  return sharp(data, {density: 192}).resize(w, h, {fit: 'contain', background: '#00000000'})
+    .webp({lossless: true}).toBuffer()
+}
+
+async function main() {
+  for (const name of [
+    'static/entrypoint.js', 'static/src/core/config.js', 'prod/src/remote-config-defaults.js',
+    'static/scenes/modvil/index.html', 'static/src/elements/santa-card.js',
+    'static/scenes/modvil/sass/newtoday.scss'
+  ]) read(name)
+
+  const dir = 'static/img/featured'
+  for (const file of fs.readdirSync(path.join(web, dir)).sort()) {
+    if (!file.endsWith('.svg') || ['holidayslopes.svg', 'snowflake.svg'].includes(file)) continue
+    const name = file.slice(0, -4)
+    write('assets/dorf/featured/' + name + '.webp', await raster(read(dir + '/' + file), 96, 96))
+  }
+
+  write('assets/legal/village-details-sources.json',
+    Buffer.from(JSON.stringify({web: revision, sha256, generated}, null, 2) + '\n'), false)
+}
+main().catch(error => { console.error(error); process.exitCode = 1 })

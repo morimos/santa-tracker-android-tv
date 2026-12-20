@@ -32,7 +32,7 @@
 
 You’ll need Android 11 or later. We publish **source code only**, with no prebuilt APK or store download. [Build and install the app](docs/build.md).
 
-From **Play**, press **OK** to ride the train or **↓** to visit the Gingerbread Playroom. Press **↑** then **OK** to browse every activity.
+From **Play**, press **OK** to start the suggested activity or **↓** to visit the Gingerbread Playroom. Press **↑** then **OK** to browse every activity.
 
 [Player guide](docs/guide.md) · [Remote controls](docs/remote.md) · [My pictures](docs/remote.md#my-pictures) · [Change language](docs/guide.md#choose-a-language) · [Known limits](docs/guide.md#current-limits-and-seasonal-plans)
 

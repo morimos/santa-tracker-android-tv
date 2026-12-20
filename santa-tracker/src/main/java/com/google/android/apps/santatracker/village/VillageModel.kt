@@ -183,7 +183,7 @@ internal class VillageModel(
         }
     }
 
-    fun move(way: Way): Stop {
+    fun move(way: Way, showPick: Boolean = true): Stop {
         val section = villageSections.getOrNull(focus.row - 1)
         if (section != null) {
             val index = section.cards.indexOf(focus)
@@ -199,7 +199,7 @@ internal class VillageModel(
             Stop.MENU -> listOf(Stop.MENU, Stop.SOUND, Stop.MENU, inPage(page))
             Stop.SOUND -> listOf(Stop.MENU, Stop.CLOCK, Stop.SOUND, inPage(page))
             Stop.CLOCK -> listOf(Stop.SOUND, Stop.CLOCK, Stop.CLOCK, inPage(page))
-            Stop.PLAY -> listOf(Stop.FAMILY, Stop.PICK, Stop.MENU, inPage(1))
+            Stop.PLAY -> listOf(Stop.FAMILY, if (showPick) Stop.PICK else Stop.PLAY, Stop.MENU, inPage(1))
             Stop.FAMILY -> listOf(Stop.FAMILY, Stop.PLAY, Stop.MENU, playroomCards.first())
             Stop.PICK -> listOf(Stop.PLAY, Stop.PICK, Stop.CLOCK, playroomCards.last())
             Stop.TOP -> listOf(Stop.TOP, Stop.TOP, inPage(page - 1), Stop.TOP)

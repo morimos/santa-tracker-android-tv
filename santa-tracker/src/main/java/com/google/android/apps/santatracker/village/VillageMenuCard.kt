@@ -19,6 +19,25 @@ import com.airbnb.lottie.LottieDrawable
 import com.google.android.apps.santatracker.R
 import java.util.concurrent.ForkJoinPool
 
+internal fun Stop.cardColor(): Int = when (this) {
+    Stop.BOATLOAD -> 0xff57c4e9
+    Stop.SELFIE, Stop.JAM -> 0xff6bb4fd
+    Stop.ELF -> 0xff3399ff
+    Stop.BUILD, Stop.BOOGIE, Stop.DODGE -> 0xfff8c328
+    Stop.SNOWBALL, Stop.TRADITIONS, Stop.DASH -> 0xff93dae4
+    Stop.EXPRESS, Stop.TRANSLATIONS, Stop.SKETCH, Stop.GIVING -> 0xff32a658
+    Stop.CANVAS, Stop.SNOWBOX, Stop.SKI -> 0xff1b69c1
+    Stop.GUMBALL, Stop.MERCATOR -> 0xffbf8f68
+    Stop.RAILROAD -> 0xff8053fa
+    Stop.GLIDER -> 0xff7f54fa
+    Stop.PRESENT -> 0xff29b6f6
+    Stop.JETPACK -> 0xff9d87f5
+    Stop.SEARCH -> 0xffe7ad03
+    Stop.RUNNER -> 0xffd92626
+    Stop.DROP -> 0xff2c84db
+    else -> 0xff2a57ad
+}.toInt()
+
 /** A 200-unit card, or two columns including the gutter for a film poster. */
 @android.annotation.SuppressLint("ViewConstructor")
 internal class VillageMenuCard(context: Context, val stop: Stop) : View(context) {
@@ -31,24 +50,7 @@ internal class VillageMenuCard(context: Context, val stop: Stop) : View(context)
     private val outlinePath = Path().apply {
         addRoundRect(0f, 0f, cardWidth, 200f, 30f, 30f, Path.Direction.CW)
     }
-    private val color = when (stop) {
-        Stop.BOATLOAD -> 0xff57c4e9
-        Stop.SELFIE, Stop.JAM -> 0xff6bb4fd
-        Stop.ELF -> 0xff3399ff
-        Stop.BUILD, Stop.BOOGIE, Stop.DODGE -> 0xfff8c328
-        Stop.SNOWBALL, Stop.TRADITIONS, Stop.DASH -> 0xff93dae4
-        Stop.EXPRESS, Stop.TRANSLATIONS, Stop.SKETCH, Stop.GIVING -> 0xff32a658
-        Stop.CANVAS, Stop.SNOWBOX, Stop.SKI -> 0xff1b69c1
-        Stop.GUMBALL, Stop.MERCATOR -> 0xffbf8f68
-        Stop.RAILROAD -> 0xff8053fa
-        Stop.GLIDER -> 0xff7f54fa
-        Stop.PRESENT -> 0xff29b6f6
-        Stop.JETPACK -> 0xff9d87f5
-        Stop.SEARCH -> 0xffe7ad03
-        Stop.RUNNER -> 0xffd92626
-        Stop.DROP -> 0xff2c84db
-        else -> 0xff2a57ad
-    }.toInt()
+    private val color = stop.cardColor()
 
     private val imageBounds = RectF()
     private val shade = if (film || stop in pictureCards)

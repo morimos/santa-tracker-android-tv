@@ -96,7 +96,11 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
     private val playroomShadow = LinearGradient(0f, 70f, 0f, 180f, 0, 0xb509233a.toInt(), Shader.TileMode.CLAMP)
     private val lines = introLines(ui["village_explore"])
     private val chromeButtons=listOf(Stop.MENU,Stop.SOUND)
-    private val featured = ui["scene_railroad"]
+    private var featured: Stop? = null
+    private var playTitle = ""
+    private var featuredIcons = emptyMap<String, Bitmap>()
+    private val iconBounds = RectF(1211f, 798f, 1253f, 840f)
+    private val playCaption = RectF(630f, 432f, 970f, 469f)
 
     private fun introLines(message: String): List<String> {
         val copy = message.replace('\n', ' ')
@@ -132,12 +136,16 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             }
         }
         place(Stop.TOP,800,RETURN_Y,352,80)
-        controls.getValue(Stop.PICK).contentDescription=ui["featured"]+" · "+featured
         syncLabels()
         val loader = java.util.concurrent.Executors.newSingleThreadExecutor()
         loader.execute {
             art.prepare()
-            post {ready=true; invalidate()}
+            val icons = resources.assets.list("dorf/featured").orEmpty().associate { file ->
+                file.substringBeforeLast('.') to resources.assets.open("dorf/featured/$file").use {
+                    requireNotNull(BitmapFactory.decodeStream(it))
+                }
+            }
+            post {featuredIcons=icons; ready=true; invalidate()}
             art.prepareSections()
             post {
                 sectionsReady=true
@@ -273,6 +281,17 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         controls[k]=button
         addView(button,LayoutParams(w,h))
     }
+    fun suggestions(pick: Stop?, play: Stop) {
+        featured = pick
+        playTitle = ui[play.labelKey]
+        controls.getValue(Stop.PLAY).contentDescription = ui["play"] + " · " + playTitle
+        controls.getValue(Stop.PICK).contentDescription = pick?.let { ui["featured"] + " · " + ui[it.labelKey] }
+        if (pick == null && model.focus == Stop.PICK) {
+            if (lab || !isAttachedToWindow) model.select(Stop.PLAY) else choose(Stop.PLAY, false)
+        }
+        position()
+        invalidate()
+    }
     fun syncLabels() {
         controls.getValue(Stop.SOUND).contentDescription=if (audio.muted) ui["unmute_sound"] else ui["mute_sound"]
         invalidate()
@@ -314,7 +333,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         val scale = width.toFloat()/VW
         for((stop,view) in controls) {
             val h=if(stop.row>0)camera else 0f
-            val show= !lab && (stop.row<0 || stop.row==model.page)
+            val show= !lab && (stop != Stop.PICK || featured != null) && (stop.row<0 || stop.row==model.page)
             view.importantForAccessibility=if (show) IMPORTANT_FOR_ACCESSIBILITY_YES else IMPORTANT_FOR_ACCESSIBILITY_NO
             view.isClickable=show
             if (show) view.isFocusable=true
@@ -546,6 +565,10 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         c.rotate(-5f)
         label(c,ui["play"],-3f,7f,30f,lobster,108f)
         c.restore()
+        if (model.focus == Stop.PLAY) {
+            shape(c, playCaption, 19f, 0xd018446b)
+            label(c, playTitle, 800f, 457f, 21f, sans, 307f)
+        }
     }
     private fun footer(c:Canvas) {
         val family=RectF(64f,811f,322f,857f)
@@ -554,14 +577,20 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         art.image(c,"family.png",70f,814f,40f,40f)
         label(c,ui["scene_family"],211f,841f,18f,sans,193f)
         ring(c,Stop.FAMILY,family,25f)
-        val pick=RectF(1198f,778f,1536f,855f)
-        shape(c,RectF(1200f,788f,1538f,865f),22f,0xff5734ad)
-        shape(c,pick,22f,0xff8150fb)
-        shape(c,RectF(1217f,763f,1340f,791f),3f,0xffffbf1e)
-        label(c,ui["featured"].uppercase(ui.locale),1278f,783f,14f,bold,129f)
-        iconPlay(c,1234f,820f,11f)
-        label(c,featured,1380f,830f,30f,lobster,268f)
-        ring(c,Stop.PICK,pick,22f)
+        featured?.let { stop ->
+            val pick=RectF(1198f,778f,1536f,855f)
+            val color=stop.cardColor().toLong()
+            shape(c,RectF(1200f,788f,1538f,865f),22f,color)
+            shape(c,RectF(1200f,788f,1538f,865f),22f,0x50000000)
+            shape(c,pick,22f,color)
+            shape(c,RectF(1217f,763f,1340f,791f),3f,0xffffbf1e)
+            label(c,ui["featured"].uppercase(ui.locale),1278f,783f,14f,bold,115f)
+            (featuredIcons[stop.asset] ?: featuredIcons["_video"])?.let {
+                c.drawBitmap(it, null, iconBounds, null)
+            }
+            label(c,ui[stop.labelKey],1389f,830f,30f,lobster,256f)
+            ring(c,Stop.PICK,pick,22f)
+        }
         paint.style=Paint.Style.STROKE
         paint.strokeWidth=5f
         paint.strokeCap=Paint.Cap.ROUND

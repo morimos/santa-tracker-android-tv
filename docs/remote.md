@@ -60,10 +60,10 @@ Select an activity in the table for its controls. The titles match the German TV
 
 | Button | Action |
 | --- | --- |
-| OK on *Spielen* | Start [Bimmelbahnfahrt](#bimmelbahnfahrt-railroad). |
+| OK on *Spielen* | Start the activity named below the button. In December the first suggestion is the daily pick. After opening it you get a different suggestion. |
 | Down | Move through the Gingerbread Playroom, cinema, station, science lab, toy workshop, Christmas kitchen, Reindeer Daycare, Greenhouse, Gift Wrapping, Christmas Disco, Reindeer Gym and village finale. The return button is below the finale. |
 | Up | Move to the previous section in the selected column. From *Spielen*, go up to *Menü*. Right selects sound and then the countdown. |
-| Left or Right | Move between adjacent cards. The focus stops at the outer edges. At the entrance, Left reaches *Leitfaden für Familien* and Right reaches the featured card. |
+| Left or Right | Move between adjacent cards. The focus stops at the outer edges. At the entrance, Left reaches *Leitfaden für Familien* and Right reaches the featured card in December. In other months Right stays on *Spielen*. |
 | OK on the speaker | Toggle village sound. Sound starts muted and the app remembers the choice locally. |
 | OK on the countdown | Visit the [North Pole](#north-pole-and-takeoff) before takeoff, reopen the tracker during the flight or open the [journey recap](#journey-recap) after landing. |
 | OK on a poster | Open the local playback notice. Back returns to the selected poster. |
@@ -674,7 +674,7 @@ Back first cancels a pending action. From the puzzle tray or editor, Back opens 
 
 ## Bimmelbahnfahrt (Railroad)
 
-Press OK on *Spielen* to open *Railroad Ride*. You can also start from the featured card or the right card in the science lab (Down four times, Right, OK from *Spielen*).
+Start *Railroad Ride* from the menu or the right card in the science lab (Down four times, Right, OK from *Spielen*).
 
 Look for the ring around an elf and press OK to throw your first gift. The 60-second clock starts when the gift arrives. Each elf you reach earns you 100 points. Deliver to all 20 for a perfect score of 2,000.
 

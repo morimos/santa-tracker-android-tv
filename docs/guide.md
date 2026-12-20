@@ -2,13 +2,13 @@
 
 [Overview](../README.md) · [Remote controls](remote.md) · [Build and test](build.md)
 
-Start at **Play** (*Spielen* in German). Press **OK** to ride the railroad or **Down** to visit the playroom. The white outline shows what **OK** will open.
+Start at **Play** (*Spielen* in German). Press **OK** to start the activity named under the button or **Down** to visit the playroom. The white outline shows what **OK** will open. In December, **Right** from **Play** leads to the day's featured activity. After you try it, **Play** suggests other games. Every activity stays available in the menu all year.
 
 [Language](#choose-a-language) · [Village navigation](#explore-the-village) · [All 33 activities](#all-33-activities) · [Santa Tracker](#follow-the-christmas-journey) · [Current limits](#current-limits-and-seasonal-plans)
 
 ## Choose a language
 
-Version `0.53.0` includes [46 offline language variants](translations.md#supported-variants). On first launch the app follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
+Version `0.54.0` includes [46 offline language variants](translations.md#supported-variants). On first launch the app follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
 
 1. From **Play**, press **Up**, then **OK** to open the village menu.
 2. Press **Up** again to reach **Options**, then **OK** twice to open **Language**.
@@ -67,7 +67,7 @@ Press **Down** twice to browse the three posters. **OK** explains why playback i
 | --- | --- | --- |
 | [Code Lab](remote.md#code-labor-code-lab) | Down four times, Left, OK | Solve two picture puzzles and program an elf through twelve mazes using moves, loops and jumps. |
 | [Gumball Tilt](remote.md#lolli-flipper-gumball) | Down four times, OK | Tilt the board and guide 59 candies into the funnel across 17 levels. |
-| [Railroad Ride](remote.md#bimmelbahnfahrt-railroad) | OK, or Down four times, Right, OK | Press OK to send a gift to the elf in the ring. The first delivery starts the 60-second ride. |
+| [Railroad Ride](remote.md#bimmelbahnfahrt-railroad) | Down four times, Right, OK | Press OK to send a gift to the elf in the ring. The first delivery starts the 60-second ride. |
 
 In *Code Lab*, use OK to pick up and place puzzle pieces. In the first maze, add a block with OK, then press Right twice and OK to run the program. The [Code Lab controls](remote.md#code-labor-code-lab) explain how to edit a loop or correct a jump. Leaving the game ends the session.
 

@@ -30,10 +30,22 @@ internal class JourneyCamera(private val route: SantaRoute) {
     private var previous: JourneyProjection? = null
     private var lastDraw = 0L
     private var currentZoom = 0.0
-    val level: Int get() = currentZoom.roundToInt().coerceIn(0, 4)
+    private var wasExploring = false
+    var level: Int = 0
+        private set
 
     fun frame(frame: JourneyFrame, selected: Int?, zoom: Int, panel: Boolean,
-              automatic: Boolean, timeMs: Long): JourneyProjection {
+              automatic: Boolean, timeMs: Long, explorer: GeoPoint? = null,
+              returning: JourneyReturn? = null): JourneyProjection {
+        if (explorer != null) {
+            wasExploring = true
+            level = zoom.coerceIn(0, 4)
+            currentZoom = level.toDouble()
+            val view = JourneyProjection.explore(explorer, level)
+            previous = view
+            lastDraw = timeMs
+            return view
+        }
         val focus = selected?.let { route.mapPoints[it] } ?: frame.position
         val base = zoom.coerceIn(0, 4).toDouble()
         // The preflight map opens on the world. The D-pad still controls all five levels.
@@ -70,10 +82,21 @@ internal class JourneyCamera(private val route: SantaRoute) {
         // Ease out of the previous visit, or back to automatic mode after browsing.
         // Do not play catch-up after sleep or a long modal dialog.
         val response = if (following) 400.0 else 110.0
-        val lag = if (previous == null || dt !in 0L..500L) 0.0 else exp(-dt / response)
+        // Ease the live camera independently from the returning shot. With animations
+        // disabled, leaving the explorer immediately restores the normal map projection.
+        val prior = when {
+            returning != null -> returning.target
+            wasExploring -> null
+            else -> previous
+        }
+        wasExploring = false
+        val lag = if (prior == null || dt !in 0L..500L) 0.0 else exp(-dt / response)
         currentZoom = goal + (currentZoom - goal) * lag
-        val view = JourneyProjection.follow(focus, currentZoom, panel, previous, dt,
+        val live = JourneyProjection.follow(focus, currentZoom, panel, prior, dt,
             if (following) target else null, lookAhead)
+        val view = returning?.frame(previous, live, timeMs) ?: live
+        val displayed = if (view === live) currentZoom else log2(view.scale * 360.0 / 1024.0)
+        level = displayed.roundToInt().coerceIn(0, 4)
         previous = view
         lastDraw = timeMs
         return view

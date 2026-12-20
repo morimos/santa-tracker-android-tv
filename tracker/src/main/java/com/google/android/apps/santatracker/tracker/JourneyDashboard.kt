@@ -99,6 +99,9 @@ class JourneyDashboard(context: Context, font: Typeface = Typeface.DEFAULT) {
         text(c, value, 156f, y + 13f, 303f, size, color, bold)
     }
 
+    /** Reuse the bundled Android follow button artwork for the return countdown. */
+    fun followIcon(c: Canvas, x: Float, y: Float) = icon(c, sleigh, x, y, 52f)
+
     private fun icon(c: Canvas, image: Bitmap, x: Float, y: Float, height: Float) {
         val h = height / 2f
         val w = h * image.width / image.height

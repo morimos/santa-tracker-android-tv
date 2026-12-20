@@ -24,6 +24,16 @@ internal data class JourneyProjection(
     fun y(latitude: Double) = 440f + ((lat - latitude) * scale).toFloat()
 
     companion object {
+        fun scaleFor(zoom: Double, panelVisible: Boolean): Float {
+            // Fade out the extra width of the unobstructed world view up to level one.
+            val extra = if (panelVisible) 0.0 else 136.0 * (1.0 - zoom).coerceAtLeast(0.0)
+            return ((1024.0 * 2.0.pow(zoom) + extra) / 360.0).toFloat()
+        }
+
+        /** The fixed TV reticle must point at the same coordinate, even when zooming at a pole. */
+        fun explore(point: GeoPoint, zoom: Int) =
+            JourneyProjection(point.lng, point.lat, JourneyExplorer.scale(zoom), 800f)
+
         fun follow(
             focus: GeoPoint, zoom: Int, panelVisible: Boolean,
             previous: JourneyProjection? = null, elapsedMs: Long = 0
@@ -35,9 +45,7 @@ internal data class JourneyProjection(
             destination: GeoPoint?, lookAhead: Double
         ): JourneyProjection {
             val anchor = if (panelVisible) 1015f else 800f
-            // Fade out the extra width of the unobstructed world view up to level one.
-            val extra = if (panelVisible) 0.0 else 136.0 * (1.0 - zoom).coerceAtLeast(0.0)
-            val scale = ((1024.0 * 2.0.pow(zoom) + extra) / 360.0).toFloat()
+            val scale = scaleFor(zoom, panelVisible)
             // Leave room above the North Pole for the clocks and the whole iceberg.
             val limit = (90.0 - 352.0 / scale).coerceAtLeast(0.0)
             val latitude = focus.lat.coerceIn(-limit, limit)

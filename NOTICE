@@ -15,6 +15,9 @@ The map adapts camera timing, the destination marker and gift motion from
 Google Santa Tracker Android (Copyright 2019 Google LLC). It reuses the five
 gift sprites listed in tracker-art.json. Stop zoom and the idle timer follow
 Google Santa Tracker Web's modvil-tracker.js (Copyright 2020 Google LLC).
+The TV map adapts Web map gestures for the D-pad and the return countdown
+and camera movement from FollowSantaButton and TrackerMapFragment in
+Google Santa Tracker Android (Copyright 2019 Google LLC).
 The travel journal adapts the destination list and side panel from Google
 Santa Tracker Android (Copyright 2019 Google LLC) to the local itinerary,
 TV remote and bundled postcard illustrations.

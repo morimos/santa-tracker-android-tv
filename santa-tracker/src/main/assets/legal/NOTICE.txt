@@ -1,4 +1,4 @@
-Weihnachtsdorf TV · Test 0.31.0
+Weihnachtsdorf TV · Test 0.32.0
 Unabhängiges Open-Source-Projekt ohne kommerzielles Ziel.
 Kein offizielles Angebot von Google. Android is a trademark of Google LLC.
 Google, Google Home, Google Sans und Android TV sind Marken von Google LLC.
@@ -19,6 +19,9 @@ https://download.geonames.org/export/dump/cities500.zip (20.12.2026)
 Zeitzonen, Koordinaten und Einwohnerzahlen übernommen. Reihenfolge,
 Etappen, Zeiten und Geschenkverteilung ergänzt. Tabellen unter CC BY 4.0.
 Kartendarstellung, Animation und Bedienung für Android TV angepasst.
+Die freie Karte und die Rückkehr zum Schlitten orientieren sich an
+FollowSantaButton und TrackerMapFragment aus Google Santa Tracker Android
+sowie an modvil-tracker.js aus Google Santa Tracker Web (© 2020 Google LLC).
 Das Reisetagebuch übernimmt die seitliche Zielliste des Android-Trackers
 und verknüpft die eigenen Reisedaten mit den lokalen Postkartenvorschauen.
 Zeit-, Flug- und Ortsberechnung auch nach Google Santa Tracker Web, © 2020 Google LLC.

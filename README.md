@@ -6,7 +6,7 @@ Christmas Village TV is an independent, unofficial, non-commercial community for
 
 ## Choose a language
 
-Version `0.31.1` includes a [native offline Santa Tracker](docs/remote.md#offline-santa-tracker) with a [North Pole countdown](docs/remote.md#north-pole-and-takeoff), a 600-stop itinerary, [personal arrival forecasts](docs/remote.md#my-location-and-arrival-time), a [travel journal](docs/remote.md#travel-journal) and a postcard mailbox alongside eleven village sections and 29 playable activities. The app includes **46 language variants**. On first launch it follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
+Version `0.32.0` includes a [native offline Santa Tracker](docs/remote.md#offline-santa-tracker) with a [North Pole countdown](docs/remote.md#north-pole-and-takeoff), a 600-stop itinerary, [personal arrival forecasts](docs/remote.md#my-location-and-arrival-time), a [travel journal](docs/remote.md#travel-journal), a [map you can explore](docs/remote.md#explore-the-map) and a postcard mailbox alongside eleven village sections and 29 playable activities. The app includes **46 language variants**. On first launch it follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
 
 From **Play**, press **Up** and **OK** to open the village menu. Choose the first item, **Language**. Use **Up / Down** to move one row or **Left / Right** to skip five. **OK** saves the choice on this TV. **Back** cancels. The first row, **Use TV language**, restores automatic selection. See [Contributing translations](docs/translations.md) to improve a label or remote hint.
 
@@ -89,6 +89,8 @@ Move **Left / Right** to inspect past stops. **Up / Down** changes the zoom. Pre
 While following Santa, press **OK** and choose the first option to [open the mailbox](docs/remote.md#postcards). Collect up to **190 original Google illustrations** as the sleigh visits the corresponding cities. **Left / Right** browses the collection, **OK** flips a card and **Back** returns to the map. The other 410 cities have personal notes with stickers, accessible from their pins. The trip continues while you read. All pictures, greetings and controls work offline in every supported language.
 
 At the North Pole or during the flight, choose **OK → My location** to see a suggestion based on your TV's time zone or pick a city by country or territory. A house marks your choice on the map. The panel shows Santa's distance, scheduled arrival in TV time and a countdown. During the trip it announces his approach up to 30 minutes before arrival. Once Santa arrives, you can open your city's postcard or greeting directly from the tracker menu. Only the confirmed city ID is saved on this TV. You can change or clear it from the same menu.
+
+Choose **OK → Explore map** during the flight. Use the arrows to move, **OK** to inspect a city and **Menu** to zoom. **Back** takes you to the sleigh. With the automatic camera on, the last five seconds of inactivity show a countdown before the camera returns.
 
 During the journey, choose **OK → Travel journal** to see where Santa has been and where he is heading. The map follows the highlighted city. Move **Up / Down** one stop or **Left / Right** ten at a time. **OK** opens the city's postcard or note once Santa arrives. **Back** returns to the list, then to the sleigh.
 

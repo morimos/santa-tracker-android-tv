@@ -8,6 +8,11 @@ class JourneyControls(selected: Int? = null, zoom: Int = 2, var panel: Boolean =
         private set
     var selected: Int? = selected.takeUnless { waiting }
         private set
+    var exploring = false
+        private set
+    var returning: JourneyReturn? = null
+        get() = field?.takeUnless { it.finished }
+        private set
     var zoom: Int = zoom.coerceIn(0, 4)
         private set
     private val cruiseZoom = if (waiting) 2 else this.zoom
@@ -17,10 +22,20 @@ class JourneyControls(selected: Int? = null, zoom: Int = 2, var panel: Boolean =
 
     /** Save the stable zoom across activity recreation, not a temporary inspection level. */
     val baseZoom: Int get() = previousZoom ?: zoom
+    /** Android's five-second warning, shown at the end of the Web tracker's 20-second delay. */
+    val countdownSeconds: Int get() =
+        if (lastActiveMs >= 0L && remainingMs in 1L..5_000L) ((remainingMs + 999L) / 1000L).toInt() else 0
+
     var automatic: Boolean = true
         set(value) {
             if (field == value) return
             field = value
+            cancelReturn()
+            // Exploration always borrows its own zoom, even in fixed camera mode.
+            if (exploring) {
+                resetTimer()
+                return
+            }
             // Turning automation off makes the user's current zoom the fixed level.
             resetInteraction()
             // A stop is already one level closer. Never add that bonus again on each toggle.
@@ -28,7 +43,7 @@ class JourneyControls(selected: Int? = null, zoom: Int = 2, var panel: Boolean =
                 if (selected == null) zoom = cruiseZoom else previousZoom = cruiseZoom
             }
         }
-    val autoFollowing: Boolean get() = !waiting && automatic && selected == null && previousZoom == null
+    val autoFollowing: Boolean get() = !waiting && automatic && !exploring && selected == null && previousZoom == null
 
     /** The pole has its own overview zoom. Keep dashboard and camera preferences at launch. */
     fun takeOff() {
@@ -38,8 +53,20 @@ class JourneyControls(selected: Int? = null, zoom: Int = 2, var panel: Boolean =
         resetInteraction()
     }
 
+    fun explore(nowMs: Long, displayedZoom: Int) {
+        if (waiting) return
+        if (previousZoom == null) previousZoom = zoom
+        selected = null
+        exploring = true
+        zoom = displayedZoom.coerceIn(0, 4)
+        interact(nowMs)
+    }
+
+    fun cancelReturn() { returning = null }
+
     /** Call before each D-pad action, including repeats at the limits of a list or zoom. */
     fun interact(nowMs: Long, displayedZoom: Int = zoom) {
+        cancelReturn()
         if (waiting || !automatic) return
         if (previousZoom == null) {
             previousZoom = zoom
@@ -69,7 +96,8 @@ class JourneyControls(selected: Int? = null, zoom: Int = 2, var panel: Boolean =
     }
 
     fun browse(frame: JourneyFrame, direction: Int) {
-        if (waiting) return
+        if (waiting || exploring) return
+        cancelReturn()
         val last = lastVisited(frame)
         val current = selected
         selected = when {
@@ -83,7 +111,9 @@ class JourneyControls(selected: Int? = null, zoom: Int = 2, var panel: Boolean =
 
     /** Back clears the inspected pin and any manual override before exiting the tracker. */
     fun follow(): Boolean {
-        if (selected == null && previousZoom == null) return false
+        if (selected == null && !exploring && previousZoom == null) return false
+        if (exploring || selected != null) returning = JourneyReturn()
+        exploring = false
         selected = null
         zoom = baseZoom
         resetInteraction()
@@ -92,6 +122,10 @@ class JourneyControls(selected: Int? = null, zoom: Int = 2, var panel: Boolean =
 
     private fun resetInteraction() {
         previousZoom = null
+        resetTimer()
+    }
+
+    private fun resetTimer() {
         lastActiveMs = -1L
         remainingMs = IDLE_MS
     }

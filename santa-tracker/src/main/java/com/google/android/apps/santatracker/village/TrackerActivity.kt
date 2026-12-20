@@ -10,11 +10,15 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.view.KeyEvent
 import androidx.activity.OnBackPressedCallback
+import com.google.android.apps.santatracker.tracker.GeoPoint
 import com.google.android.apps.santatracker.tracker.JourneyControls
+import com.google.android.apps.santatracker.tracker.JourneyExplorer
 import com.google.android.apps.santatracker.tracker.JourneyForecast
+import com.google.android.apps.santatracker.tracker.JourneyFrame
 import com.google.android.apps.santatracker.tracker.JourneyJournal
 import com.google.android.apps.santatracker.tracker.JourneyMailbox
 import com.google.android.apps.santatracker.tracker.JourneySchedule
+import com.google.android.apps.santatracker.tracker.JourneyTargets
 import com.google.android.apps.santatracker.tracker.SantaRoute
 import com.google.android.apps.santatracker.tracker.TrackerSound
 import java.time.Instant
@@ -26,6 +30,8 @@ class TrackerActivity : VillageScreen() {
     private lateinit var route: SantaRoute
     private lateinit var departure: Instant
     private lateinit var controls: JourneyControls
+    private val explorer = JourneyExplorer()
+    private val targets by lazy { JourneyTargets(route) }
     private lateinit var mail: JourneyMailbox
     private lateinit var journal: JourneyJournal
     private lateinit var picker: HomePicker
@@ -55,6 +61,10 @@ class TrackerActivity : VillageScreen() {
             waiting = clock.waiting
         )
         controls.automatic = cameraSettings.getBoolean("automatic", true)
+        if (!clock.waiting && restored?.containsKey("mapLat") == true) {
+            explorer.show(GeoPoint(restored.getDouble("mapLat"), restored.getDouble("mapLng")))
+            controls.explore(SystemClock.uptimeMillis(), restored.getInt("mapZoom"))
+        }
         muted = savedInstanceState?.getBoolean("muted") ?: intent.getBooleanExtra("muted", true)
         sound = TrackerSound(this, route)
         mail = JourneyMailbox(route, assets.open("tracker/postcards/index.tsv"))
@@ -100,7 +110,8 @@ class TrackerActivity : VillageScreen() {
             journal.update(frame)
             val uptime = SystemClock.uptimeMillis()
             controls.updateIdle(uptime, visible && !mail.open && !journal.open)
-            if (visible) screen.display(frame, muted, elapsed)
+            if (!controls.exploring && explorer.open) explorer.close()
+            if (visible) screen.display(frame, muted, elapsed, explorer.center, nearby(frame))
             sound.sync(visible && JourneyTime.rate == 1, muted, frame, elapsed)
             // Before the finale the overview is still. Wake for each second or zoom,
             // then draw at flight cadence and schedule the last tick at takeoff.
@@ -141,6 +152,11 @@ class TrackerActivity : VillageScreen() {
             outState.putLong("session", JourneyTime.session)
             outState.putInt("stop", controls.selected ?: -1)
             outState.putInt("zoom", controls.baseZoom)
+            explorer.center?.takeIf { controls.exploring }?.let {
+                outState.putDouble("mapLat", it.lat)
+                outState.putDouble("mapLng", it.lng)
+                outState.putInt("mapZoom", controls.zoom)
+            }
             outState.putBoolean("panel", controls.panel)
             outState.putBoolean("muted", muted)
             outState.putInt("journal", journal.selected)
@@ -153,7 +169,10 @@ class TrackerActivity : VillageScreen() {
 
     private fun back() {
         when {
-            mail.open -> mail.close()
+            mail.open -> {
+                mail.close()
+                if (controls.exploring || controls.selected != null) controls.interact(SystemClock.uptimeMillis())
+            }
             journal.open -> {
                 journal.close()
                 controls.follow()
@@ -165,6 +184,8 @@ class TrackerActivity : VillageScreen() {
 
     private fun menu() {
         if (options != null || picker.showing || isFinishing) return
+        controls.cancelReturn()
+        if (controls.exploring) return zoomMenu()
         mail.update(route.at(elapsed()))
         val items = mutableListOf<Pair<String, () -> Unit>>()
         fun item(title: String, action: () -> Unit) { items.add(title to action) }
@@ -182,33 +203,112 @@ class TrackerActivity : VillageScreen() {
         }
         if (!controls.waiting) {
             item(ui["journey_journal"]) { journal.show(route.at(elapsed()), controls.selected) }
+            item(ui["journey_explore"]) {
+                explorer.start(route, controls.selected, route.at(elapsed()))
+                controls.explore(SystemClock.uptimeMillis(), screen.zoomLevel)
+            }
             item(ui["tracker_track"]) { controls.follow() }
         }
         item(ui["journey_data"] + " · " + ui[if (controls.panel) "off" else "on"]) {
             controls.panel = !controls.panel
         }
         if (!controls.waiting) {
-            item(ui["journey_camera"] + " · " + ui[if (controls.automatic) "off" else "on"]) {
-                // Turning off automation should leave the visible level in place.
-                if (controls.autoFollowing) controls.interact(SystemClock.uptimeMillis(), screen.zoomLevel)
-                controls.automatic = !controls.automatic
-                cameraSettings.edit().putBoolean("automatic", controls.automatic).apply()
-            }
+            item(cameraLabel(), ::toggleCamera)
         }
         item(ui[if (muted) "unmute_sound" else "mute_sound"]) { muted = !muted }
         item(ui["gotovillage"]) { finish() }
-        options = AlertDialog.Builder(this).setTitle(ui["santatracker"])
-            .setItems(items.map { it.first }.toTypedArray()) { _, i -> items[i].second() }
-            .setNegativeButton(ui["back"], null)
-            .setOnDismissListener { options = null; refresh() }.create()
-        options?.show()
-        options?.listView?.requestFocus()
-        options?.listView?.setSelection(0)
+        choose(ui["santatracker"], items.map { it.first }) { items[it].second() }
+    }
+
+    private fun cameraLabel() = ui["journey_camera"] + " · " + ui[if (controls.automatic) "off" else "on"]
+
+    private fun toggleCamera() {
+        if (controls.autoFollowing) controls.interact(SystemClock.uptimeMillis(), screen.zoomLevel)
+        controls.automatic = !controls.automatic
+        cameraSettings.edit().putBoolean("automatic", controls.automatic).apply()
+    }
+
+    private fun showOptions(dialog: AlertDialog) {
+        options = dialog
+        dialog.setOnDismissListener {
+            // A city choice may already have opened its arrival details.
+            if (options === dialog) {
+                options = null
+                if (controls.exploring) controls.interact(SystemClock.uptimeMillis())
+                refresh()
+            }
+        }
+        dialog.show()
+    }
+
+    private fun choose(title: String, labels: List<String>, initial: Int = 0, select: (Int) -> Unit) {
+        val dialog = AlertDialog.Builder(this).setTitle(title)
+            .setItems(labels.toTypedArray()) { _, i -> if (!isFinishing) select(i) }
+            .setNegativeButton(ui["back"], null).create()
+        showOptions(dialog)
+        dialog.listView.requestFocus()
+        dialog.listView.setSelection(initial)
+    }
+
+    private fun zoomMenu() {
+        val levels = (1..5).map { ui["box_zoom"] + "  ·  $it / 5" }
+        choose(ui["journey_explore"], levels + cameraLabel() + ui["journey_return"], controls.zoom) {
+            when (it) {
+                in levels.indices -> controls.zoomBy(it - controls.zoom)
+                levels.size -> toggleCamera()
+                else -> controls.follow()
+            }
+        }
+    }
+
+    private fun nearby(frame: JourneyFrame) =
+        explorer.center?.let { targets.nearby(it, controls.zoom, frame) }.orEmpty()
+
+    private fun inspectMap() {
+        controls.interact(SystemClock.uptimeMillis())
+        val cities = nearby(route.at(elapsed()))
+        when (cities.size) {
+            0 -> zoomMenu()
+            1 -> inspectCity(cities.first())
+            else -> {
+                val names = cities.map {
+                    val stop = route.stops[it]
+                    screen.places.name(stop) + "  ·  " + screen.places.country(stop)
+                }
+                choose(ui["home_choose"], names) { inspectCity(cities[it]) }
+            }
+        }
+    }
+
+    private fun inspectCity(index: Int) {
+        // The sleigh may have landed while the picker was open. Never open fallback mail.
+        val frame = route.at(elapsed())
+        mail.update(frame)
+        if (mail.delivered(index)) {
+            mail.show(index)
+        } else if (index == frame.stopIndex) {
+            val stop = route.stops[index]
+            val arrival = departure.plusMillis(stop.arrival)
+            showOptions(AlertDialog.Builder(this).setTitle(screen.places.name(stop))
+                .setMessage(screen.places.country(stop) + "\n" + ui["tracker_arrival"] + "  ·  " +
+                    screen.places.clock(stop, arrival))
+                .setPositiveButton(ui["back"], null).create())
+        }
     }
 
     override fun onKeyDown(code: Int, event: KeyEvent): Boolean {
         if (!::screen.isInitialized || isFinishing) return super.onKeyDown(code, event)
-        // Mail keeps its normal flip and carousel controls. Closing it restores the journal row.
+        // Mail keeps its normal flip and carousel controls in both browsing modes.
+        if (controls.exploring && !mail.open) {
+            val dx = when (code) { KeyEvent.KEYCODE_DPAD_LEFT -> -1; KeyEvent.KEYCODE_DPAD_RIGHT -> 1; else -> 0 }
+            val dy = when (code) { KeyEvent.KEYCODE_DPAD_UP -> -1; KeyEvent.KEYCODE_DPAD_DOWN -> 1; else -> 0 }
+            if (dx != 0 || dy != 0) {
+                controls.interact(SystemClock.uptimeMillis())
+                explorer.move(dx, dy, event.repeatCount, controls.zoom)
+                refresh()
+                return true
+            }
+        }
         if (journal.open && !mail.open) {
             val rows = when (code) {
                 KeyEvent.KEYCODE_DPAD_UP -> -1
@@ -244,6 +344,7 @@ class TrackerActivity : VillageScreen() {
                 if (event.repeatCount == 0) {
                     when {
                         mail.open -> mail.flip()
+                        controls.exploring -> inspectMap()
                         journal.open -> {
                             // Sample both gates together at the precise moment of confirmation.
                             val frame = route.at(elapsed())

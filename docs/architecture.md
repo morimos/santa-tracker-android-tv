@@ -353,6 +353,14 @@ Test the map at takeoff, over the Pacific, at a city, around midnight in the TV 
 
 The map, mailbox and [arrival panel](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/HomeCard.kt) use one elapsed time sample. Distance is the great-circle distance from the moving sleigh. The panel uses TV time and counts total hours across midnight. The approach starts at most 30 minutes before arrival and never before takeoff. The visit includes arrival and ends at departure. The mailbox unlocks the city's picture or greeting at arrival and retains it for the rest of the trip. The house, panel and delivery preview leave remote focus alone. The picker closes on landing.
 
+### Free map and return to Santa
+
+[JourneyExplorer](../tracker/src/main/java/com/google/android/apps/santatracker/tracker/JourneyExplorer.kt) keeps a geographic center separate from the live route. It starts at the selected pin or the sleigh. Arrow repeats accelerate in screen space, longitude wraps and latitude stops at the poles. The five zoom levels share one projection with [JourneyTargets](../tracker/src/main/java/com/google/android/apps/santatracker/tracker/JourneyTargets.kt). Zooming preserves the point under the ring.
+
+[ExplorePanel](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/ExplorePanel.kt) shows the nearest city within 30 logical pixels. The search includes overlapping pins up to the active destination, excluding both poles. A city list keeps its ordering while open. The activity checks delivery again on selection so an arrival can unlock a letter while the list is visible. The map center and zoom survive an activity recreation in the same journey.
+
+The return timer uses Android uptime. The badge counts down the last five seconds of the 20-second delay. **Back** also works with automation off. [JourneyReturn](../tracker/src/main/java/com/google/android/apps/santatracker/tracker/JourneyReturn.kt) interpolates from the last visible projection to the moving camera over two seconds, taking the short route across the date line. It zooms out for long distances. New input cancels the glide. Disabling system animations skips it.
+
 ### Travel journal
 
 [JourneyJournal](../tracker/src/main/java/com/google/android/apps/santatracker/tracker/JourneyJournal.kt) derives the newest row from the same journey frame as the map. A flight adds its destination on departure. Neither pole is a city row. The selection is a route index, so inserting a new first row leaves the highlighted city unchanged. A clock rewind clamps the selection to the newest available city.

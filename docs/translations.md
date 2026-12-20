@@ -20,6 +20,8 @@ The tracker imports the Web `tracker_*` headings for flight, arrival and counter
 
 The [travel journal](remote.md#travel-journal) uses `journey_journal` for the title, `journey_rows` for single steps and `journey_jump` for ten-stop jumps. Keep these labels short. Check the arrival times in both time zones and the transition from a destination preview to a postcard or greeting.
 
+The [free map](remote.md#explore-the-map) uses `journey_explore` for the menu and header and `journey_return` next to the sleigh and countdown. Keep the return label short enough for the badge. Check the guide, the zoom list and the changing OK action over empty space, one city and overlapping cities.
+
 The [North Pole](remote.md#north-pole-and-takeoff) reuses the village's `countdown_*` labels. Keep `countdown_seconds` readable both in the compact clock and under the large digits during the final ten seconds. Preview **−60 s** in a debug build and check the scheduled departure with the dashboard both visible and hidden.
 
 The mailbox imports 301 city messages, five note templates and 16 controls or address strings from each `_messages_postcards` catalog. Only a reviewed [city match](../tools/route/postcards.tsv) displays a picture. Preserve the literal `{city}` once in each `postcard_fallback_note_*` and `postcard_next_stop` entry. The runtime fills these with the visited city and the following route stop respectively. On the TV, check the two-sided Berlin postcard, the single-sided note for Poznań and the empty mailbox at takeoff. Test long messages, the recipient address and the localized postmark month.

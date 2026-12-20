@@ -25,10 +25,14 @@ internal class LabelSpace {
 
     fun reset(panel: Boolean, focusX: Float, focusY: Float, santaX: Float, santaY: Float,
               home: Boolean = false, badge: HomeMarker? = null, next: NextMarker? = null,
-              waiting: Boolean = false, journal: Boolean = false) {
+              waiting: Boolean = false, journal: Boolean = false, exploring: Boolean = false) {
         used = 0
-        margin = if (panel) 508f else 60f
-        val card = home && panel && !journal
+        margin = when {
+            !panel -> 60f
+            exploring -> 550f
+            else -> 508f
+        }
+        val card = home && panel && !journal && !exploring
         if (journal) {
             margin = 668f
             // The journal has taller controls than the dashboard.
@@ -41,7 +45,8 @@ internal class LabelSpace {
         val y = (focusY + 110f).coerceIn(173f, if (journal) 710f else 740f)
         calloutX = if (journal) focusX.coerceIn(870f, 1326f)
             else calloutCenter(focusX, focusY, panel, home)
-        reserve(calloutX, y, 208f, 38f)
+        if (exploring) reserve(800f, 440f, 84f, 92f)
+        else reserve(calloutX, y, 208f, 38f)
         reserve(santaX, santaY + 30f, 90f, 118f)
         reserve(focusX, focusY, 62f, 60f)
     }
@@ -98,7 +103,7 @@ internal class JourneyLabels(
 
     fun draw(c: Canvas, view: JourneyProjection, zoom: Int, panel: Boolean,
              frame: JourneyFrame, selected: Int?, pins: JourneyPins, home: Int?, badge: HomeMarker?,
-             next: NextMarker?, journal: Boolean = false) {
+             next: NextMarker?, journal: Boolean = false, exploring: Boolean = false) {
         val focus = selected?.let { route.mapPoints[it] } ?: frame.position
         val x = view.x(focus.lng)
         val y = view.y(focus.lat)
@@ -106,8 +111,9 @@ internal class JourneyLabels(
         val sy = view.y(frame.position.lat)
         val displaced = selected != null && abs(sx - x) < 100f && abs(sy - y) < 108f
         val santaX = if (!displaced) sx else if (sx >= x) x + 124f else x - 124f
-        space.reset(panel, x, y, santaX, sy, home != null, badge, next,
-            waiting = frame.stopIndex == 0, journal = journal)
+        val sidebar = if (exploring) selected != null else panel
+        space.reset(sidebar, x, y, santaX, sy, home != null, badge, next,
+            waiting = frame.stopIndex == 0, journal = journal, exploring = exploring)
         val anchors = atlas.countries
         for (i in anchors.indices) {
             val a = anchors[i]

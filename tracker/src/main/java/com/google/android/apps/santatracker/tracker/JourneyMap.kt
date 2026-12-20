@@ -62,17 +62,23 @@ class JourneyMap(
         c: Canvas, frame: JourneyFrame, selectedIndex: Int?, zoom: Int,
         panelVisible: Boolean, timeMs: Long, home: Int? = null,
         automatic: Boolean = true, presents: Boolean = true, showPole: Boolean = true,
-        journal: Boolean = false
+        journal: Boolean = false, explorer: GeoPoint? = null, returning: JourneyReturn? = null
     ) {
-        val target = selectedIndex?.let { route.mapPoints[it] } ?: frame.position
-        val view = camera.frame(frame, selectedIndex, zoom, panelVisible, automatic, timeMs)
+        // The selected pin stays at its true position under the freely moving reticle.
+        val target = selectedIndex?.let { route.mapPoints[it] } ?: explorer ?: frame.position
+        val view = camera.frame(frame, selectedIndex, zoom, panelVisible, automatic, timeMs, explorer, returning)
         focus.set(view.x(target.lng), view.y(target.lat))
         c.drawRect(0f, 0f, 1600f, 900f, sea)
         atlas.draw(c, view)
         val waiting = frame.stopIndex == 0
         if (!waiting) drawRoute(c, view, frame)
-        val returning = frame.stopIndex == route.stops.lastIndex
-        pins.layout(view, level, frame.visitedThrough, selectedIndex, returning)
+        val flyingHome = frame.stopIndex == route.stops.lastIndex
+        // Keep the next pin at its hit-test coordinate in free view and during the flight
+        // back. Only follow mode may move it aside and draw a line to the destination.
+        val inFlight = !frame.visiting && !frame.finished
+        val fixedNext = inFlight && (explorer != null || returning != null)
+        val through = if (fixedNext && !flyingHome) frame.stopIndex else frame.visitedThrough
+        pins.layout(view, level, through, selectedIndex, flyingHome)
         val x = view.x(frame.position.lng)
         val y = view.y(frame.position.lat)
         var santaX = x
@@ -92,18 +98,21 @@ class JourneyMap(
             if (badge != null) house.pin(c, badge.anchorX, badge.anchorY, badge.x, badge.y)
             return
         }
-        val next = if (!frame.visiting && !frame.finished && selectedIndex == null) {
+        val next = if (inFlight && !fixedNext && selectedIndex == null) {
             val point = route.mapPoints[frame.stopIndex]
-            if (destination.place(view.x(point.lng), view.y(point.lat), returning, santaX, y,
+            if (destination.place(view.x(point.lng), view.y(point.lat), flyingHome, santaX, y,
                     panelVisible, home != null, badge)) destination else null
         } else null
         if (presents && selectedIndex == null && !frame.finished) {
             art.drawPresents(c, santaX, y, frame.visiting, level, timeMs)
         }
-        labels.draw(c, view, level, panelVisible, frame, selectedIndex, pins, home, badge, next, journal)
+        labels.draw(c, view, level, panelVisible, frame, selectedIndex, pins, home, badge, next,
+            journal, exploring = explorer != null)
         pins.draw { index, px, py, scale ->
             val covered = if (index == 0) next?.pole == true else next?.overlaps(px, py, scale) == true
-            if (!covered) art.drawPin(c, px, py, false, index == 0, scale)
+            if (fixedNext && index == (if (flyingHome) 0 else frame.stopIndex)) {
+                art.drawNext(c, px, py, flyingHome)
+            } else if (!covered) art.drawPin(c, px, py, false, index == 0, scale)
         }
         if (next != null) {
             if (next.x != next.anchorX || next.y != next.anchorY) {
@@ -118,7 +127,7 @@ class JourneyMap(
         } else {
             art.pause()
         }
-        // The journal can focus the flight target before a gift has been delivered.
+        // The journal and explorer can focus the flight target before it has been visited.
         if (selectedIndex != null) {
             if (selectedIndex > frame.visitedThrough) art.drawNext(c, focus.x, focus.y, false)
             else art.drawPin(c, focus.x, focus.y, true, selectedIndex == 0, 1f)

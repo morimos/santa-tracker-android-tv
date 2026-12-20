@@ -47,6 +47,17 @@ internal class JourneyCamera(private val route: SantaRoute) {
      * glides in free exploration. Panning or zooming must match hit testing immediately. */
     fun villageFrame(journey: JourneyFrame, selected: Int?, zoom: Int, motion: Boolean,
                      timeMs: Long, explorer: GeoPoint? = null): JourneyProjection {
+        if (journey.stopIndex == 0) {
+            // A rewind must not carry a previous zoom, pin or pan into the static overview.
+            previous = null
+            villageStop = null
+            villagePin = null
+            villagePan = null
+            val pole = frame(journey, null, 0, false, false, timeMs, compact = true)
+                .forVillage(journey.position)
+            villageView = pole
+            return pole
+        }
         if (explorer != null) {
             villagePan = null
             // Same point and scale as Fullscreen, shifted up to clear the village stats.

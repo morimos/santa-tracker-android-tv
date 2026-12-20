@@ -190,6 +190,22 @@ class LanguagePacksTest(unittest.TestCase):
         self.assertEqual("Vollbild", self.packs["de"]["google"]["fullscreen"])
         self.assertEqual("Entdecken", self.packs["de"]["google"]["explore"])
 
+    def test_north_pole_preview_in_family_guide(self):
+        for tag, pack in self.packs.items():
+            with self.subTest(tag=tag):
+                tv, google = pack["tv"], pack["google"]
+                base = read(TV / (tag.partition("-")[0] + ".json"))
+                local = TV / (tag + ".json")
+                if local.exists():
+                    base.update(read(local))
+                window = tv["journey_pole_window"]
+                self.assertEqual(base["journey_pole_window"], window)
+                self.assertIn(f'{tv["journey_pole"]} · {window}', tv["guide"])
+                self.assertIn(f'{google["play"]} ↑ ↑    OK  {google["fullscreen"]}    '
+                              f'↓ / {tv["back"]}  {tv["village"]}', tv["guide"])
+        self.assertIn("Vom 1. Dezember bis zum Abflug", self.packs["de"]["tv"]["guide"])
+        self.assertIn("From 1 December until takeoff", self.packs["en"]["tv"]["guide"])
+
     def test_travel_journal_remote_labels(self):
         keys = ("journey_journal", "journey_chronicle", "journey_rows", "journey_jump")
         for tag, pack in self.packs.items():

@@ -11,6 +11,24 @@ class JourneyEntryTest {
     private val end = start.plusMillis(JourneySchedule.DURATION_MS)
     private val entry = JourneyEntry()
 
+    @Test fun villagePreviewHandsOffToFullscreenOnceAndRestoresTheFlightActions() {
+        val nav = VillageJourneyNav()
+        val before = start.minusMillis(1)
+        assertTrue(nav.enter(Stop.MENU, VillageCountdown.at(before)))
+        assertEquals(JourneyEntry.Action.NONE, entry.step(before, 0, true))
+        nav.sync(VillageCountdown.at(start))
+        assertEquals(JourneyEntry.Action.OPEN, entry.step(start, 0, true))
+        entry.covered(start, 0)
+        val returned = start.plusSeconds(5)
+        entry.resumed(returned)
+        nav.sync(VillageCountdown.at(returned))
+        assertEquals(JourneyEntry.Action.NONE, entry.step(returned, 0, true))
+        assertTrue(nav.open)
+        assertFalse(nav.waiting)
+        nav.move(Way.RIGHT)
+        assertTrue(nav.mailboxFocused)
+    }
+
     @Test fun leavingThePoleBeforeLaunchDoesNotConsumeTheAutomaticStart() {
         val early = start.minusSeconds(30)
         val session = 10L

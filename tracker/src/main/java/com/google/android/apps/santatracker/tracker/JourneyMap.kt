@@ -154,7 +154,8 @@ class JourneyMap(
         if (waiting) {
             // Only the ice floe and the optional personal location belong on the preflight map.
             art.pause()
-            labels.draw(c, view, level, panelVisible, frame, null, pins, home, badge, null)
+            labels.draw(c, view, level, panelVisible, frame, null, pins, home, badge, null,
+                villagePreview = villagePreview)
             if (showPole) art.drawPin(c, focus.x, focus.y, selected = true, home = true, scale = 1f)
             if (badge != null) house.pin(c, badge.anchorX, badge.anchorY, badge.x, badge.y)
             return

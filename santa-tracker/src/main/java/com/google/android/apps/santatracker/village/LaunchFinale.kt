@@ -34,6 +34,61 @@ internal fun launchMoment(remainingMs: Long, fromClock: Boolean, animate: Boolea
     return LaunchMoment(seconds, (elapsed / duration).coerceAtMost(1f), roll)
 }
 
+/** The two map sizes share a countdown, including its transition into the final ten seconds. */
+internal class LaunchClock(context: Context, ui: TvText, top: Float) {
+    private val bounds = RectF(1116f, top, 1540f, top + 108f)
+    private val finale = LaunchFinale(context, ui)
+    private val script = context.resources.getFont(R.font.lobster)
+    private val bold = Typeface.create(context.resources.getFont(R.font.sans), 720, false)
+    private val ink = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textLocale = ui.locale
+        textAlign = Paint.Align.CENTER
+    }
+    private val units = listOf("days", "hours", "minutes", "seconds").map {
+        ui["countdown_$it"].uppercase(ui.locale)
+    }
+    private var second = -1L
+    private var parts = emptyList<String>()
+    var description = ""
+        private set
+
+    fun update(remainingMs: Long) {
+        val tick = (remainingMs - 1L) / 1000L
+        if (tick == second) return
+        second = tick
+        parts = countdown(remainingMs)
+        description = parts.indices.joinToString(" ") { parts[it] + " " + units[it] }
+    }
+
+    fun draw(c: Canvas, remainingMs: Long, animate: Boolean) {
+        if (finale.draw(c, remainingMs, bounds, animate)) return
+        val r = bounds
+        ink.color = 0x3505233a
+        c.drawRoundRect(r.left + 3f, r.top + 6f, r.right + 3f, r.bottom + 6f, 19f, 19f, ink)
+        ink.color = 0xffff3937.toInt()
+        c.drawRoundRect(r, 19f, 19f, ink)
+        val slot = r.width() / 4f
+        for (i in parts.indices) {
+            val x = r.left + slot * (i + .5f)
+            if (i != 0) {
+                ink.color = 0x45000000
+                ink.strokeWidth = 2f
+                c.drawLine(x - slot / 2f, r.top + 12f, x - slot / 2f, r.bottom - 12f, ink)
+            }
+            text(c, parts[i], x, r.top + 38f, 49f, slot - 14f, script)
+            text(c, units[i], x, r.top + 85f, 18f, slot - 12f, bold)
+        }
+    }
+
+    private fun text(c: Canvas, value: String, x: Float, y: Float, size: Float, width: Float, font: Typeface) {
+        ink.color = Color.WHITE
+        ink.typeface = font
+        ink.textSize = size
+        ink.fitLabel(value, width)
+        c.drawText(value, x, y - (ink.ascent() + ink.descent()) / 2f, ink)
+    }
+}
+
 /** Shared non-interactive finale on the village and tracker 1600 × 900 canvases. */
 internal class LaunchFinale(context: Context, ui: TvText) {
     var clockFocused = false

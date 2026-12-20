@@ -9,6 +9,43 @@ import org.junit.Test
 class JourneyCameraTest {
     private val route = SantaRoute.read(File("src/main/assets/tracker/route.tsv").inputStream())
 
+    @Test fun villageCountdownFramesTheWholeItineraryButReservesOnlyTheFloe() {
+        val camera = JourneyCamera(route)
+        val pins = JourneyPins(route.mapPoints)
+        val waiting = route.at(-10_001)
+        val view = camera.villageFrame(waiting, null, 2, true, 0)
+        assertEquals(0, camera.level)
+        assertEquals(800f, view.x(waiting.position), .001f)
+        val y = view.y(waiting.position) - 80f
+        assertTrue(y - 50f > 130f && y + 50f < 418f)
+        for (city in route.mapPoints) {
+            assertTrue(view.x(city) in 0f..1600f)
+            assertTrue(view.y(city) - 80f in 0f..642f)
+        }
+        pins.layout(view, camera.level, waiting.visitedThrough, null)
+        assertEquals(listOf(0), route.stops.indices.filter(pins::isVisible))
+        waiting.forEachTrailLeg { _, _, _ -> fail("No route before takeoff") }
+    }
+
+    @Test fun villageRewindClearsExplorationAndTheFirstFlightStartsOnTheFloe() {
+        val camera = JourneyCamera(route)
+        val visit = route.at(route.stops[100].arrival)
+        camera.villageFrame(visit, 99, 2, true, 0)
+        camera.villageFrame(visit, 98, 2, true, 50)
+        val waiting = route.at(-1)
+        val pole = camera.villageFrame(waiting, null, 4, true, 100)
+        camera.villageFrame(visit, 90, 4, true, 150, route.mapPoints[90])
+        assertEquals(pole, camera.villageFrame(waiting, null, 2, false, 200))
+        assertEquals(0, camera.level)
+        val start = route.at(0)
+        val departure = camera.villageFrame(start, null, 2, true, 233)
+        assertEquals(pole.x(waiting.position), departure.x(start.position), .01f)
+        assertEquals(pole.y(waiting.position), departure.y(start.position), .01f)
+        assertTrue(departure.scale / pole.scale in .94f..1.06f)
+        camera.villageFrame(route.at(10_000), null, 2, true, 10_233)
+        assertEquals(2, camera.level)
+    }
+
     @Test fun villageCropKeepsTheSleighBetweenHeaderAndCardsOnEveryLeg() {
         val camera = JourneyCamera(route)
         for (i in 1..route.stops.lastIndex) {

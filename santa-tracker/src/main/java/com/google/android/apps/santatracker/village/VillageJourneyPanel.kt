@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  *
  * Native TV adaptation of modvil-tracker, modvil-tracker-stats and modvil-arrow.
- * Three remote actions replace the Web buttons. The latest local postcard takes
+ * Only Fullscreen is available until takeoff. The latest local postcard takes
  * the place of external media. Postcard artwork © 2026 Google LLC, CC BY 4.0.
  * See assets/legal/tracker-postcards.json for artwork sources and changes.
  */
@@ -29,6 +29,7 @@ import com.google.android.apps.santatracker.tracker.SantaRoute
 import java.io.IOException
 import java.text.NumberFormat
 import java.time.Instant
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.concurrent.Executors
 import kotlin.math.roundToLong
@@ -62,6 +63,10 @@ internal class VillageJourneyPanel(
     }
     private val number = NumberFormat.getIntegerInstance(ui.locale)
     private val date = DateTimeFormatter.ofPattern("dd MMM", ui.locale)
+    private val takeoff by lazy {
+        DateTimeFormatter.ofPattern("dd MMM  ·  HH:mm", ui.locale).format(departure.atZone(ZoneId.systemDefault()))
+    }
+    private val zero = number.format(0)
     private val exploreMap = ui["journey_explore"]
     private val levels = (1..5).map { ui["box_zoom"] + "  ·  $it / 5" }
     private val fullscreen = ui["fullscreen"]
@@ -205,14 +210,28 @@ internal class VillageJourneyPanel(
         }
     }
 
-    fun draw(canvas: Canvas, frame: JourneyFrame, now: Long, nav: VillageJourneyNav,
-             estimate: String?, motion: Boolean, anchor: PointF, hits: List<Int>) {
-        update(frame, now, nav, estimate, hits)
-        flight.update(frame, now, mail.latestPicture, motion, anchor.x, anchor.y)
+    private fun header(canvas: Canvas) {
         paint.color = Color.WHITE
         paint.shader = header
         canvas.drawRect(0f, 0f, 1600f, 185f, paint)
         paint.shader = null
+    }
+
+    /** Keep the departure date in TV time visible even when the countdown spans several days. */
+    fun drawPole(canvas: Canvas, finale: Boolean) {
+        header(canvas)
+        action(canvas, 628f, 972f, fullscreen, true, false)
+        if (!finale) {
+            stats.draw(canvas, null, "$zero km", zero, true, ui["journey_pole"], "", takeoff, waiting = true)
+        }
+        downArrow(canvas, explore)
+    }
+
+    fun draw(canvas: Canvas, frame: JourneyFrame, now: Long, nav: VillageJourneyNav,
+             estimate: String?, motion: Boolean, anchor: PointF, hits: List<Int>) {
+        update(frame, now, nav, estimate, hits)
+        flight.update(frame, now, mail.latestPicture, motion, anchor.x, anchor.y)
+        header(canvas)
         stats.draw(canvas, estimate, distance, gifts, visiting, city, country, timer)
         postcard(canvas)
         if (freeZoom >= 0) {
@@ -238,7 +257,10 @@ internal class VillageJourneyPanel(
             rect(canvas, 800f - half, y - 21f, 800f + half, y + 21f, 22f, navy)
             text(canvas, hint, 800f, y, 560f, 24f, Color.WHITE)
         }
-        // Down returns one level at a time.
+        downArrow(canvas, if (pin == null) explore else follow)
+    }
+
+    private fun downArrow(canvas: Canvas, label: String) {
         paint.color = 0x3213314b
         canvas.drawCircle(332f, 515f, 47f, paint)
         paint.color = Color.WHITE
@@ -251,7 +273,7 @@ internal class VillageJourneyPanel(
         canvas.drawPath(chevron, paint)
         paint.style = Paint.Style.FILL
         canvas.restore()
-        text(canvas, if (pin == null) explore else follow, 332f, 583f, 231f, 28f, navy)
+        text(canvas, label, 332f, 583f, 231f, 28f, navy)
     }
 
     private fun explorationHints(c: Canvas, seconds: Int) {

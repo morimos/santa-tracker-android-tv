@@ -66,6 +66,17 @@ From 24 December at 10:00 UTC until 25 December at 11:00 UTC, the tracker follow
 2. Press **Up / Down** to zoom. **OK** or **Menu** opens **My location**, the **Santa Stats** menu and the sound switch, and the way back to the village. **Back** from the map returns to the village even after zooming. Visited stops and the mailbox become available during the trip.
 3. Stay on the map or return to the village. A large red sign counts down from **10** to **01**. At zero the map follows Santa to London on Kiritimati without another button press. With sound enabled, listen for his laugh at takeoff and the sleigh bells in flight. The tracker starts with the village's sound setting. Changes in the tracker last for that visit.
 
+### North Pole preview
+
+From midnight on 1 December in the TV's time zone until 24 December at 10:00 UTC, the map is available just above the village. This is a seasonal shortcut for this TV app. The village opens as usual.
+
+1. From *Spielen*, press **Up** to reach the header. Look for **↑ North Pole** (*Nordpol*). Release the button and press **Up** again from any header control.
+2. Find the ice floe on the world map. The red clock counts down to takeoff. The green panel shows the departure date and time on your TV, zero distance and zero delivered gifts.
+3. Press **OK** to open **Fullscreen**. **Back** from there returns to the preview. From the preview, **Down** or **Back** returns to the same header control.
+4. Stay for the final ten seconds to watch the countdown. At takeoff the tracker follows the sleigh in Fullscreen. If you already opened Fullscreen, the flight starts there. Press **Back** to return to the embedded map. You can now explore the map and access the mailbox.
+
+The red clock also opens the full map before December. After landing, use it for the [journey recap](#journey-recap).
+
 ### Embedded village map
 
 While Santa is travelling, press **Up** from any of the three village header controls. From *Spielen*, press **Up** twice, releasing the button between presses. The map appears above the village. A curved arrow indicates the next destination. A pin marks a stop while Santa delivers gifts.
@@ -90,7 +101,7 @@ The purple label shows your selection. The green panel continues to show Santa�
 
 Try the [Berlin preview](#debug-journey-preview). Select **Travelogue**, press **OK** to open Berlin’s picture, then **Back**, **Left** and **OK** to read the greeting from Poznań (*Posen*).
 
-The countdown before takeoff and the recap after landing still use the red clock. The embedded section disappears at landing. The zoom buttons in the full tracker keep their usual function.
+The embedded section disappears at landing. The zoom buttons in the full tracker keep their usual function.
 
 ### Explore above the village
 

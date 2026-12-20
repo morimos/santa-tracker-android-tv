@@ -3,6 +3,7 @@ package com.google.android.apps.santatracker.village
 
 import com.google.android.apps.santatracker.tracker.GeoPoint
 import com.google.android.apps.santatracker.tracker.JourneySchedule
+import java.time.Instant
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -10,6 +11,7 @@ class VillageJourneyNavTest {
     private val start = JourneySchedule.start(2026)
     private val end = start.plusMillis(JourneySchedule.DURATION_MS)
     private val flying = VillageCountdown.at(start)
+    private val november = VillageCountdown.at(Instant.parse("2026-11-29T12:00:00Z"))
     private val before = VillageCountdown.at(start.minusMillis(1))
     private val landing = VillageCountdown.at(end)
     private val nextSeason = VillageCountdown.at(JourneySchedule.start(2027))
@@ -128,10 +130,12 @@ class VillageJourneyNavTest {
         assertFalse(nav.exploreFocused)
     }
 
-    @Test fun onlyUpFromTheHeaderCanEnterDuringTheFlight() {
+    @Test fun onlyTheHeaderOpensTheMapInDecemberBeforeAndDuringTheFlight() {
         for (stop in Stop.values()) {
-            assertFalse(nav.enter(stop, before))
+            assertFalse(nav.enter(stop, november))
             assertFalse(nav.enter(stop, landing))
+            assertEquals(stop.name, stop in headers, nav.enter(stop, before))
+            nav.close()
             assertEquals(stop.name, stop in headers, nav.enter(stop, flying))
             nav.close()
         }
@@ -147,6 +151,67 @@ class VillageJourneyNavTest {
             assertEquals(header, village.focus)
             assertEquals(Stop.PLAY, village.move(Way.DOWN))
             village.select(village.move(Way.RIGHT))
+        }
+    }
+
+    @Test fun poleOffersOnlyFullscreenAndDownRestoresTheSameHeader() {
+        val village = VillageModel()
+        for (header in headers) {
+            village.select(header)
+            assertTrue(nav.enter(village.focus, before))
+            assertTrue(nav.waiting)
+            for (way in listOf(Way.LEFT, Way.RIGHT, Way.UP)) {
+                nav.move(way, through = 600)
+                assertTrue(nav.open)
+                assertFalse(nav.exploreFocused)
+                assertFalse(nav.mailboxFocused)
+                assertNull(nav.selectedIndex)
+            }
+            assertFalse(nav.leaveSelection())
+            nav.move(Way.DOWN)
+            assertFalse(nav.open)
+            assertFalse(nav.waiting)
+            assertEquals(header, village.focus)
+        }
+    }
+
+    @Test fun poleRestorationCannotRestoreFlightActionsOrAnExplorerPosition() {
+        nav.restore(Stop.SOUND, before, start.epochSecond, true, picture = 9, selected = 7)
+        assertTrue(nav.waiting)
+        assertFalse(nav.mailboxFocused)
+        assertEquals(0, nav.lastPicture)
+        assertNull(nav.selectedIndex)
+        nav.restore(Stop.SOUND, before, start.epochSecond, false, exploreFocused = true)
+        nav.explore(GeoPoint(52.52, 13.405), 4, 0)
+        assertTrue(nav.waiting)
+        assertFalse(nav.exploreFocused)
+        assertNull(nav.center)
+        nav.restore(Stop.SOUND, before, nextSeason.departure.epochSecond, false)
+        assertFalse(nav.open)
+    }
+
+    @Test fun takeoffEnablesTheFlightActionsWithoutLeavingTheMap() {
+        nav.enter(Stop.CLOCK, before)
+        nav.sync(before)
+        assertTrue(nav.waiting)
+        nav.sync(flying)
+        assertTrue(nav.open)
+        assertFalse(nav.waiting)
+        assertFalse(nav.exploreFocused)
+        assertFalse(nav.mailboxFocused)
+        nav.move(Way.RIGHT)
+        nav.sync(flying)
+        assertTrue(nav.mailboxFocused)
+        repeat(2) { nav.move(Way.LEFT) }
+        assertTrue(nav.exploreFocused)
+    }
+
+    @Test fun aClockJumpOutsideTheSeasonClosesThePolePreview() {
+        for (clock in listOf(november, landing, nextSeason)) {
+            nav.enter(Stop.MENU, before)
+            nav.sync(clock)
+            assertFalse(nav.open)
+            assertFalse(nav.waiting)
         }
     }
 

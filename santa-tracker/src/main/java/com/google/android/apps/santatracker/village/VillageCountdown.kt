@@ -4,6 +4,7 @@ package com.google.android.apps.santatracker.village
 
 import com.google.android.apps.santatracker.tracker.JourneySchedule
 import java.time.Instant
+import java.time.Month
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
@@ -13,7 +14,8 @@ import java.util.Locale
 internal data class VillageCountdown private constructor(
     val departure: Instant,
     val remainingMillis: Long,
-    val greetingKey: String?
+    val greetingKey: String?,
+    val polePreview: Boolean
 ) {
     fun departureDate(zone: ZoneId, locale: Locale): String {
         val format = if (locale.language == "de") {
@@ -28,16 +30,20 @@ internal data class VillageCountdown private constructor(
     val reviewAvailable get() = greetingKey == "holidays"
 
     companion object {
-        fun at(now: Instant): VillageCountdown {
+        fun at(now: Instant, zone: ZoneId = ZoneId.systemDefault()): VillageCountdown {
             val year = now.atZone(ZoneOffset.UTC).year
             val start = JourneySchedule.start(year)
+            // The preview opens at local midnight on December 1. The flight and the
+            // season change stay on UTC, even when the TV is still on December 31.
+            val local = now.atZone(zone)
+            val polePreview = now < start && local.year == year && local.month == Month.DECEMBER
             val milliseconds = start.toEpochMilli() - now.toEpochMilli()
             val message = when {
                 now < start -> null
                 now < start.plusMillis(JourneySchedule.DURATION_MS) -> "voyage"
                 else -> "holidays"
             }
-            return VillageCountdown(start, milliseconds.coerceAtLeast(0), message)
+            return VillageCountdown(start, milliseconds.coerceAtLeast(0), message, polePreview)
         }
     }
 }

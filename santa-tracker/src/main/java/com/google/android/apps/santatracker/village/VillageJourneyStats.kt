@@ -56,7 +56,7 @@ internal class VillageJourneyStats(activity: VillageScreen) {
     private var forecast: StaticLayout? = null
 
     fun draw(c: Canvas, estimate: String?, distance: String, gifts: String, visiting: Boolean,
-             city: String, country: String, timer: String) {
+             city: String, country: String, timer: String, waiting: Boolean = false) {
         paint.color = 0x3213314b
         c.drawRoundRect(468f, 431f, 1068f, 619f, 21f, 21f, paint)
         paint.color = 0xff00cc81.toInt()
@@ -101,7 +101,8 @@ internal class VillageJourneyStats(activity: VillageScreen) {
         }
         c.restore()
         label(c, country, 650f, 590f, 330f, 20f)
-        label(c, ui[phase.countdown], 950f, 537f, 195f, 21f)
+        val timeLabel = if (waiting) ui["departure"] + " · TV" else ui[phase.countdown]
+        label(c, timeLabel, 950f, 537f, 195f, 21f)
         label(c, timer, 950f, 576f, 195f, 34f, lemon)
     }
 

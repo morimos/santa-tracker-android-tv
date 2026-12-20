@@ -93,7 +93,7 @@ class VillageActivity : VillageScreen() {
                 it.getLong("inlineDeparture"), it.getBoolean("inlineMailbox"), it.getInt("inlinePicture"),
                 it.getInt("inlineStop"), SystemClock.uptimeMillis(), it.getBoolean("inlineExplore"))
             restoreMap(it)
-            if (journey.open && it.containsKey("inlineLetter")) {
+            if (journey.open && !journey.waiting && it.containsKey("inlineLetter")) {
                 letter = VillageLetter(it.getInt("inlineLetter"), it.getBoolean("inlineFlipped"))
             }
         }

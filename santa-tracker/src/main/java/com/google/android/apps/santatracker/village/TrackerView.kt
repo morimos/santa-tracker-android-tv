@@ -5,7 +5,6 @@ import android.animation.ValueAnimator
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.RectF
 import android.graphics.Typeface
 import android.os.SystemClock
 import android.view.View
@@ -74,12 +73,7 @@ internal class TrackerView(
     private var sample = departure
     private val exploreKeys = arrayOf("←↑↓→", "OK", ui["menu"], ui["back"])
     var returnToVillageMap = false
-    private val launch = LaunchFinale(context, ui)
-    private val clockBounds = RectF(1116f, 128f, 1540f, 236f)
-    private val units = listOf("days", "hours", "minutes", "seconds").map {
-        ui["countdown_$it"].uppercase(ui.locale)
-    }
-    private var digits = emptyList<String>()
+    private val launch by lazy { LaunchClock(context, ui, 128f) }
     private var clockSecond = -1L
     private val destinations = route.stops.size - 2
     private var placeClock = ""
@@ -146,7 +140,7 @@ internal class TrackerView(
             journal.recent(next) else emptyList()
         val second = if (waiting || controls.compact || controls.chronicle) (next.remainingMs - 1L) / 1000L else -1L
         val tick = second != clockSecond
-        if (tick && waiting) digits = countdown(next.remainingMs)
+        if (waiting) launch.update(next.remainingMs)
         clockSecond = second
         val previous = frame
         frame = next
@@ -215,7 +209,7 @@ internal class TrackerView(
             date = localDate.format(now.atZone(tvZone))
             val hint = when {
                 waiting -> "$label · $timer · " + ui["countdown"] + " " +
-                    digits.indices.joinToString(" ") { digits[it] + " " + units[it] } + " · " +
+                    launch.description + " · " +
                     hints.drop(1).joinToString(" · ") { it.first + " " + it.second }
                 browsing && index != 0 -> "OK · " + ui["postcard_mailbox_label"]
                 else -> ui["journey_hint"]
@@ -412,7 +406,7 @@ internal class TrackerView(
             }
         }
         if (waiting) {
-            if (!launch.draw(canvas, current.remainingMs, clockBounds, effects)) compactClock(canvas)
+            launch.draw(canvas, current.remainingMs, effects)
         } else if (mail.open || (!journal.open && center == null && returning == null)) {
             mailbox.draw(canvas, anchor, time)
             facts.preview(time)?.let { factPanel.draw(canvas, facts, it) }
@@ -493,26 +487,6 @@ internal class TrackerView(
         if (journal.readable(mail)) hint(1214f, "OK", ui["read"], red)
         else hint(1214f, "…", ui["tracker_next_stop"], navy)
         hint(1418f, ui["back"], ui[if (review != null) "journey_review" else "journey_follow"])
-    }
-
-    /** Keep the village clock visible above the map even when the dashboard is hidden. */
-    private fun compactClock(c: Canvas) {
-        val r = clockBounds
-        paint.color = 0x3505233a
-        c.drawRoundRect(r.left + 3f, r.top + 6f, r.right + 3f, r.bottom + 6f, 19f, 19f, paint)
-        paint.color = 0xffff3937.toInt()
-        c.drawRoundRect(r, 19f, 19f, paint)
-        val slot = r.width() / 4f
-        for (i in digits.indices) {
-            val x = r.left + slot * (i + .5f)
-            if (i != 0) {
-                paint.color = 0x45000000
-                paint.strokeWidth = 2f
-                c.drawLine(x - slot / 2f, r.top + 12f, x - slot / 2f, r.bottom - 12f, paint)
-            }
-            text(c, digits[i], x, r.top + 38f, 49f, slot - 14f, Color.WHITE, script)
-            text(c, units[i], x, r.top + 85f, 18f, slot - 12f, Color.WHITE)
-        }
     }
 
     private fun header(c: Canvas) {

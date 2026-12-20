@@ -61,7 +61,8 @@ from Google Santa Tracker Web (Copyright 2020 Google LLC). The offline
 recap combines existing map and village artwork with the TV itinerary.
 The North Pole countdown adapts santa-countdown.js, its stylesheet and
 time.js from Google Santa Tracker Web (Copyright 2020 Google LLC) to
-Android Canvas. Takeoff and audio cues follow Google Santa Tracker Android
+Android Canvas. The offline December preview reuses the village map and
+countdown. Takeoff and audio cues follow Google Santa Tracker Android
 (Copyright 2019 Google LLC). See tracker-art.json for the recordings.
 The tracker mailbox adapts Google Santa Tracker Web (Copyright 2026 Google LLC).
 The TV version uses the project's route, native postcard layouts and a reindeer

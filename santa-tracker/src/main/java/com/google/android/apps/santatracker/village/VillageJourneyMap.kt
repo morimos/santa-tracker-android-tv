@@ -36,21 +36,28 @@ internal class VillageJourneyMap(
     fun draw(canvas: Canvas, frame: JourneyFrame, now: Long, effects: Boolean, anchor: PointF,
              selectedIndex: Int? = null, center: GeoPoint? = null, zoom: Int = 2,
              hits: List<Int> = emptyList()) {
-        val selected = if (center == null) selectedIndex else hits.firstOrNull()
-        val level = if (center != null) zoom else if (JourneyTime.rate > 1) 0 else 2
+        val waiting = frame.stopIndex == 0
+        val explorer = if (waiting) null else center
+        val selected = when {
+            waiting -> null
+            explorer != null -> hits.firstOrNull()
+            else -> selectedIndex
+        }
+        val level = if (explorer != null) zoom else if (JourneyTime.rate > 1) 0 else 2
         canvas.save()
         // Crop the 1600 × 900 compact camera without stretching the geography. Its usual
         // sleigh anchor at y=330 now sits at y=250, between the header and the action row.
         canvas.clipRect(0f, 0f, 1600f, 678f)
         val crop = 80f
         canvas.translate(0f, -crop)
-        map.draw(canvas, frame, selectedIndex = selected, zoom = level, explorer = center,
+        map.draw(canvas, frame, selectedIndex = selected, zoom = level, explorer = explorer,
             panelVisible = false, timeMs = now, automatic = effects, presents = effects,
+            showPole = !waiting || frame.remainingMs > LAUNCH_WINDOW_MS,
             compact = true, villagePreview = true)
         canvas.restore()
         val focus = map.focusPoint()
         anchor.set(focus.x, focus.y - crop)
-        if (center != null) {
+        if (explorer != null) {
             reticle.draw(canvas, 250f, selected != null)
             if (selected != null) target(canvas, selected, hits.size)
         }

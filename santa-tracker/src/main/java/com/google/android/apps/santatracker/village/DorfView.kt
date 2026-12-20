@@ -280,7 +280,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         controls.getValue(Stop.SOUND).contentDescription=if (audio.muted) ui["unmute_sound"] else ui["mute_sound"]
         invalidate()
     }
-    private var flying = false
+    private var mapHint: String? = null
     private var embedded = false
 
     fun showJourney(visible: Boolean) {
@@ -294,7 +294,11 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
     }
 
     fun showCountdown(clock: VillageCountdown) {
-        flying = clock.flying
+        mapHint = when {
+            clock.polePreview -> ui["journey_pole"]
+            clock.flying -> ui["tracker_track"]
+            else -> null
+        }
         remaining = countdown(clock.remainingMillis)
         reviewAvailable = clock.reviewAvailable
         greeting = if (clock.flying) ui["tracker_track"] else clock.greetingKey?.let { ui[it] }
@@ -569,9 +573,9 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         c.drawPath(clip,paint)
     }
     private fun chrome(c:Canvas) {
-        if (flying && model.focus.row == -1) {
+        if (mapHint != null && model.focus.row == -1) {
             shape(c, RectF(219f, 29f, 609f, 71f), 21f, 0xff103959)
-            label(c, "↑  " + ui["tracker_track"], 414f, 58f, 23f, bold, 362f)
+            label(c, "↑  " + mapHint, 414f, 58f, 23f, bold, 362f)
         }
         for(k in chromeButtons){
             val x=if(k==Stop.MENU)100f else 162f

@@ -9,6 +9,30 @@ import org.junit.Test
 class VillageCountdownTest {
     private fun at(utc: String) = VillageCountdown.at(Instant.parse(utc))
 
+    @Test fun polePreviewBeginsOnDecemberFirstInTheTvTimeZone() {
+        for (zone in listOf(ZoneId.of("Europe/Berlin"), ZoneOffset.ofHours(-12), ZoneOffset.ofHours(14))) {
+            val midnight = java.time.LocalDate.of(2026, 12, 1).atStartOfDay(zone).toInstant()
+            val earlier = VillageCountdown.at(midnight.minusMillis(1), zone)
+            assertTrue(earlier.waiting)
+            assertFalse(earlier.polePreview)
+            val start = VillageCountdown.at(midnight, zone)
+            assertTrue(start.polePreview)
+            assertEquals(earlier.departure, start.departure)
+            assertEquals(earlier.remainingMillis - 1, start.remainingMillis)
+            assertTrue(VillageCountdown.at(start.departure.minusMillis(1), zone).polePreview)
+            assertFalse(VillageCountdown.at(start.departure, zone).polePreview)
+        }
+    }
+
+    @Test fun localDecemberDoesNotOpenNextSeasonsPreviewAfterTheUtcYearChange() {
+        val zone = ZoneOffset.ofHours(-12)
+        assertFalse(VillageCountdown.at(Instant.parse("2026-12-31T23:59:59Z"), zone).polePreview)
+        val newYear = VillageCountdown.at(Instant.parse("2027-01-01T00:00:00Z"), zone)
+        assertTrue(newYear.waiting)
+        assertFalse(newYear.polePreview)
+        assertTrue(VillageCountdown.at(Instant.parse("2027-12-01T12:00:00Z"), zone).polePreview)
+    }
+
     @Test fun showsLastSecondRightUpToTakeoff() {
         val clock = at("2026-12-24T09:59:59.999Z")
         assertNull(clock.greetingKey)

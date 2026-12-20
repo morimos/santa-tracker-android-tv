@@ -27,7 +27,7 @@ import java.time.Instant
 /** An open letter is the only reader state that survives releasing the preview. */
 internal data class VillageLetter(val stop: Int, val flipped: Boolean)
 
-/** Attached only while the flight is visible. The village supplies the bottom of the screen. */
+/** The North Pole preview and flight share the map above the village. */
 @android.annotation.SuppressLint("ViewConstructor")
 internal class VillageJourneyView(
     private val activity: VillageScreen, private val nav: VillageJourneyNav, restored: VillageLetter?,
@@ -40,6 +40,7 @@ internal class VillageJourneyView(
     private val map = VillageJourneyMap(activity, route, places)
     private val targets = JourneyTargets(route)
     private val ui = activity.ui
+    private val launch by lazy { LaunchClock(context, ui, 40f) }
     private var dialog: AlertDialog? = null
     val showingDialog get() = dialog != null
     val exploring get() = nav.center != null && !mail.open
@@ -209,31 +210,47 @@ internal class VillageJourneyView(
     override fun onDraw(canvas: Canvas) {
         val elapsedMs = elapsed()
         val frame = route.at(elapsedMs)
-        // The village clock removes the whole section at landing. Never preview a future trip.
-        if (frame.finished || frame.stopIndex == 0) return
+        // The activity owns the one-time handoff to Fullscreen and removes the map at landing.
+        if (frame.finished || (frame.stopIndex == 0 && !nav.waiting)) return
         val now = SystemClock.uptimeMillis()
         val effects = JourneyTime.rate == 1 && ValueAnimator.areAnimatorsEnabled()
-        sync(frame, now)
-        val pin = nav.selectedIndex
-        val hits = nearby(frame)
         canvas.save()
         canvas.scale(width.toFloat() / VW, height.toFloat() / VH)
-        map.draw(canvas, frame, now, effects, anchor, pin, nav.center, nav.zoom, hits)
-        panel.draw(canvas, frame, now, nav, arrival.estimate(elapsedMs, frame),
-            effects && !mail.open && pin == null && nav.center == null, anchor, hits)
-        nav.lastPicture = mail.latestPicture
+        val waiting = frame.stopIndex == 0
+        if (waiting) {
+            launch.update(frame.remainingMs)
+            map.draw(canvas, frame, now, effects, anchor)
+            panel.drawPole(canvas, frame.remainingMs <= LAUNCH_WINDOW_MS)
+        } else {
+            sync(frame, now)
+            val pin = nav.selectedIndex
+            val hits = nearby(frame)
+            map.draw(canvas, frame, now, effects, anchor, pin, nav.center, nav.zoom, hits)
+            panel.draw(canvas, frame, now, nav, arrival.estimate(elapsedMs, frame),
+                effects && !mail.open && pin == null && nav.center == null, anchor, hits)
+            nav.lastPicture = mail.latestPicture
+        }
         canvas.save()
         canvas.translate(0f, 642f)
         canvas.drawRect(0f, 0f, VW.toFloat(), 72f, divider)
         canvas.restore()
-        if (mail.open) {
+        if (waiting) {
+            launch.draw(canvas, frame.remainingMs, effects)
+        } else if (mail.open) {
             reader.value.update(frame, inspecting = true, now)
             reader.value.draw(canvas, anchor, now)
         }
         canvas.restore()
-        val label = if (mail.open) reader.value.description else panel.description
+        val label = when {
+            waiting -> ui["journey_pole"] + " · " + ui["countdown"] + " " + launch.description +
+                " · OK · " + ui["fullscreen"] + " · ↓ " + ui["explore"]
+            mail.open -> reader.value.description
+            else -> panel.description
+        }
         if (contentDescription != label) contentDescription = label
-        postInvalidateDelayed(30L)
+        val delay = if (waiting && frame.remainingMs > LAUNCH_WINDOW_MS)
+            (frame.remainingMs - 1L) % 1_000L + 1L else 30L
+        postInvalidateDelayed(delay)
     }
 
     override fun onDetachedFromWindow() {

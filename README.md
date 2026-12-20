@@ -6,7 +6,7 @@ Christmas Village TV is an independent, unofficial, non-commercial community for
 
 ## Choose a language
 
-Version `0.45.0` includes a [native offline Santa Tracker](docs/remote.md#offline-santa-tracker) with a [North Pole countdown](docs/remote.md#north-pole-and-takeoff), an [interactive village map](docs/remote.md#embedded-village-map), a 600-stop itinerary, [personal arrival forecasts](docs/remote.md#my-location-and-arrival-time), a [travel journal with updates from Santa](docs/remote.md#travel-journal), a [map you can explore](docs/remote.md#explore-the-map), a postcard mailbox, [20 holiday fact cards](docs/remote.md#holiday-fact-cards) and a [journey recap](docs/remote.md#journey-recap) alongside eleven village sections and 29 playable activities. The app includes **46 language variants**. On first launch it follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
+Version `0.46.0` includes a [native offline Santa Tracker](docs/remote.md#offline-santa-tracker) with a [North Pole countdown](docs/remote.md#north-pole-and-takeoff), an [interactive village map](docs/remote.md#embedded-village-map), a 600-stop itinerary, [personal arrival forecasts](docs/remote.md#my-location-and-arrival-time), a [travel journal with updates from Santa](docs/remote.md#travel-journal), a [map you can explore](docs/remote.md#explore-the-map), a postcard mailbox, [20 holiday fact cards](docs/remote.md#holiday-fact-cards) and a [journey recap](docs/remote.md#journey-recap) alongside eleven village sections and 29 playable activities. The app includes **46 language variants**. On first launch it follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
 
 From **Play**, press **Up** and **OK** to open the village menu. Choose the first item, **Language**. Use **Up / Down** to move one row or **Left / Right** to skip five. **OK** saves the choice on this TV. **Back** cancels. The first row, **Use TV language**, restores automatic selection. See [Contributing translations](docs/translations.md) to improve a label or remote hint.
 
@@ -19,6 +19,7 @@ Select a title below for its remote controls. The directions start at **Play** w
 | Destination | From Play | What you can do |
 | --- | --- | --- |
 | [Countdown](docs/remote.md#north-pole-and-takeoff) | Up, Right twice, OK | Visit the North Pole before takeoff, follow Santa during the flight or open the [journey recap](docs/remote.md#journey-recap) after landing. |
+| [North Pole preview](docs/remote.md#north-pole-preview) | Up twice | From 1 December until takeoff, check the countdown above the village. Press OK for Fullscreen. |
 | [Christmas cinema](docs/remote.md#weihnachtskino-christmas-cinema) | Down | Browse three posters. OK explains why playback is disabled. |
 | [Railroad Ride](docs/remote.md#bimmelbahnfahrt-railroad) | OK | Press OK to send a gift to the elf in the ring. The first delivery starts the 60-second ride. |
 | [Elf station](docs/remote.md#wichtelbahnhof-elf-station) | Down twice or choose it from the menu | Choose Santa Selfie on the left, Elf Maker in the middle or Ollie's story on the right. |
@@ -72,7 +73,7 @@ Village sound is muted on first launch. Press Up, Right and OK from *Play* to to
 
 ## Follow the Christmas journey
 
-Select the red clock to visit the North Pole and see the departure time in your TV's time zone. The last ten seconds fill the center of the village or map. At 10:00 UTC on 24 December the tracker automatically follows the sleigh toward London on Kiritimati. A game in progress stays open at takeoff.
+From **1 December** until takeoff, press **Up twice** from *Spielen* for a [North Pole preview](docs/remote.md#north-pole-preview) above the village. The village remains the home screen. This early access is a TV feature that follows the local calendar. The red clock still opens the full map throughout the countdown. The last ten seconds fill the center of the village or map. At 10:00 UTC on 24 December the tracker automatically follows the sleigh toward London on Kiritimati. A game in progress stays open at takeoff.
 
 During the trip, use **Back** to return to the village. From *Spielen*, press **Up twice** to see Santa above the village. The embedded map shows the next or current stop, countdown and gift total. If you have [chosen a city](docs/remote.md#my-location-and-arrival-time), you can see your arrival estimate in place of the distance travelled. At illustrated stops, a postcard flies from Santa to the preview and slips into the mailbox at takeoff. The middle button opens **Fullscreen**. Press **Right** for **Picture postcards** or **Left** for **Explore map**. Confirm with **OK**. **Down** from the buttons returns to the village header. The menu and red clock still open the full tracker directly.
 

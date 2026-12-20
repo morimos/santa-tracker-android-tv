@@ -16,19 +16,23 @@ class JourneyMailboxTest {
     @Test fun everyArrivalUnlocksOnlyItsOwnPictureAndNeverThePoles() {
         var count = 0
         var latest = 0
+        assertEquals(0, mail.deliveredThrough)
         for (i in 1 until route.stops.lastIndex) {
             val stop = route.stops[i]
             mail.update(route.at(stop.arrival - 1))
+            assertEquals(i - 1, mail.deliveredThrough)
             assertEquals(latest, mail.latestPicture)
             assertFalse(mail.delivered(i))
+            assertFalse(mail.showDelivered(i))
             mail.show(i)
             assertNotEquals(i, mail.selected)
             assertEquals(count, mail.count)
             mail.update(route.at(stop.arrival))
+            assertEquals(i, mail.deliveredThrough)
             assertTrue(mail.delivered(i))
             assertFalse(mail.delivered(0))
             assertFalse(mail.delivered(route.stops.lastIndex))
-            mail.show(i)
+            assertTrue(mail.showDelivered(i))
             assertEquals(i, mail.selected)
             val key = mail.picture(i)
             if (key == null) {
@@ -48,11 +52,58 @@ class JourneyMailboxTest {
         assertEquals(190, count)
         assertNull(mail.picture(0))
         assertNull(mail.picture(route.stops.lastIndex))
+        mail.update(route.at(JourneySchedule.DURATION_MS))
+        assertEquals(600, mail.deliveredThrough)
+        assertFalse(mail.showDelivered(route.stops.lastIndex))
         mail.update(route.at(0))
+        assertEquals(0, mail.deliveredThrough)
         assertEquals(0, mail.count)
         assertEquals(0, mail.latestPicture)
         assertEquals(0, mail.selected)
         assertFalse(mail.canStep)
+    }
+
+    @Test fun villagePinOpensFirstNoteEvenWhenThePictureGalleryIsEmpty() {
+        mail.update(route.at(route.stops[1].arrival))
+        assertTrue(mail.showDelivered(1, back = true))
+        assertTrue(mail.open)
+        assertEquals(1, mail.selected)
+        assertFalse(mail.flipped)
+        assertEquals(0, mail.count)
+
+        mail.update(route.at(route.stops[2].arrival))
+        assertEquals(1, mail.selected)
+        assertEquals("apia", mail.picture(mail.latestPicture))
+        mail.close()
+        assertTrue(mail.showDelivered(2))
+        mail.flip()
+        assertTrue(mail.flipped)
+        mail.close()
+        assertTrue(mail.showDelivered(2, back = true))
+        assertTrue(mail.flipped)
+        mail.close()
+        assertTrue(mail.showDelivered(2))
+        assertFalse(mail.flipped)
+    }
+
+    @Test fun invalidVillagePinsNeverOpenOrReplaceMailEvenAfterARewind() {
+        mail.update(route.at(arrival))
+        assertFalse(mail.showDelivered(berlin + 1))
+        assertFalse(mail.open)
+        assertTrue(mail.showDelivered(berlin, back = true))
+        for (invalid in listOf(0, berlin + 1, route.stops.lastIndex)) {
+            assertFalse(mail.showDelivered(invalid))
+            assertTrue(mail.open)
+            assertEquals(berlin, mail.selected)
+            assertTrue(mail.flipped)
+        }
+        mail.close()
+        mail.update(route.at(arrival - 1))
+        assertTrue(mail.latestPicture > 0)
+        assertFalse(mail.showDelivered(berlin, back = true))
+        assertFalse(mail.open)
+        assertEquals(0, mail.selected)
+        assertFalse(mail.flipped)
     }
 
     @Test fun localGreetingsMatchArrivalTimesAndTheLastPictureIsNotTheLastStop() {

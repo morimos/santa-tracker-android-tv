@@ -26,6 +26,59 @@ class JourneyCameraTest {
         }
     }
 
+    @Test fun everyVillagePinClearsTheControlsEvenWithSantaNearThePole() {
+        val camera = JourneyCamera(route)
+        val journey = route.at(JourneySchedule.DURATION_MS - 1)
+        for (i in 1 until route.stops.lastIndex) {
+            val view = camera.villageFrame(journey, i, 0, false, i * 16L)
+            val city = route.mapPoints[i]
+            assertEquals(800f, view.x(city), .001f)
+            assertEquals(250f, view.y(city) - 80f, .001f)
+            assertFalse(underVillageControls(view.x(city), view.y(city), 39f, true))
+            assertEquals(2, camera.level)
+        }
+        val live = camera.villageFrame(journey, null, 0, false, 10_000L)
+        assertEquals(800f, live.x(journey.position), .001f)
+        assertTrue(live.y(journey.position) in 294.99f..390.01f)
+        assertEquals(0, camera.level)
+    }
+
+    @Test fun villagePanCrossesTheDateLineAndReversesFromTheVisibleFrame() {
+        val camera = JourneyCamera(route)
+        val points = route.mapPoints
+        val i = (2 until points.lastIndex).single { abs(points[it].lng - points[it - 1].lng) > 180.0 }
+        val journey = route.at(route.stops[i].arrival)
+        fun shot(stop: Int, time: Long, animate: Boolean = true) =
+            camera.villageFrame(journey, stop, 2, animate, time)
+        val from = shot(i, 0L)
+        assertEquals(from, shot(i - 1, 16L))
+        val mid = shot(i - 1, 176L)
+        val other = longitudeNear(points[i - 1].lng, points[i].lng)
+        assertEquals((points[i].lng + other) / 2, mid.lng, .001)
+        assertEquals(mid, shot(i, 180L))
+        assertEquals(from, shot(i, 500L))
+        assertEquals(from, shot(i - 1, 520L))
+        val reduced = shot(i - 1, 530L, false)
+        assertEquals(800f, reduced.x(points[i - 1]), .001f)
+        assertEquals(reduced, shot(i - 1, 550L))
+    }
+
+    @Test fun villageReturnsFromADistantCityToTheLiveSleighAcrossAnArrival() {
+        val camera = JourneyCamera(route)
+        val reference = JourneyCamera(route)
+        val start = route.stops[400].arrival - 400L
+        val first = camera.villageFrame(route.at(start - 16), 1, 2, true, 0L)
+        reference.villageFrame(route.at(start - 16), null, 2, true, 0L)
+        for (t in 0L..900L step 50L) {
+            val frame = route.at(start + t)
+            val live = reference.villageFrame(frame, null, 2, true, 16 + t)
+            val view = camera.villageFrame(frame, null, 2, true, 16 + t)
+            if (t == 0L) assertEquals(first, view)
+            if (t == 400L) assertEquals((first.lat + live.lat) / 2, view.lat, .001)
+            if (t >= 800L) assertEquals(live, view)
+        }
+    }
+
     @Test fun overviewCruiseApproachAndVisitUseTheLegClock() {
         val arrival = route.stops[1].arrival
         val camera = JourneyCamera(route)

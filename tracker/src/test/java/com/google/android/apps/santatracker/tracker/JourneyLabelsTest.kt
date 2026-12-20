@@ -30,6 +30,11 @@ class JourneyLabelsTest {
         assertFalse(space.place(1410f, 540f, 120f, pins))
         assertTrue(space.place(1450f, 540f, 78f, pins))
         assertTrue(space.place(307f, 340f, 94f, pins))
+        space.reset(false, 800f, 330f, 924f, 330f, compact = true, villagePreview = true,
+            villageSelection = true)
+        assertFalse(space.place(525f, 421f, 90f, pins))
+        assertFalse(space.place(1150f, 438f, 72f, pins))
+        assertTrue(space.place(1340f, 430f, 92f, pins))
         space.reset(false, 800f, 330f, 800f, 330f, compact = true)
         assertTrue(space.place(307f, 638f, 94f, pins))
     }

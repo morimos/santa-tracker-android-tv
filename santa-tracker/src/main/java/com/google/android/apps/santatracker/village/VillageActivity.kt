@@ -7,6 +7,7 @@ import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.Gravity
 import android.view.KeyEvent
 import android.widget.FrameLayout
@@ -69,8 +70,9 @@ class VillageActivity : VillageScreen() {
             model.page=it.getInt("page")
             model.select(Stop.valueOf(it.getString("focus") ?: "PLAY"))
             journey.restore(model.focus, VillageCountdown.at(JourneyTime.now()),
-                it.getLong("inlineDeparture"), it.getBoolean("inlineMailbox"), it.getInt("inlinePicture"))
-            if (journey.mailboxFocused && it.containsKey("inlineLetter")) {
+                it.getLong("inlineDeparture"), it.getBoolean("inlineMailbox"), it.getInt("inlinePicture"),
+                it.getInt("inlineStop"), SystemClock.uptimeMillis())
+            if (journey.open && it.containsKey("inlineLetter")) {
                 letter = VillageLetter(it.getInt("inlineLetter"), it.getBoolean("inlineFlipped"))
             }
         }
@@ -86,7 +88,7 @@ class VillageActivity : VillageScreen() {
         onBackPressedDispatcher.addCallback(this,object:OnBackPressedCallback(true){
             override fun handleOnBackPressed() {
                 if (journey.open) {
-                    if (preview?.closeLetter() != true) leaveJourney()
+                    if (preview?.closeLetter() != true && !journey.leaveSelection()) leaveJourney()
                 } else if(village.lab) village.exitLab()
                 else model.back()?.let { village.choose(it) } ?: finish()
             }
@@ -101,6 +103,7 @@ class VillageActivity : VillageScreen() {
         outState.putLong("inlineDeparture", journey.departure)
         outState.putBoolean("inlineMailbox", journey.mailboxFocused)
         outState.putInt("inlinePicture", journey.lastPicture)
+        journey.selectedIndex?.let { outState.putInt("inlineStop", it) }
         (preview?.letter ?: letter)?.let {
             outState.putInt("inlineLetter", it.stop)
             outState.putBoolean("inlineFlipped", it.flipped)
@@ -163,7 +166,9 @@ class VillageActivity : VillageScreen() {
         }
         if (way!=null) {
             if (journey.open) {
-                if (event.repeatCount == 0 || event.repeatCount % 4 == 0) {
+                // A held vertical key must not skip the preview actions on the way in or out.
+                val horizontal = way == Way.LEFT || way == Way.RIGHT
+                if (event.repeatCount == 0 || (horizontal && event.repeatCount % 4 == 0)) {
                     preview?.move(way)
                     if (!journey.open) refresh()
                 }
@@ -194,7 +199,9 @@ class VillageActivity : VillageScreen() {
                         val clock = VillageCountdown.at(JourneyTime.now())
                         syncJourney(clock)
                         if (journey.open) {
-                            if (journey.mailboxFocused) preview?.openOrFlip() else openJourney(clock)
+                            if (journey.selectedIndex != null || journey.mailboxFocused) {
+                                preview?.openOrFlip()
+                            } else openJourney(clock)
                         }
                     }
                     village.lab -> village.labRun()

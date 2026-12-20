@@ -14,7 +14,8 @@ internal class VillageJourneyMap(activity: VillageScreen, route: SantaRoute) {
     private val art = SantaArt(activity)
     private val map = JourneyMap(activity, route, art, activity.ui.locale, activity.resources.getFont(R.font.sans))
 
-    fun draw(canvas: Canvas, frame: JourneyFrame, now: Long, effects: Boolean, anchor: PointF) {
+    fun draw(canvas: Canvas, frame: JourneyFrame, now: Long, effects: Boolean, anchor: PointF,
+             selectedIndex: Int? = null) {
         val accelerated = JourneyTime.rate > 1
         canvas.save()
         // Crop the 1600 × 900 compact camera without stretching the geography. Its usual
@@ -22,7 +23,7 @@ internal class VillageJourneyMap(activity: VillageScreen, route: SantaRoute) {
         canvas.clipRect(0f, 0f, 1600f, 678f)
         val crop = 80f
         canvas.translate(0f, -crop)
-        map.draw(canvas, frame, selectedIndex = null, zoom = if (accelerated) 0 else 2,
+        map.draw(canvas, frame, selectedIndex = selectedIndex, zoom = if (accelerated) 0 else 2,
             panelVisible = false, timeMs = now, automatic = effects, presents = effects,
             compact = true, villagePreview = true)
         canvas.restore()

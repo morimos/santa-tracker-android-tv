@@ -39,8 +39,9 @@ internal fun JourneyProjection.forVillage(santa: GeoPoint): JourneyProjection {
 
 // Map coordinates include the 80-unit crop. Allow room for the full text or gift
 // around each anchor, including beside the village arrow and the tilted postcard.
-internal fun underVillageControls(x: Float, y: Float, halfWidth: Float): Boolean =
-    y < 237f || y > 696f || (y > 465f && x + halfWidth > 200f && x - halfWidth < 1368f)
+internal fun underVillageControls(x: Float, y: Float, halfWidth: Float, selecting: Boolean = false): Boolean =
+    y < 237f || y > 696f || (y > 465f && x + halfWidth > 200f && x - halfWidth < 1368f) ||
+        (selecting && y > 380f && x + halfWidth > 400f && x - halfWidth < 1200f)
 
 /** The host draws the localized callout and remote controls after the map. */
 class JourneyMap(
@@ -63,6 +64,7 @@ class JourneyMap(
         color = 0xe6ffffff.toInt()
         strokeWidth = 3f
     }
+    private val villageRing = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = JourneyHouse.PURPLE }
     private val paths = Array(TRAIL_LENGTH + 1) { LegPath() }
     private val camera = JourneyCamera(route)
     private val destination = NextMarker()
@@ -86,9 +88,9 @@ class JourneyMap(
     ) {
         // The selected pin stays at its true position under the freely moving reticle.
         val target = selectedIndex?.let { route.mapPoints[it] } ?: explorer ?: frame.position
-        val shot = camera.frame(frame, selectedIndex, zoom, panelVisible, automatic, timeMs, explorer, returning,
-            dynamic, bearing, journal, homecoming, compact)
-        val view = if (villagePreview) shot.forVillage(frame.position) else shot
+        val view = if (villagePreview) camera.villageFrame(frame, selectedIndex, zoom, automatic, timeMs)
+            else camera.frame(frame, selectedIndex, zoom, panelVisible, automatic, timeMs, explorer, returning,
+                dynamic, bearing, journal, homecoming, compact)
         focus.set(view.x(target), view.y(target))
         c.drawRect(0f, 0f, 1600f, 900f, sea)
         // Turn and tilt the geography only. Project anchors through the same transform below,
@@ -149,7 +151,10 @@ class JourneyMap(
         labels.draw(c, view, level, panelVisible, frame, selectedIndex, pins, home, badge, next,
             journal, exploring = explorer != null, compact = compact, villagePreview = villagePreview)
         pins.draw pin@{ index, px, py, scale ->
-            if (villagePreview && underVillageControls(px, py, 22f * scale)) return@pin
+            if (villagePreview && underVillageControls(px, py, 22f * scale, selectedIndex != null)) return@pin
+            // The village focus ring is wider than the gift reserved by JourneyPins.
+            if (villagePreview && selectedIndex != null &&
+                abs(px - focus.x) < 55f && abs(py - focus.y) < 62f) return@pin
             val covered = if (index == 0) next?.pole == true else next?.overlaps(px, py, scale) == true
             if (fixedNext && index == (if (flyingHome) 0 else frame.stopIndex)) {
                 art.drawNext(c, px, py, flyingHome)
@@ -183,6 +188,11 @@ class JourneyMap(
         }
         // The journal and explorer can focus the flight target before it has been visited.
         if (selectedIndex != null) {
+            if (villagePreview) {
+                // Keep the original marker on top of nearby gifts and the sleigh tether.
+                c.drawCircle(focus.x, focus.y - 23f, 39f, villageRing)
+                c.drawCircle(focus.x, focus.y - 23f, 34f, tether)
+            }
             if (selectedIndex > frame.visitedThrough) art.drawNext(c, focus.x, focus.y, false)
             else art.drawPin(c, focus.x, focus.y, true, selectedIndex == 0 || selectedIndex == route.stops.lastIndex, 1f)
         }

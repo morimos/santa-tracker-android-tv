@@ -38,6 +38,37 @@ internal class JourneyCamera(private val route: SantaRoute) {
     var overview = false
         private set
 
+    private var villageStop: Int? = null
+    private var villagePin: JourneyProjection? = null
+    private var villageView: JourneyProjection? = null
+    private var villagePan: JourneyReturn? = null
+
+    /** Keep following in the background so the return meets the sleigh even after a new arrival.
+     * A quick second press starts at the frame currently on screen. */
+    fun villageFrame(journey: JourneyFrame, selected: Int?, zoom: Int, motion: Boolean,
+                     timeMs: Long): JourneyProjection {
+        val live = frame(journey, null, zoom, false, motion, timeMs, compact = true)
+            .forVillage(journey.position)
+        if (selected != villageStop) {
+            villageStop = selected
+            villagePin = selected?.let {
+                val city = route.mapPoints[it]
+                val scale = JourneyProjection.scaleFor(2.0, true)
+                // At every latitude the pin tip lands at y=330 (250 after the village crop).
+                JourneyProjection(city.lng, city.lat - 110.0 / scale, scale, 800f)
+            }
+            villagePan = if (motion && villageView != null)
+                JourneyReturn(if (selected == null) 800L else 320L) else null
+        }
+        if (!motion) villagePan = null
+        val target = villagePin ?: live
+        val view = villagePan?.frame(villageView, target, timeMs) ?: target
+        if (villagePan?.finished == true) villagePan = null
+        villageView = view
+        if (view !== live) level = log2(view.scale * 360.0 / 1024.0).roundToInt().coerceIn(0, 4)
+        return view
+    }
+
     fun frame(frame: JourneyFrame, selected: Int?, zoom: Int, panel: Boolean,
               automatic: Boolean, timeMs: Long, explorer: GeoPoint? = null,
               returning: JourneyReturn? = null, dynamic: Boolean = false, bearing: Float = 0f,

@@ -11,7 +11,9 @@ import java.io.InputStream
 class JourneyMailbox(private val route: SantaRoute, index: InputStream) {
     private val pictures = arrayOfNulls<String>(route.stops.size)
     private val illustrated: List<Int>
-    private var through = -1
+    /** Last reached city, including text greetings. Zero until the first arrival. */
+    var deliveredThrough = 0
+        private set
     var count = 0
         private set
     var open = false
@@ -47,18 +49,18 @@ class JourneyMailbox(private val route: SantaRoute, index: InputStream) {
     }
 
     fun picture(stop: Int): String? = pictures.getOrNull(stop)
-    fun delivered(stop: Int): Boolean = stop in 1..through
+    fun delivered(stop: Int): Boolean = stop in 1..deliveredThrough
 
     /** Same unsigned polynomial hash as the Web fallback, using our stable GeoNames ID. */
     fun noteVariant(stop: Int) = Integer.remainderUnsigned(route.stops[stop].id.hashCode(), 5) + 1
 
     fun update(frame: JourneyFrame) {
         val last = frame.visitedThrough.coerceIn(0, route.stops.lastIndex - 1)
-        if (last == through) return
-        through = last
+        if (last == deliveredThrough) return
+        deliveredThrough = last
         val match = illustrated.binarySearch(last)
         count = if (match >= 0) match + 1 else -match - 1
-        if (open && (selected > through || selected == 0)) show()
+        if (open && (selected > last || selected == 0)) show()
     }
 
     /** The gallery collects pictures only. A map pin can additionally open a note. */
@@ -66,6 +68,13 @@ class JourneyMailbox(private val route: SantaRoute, index: InputStream) {
         selected = if (delivered(stop)) stop else latestPicture
         flipped = back && picture(selected) != null
         open = true
+    }
+
+    /** A village pin must never fall back to another city's picture after a clock change. */
+    fun showDelivered(stop: Int, back: Boolean = false): Boolean {
+        if (!delivered(stop)) return false
+        show(stop, back)
+        return true
     }
 
     fun step(direction: Int) {

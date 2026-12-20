@@ -10,8 +10,8 @@ import kotlin.math.exp
 import kotlin.math.ln
 import kotlin.math.sin
 
-/** One two-second camera move. Follow the live shot as it changes during the glide. */
-class JourneyReturn internal constructor() {
+/** Follow a changing target. Fullscreen returns take two seconds, village pans are shorter. */
+class JourneyReturn internal constructor(private val durationMs: Long = 2_000L) {
     private lateinit var from: JourneyProjection
     private var startMs = 0L
     private var longitude = 0.0
@@ -33,7 +33,7 @@ class JourneyReturn internal constructor() {
         target = live
         // Keep the initial direction even when Santa flies across the opposite meridian.
         longitude = longitudeNear(live.lng, longitude)
-        val t = (nowMs - startMs) / 2_000.0
+        val t = (nowMs - startMs).toDouble() / durationMs
         if (t >= 1.0) {
             finished = true
             return live

@@ -72,14 +72,22 @@ While Santa is travelling, press **Up** from any of the three village header con
 
 The upper left of the green panel uses the [city you confirmed](#my-location-and-arrival-time) in the full tracker. More than ten minutes before Santa arrives there, it shows the same estimate as [Compact mode](#santa-stats). With ten minutes or less to go, after arrival or without a selection, it shows distance travelled. The countdown on the right always refers to Santa’s current flight or stop. You can change or clear your city in Fullscreen and press **Back** to see the result.
 
-The mailbox count changes immediately at an illustrated stop. Five seconds later, the postcard flies from Santa to the preview. If you open the map during a stop, the wait is about half a second. At departure the card slips into the mailbox and its thumbnail returns. A text-only stop leaves the latest picture in place. You can read your post throughout the journey. Opening the reader, disabling Android animations or using the accelerated preview skips the flight animation.
+The mailbox count changes immediately at an illustrated stop. Five seconds later, the postcard flies from Santa to the preview. If you open the map during a stop, the wait is about half a second. At departure the card slips into the mailbox and its thumbnail returns. A text-only stop leaves the latest picture in place. You can read your post throughout the journey. Selecting a pin, opening the reader, disabling Android animations or using the accelerated preview skips the flight animation.
 
 | Button | Action |
 | --- | --- |
 | Left / Right | Select **Fullscreen** (*Vollbild*) or the picture mailbox (*Bildpostkarten*). |
 | OK on Fullscreen | Open the [full tracker](#during-the-flight). Back from normal follow mode returns to the preview. |
 | OK on the mailbox | Open the newest delivered picture. Before Apia, the mailbox is empty. Press Left or Right to browse and OK to flip a postcard. Back closes the reader. |
-| Down or Back from the preview | Return to the same header control. Down again enters the village. |
+| Up from either button | Select the most recently visited city. **Travelogue** (*Besuchte Orte*) appears after the first arrival. Release Up before pressing it again. |
+| Left / Right on a pin | Select the previous or next visited city in route order, even where pins overlap. The counter shows your position among the cities reached so far. |
+| OK on a pin | Read that city's greeting or picture postcard. OK flips a picture. Back closes the reader and restores the original pin. |
+| Down or Back on a pin | Follow the sleigh again and restore the previous button. |
+| Down or Back from either button | Return to the same header control. Down again enters the village. |
+
+The purple label shows your selection. The green panel continues to show Santa’s progress. New arrivals extend the list without moving your selection. After 20 seconds without input the camera returns to the sleigh. An open letter pauses the timer. Closing it gives you another 20 seconds.
+
+Try the [Berlin preview](#debug-journey-preview). Select **Travelogue**, press **OK** to open Berlin’s picture, then **Back**, **Left** and **OK** to read the greeting from Poznań (*Posen*).
 
 The countdown before takeoff and the recap after landing still use the red clock. The embedded section disappears at landing. The zoom buttons in the full tracker keep their usual function.
 

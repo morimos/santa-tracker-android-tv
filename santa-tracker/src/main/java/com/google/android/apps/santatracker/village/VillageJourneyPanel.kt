@@ -66,6 +66,12 @@ internal class VillageJourneyPanel(
     private val fullscreen = ui["fullscreen"]
     private val explore = ui["explore"]
     private val cards = ui["journey_cards"]
+    private val visited = ui["journey_places"]
+    private val follow = ui["journey_return"]
+    private var selected: Int? = null
+    private var pinName = ""
+    private var pinCountry = ""
+    private var pinCount = ""
     private val mailbox = image("mailbox.png", 2)
     private val worker = Executors.newSingleThreadExecutor()
     @Volatile private var wanted: String? = null
@@ -125,7 +131,7 @@ internal class VillageJourneyPanel(
         displayed = null
     }
 
-    private fun update(frame: JourneyFrame, now: Long, mailboxFocused: Boolean, estimate: String?) {
+    private fun update(frame: JourneyFrame, now: Long, mailboxFocused: Boolean, estimate: String?, pin: Int?) {
         val moved = index != frame.stopIndex || visiting != frame.visiting
         val delivered = lastCount != mail.count
         if (delivered) updatePostcard()
@@ -148,34 +154,56 @@ internal class VillageJourneyPanel(
             distance = number.format(frame.distanceKm.roundToLong()) + " km"
         }
         // Keep the description stable while the one-second clock and gift counter run.
-        if (moved || delivered || reading != mailboxFocused || caption != estimate) {
+        if (moved || delivered || reading != mailboxFocused || caption != estimate || selected != pin) {
             reading = mailboxFocused
             caption = estimate
+            selected = pin
+            if (pin != null) {
+                val destination = route.stops[pin]
+                pinName = places.name(destination)
+                pinCountry = places.country(destination)
+                pinCount = number.format(pin) + " / " + number.format(mail.deliveredThrough)
+                val letter = if (mail.picture(pin) != null) cards else ui["journey_notes"]
+                description = "$visited · $pinCount · $pinName · $pinCountry · OK · $letter · ↓ $follow"
+                return
+            }
             val action = when {
                 !reading -> fullscreen
                 mail.count == 0 -> ui["postcard_mailbox_empty"]
                 else -> ui["postcard_mailbox_label"] + " · $count · $postcardCity"
             }
             val personal = estimate?.let { " · $it" }.orEmpty()
-            description = "$heading · $city$personal · OK · $action · ↓ $explore"
+            val hint = if (mail.deliveredThrough > 0) " · ↑ $visited" else ""
+            description = "$heading · $city$personal · OK · $action$hint · ↓ $explore"
         }
     }
 
     fun draw(canvas: Canvas, frame: JourneyFrame, now: Long, mailboxFocused: Boolean,
-             estimate: String?, motion: Boolean, anchor: PointF) {
-        update(frame, now, mailboxFocused, estimate)
+             estimate: String?, motion: Boolean, anchor: PointF, pin: Int?) {
+        update(frame, now, mailboxFocused, estimate, pin)
         flight.update(frame, now, mail.latestPicture, motion, anchor.x, anchor.y)
         paint.color = Color.WHITE
         paint.shader = header
         canvas.drawRect(0f, 0f, 1600f, 185f, paint)
         paint.shader = null
-        text(canvas, title, 800f, 91f, 738f, 49f, 0x72103959, script)
-        text(canvas, title, 800f, 87f, 738f, 49f, Color.WHITE, script)
-        action(canvas, 75f, 385f, fullscreen, !mailboxFocused, false)
-        action(canvas, 1190f, 1517f, cards, mailboxFocused, true)
+        val top = if (pin != null) visited else title
+        val y = if (mail.deliveredThrough > 0) 69f else 87f
+        text(canvas, top, 800f, y + 4f, 738f, 49f, 0x72103959, script)
+        text(canvas, top, 800f, y, 738f, 49f, Color.WHITE, script)
+        if (mail.deliveredThrough > 0) {
+            val hint = if (pin == null) "↑  $visited" else pinCount
+            paint.typeface = bold
+            paint.textSize = 24f
+            val half = paint.measureText(hint).coerceAtMost(560f) / 2f + 22f
+            rect(canvas, 800f - half, 105f, 800f + half, 147f, 22f, navy)
+            text(canvas, hint, 800f, 126f, 560f, 24f, Color.WHITE)
+        }
+        action(canvas, 75f, 385f, fullscreen, pin == null && !mailboxFocused, false)
+        action(canvas, 1190f, 1517f, cards, pin == null && mailboxFocused, true)
+        if (pin != null) pinLabel(canvas, pin)
         stats.draw(canvas, estimate, distance, gifts, visiting, city, country, timer)
         postcard(canvas)
-        // The down arrow is a navigation hint. Only the two top actions take focus.
+        // Down returns one level at a time.
         paint.color = 0x3213314b
         canvas.drawCircle(332f, 515f, 47f, paint)
         paint.color = Color.WHITE
@@ -188,7 +216,20 @@ internal class VillageJourneyPanel(
         canvas.drawPath(chevron, paint)
         paint.style = Paint.Style.FILL
         canvas.restore()
-        text(canvas, explore, 332f, 583f, 231f, 28f, navy)
+        text(canvas, if (pin == null) explore else follow, 332f, 583f, 231f, 28f, navy)
+    }
+
+    /** Keep the selected city distinct from the live stop in the green dashboard. */
+    private fun pinLabel(c: Canvas, pin: Int) {
+        rect(c, 495f, 323f, 1105f, 405f, 41f, 0x42103959)
+        rect(c, 495f, 317f, 1105f, 399f, 41f, gold)
+        rect(c, 500f, 322f, 1100f, 394f, 36f, JourneyHouse.PURPLE)
+        if (pin > 1) text(c, "←", 539f, 358f, 46f, 36f, Color.WHITE)
+        if (pin < mail.deliveredThrough) text(c, "→", 1061f, 358f, 46f, 36f, Color.WHITE)
+        text(c, pinName, 758f, 345f, 375f, 31f, Color.WHITE)
+        text(c, pinCountry, 758f, 376f, 375f, 22f, Color.WHITE)
+        rect(c, 960f, 338f, 1022f, 378f, 20f, gold)
+        text(c, "OK", 991f, 358f, 50f, 22f, navy)
     }
 
     private fun action(c: Canvas, left: Float, right: Float, label: String, focused: Boolean, post: Boolean) {

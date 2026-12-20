@@ -1048,6 +1048,7 @@
     "jam_controls": "↔ ↕  Select    OK  Pick up / Place    Back  Cancel / Pause",
     "jbox": "JBox2D · License",
     "jetpack_controls": "↔ ↕   Move      OK / Back   Pause",
+    "journey_camera": "Automatic camera",
     "journey_clock": "TV clock",
     "journey_data": "Santa Stats",
     "journey_follow": "Track Santa",

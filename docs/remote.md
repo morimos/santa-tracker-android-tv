@@ -65,8 +65,8 @@ From 24 December at 10:00 UTC until 25 December at 11:00 UTC, the tracker follow
 | Left / Right | Start at the previous stop or at the North Pole, then move backward or forward through visited stops. |
 | Up / Down | Zoom in or out through five levels. |
 | OK | Open options while following the sleigh. Read the selected city's card or note. At the North Pole, return to the sleigh. |
-| Menu | Open options directly. Read postcards, set your location, resume following, toggle the dashboard or sound, or return to the village. |
-| Back | Close the mailbox or options, leave inspection or return to the village. |
+| Menu | Open options directly. Read postcards, set your location, resume following, toggle the dashboard, automatic camera or sound, or return to the village. |
+| Back | Close the mailbox or options, resume following after inspection or manual zoom, or return to the village. |
 | Home | Suspend the app. When reopened, the clock and map catch up. |
 
 The city panel shows the destination number and country. The upper left clock shows the current date and time at that destination. The upper right clock uses the TV time zone. At the North Pole the center clock uses UTC.
@@ -74,6 +74,17 @@ The city panel shows the destination number and country. The upper left clock sh
 When inspecting a pin, the upper left clock shows the scheduled arrival in the town's time zone. The arrival row shows that same instant in the TV time zone. The gift and distance totals continue to reflect the journey. The arrow before a city name identifies the next destination. The sleigh itself faces the direction of travel.
 
 The green line shows the part of the current flight already covered and up to 20 recent flights. Gift pins appear at visited stops. Nearby pins are hidden at lower zoom levels, but Left and Right still visit every stop in order. The selected pin stays visible. Its information panel turns purple. The ice floe marks the North Pole.
+
+### Automatic camera
+
+With **Automatic camera** on, the map shows the departure area and next stop together for the first few seconds. It eases back to the sleigh by the tenth second. During the final 15 seconds of a flight the camera moves closer. It stays close during the visit. North stays at the top.
+
+A translucent pin marks the next destination when it is in view. A thin line connects a displaced pin to its actual location. On the final flight, look for the translucent ice floe instead. The next stop becomes selectable only on arrival. Flying parcels are decorative. The gift total and mailbox follow the schedule even when animations are off.
+
+- Use the arrows to take control. **Back** resumes automatic following immediately. Press **Back** again to return to the village.
+- After 20 seconds without arrow input on the map, the camera returns to the sleigh. Time spent in the mailbox, menus, city picker or another app does not count.
+- Press **OK** while following, or **Menu** on the map, and choose **Automatic camera** to toggle it. The choice is saved on this TV. With it off, your zoom stays fixed and inspected stops stay selected until you leave them.
+- Disabling Android animations also suppresses the automatic zoom and flying parcels.
 
 ### My location and arrival time
 
@@ -101,7 +112,7 @@ In the village menu, select *Techniktests → Reise simulieren* (Technical tests
 - Choose **−60 s** for the last minute of the countdown, or start at takeoff.
 - Tokyo and New York begin 30 seconds before arrival. Berlin opens at arrival.
 - **−15 s** before landing tests the automatic return to the village.
-- **×1000** compresses the entire journey into 90 seconds, starting at world zoom with sound suppressed. It stops at landing.
+- **×1000** compresses the entire journey into 90 seconds, starting at world zoom with sound, automatic zoom and flying parcels suppressed. It stops at landing.
 - **UTC** lets you select an hour, then a minute. Left and Right jump five entries. OK confirms.
 - **600 destinations** opens a stop picker. Choose a group of 25, then a city to start at its exact arrival second. Left and Right jump five entries. Try stop 1 (Kiritimati), 218 (Berlin) or 600 (Pago Pago).
 - Select *Fernsehuhr* (TV clock) to leave the preview. Stopping the debug process also clears it.

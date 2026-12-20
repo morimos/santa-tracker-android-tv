@@ -57,18 +57,25 @@ internal class JourneyAtlas(private val assets: AssetManager) {
 
     fun draw(c: Canvas, view: JourneyProjection) {
         val page = detail
-        if (page != null && page.scale == view.scale) {
-            val x = view.x(page.lng) - page.image.width / 2f
-            val y = view.y(page.lat) - page.image.height / 2f
-            if (x <= 0f && y <= 0f && x + page.image.width >= 1600 && y + page.image.height >= 900) {
-                c.drawBitmap(page.image, x, y, bitmapPaint)
-                if (x > -64f || y > -64f || x + page.image.width < 1664 || y + page.image.height < 964) {
+        val detailed = view.scale > 2048f / 360
+        if (page != null && detailed) {
+            // Reproject the current page during continuous zoom. Refresh only near
+            // an edge or when magnification would blur the detail substantially.
+            val ratio = view.scale / page.scale
+            val x = view.x(page.lng)
+            val y = view.y(page.lat)
+            val dx = page.image.width * ratio / 2f
+            val dy = page.image.height * ratio / 2f
+            rect.set(x - dx, y - dy, x + dx, y + dy)
+            if (rect.contains(0f, 0f, 1600f, 900f)) {
+                c.drawBitmap(page.image, null, rect, bitmapPaint)
+                if (ratio > 1.32f || !rect.contains(-64f, -64f, 1664f, 964f)) {
                     request(view)
                 }
                 return
             }
         }
-        if (view.scale > 2048f / 360) request(view)
+        if (detailed) request(view)
         val world = overview ?: return
         val halfWidth = 180f * view.scale
         for (wrap in -1..1) {

@@ -7,6 +7,7 @@ package com.google.android.apps.santatracker.village
 
 import android.app.AlertDialog
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.KeyEvent
 import androidx.activity.OnBackPressedCallback
 import com.google.android.apps.santatracker.tracker.JourneyControls
@@ -27,6 +28,7 @@ class TrackerActivity : VillageScreen() {
     private lateinit var mail: JourneyMailbox
     private lateinit var picker: HomePicker
     private lateinit var forecast: JourneyForecast
+    private val cameraSettings by lazy { getSharedPreferences("journey_camera", MODE_PRIVATE) }
     private var muted = true
     private var resumed = false
     private var options: AlertDialog? = null
@@ -42,6 +44,7 @@ class TrackerActivity : VillageScreen() {
             savedInstanceState?.getInt("zoom") ?: if (JourneyTime.rate > 1) 0 else 2,
             savedInstanceState?.getBoolean("panel") ?: true
         )
+        controls.automatic = cameraSettings.getBoolean("automatic", true)
         muted = savedInstanceState?.getBoolean("muted") ?: intent.getBooleanExtra("muted", true)
         sound = TrackerSound(this)
         mail = JourneyMailbox(route, assets.open("tracker/postcards/index.tsv"))
@@ -80,6 +83,7 @@ class TrackerActivity : VillageScreen() {
             val visible = hasWindowFocus() && options == null && !picker.showing
             val frame = route.at(elapsed)
             mail.update(frame)
+            controls.updateIdle(SystemClock.uptimeMillis(), visible && !mail.open)
             if (visible) screen.display(frame, muted, elapsed)
             sound.sync(visible && JourneyTime.rate == 1, muted, frame.visiting)
             screen.postDelayed(this, if (visible) 33L else 250L)
@@ -89,7 +93,10 @@ class TrackerActivity : VillageScreen() {
     private fun refresh() {
         if (!::screen.isInitialized) return
         screen.removeCallbacks(tick)
-        if (resumed && !isFinishing) tick.run() else sound.sync(false, muted, false)
+        if (resumed && !isFinishing) tick.run() else {
+            controls.updateIdle(SystemClock.uptimeMillis(), false)
+            sound.sync(false, muted, false)
+        }
     }
 
     override fun onResume() { super.onResume(); resumed = true; refresh() }
@@ -106,7 +113,7 @@ class TrackerActivity : VillageScreen() {
     override fun onSaveInstanceState(outState: Bundle) {
         if (::controls.isInitialized) {
             outState.putInt("stop", controls.selected ?: -1)
-            outState.putInt("zoom", controls.zoom)
+            outState.putInt("zoom", controls.baseZoom)
             outState.putBoolean("panel", controls.panel)
             outState.putBoolean("muted", muted)
             outState.putBoolean("reading", mail.open)
@@ -141,6 +148,12 @@ class TrackerActivity : VillageScreen() {
         item(ui["journey_data"] + " · " + ui[if (controls.panel) "off" else "on"]) {
             controls.panel = !controls.panel
         }
+        item(ui["journey_camera"] + " · " + ui[if (controls.automatic) "off" else "on"]) {
+            // Turning off automation should leave the visible level in place.
+            if (controls.autoFollowing) controls.interact(SystemClock.uptimeMillis(), screen.zoomLevel)
+            controls.automatic = !controls.automatic
+            cameraSettings.edit().putBoolean("automatic", controls.automatic).apply()
+        }
         item(ui[if (muted) "unmute_sound" else "mute_sound"]) { muted = !muted }
         item(ui["gotovillage"]) { finish() }
         options = AlertDialog.Builder(this).setTitle(ui["santatracker"])
@@ -156,12 +169,14 @@ class TrackerActivity : VillageScreen() {
         if (!::screen.isInitialized || isFinishing) return super.onKeyDown(code, event)
         when (code) {
             KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                if (!mail.open) controls.interact(SystemClock.uptimeMillis(), screen.zoomLevel)
                 if (event.repeatCount % 4 == 0) {
                     val direction = if (code == KeyEvent.KEYCODE_DPAD_LEFT) -1 else 1
                     if (mail.open) mail.step(direction) else controls.browse(route.at(elapsed()), direction)
                 }
             }
             KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> {
+                if (!mail.open) controls.interact(SystemClock.uptimeMillis(), screen.zoomLevel)
                 if (!mail.open && event.repeatCount % 5 == 0) {
                     controls.zoomBy(if (code == KeyEvent.KEYCODE_DPAD_UP) 1 else -1)
                 }

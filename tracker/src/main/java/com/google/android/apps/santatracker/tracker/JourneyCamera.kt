@@ -1,0 +1,86 @@
+/*
+ * Copyright 2019. Google LLC
+ * Copyright 2020 Google LLC
+ * Copyright 2026 Christmas Village TV contributors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * TV adaptation of Android's FollowSantaAnimator and CurrentPathAnimation
+ * with the extra stop zoom from the Web modvil tracker. No Maps SDK.
+ */
+package com.google.android.apps.santatracker.tracker
+
+import kotlin.math.abs
+import kotlin.math.exp
+import kotlin.math.log2
+import kotlin.math.roundToInt
+
+/** Route time controls the shot. Monotonic time only smooths the view between draws. */
+internal class JourneyCamera(private val route: SantaRoute) {
+    private var previous: JourneyProjection? = null
+    private var lastDraw = 0L
+    private var currentZoom = 0.0
+    val level: Int get() = currentZoom.roundToInt().coerceIn(0, 4)
+
+    fun frame(frame: JourneyFrame, selected: Int?, zoom: Int, panel: Boolean,
+              automatic: Boolean, timeMs: Long): JourneyProjection {
+        val focus = selected?.let { route.mapPoints[it] } ?: frame.position
+        val base = zoom.coerceIn(0, 4).toDouble()
+        val following = automatic && selected == null
+        val target = route.mapPoints[frame.stopIndex]
+        var goal = base
+        var lookAhead = 0.0
+        if (following) {
+            val close = (base + 1.0).coerceAtMost(4.0)
+            when {
+                frame.stopIndex == 0 -> goal = 0.0
+                frame.visiting -> goal = close
+                else -> {
+                    val duration = route.stops[frame.stopIndex].arrival - route.stops[frame.stopIndex - 1].departure
+                    // Compress both windows proportionally for legs shorter than 25 seconds.
+                    val factor = minOf(1.0, duration / 25_000.0)
+                    val elapsed = duration - frame.remainingMs
+                    val departure = 1.0 - ease((elapsed / factor - 6_000.0) / 4_000.0)
+                    val approach = ease(1.0 - frame.remainingMs / (15_000.0 * factor))
+
+                    // Fit the two points in the space left by the HUD. Use the short
+                    // longitude interval, e.g. between Tonga and Fiji.
+                    val dx = abs(longitudeNear(target.lng, focus.lng) - focus.lng)
+                    val dy = abs(target.lat - focus.lat)
+                    val span = maxOf(dx / 320.0, dy / 400.0)
+                    val fit = if (span == 0.0) 4.0 else log2(360.0 / (1024.0 * span)).coerceIn(0.0, 4.0)
+                    val wide = minOf((base - 1.0).coerceAtLeast(0.0), fit)
+                    goal = base + (wide - base) * departure + (close - base) * approach
+                    lookAhead = 0.5 * (departure + approach)
+                }
+            }
+        }
+
+        val dt = timeMs - lastDraw
+        // Ease out of the previous visit, or back to automatic mode after browsing.
+        // Do not play catch-up after sleep or a long modal dialog.
+        val response = if (following) 400.0 else 110.0
+        val lag = if (previous == null || dt !in 0L..500L) 0.0 else exp(-dt / response)
+        currentZoom = goal + (currentZoom - goal) * lag
+        val view = JourneyProjection.follow(focus, currentZoom, panel, previous, dt,
+            if (following) target else null, lookAhead)
+        previous = view
+        lastDraw = timeMs
+        return view
+    }
+
+    private fun ease(value: Double): Double {
+        val t = value.coerceIn(0.0, 1.0)
+        return t * t * (3.0 - 2.0 * t)
+    }
+}

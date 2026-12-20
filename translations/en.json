@@ -195,6 +195,7 @@
   "jam_controls": "↔ ↕  {select}    OK  {pick} / {place}    {back}  {cancel} / {pause_label}",
   "jbox": "JBox2D · {license}",
   "jetpack_controls": "↔ ↕   {move}      OK / {back}   {pause_label}",
+  "journey_camera": "Automatic camera",
   "journey_clock": "TV clock",
   "journey_data": "{tracker_stats}",
   "journey_follow": "{tracker_track}",

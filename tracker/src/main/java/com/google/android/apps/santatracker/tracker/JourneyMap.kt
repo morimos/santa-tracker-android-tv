@@ -49,8 +49,9 @@ class JourneyMap(
         strokeWidth = 3f
     }
     private val paths = Array(TRAIL_LENGTH + 1) { LegPath() }
-    private var camera: JourneyProjection? = null
-    private var lastDraw = 0L
+    private val camera = JourneyCamera(route)
+    private val destination = NextMarker()
+    val level get() = camera.level
     private val focus = PointF()
 
     /** Read-only logical coordinates of the focused marker until the next draw. */
@@ -59,17 +60,17 @@ class JourneyMap(
 
     fun draw(
         c: Canvas, frame: JourneyFrame, selectedIndex: Int?, zoom: Int,
-        panelVisible: Boolean, timeMs: Long, home: Int? = null
+        panelVisible: Boolean, timeMs: Long, home: Int? = null,
+        automatic: Boolean = true, presents: Boolean = true
     ) {
         val target = selectedIndex?.let { route.mapPoints[it] } ?: frame.position
-        val view = JourneyProjection.follow(target, zoom, panelVisible, camera, timeMs - lastDraw)
-        camera = view
-        lastDraw = timeMs
+        val view = camera.frame(frame, selectedIndex, zoom, panelVisible, automatic, timeMs)
         focus.set(view.x(target.lng), view.y(target.lat))
         c.drawRect(0f, 0f, 1600f, 900f, sea)
         atlas.draw(c, view)
         drawRoute(c, view, frame)
-        pins.layout(view, zoom, frame.visitedThrough, selectedIndex, frame.stopIndex == route.stops.lastIndex)
+        val returning = frame.stopIndex == route.stops.lastIndex
+        pins.layout(view, level, frame.visitedThrough, selectedIndex, returning)
         val x = view.x(frame.position.lng)
         val y = view.y(frame.position.lat)
         var santaX = x
@@ -81,8 +82,25 @@ class JourneyMap(
             if (marker.place(view.x(it.lng), view.y(it.lat), panelVisible, focus.x, focus.y, santaX, y))
                 marker else null
         }
-        labels.draw(c, view, zoom, panelVisible, frame, selectedIndex, pins, home, badge)
-        pins.draw { index, px, py, scale -> art.drawPin(c, px, py, false, index == 0, scale) }
+        val next = if (!frame.visiting && !frame.finished && selectedIndex == null) {
+            val point = route.mapPoints[frame.stopIndex]
+            if (destination.place(view.x(point.lng), view.y(point.lat), returning, santaX, y,
+                    panelVisible, home != null, badge)) destination else null
+        } else null
+        if (presents && selectedIndex == null && !frame.finished) {
+            art.drawPresents(c, santaX, y, frame.visiting, level, timeMs)
+        }
+        labels.draw(c, view, level, panelVisible, frame, selectedIndex, pins, home, badge, next)
+        pins.draw { index, px, py, scale ->
+            val covered = if (index == 0) next?.pole == true else next?.overlaps(px, py, scale) == true
+            if (!covered) art.drawPin(c, px, py, false, index == 0, scale)
+        }
+        if (next != null) {
+            if (next.x != next.anchorX || next.y != next.anchorY) {
+                c.drawLine(next.anchorX, next.anchorY, next.x, next.y, tether)
+            }
+            art.drawNext(c, next.x, next.y, next.pole)
+        }
         if (badge != null) house.pin(c, badge.anchorX, badge.anchorY, badge.x, badge.y)
         if (santaX != x) c.drawLine(x, y, santaX, y, tether)
         if (santaX in -180f..1780f && y in -180f..1080f) {

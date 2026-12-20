@@ -87,6 +87,19 @@ class LanguagePacksTest(unittest.TestCase):
         self.assertEqual("Mein Standort", self.packs["de"]["tv"]["home_location"])
         self.assertEqual("Post ist da!", self.packs["de"]["tv"]["home_mail"])
 
+    def test_automatic_camera_has_a_local_label_in_every_variant(self):
+        for tag, pack in self.packs.items():
+            with self.subTest(tag=tag):
+                base = tag.partition("-")[0]
+                regional = TV / (tag + ".json")
+                local = read(regional) if regional.exists() else {}
+                label = local.get("journey_camera") or read(TV / (base + ".json"))["journey_camera"]
+                self.assertEqual(label, pack["tv"]["journey_camera"])
+                self.assertNotRegex(label, r"[{}\n\r]")
+                self.assertNotEqual(pack["tv"]["on"], pack["tv"]["off"])
+        self.assertEqual("Automatic camera", self.packs["en"]["tv"]["journey_camera"])
+        self.assertEqual("Automatische Kamera", self.packs["de"]["tv"]["journey_camera"])
+
     def test_journey_labels_and_guide(self):
         for tag, pack in self.packs.items():
             with self.subTest(tag=tag):

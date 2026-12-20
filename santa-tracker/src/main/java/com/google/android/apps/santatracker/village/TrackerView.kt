@@ -1,6 +1,7 @@
 // Copyright 2026 Christmas Village TV contributors. SPDX-License-Identifier: Apache-2.0
 package com.google.android.apps.santatracker.village
 
+import android.animation.ValueAnimator
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -29,6 +30,7 @@ internal class TrackerView(
     private val art = SantaArt(context)
     private val sans = resources.getFont(R.font.sans)
     private val map = JourneyMap(context, route, art, ui.locale, sans)
+    val zoomLevel get() = map.level
     private val bold = Typeface.create(sans, 720, false)
     private val script = resources.getFont(R.font.lobster)
     private val dashboard = JourneyDashboard(context, sans)
@@ -150,7 +152,9 @@ internal class TrackerView(
         canvas.translate((width - VW * scale) / 2f, (height - VH * scale) / 2f)
         canvas.scale(scale, scale)
         canvas.clipRect(0, 0, VW, VH)
-        map.draw(canvas, current, controls.selected, controls.zoom, controls.panel, time, homeIndex)
+        val effects = JourneyTime.rate == 1 && ValueAnimator.areAnimatorsEnabled()
+        map.draw(canvas, current, controls.selected, controls.zoom, controls.panel, time, homeIndex,
+            automatic = effects && controls.autoFollowing, presents = effects && !mail.open)
         val anchor = map.focusPoint()
         val mark = if (data.browsing || current.visiting) data.city else "→  " + data.city
         val y = (anchor.y + 110f).coerceIn(173f, 740f)
@@ -194,6 +198,7 @@ internal class TrackerView(
             val action = when {
                 i == 2 && browsing && controls.selected != 0 -> ui["read"]
                 i >= 2 && browsing -> ui["journey_follow"]
+                i == 3 && controls.automatic && !controls.autoFollowing -> ui["journey_follow"]
                 else -> pair.second
             }
             pill(c, x - 112f, 816f, 99f, 51f, if (i == 2) red else teal)
@@ -201,7 +206,7 @@ internal class TrackerView(
             text(c, action, x + 53f, 816f, 25f, 202f, navy)
         }
         for (i in 0..4) {
-            paint.color = if (i <= controls.zoom) teal else 0xffbfd4d9.toInt()
+            paint.color = if (i <= zoomLevel) teal else 0xffbfd4d9.toInt()
             c.drawCircle(572f + i * 22f, 844f, 5f, paint)
         }
         if (!muted && JourneyTime.rate == 1) text(c, "♫", 1523f, 816f, 22f, 24f, teal)

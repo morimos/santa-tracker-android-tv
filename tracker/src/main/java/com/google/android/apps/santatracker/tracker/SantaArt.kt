@@ -93,6 +93,10 @@ class SantaArt(context: Context) {
     private val effects = context.mapImage("effects.webp")
     private val pin = context.mapImage("marker.png")
     private val pole = context.mapImage("northpole.png")
+    private val gifts = arrayOf("blue", "purple", "yellow", "red", "green").map {
+        context.sprite(it + "_100")
+    }
+    private val present = JourneyPresents()
     private val chimney = Array(2) { i ->
         val source = ImageDecoder.createSource(context.assets, "tracker/map/chimney$i.gif")
         val image = ImageDecoder.decodeDrawable(source) { decoder, _, _ -> decoder.setTargetSampleSize(2) }
@@ -111,10 +115,10 @@ class SantaArt(context: Context) {
         running = null
     }
 
-    private fun image(c: Canvas, bitmap: Bitmap, x: Float, y: Float, width: Float) {
+    private fun image(c: Canvas, bitmap: Bitmap, x: Float, y: Float, width: Float, alpha: Int = 255) {
         val h = width * bitmap.height / bitmap.width / 2f
         bounds.set(x - width / 2, y - h, x + width / 2, y + h)
-        paint.alpha = 255
+        paint.alpha = alpha
         c.drawBitmap(bitmap, null, bounds, paint)
     }
 
@@ -132,6 +136,30 @@ class SantaArt(context: Context) {
             c.drawCircle(x, y, 6f, paint)
         }
         image(c, pin, x, y - width * .6f, width)
+    }
+
+    /** Android's 60% destination marker. Cities use the pin tip, the iceberg uses its center. */
+    internal fun drawNext(c: Canvas, x: Float, y: Float, pole: Boolean) {
+        if (pole) image(c, this.pole, x, y, 104f, 153)
+        else image(c, pin, x, y - 34f * .6f, 34f, 153)
+    }
+
+    /** Draw behind Santa so each parcel emerges from the sleigh or chimney. */
+    internal fun drawPresents(c: Canvas, x: Float, y: Float, visiting: Boolean, zoom: Int, timeMs: Long) {
+        for (slot in 0 until JourneyPresents.SLOTS) {
+            if (!present.sample(slot, timeMs, visiting, zoom)) continue
+            val bitmap = gifts[present.sprite]
+            val width = present.size * bitmap.width / maxOf(bitmap.width, bitmap.height)
+            val cx = x + present.dx
+            val cy = y + present.dy
+            c.save()
+            c.rotate(present.angle, cx, cy)
+            paint.colorFilter = shadow
+            image(c, bitmap, cx + 1f, cy + 3f, width, present.alpha)
+            paint.colorFilter = null
+            image(c, bitmap, cx, cy, width, present.alpha)
+            c.restore()
+        }
     }
 
     fun drawSanta(c: Canvas, x: Float, y: Float, heading: Double, visiting: Boolean, timeMs: Long) {

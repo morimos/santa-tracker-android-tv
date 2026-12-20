@@ -1,0 +1,116 @@
+// Copyright 2026 Christmas Village TV contributors. SPDX-License-Identifier: Apache-2.0
+package com.google.android.apps.santatracker.tracker
+
+import java.io.File
+import kotlin.math.abs
+import org.junit.Assert.*
+import org.junit.Test
+
+class JourneyCameraTest {
+    private val route = SantaRoute.read(File("src/main/assets/tracker/route.tsv").inputStream())
+
+    @Test fun overviewCruiseApproachAndVisitUseTheLegClock() {
+        val arrival = route.stops[1].arrival
+        val camera = JourneyCamera(route)
+        fun shot(at: Long) = camera.frame(route.at(at), null, 2, true, true, at)
+        val wide = shot(0)
+        assertTrue(wide.y(route.mapPoints.first().lat) >= 244.99f)
+        assertTrue(wide.y(route.mapPoints[1].lat) in 300f..700f)
+        val opening = shot(8_000)
+        val cruise = shot(10_000)
+        assertTrue(wide.scale < opening.scale && opening.scale < cruise.scale)
+        assertEquals(2, camera.level)
+        assertEquals(cruise.scale, shot(arrival - 15_000).scale, 0f)
+        val approach = shot(arrival - 7_500)
+        val visit = shot(arrival)
+        assertTrue(cruise.scale < approach.scale && approach.scale < visit.scale)
+        assertEquals(2 * cruise.scale, visit.scale, .001f)
+        assertEquals(3, camera.level)
+        assertEquals(visit, shot(route.stops[1].departure - 1))
+    }
+
+    @Test fun everyDepartureOverviewAndApproachFramedWithOrWithoutDashboard() {
+        for (panel in listOf(false, true)) {
+            for (i in 1..route.stops.lastIndex) {
+                val destination = route.mapPoints[i]
+                val arrival = route.stops[i].arrival
+                val departure = route.stops[i - 1].departure
+                for (time in listOf(departure + 2_000, arrival - 15_000, arrival - 1)) {
+                    val frame = route.at(time)
+                    val view = JourneyCamera(route).frame(frame, null, 2, panel, true, 0)
+                    assertTrue(abs(view.x(frame.position.lng) - view.anchorX) <= 230.01f)
+                    assertTrue(view.y(frame.position.lat) in 244.99f..628.01f)
+                    val label = "leg $i at $time"
+                    assertTrue(label, view.x(destination.lng) in 510f..1195f)
+                    assertTrue(label, view.y(destination.lat) in 135f..745f)
+                }
+            }
+        }
+    }
+
+    @Test fun selectingAPinOrDisablingFollowRestoresTheManualProjection() {
+        val stop = route.at(route.stops[218].arrival)
+        val camera = JourneyCamera(route)
+        camera.frame(stop, null, 4, true, true, 0)
+        assertEquals(4, camera.level)
+        val manual = camera.frame(stop, null, 1, true, false, 1_000)
+        assertEquals(JourneyProjection.follow(stop.position, 1, true), manual)
+        val pin = camera.frame(stop, 13, 0, false, true, 1_600)
+        assertEquals(JourneyProjection.follow(route.mapPoints[13], 0, false), pin)
+        assertEquals(0, camera.level)
+        val resumed = camera.frame(stop, null, 2, true, true, 2_500)
+        assertEquals(JourneyProjection.follow(stop.position, 3, true), resumed)
+        assertEquals(3, camera.level)
+    }
+
+    @Test fun departingAVisitEasesThroughContinuousScales() {
+        val camera = JourneyCamera(route)
+        val start = route.stops[1].departure
+        fun draw(t: Long) = camera.frame(route.at(t), null, 2, true, true, t)
+        var previous = draw(start - 16)
+        val levels = mutableSetOf<Int>()
+        for (dt in 0L..12_000L step 16L) {
+            val view = draw(start + dt)
+            assertTrue(view.scale / previous.scale in .94f..1.06f)
+            levels.add(camera.level)
+            previous = view
+        }
+        assertEquals(setOf(1, 2, 3), levels)
+        assertEquals(2, camera.level)
+    }
+
+    @Test fun datelineKeepsTheDestinationOnTheSameSideOfTheSleigh() {
+        val i = (1..route.mapPoints.lastIndex).first {
+            abs(route.mapPoints[it].lng - route.mapPoints[it - 1].lng) > 180.0
+        }
+        val camera = JourneyCamera(route)
+        val start = route.stops[i - 1].departure
+        val target = route.mapPoints[i]
+        var lastX = Float.NaN
+        var side = 0f
+        for (time in start until route.stops[i].arrival step 100L) {
+            val frame = route.at(time)
+            val view = camera.frame(frame, null, 2, true, true, time)
+            val x = view.x(target.lng)
+            val delta = x - view.x(frame.position.lng)
+            if (lastX.isNaN()) side = delta else assertTrue(abs(lastX - x) < 10f)
+            assertTrue(delta * side >= 0f)
+            lastX = x
+        }
+    }
+
+    @Test fun shortLegCompressesWindowsWithoutOverlappingThem() {
+        val sample = SantaRoute.read(listOf(
+            "id\tcity\tcityDe\tregion\tzone\tlat\tlng\tarrivalMs\tdepartureMs\tpresents",
+            "takeoff\tPole\tPol\tZZ\tUTC\t90\t0\t0\t0\t0",
+            "1\tA\tA\tDE\tEurope/Berlin\t52\t13\t1000\t2000\t1",
+            "2\tB\tB\tDE\tEurope/Berlin\t51\t13\t12000\t15000\t2",
+            "landing\tPole\tPol\tZZ\tUTC\t90\t0\t90000000\t90000000\t2"
+        ).joinToString("\n").byteInputStream())
+        val camera = JourneyCamera(sample)
+        for ((time, level) in listOf(2_000L to 1, 6_000L to 2, 12_000L to 3)) {
+            camera.frame(sample.at(time), null, 2, true, true, time)
+            assertEquals(level, camera.level)
+        }
+    }
+}

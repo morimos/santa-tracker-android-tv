@@ -4,6 +4,7 @@ package com.google.android.apps.santatracker.tracker
 
 import kotlin.math.atan
 import kotlin.math.exp
+import kotlin.math.pow
 import kotlin.math.round
 import kotlin.math.sinh
 
@@ -26,21 +27,34 @@ internal data class JourneyProjection(
         fun follow(
             focus: GeoPoint, zoom: Int, panelVisible: Boolean,
             previous: JourneyProjection? = null, elapsedMs: Long = 0
+        ) = follow(focus, zoom.toDouble(), panelVisible, previous, elapsedMs, null, 0.0)
+
+        fun follow(
+            focus: GeoPoint, zoom: Double, panelVisible: Boolean,
+            previous: JourneyProjection?, elapsedMs: Long,
+            destination: GeoPoint?, lookAhead: Double
         ): JourneyProjection {
             val anchor = if (panelVisible) 1015f else 800f
+            // Fade out the extra width of the unobstructed world view up to level one.
+            val extra = if (panelVisible) 0.0 else 136.0 * (1.0 - zoom).coerceAtLeast(0.0)
+            val scale = ((1024.0 * 2.0.pow(zoom) + extra) / 360.0).toFloat()
             // Leave room above the North Pole for the clocks and the whole iceberg.
-            val width = if (zoom == 0 && !panelVisible) 1160 else 1024 shl zoom
-            val scale = width / 360f
             val limit = (90.0 - 352.0 / scale).coerceAtLeast(0.0)
             val latitude = focus.lat.coerceIn(-limit, limit)
+            val to = destination ?: focus
+            val targetX = ((focus.lng - longitudeNear(to.lng, focus.lng)) * scale * lookAhead)
+                .coerceIn(-230.0, 230.0)
+            val polarOffset = ((latitude - focus.lat) * scale).coerceIn(-195.0, 188.0)
+            val targetY = (polarOffset + (to.lat - focus.lat) * scale * lookAhead)
+                .coerceIn(-195.0, 188.0)
 
             // Ease across neighbouring stops. Snap on resume and bound the lag on long
             // jumps so the focused pin and its label always clear the panel and footer.
-            val lag = if (previous == null || elapsedMs !in 0L..500L) 0.0 else exp(-elapsedMs / 90.0)
+            val response = if (destination == null) 90.0 else 300.0
+            val lag = if (previous == null || elapsedMs !in 0L..500L) 0.0 else exp(-elapsedMs / response)
             val dx = if (previous == null) 0.0 else previous.x(focus.lng) - anchor.toDouble()
             val dy = if (previous == null) 0.0 else previous.y(focus.lat) - 440.0
-            val targetY = ((latitude - focus.lat) * scale).coerceIn(-195.0, 188.0)
-            val offsetX = (dx * lag).coerceIn(-230.0, 230.0)
+            val offsetX = (targetX + (dx - targetX) * lag).coerceIn(-230.0, 230.0)
             val offsetY = (targetY + (dy - targetY) * lag).coerceIn(-195.0, 188.0)
             return JourneyProjection(focus.lng - offsetX / scale, focus.lat + offsetY / scale, scale, anchor)
         }

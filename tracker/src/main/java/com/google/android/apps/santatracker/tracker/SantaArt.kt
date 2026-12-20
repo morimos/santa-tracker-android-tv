@@ -97,7 +97,6 @@ class SantaArt(context: Context) {
     private val gifts = arrayOf("blue", "purple", "yellow", "red", "green").map {
         context.sprite(it + "_100")
     }
-    private val present = JourneyPresents()
     private val chimney = Array(2) { i ->
         val source = ImageDecoder.createSource(context.assets, "tracker/map/chimney$i.gif")
         val image = ImageDecoder.decodeDrawable(source) { decoder, _, _ -> decoder.setTargetSampleSize(2) }
@@ -146,15 +145,14 @@ class SantaArt(context: Context) {
     }
 
     /** Draw behind Santa so each parcel emerges from the sleigh or chimney. */
-    internal fun drawPresents(c: Canvas, x: Float, y: Float, visiting: Boolean, zoom: Int, timeMs: Long,
+    internal fun drawPresents(c: Canvas, present: JourneyPresents, elapsedMs: Long, zoom: Int,
                               view: JourneyProjection) {
         for (slot in 0 until JourneyPresents.SLOTS) {
-            if (!present.sample(slot, timeMs, visiting, zoom)) continue
+            if (!present.sample(slot, elapsedMs, view, zoom)) continue
             val bitmap = gifts[present.sprite]
             val width = present.size * bitmap.width / maxOf(bitmap.width, bitmap.height)
-            // Project the parcel's path with the map but keep its own tumble and shadow.
-            val cx = x + view.projectX(present.dx, present.dy)
-            val cy = y + view.projectY(present.dx, present.dy)
+            val cx = present.x
+            val cy = present.y
             c.save()
             c.rotate(present.angle, cx, cy)
             paint.colorFilter = shadow

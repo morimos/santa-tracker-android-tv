@@ -67,6 +67,7 @@ class JourneyMap(
     private val villageRing = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = JourneyHouse.PURPLE }
     private val paths = Array(TRAIL_LENGTH + 1) { LegPath() }
     private val camera = JourneyCamera(route)
+    private val parcels = JourneyPresents(route)
     private val destination = NextMarker()
     val level get() = camera.level
     private val focus = PointF()
@@ -165,8 +166,12 @@ class JourneyMap(
             if (destination.place(view.x(point), view.y(point), flyingHome, santaX, y,
                     panelVisible, home != null, badge, compact)) destination else null
         } else null
-        if (presents && selectedIndex == null && !frame.finished) {
-            art.drawPresents(c, santaX, y, frame.visiting, level, timeMs, view)
+        if (presents && selectedIndex == null && !frame.finished && !journal &&
+            explorer == null && returning == null) {
+            // Use the same route instant as the sleigh, even after a seek or a sleep.
+            val stop = route.stops[frame.stopIndex]
+            val elapsed = (if (frame.visiting) stop.departure else stop.arrival) - frame.remainingMs
+            art.drawPresents(c, parcels, elapsed, level, view)
         }
         labels.draw(c, view, level, panelVisible, frame, selectedIndex, pins, home, badge, next,
             journal, exploring = explorer != null, compact = compact, villagePreview = villagePreview)

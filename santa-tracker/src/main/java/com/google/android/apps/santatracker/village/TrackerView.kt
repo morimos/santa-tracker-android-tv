@@ -22,8 +22,9 @@ internal class TrackerView(
     private val controls: JourneyControls
 ) : View(activity) {
     private val ui = activity.ui
-    private val map = JourneyMap(context, route, SantaArt(context))
+    private val art = SantaArt(context)
     private val sans = resources.getFont(R.font.sans)
+    private val map = JourneyMap(context, route, art, ui.locale, sans)
     private val bold = Typeface.create(sans, 720, false)
     private val script = resources.getFont(R.font.lobster)
     private val dashboard = JourneyDashboard(context, sans)
@@ -33,7 +34,7 @@ internal class TrackerView(
     private val localDate = DateTimeFormatter.ofPattern("dd MMM  ·  HH:mm", ui.locale).withZone(ZoneId.systemDefault())
     private val navy = 0xff103959.toInt()
     private val red = 0xffe72948.toInt()
-    private val teal = 0xff007e82.toInt()
+    private val teal = 0xff00785a.toInt()
     private val places = JourneyPlaces(ui.locale, ui["journey_pole"], ui["journey_local"])
     private val destinations = route.stops.size - 2
     private var placeClock = ""
@@ -49,6 +50,16 @@ internal class TrackerView(
         "OK" to ui["menu"], ui["back"] to ui["village"])
 
     init { isFocusable = true }
+
+    override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
+        super.onWindowFocusChanged(hasWindowFocus)
+        if (!hasWindowFocus) art.pause()
+    }
+
+    override fun onDetachedFromWindow() {
+        art.pause()
+        super.onDetachedFromWindow()
+    }
 
     fun display(next: JourneyFrame, soundOff: Boolean) {
         controls.reconcile(next)
@@ -85,7 +96,9 @@ internal class TrackerView(
             details = DashboardData(heading, location, region, label, timer,
                 ui["journey_gifts"], gifts, ui["tracker_distance_travelled"],
                 number.format(next.distanceKm.roundToLong()) + " km",
-                if (browsing) live else ui["journey_previous"], places.name(route.stops[last]), browsing)
+                if (browsing) live else ui["journey_previous"], places.name(route.stops[last]), browsing,
+                // Avoid rapid illustration changes in the accelerated debug journey.
+                if (JourneyTime.rate > 1) 3 else index % 4)
             date = localDate.format(now)
             val text = "$heading · $location · ${ui["journey_hint"]}"
             if (description != text) { description = text; contentDescription = text }
@@ -112,38 +125,43 @@ internal class TrackerView(
         val w = (paint.measureText(mark) + 52f).coerceIn(142f, 404f)
         pill(canvas, x, y, w, 53f, Color.WHITE)
         text(canvas, mark, x, y, 26f, w - 24f, if (data.browsing) teal else navy)
-        if (controls.panel) dashboard.draw(canvas, data, time)
+        if (controls.panel) dashboard.draw(canvas, data)
         header(canvas)
         footer(canvas, data.browsing)
         canvas.restore()
     }
 
     private fun header(c: Canvas) {
-        pill(c, 360f, 78f, 600f, 74f, red)
-        text(c, ui["santatracker"], 360f, 76f, 42f, 550f, Color.WHITE, script)
-        pill(c, 899f, 78f, 435f, 62f, navy)
-        text(c, placeClock, 899f, 78f, 25f, 405f, Color.WHITE)
-        pill(c, 1337f, 78f, 406f, 62f, if (JourneyTime.preview) teal else navy)
+        // Lobster title above the map, with a dark outline for land and water contrast.
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = 6f
+        paint.strokeJoin = Paint.Join.ROUND
+        text(c, ui["santatracker"], 800f, 73f, 42f, 530f, teal, script)
+        paint.style = Paint.Style.FILL
+        text(c, ui["santatracker"], 800f, 73f, 42f, 530f, Color.WHITE, script)
+        pill(c, 272f, 74f, 424f, 61f, Color.WHITE)
+        text(c, placeClock, 272f, 74f, 24f, 389f, navy)
+        pill(c, 1328f, 74f, 424f, 61f, Color.WHITE)
         val speed = if (JourneyTime.rate > 1) " ×" + JourneyTime.rate else ""
         val stamp = if (JourneyTime.preview) "TEST  ·  " + date + speed else "TV  ·  " + date
-        text(c, stamp, 1337f, 78f, 24f, 379f, Color.WHITE)
+        text(c, stamp, 1328f, 74f, 24f, 389f, if (JourneyTime.preview) teal else navy)
     }
 
     private fun footer(c: Canvas, browsing: Boolean) {
-        pill(c, 800f, 816f, 1480f, 86f, navy)
+        pill(c, 800f, 816f, 1480f, 86f, Color.WHITE)
         for ((i, pair) in hints.withIndex()) {
             val x = 245f + i * 370f
             val key = pair.first
             val action = if (i >= 2 && browsing) ui["journey_follow"] else pair.second
             pill(c, x - 112f, 816f, 99f, 51f, if (i == 2) red else teal)
             text(c, key, x - 112f, 816f, 25f, 83f, Color.WHITE)
-            text(c, action, x + 53f, 816f, 25f, 202f, Color.WHITE)
+            text(c, action, x + 53f, 816f, 25f, 202f, navy)
         }
         for (i in 0..4) {
-            paint.color = if (i <= controls.zoom) 0xffffce59.toInt() else 0xff47728c.toInt()
+            paint.color = if (i <= controls.zoom) teal else 0xffbfd4d9.toInt()
             c.drawCircle(572f + i * 22f, 844f, 5f, paint)
         }
-        if (!muted && JourneyTime.rate == 1) text(c, "♫", 1523f, 816f, 22f, 24f, 0xffffce59.toInt())
+        if (!muted && JourneyTime.rate == 1) text(c, "♫", 1523f, 816f, 22f, 24f, teal)
     }
 
     private fun pill(c: Canvas, x: Float, y: Float, w: Float, h: Float, fill: Int) {

@@ -110,8 +110,9 @@ def inventory():
     scenes = set()
     cards = set()
     files = sorted(LEGAL.glob("*-sources.json"))
-    # Only the route manifest in the Android library also cites Web code.
-    files.extend(TRACKER_LEGAL.glob("tracker-route.json"))
+    # The route and TV map use Web sources. tracker-art.json is Android-only.
+    for name in ("tracker-route.json", "tracker-map.json"):
+        files.extend(TRACKER_LEGAL.glob(name))
     for file in files:
         data = json.loads(file.read_text(encoding="utf-8"))
         require(data.get("web", data.get("rev")) == PIN, f"Unexpected pin in {file.name}")

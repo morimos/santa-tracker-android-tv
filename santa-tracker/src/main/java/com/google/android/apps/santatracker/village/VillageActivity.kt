@@ -272,7 +272,7 @@ class VillageActivity : VillageScreen() {
             "disco-sources.json","codeboogie-sources.json","jamband-sources.json","wrapbattle-sources.json",
             "gym-sources.json","mercator-sources.json","glider-sources.json","runner-sources.json",
             "footer-sources.json","snowdodgeball-sources.json","presentdrop-sources.json",
-            "tracker-route.json","tracker-art.json")
+            "tracker-route.json","tracker-art.json","tracker-map.json")
         choices(ui["credits"],listOf(ui["notices"],"Google Santa Tracker Web",
             "Google Santa Tracker Android","Lobster","Google Sans",ui["trademarks"],
             ui["libraries"],ui["boost"],ui["files"],ui["scene_railroad"],ui["scene_elfmaker"],ui["scene_santaselfie"],ui["scene_ollieundersea"],ui["scene_codelab"],
@@ -283,7 +283,7 @@ class VillageActivity : VillageScreen() {
             ui["disco"],ui["scene_codeboogie"],ui["scene_jamband"],ui["scene_wrap"],
             ui["gym"],ui["scene_mercator"],ui["scene_glider"],ui["scene_runner"],
             ui["footer"],ui["scene_snowdodgeball"],ui["scene_presentdrop"],
-            ui["journey_label"],ui["santatracker"])){i->
+            ui["journey_label"],ui["santatracker"],ui["santatracker"] + " · Web")){i->
             val content=assets.open("legal/"+sources[i]).bufferedReader().use {it.readText()}
             AlertDialog.Builder(this).setTitle(sources[i]).setMessage(content).setPositiveButton(ui["back"],null).show()
         }

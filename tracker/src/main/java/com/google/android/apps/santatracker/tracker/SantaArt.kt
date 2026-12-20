@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0
  * Adapted from Google Santa Tracker Android, Copyright 2019 Google LLC.
  * SantaMarker.kt and PresentMarker.kt now draw on a north-up TV canvas.
- * Graphics CC BY 4.0. See assets/legal/tracker-art.json for sources and changes. */
+ * Layering, motion and markers adapted from Google Santa Tracker Web, Copyright 2020 Google LLC.
+ * Graphics CC BY 4.0. See assets/legal/tracker-{art,map}.json for sources and changes. */
 package com.google.android.apps.santatracker.tracker
 
 import android.content.Context
@@ -9,7 +10,11 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.ImageDecoder
+import android.graphics.drawable.AnimatedImageDrawable
 import android.graphics.Paint
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffColorFilter
 import android.graphics.RectF
 import android.util.Xml
 import androidx.core.graphics.PathParser
@@ -17,17 +22,31 @@ import org.xmlpull.v1.XmlPullParser
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.roundToInt
-import kotlin.math.sin
+import kotlin.math.abs
 
-/** Degrees clockwise from north. The original delivery loop advances every six 17 ms ticks. */
+/** Clockwise from north. Keyframes follow santa-santa.scss in the pinned Web source. */
 internal object MarkerMotion {
     fun direction(heading: Double): Int {
-        if (!heading.isFinite()) return 0
+        if (!heading.isFinite()) return 4
         val angle = (heading % 360.0 + 360.0) % 360.0
         return (angle / 45.0).roundToInt() % 8
     }
 
-    fun delivery(timeMs: Long): Int = (Math.floorMod(timeMs, 816L) / 102L).toInt()
+    fun chimney(heading: Double) = (abs(heading) % 2).toInt()
+
+    private val stops = intArrayOf(0, 600, 1200, 1800, 2400, 3300, 3900, 4800, 5400, 6000)
+    private val rider = intArrayOf(0, -3, 3, -2, 2, -6, 7, -3, 3, 0)
+    private val sled = intArrayOf(0, -4, 4, -3, 3, -7, 8, -4, 4, 0)
+
+    fun lift(timeMs: Long, outer: Boolean): Float {
+        val t = Math.floorMod(timeMs, 6000L).toInt()
+        var i = 0
+        while (stops[i + 1] <= t) i++
+        val phase = (t - stops[i]).toDouble() / (stops[i + 1] - stops[i])
+        val eased = (1 - cos(PI * phase)) * 0.5
+        val y = if (outer) sled else rider
+        return (y[i] + (y[i + 1] - y[i]) * eased).toFloat()
+    }
 }
 
 internal fun Context.sprite(name: String): Bitmap =
@@ -58,70 +77,93 @@ internal fun Context.trackerIcon(name: String, height: Int): Bitmap {
     }
 }
 
-/** Logical coordinates are relative to the 1600 × 900 map. */
+internal fun Context.mapImage(name: String, sample: Int = 1): Bitmap =
+    assets.open("tracker/map/$name").use {
+        val options = BitmapFactory.Options().apply { inSampleSize = sample }
+        requireNotNull(BitmapFactory.decodeStream(it, null, options))
+    }
+
+/** The TV uses a 1600 × 900 logical canvas. Decode the artwork once per tracker visit. */
 class SantaArt(context: Context) {
-    private val flying = listOf("n", "ne", "e", "se", "s", "sw", "w", "nw")
-        .map { context.sprite("santa_$it") }
-    private val delivering = List(8) { context.sprite("marker_santa_presents${it + 1}") }
-    private val gifts = listOf("blue", "purple", "yellow", "red", "green")
-        .map { context.sprite("${it}_100") }
-    private val pin = context.trackerIcon("marker_pin", 68)
-    private val activePin = context.trackerIcon("marker_pin_active", 96)
+    private class Layers(val back: Bitmap, val santa: Bitmap, val front: Bitmap)
+    private val flying = listOf("n", "ne", "e", "se", "s", "sw", "w", "nw").map { dir ->
+        fun layer(part: String) = context.mapImage("sleigh-$dir-$part.webp")
+        Layers(layer("back"), layer("santa"), layer("front"))
+    }
+    private val effects = context.mapImage("effects.webp")
+    private val pin = context.mapImage("marker.png")
+    private val pole = context.mapImage("northpole.png")
+    private val chimney = Array(2) { i ->
+        val source = ImageDecoder.createSource(context.assets, "tracker/map/chimney$i.gif")
+        val image = ImageDecoder.decodeDrawable(source) { decoder, _, _ -> decoder.setTargetSampleSize(2) }
+        (image as AnimatedImageDrawable).apply {
+            repeatCount = AnimatedImageDrawable.REPEAT_INFINITE
+            setBounds(0, 0, intrinsicWidth, intrinsicHeight)
+        }
+    }
+    private var running: AnimatedImageDrawable? = null
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val bounds = RectF()
+    private val shadow = PorterDuffColorFilter(0x30153946, PorterDuff.Mode.SRC_IN)
 
-    /** The bottom tip of the ribbon pin is the geographic point. */
-    fun drawPin(c: Canvas, x: Float, y: Float, selected: Boolean) {
-        val image = if (selected) activePin else pin
+    fun pause() {
+        running?.stop()
+        running = null
+    }
+
+    private fun image(c: Canvas, bitmap: Bitmap, x: Float, y: Float, width: Float) {
+        val h = width * bitmap.height / bitmap.width / 2f
+        bounds.set(x - width / 2, y - h, x + width / 2, y + h)
+        paint.alpha = 255
+        c.drawBitmap(bitmap, null, bounds, paint)
+    }
+
+    /** The home iceberg is centered. Other markers use their tip as the anchor. */
+    fun drawPin(c: Canvas, x: Float, y: Float, selected: Boolean, home: Boolean, scale: Float) {
+        if (home) {
+            image(c, pole, x, y, if (selected) 128f else 104f)
+            return
+        }
+        val width = if (selected) 42f else 24f * scale
         if (selected) {
-            paint.color = 0x30114d56
-            c.drawOval(x - 16f, y - 5f, x + 16f, y + 5f, paint)
-            paint.color = 0xfffcfff5.toInt()
-            c.drawCircle(x, y, 5f, paint)
+            paint.color = 0xff007258.toInt()
+            c.drawCircle(x, y, 10f, paint)
+            paint.color = Color.WHITE
+            c.drawCircle(x, y, 6f, paint)
         }
-        bounds.set(x - image.width / 4f, y - image.height / 2f, x + image.width / 4f, y)
-        paint.alpha = 255
-        c.drawBitmap(image, null, bounds, paint)
+        image(c, pin, x, y - width * .6f, width)
     }
 
-    /** Keep the sleigh and chimney centered on the same point during a landing. */
     fun drawSanta(c: Canvas, x: Float, y: Float, heading: Double, visiting: Boolean, timeMs: Long) {
-        val direction = MarkerMotion.direction(heading)
-        val image = if (visiting) delivering[MarkerMotion.delivery(timeMs)] else flying[direction]
-        val width = if (visiting) 150f else 146f
-        val halfHeight = width * image.height / image.width / 2f
-        val lift = if (visiting) 0f else 4f * sin((timeMs % 2600L) * PI / 1300.0).toFloat()
-        val ground = y + halfHeight + if (visiting) 0f else 12f
-        paint.color = 0x32174456
-        c.drawOval(x - 59f, ground - 8f, x + 59f, ground + 8f, paint)
-        drawGifts(c, x, y, direction, visiting, timeMs)
-        bounds.set(x - width / 2f, y - halfHeight + lift, x + width / 2f, y + halfHeight + lift)
-        paint.alpha = 255
-        c.drawBitmap(image, null, bounds, paint)
-    }
-
-    // The original scattered markers across a Google Maps viewport. Keep the trail close to
-    // the sled so presents never point to a distant stop when the TV map is zoomed out.
-    private fun drawGifts(c: Canvas, x: Float, y: Float, direction: Int, visiting: Boolean, timeMs: Long) {
-        val angle = direction * PI / 4.0
-        val dx = sin(angle).toFloat()
-        val dy = -cos(angle).toFloat()
-        for (i in gifts.indices) {
-            val age = Math.floorMod(timeMs + i * 780L, 3900L)
-            if (age >= 1850L) continue
-            val t = age / 1850f
-            val side = if (i % 2 == 0) 1f else -1f
-            val px = if (visiting) x + side * (55 + 105 * t)
-                else x - dx * (45 + 110 * t) + dy * side * 32 * t
-            val py = if (visiting) y - 32 - 62 * t + 190 * t * t
-                else y - dy * (45 + 110 * t) + 108 * t * t
-            val size = 10f - 3f * t
-            bounds.set(px - size, py - size, px + size, py + size)
-            paint.alpha = (255f * ((1f - t) * 3f).coerceIn(0f, 1f)).roundToInt()
+        if (visiting) {
+            val current = chimney[MarkerMotion.chimney(heading)]
+            if (running !== current) {
+                pause()
+                running = current
+                current.start()
+            }
             c.save()
-            c.rotate(side * (15f + 48f * t), px, py)
-            c.drawBitmap(gifts[i], null, bounds, paint)
+            // Some Android TV 11 renderers ignore the offset and size of GIF drawable
+            // bounds. Use the same logical rectangle on both software and hardware canvases.
+            c.translate(x - 76f, y - 66f)
+            c.scale(152f / current.intrinsicWidth, 132f / current.intrinsicHeight)
+            current.draw(c)
             c.restore()
+            return
         }
+        if (running != null) pause()
+        val layers = flying[MarkerMotion.direction(heading)]
+        val body = y + MarkerMotion.lift(timeMs, true) * 1.6f
+        val rider = y + MarkerMotion.lift(timeMs, false) * 1.6f
+        val width = 102f * .85f * 1.6f
+        paint.colorFilter = shadow
+        image(c, layers.back, x + 4f, body + 7f, width)
+        image(c, layers.santa, x + 4f, rider + 7f, width)
+        image(c, layers.front, x + 4f, body + 7f, width)
+        paint.colorFilter = null
+        image(c, layers.back, x, body, width)
+        image(c, layers.santa, x, rider, width)
+        image(c, effects, x, rider + 126f * .42f * 1.6f, 126f * .52f * 1.6f)
+        image(c, layers.front, x, body, width)
     }
 }

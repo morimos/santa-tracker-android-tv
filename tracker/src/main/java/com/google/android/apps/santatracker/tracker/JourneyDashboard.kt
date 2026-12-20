@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0
  * TV adaptation of Google Santa Tracker Android card_dashboard.xml, Copyright 2019 Google LLC.
  * The location and both counters stay visible alongside distance and the previous stop.
- * Original art and credits are listed in assets/legal/tracker-art.json. */
+ * Includes local Tracker illustrations and stats colors from Google Santa Tracker Web,
+ * Copyright 2020 Google LLC. See assets/legal/tracker-art.json and tracker-map.json. */
 package com.google.android.apps.santatracker.tracker
 
 import android.content.Context
@@ -13,8 +14,6 @@ import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
-import kotlin.math.PI
-import kotlin.math.sin
 
 /** All text, including units, separators and place names, comes from the current TV locale. */
 data class DashboardData(
@@ -30,6 +29,7 @@ data class DashboardData(
     val previousLabel: String,
     val previous: String,
     val browsing: Boolean,
+    val illustration: Int,
 )
 
 /** Left-hand sidebar in the 1600 × 900 map scene. */
@@ -40,57 +40,52 @@ class JourneyDashboard(context: Context, font: Typeface = Typeface.DEFAULT) {
         textLocale = context.resources.configuration.locales[0]
         fontFeatureSettings = "tnum"
     }
-    private val avatar = context.sprite("avatar_santa")
+    private val scenes = Array(4) { context.mapImage("default$it.png", 2) }
     private val clock = context.trackerIcon("ic_arrival", 88)
     private val gift = context.trackerIcon("ic_gift", 84)
     private val sleigh = context.sprite("follow_santa")
-    private val pin = context.trackerIcon("marker_pin", 88)
-    private val frame = RectF(60f, 135f, 484f, 754f)
-    private val shape = Path().apply { addRoundRect(frame, 32f, 32f, Path.Direction.CW) }
-    private val header = Path().apply {
-        moveTo(60f, 135f)
-        lineTo(484f, 135f)
-        lineTo(484f, 316f)
-        cubicTo(379f, 297f, 295f, 345f, 180f, 323f)
-        quadTo(107f, 307f, 60f, 321f)
-        close()
-    }
+    private val pin = context.mapImage("marker.png")
+    private val frame = RectF(60f, 130f, 484f, 754f)
+    private val shape = Path().apply { addRoundRect(frame, 23f, 23f, Path.Direction.CW) }
     private val flight = LinearGradient(
-        60f, 140f, 484f, 315f, 0xff124667.toInt(), 0xff007973.toInt(), Shader.TileMode.CLAMP
+        60f, 284f, 484f, 418f, 0xff007453.toInt(), 0xff008556.toInt(), Shader.TileMode.CLAMP
     )
     private val history = LinearGradient(
-        60f, 140f, 484f, 315f, 0xff253d65.toInt(), 0xff53629b.toInt(), Shader.TileMode.CLAMP
+        60f, 284f, 484f, 418f, 0xff36438e.toInt(), 0xff6153b6.toInt(), Shader.TileMode.CLAMP
     )
     private val destination = RectF()
 
-    fun draw(c: Canvas, data: DashboardData, timeMs: Long) {
+    fun draw(c: Canvas, data: DashboardData) {
         paint.color = 0x25183c4b
-        c.drawRoundRect(60f, 143f, 484f, 762f, 32f, 32f, paint)
-        paint.color = 0xfffefdf8.toInt()
-        c.drawRoundRect(frame, 32f, 32f, paint)
+        c.drawRoundRect(63f, 137f, 487f, 761f, 23f, 23f, paint)
         c.save()
         c.clipPath(shape)
+        c.drawColor(WHITE)
+        // The Web tracker's local fallback illustrations depict the village, not city photos.
+        val scene = scenes[data.illustration]
+        val height = frame.width() * scene.height / scene.width
+        destination.set(frame.left, 284f - height, frame.right, 284f)
+        paint.alpha = 255
+        c.drawBitmap(scene, null, destination, paint)
         paint.shader = if (data.browsing) history else flight
-        c.drawPath(header, paint)
+        c.drawRect(60f, 283f, 484f, 418f, paint)
         paint.shader = null
-        val glint = sin(timeMs % 3600L * PI / 1800.0).toFloat()
-        star(c, 381f, 174f, 5f + glint)
-        star(c, 463f, 264f, 4f - glint)
-        icon(c, avatar, 425f, 194f, 118f)
-        text(c, data.heading, 90f, 177f, 277f, 23f, 0xffffdd82.toInt(), bold)
-        text(c, data.city, 88f, 231f, 348f, 49f, WHITE, bold)
-        text(c, data.region, 90f, 282f, 360f, 26f, 0xffdcfffa.toInt(), medium, 19f)
+        paint.color = if (data.browsing) 0xffb8a4ff.toInt() else 0xff00cc81.toInt()
+        c.drawRect(60f, 280f, 484f, 286f, paint)
+        text(c, data.heading, 85f, 309f, 374f, 22f, 0xffeefda5.toInt(), bold)
+        text(c, data.city, 83f, 348f, 376f, 43f, WHITE, bold)
+        text(c, data.region, 85f, 390f, 374f, 23f, WHITE, medium, 17f)
         c.restore()
 
         paint.color = 0xffdce9e7.toInt()
-        for (i in 0..2) {
-            val y = 436f + i * 103f
-            c.drawRect(91f, y, 453f, y + 1.5f, paint)
+        for (i in 1..3) {
+            val y = 418f + i * 84f
+            c.drawRect(83f, y, 461f, y + 1.5f, paint)
         }
-        row(c, 384f, clock, 44f, CRANBERRY, data.countdownLabel, data.countdown, 44f, CRANBERRY)
-        row(c, 487f, gift, 42f, TEAL, data.giftsLabel, data.gifts, 39f, NAVY)
-        row(c, 590f, sleigh, 52f, 0xffffeabe.toInt(), data.distanceLabel, data.distance, 37f, NAVY)
-        row(c, 693f, pin, 44f, 0xffd8f3f1.toInt(), data.previousLabel, data.previous, 33f, NAVY)
+        row(c, 460f, clock, 39f, CRANBERRY, data.countdownLabel, data.countdown, 37f, CRANBERRY)
+        row(c, 544f, gift, 38f, TEAL, data.giftsLabel, data.gifts, 36f, NAVY)
+        row(c, 628f, sleigh, 46f, 0xffe8f7ff.toInt(), data.distanceLabel, data.distance, 34f, NAVY)
+        row(c, 712f, pin, 36f, 0xfffff2cf.toInt(), data.previousLabel, data.previous, 31f, NAVY)
     }
 
     private fun row(
@@ -98,10 +93,10 @@ class JourneyDashboard(context: Context, font: Typeface = Typeface.DEFAULT) {
         label: String, value: String, size: Float, color: Int
     ) {
         paint.color = background
-        c.drawCircle(119f, y, 30f, paint)
-        icon(c, badge, 119f, y, badgeSize)
-        text(c, label, 166f, y - 22f, 291f, 22f, 0xff446173.toInt(), medium, 17f)
-        text(c, value, 165f, y + 16f, 292f, size, color, bold)
+        c.drawCircle(114f, y, 28f, paint)
+        icon(c, badge, 114f, y, badgeSize)
+        text(c, label, 157f, y - 19f, 302f, 21f, 0xff446173.toInt(), medium, 15f)
+        text(c, value, 156f, y + 13f, 303f, size, color, bold)
     }
 
     private fun icon(c: Canvas, image: Bitmap, x: Float, y: Float, height: Float) {
@@ -109,12 +104,6 @@ class JourneyDashboard(context: Context, font: Typeface = Typeface.DEFAULT) {
         val w = h * image.width / image.height
         destination.set(x - w, y - h, x + w, y + h)
         c.drawBitmap(image, null, destination, paint)
-    }
-
-    private fun star(c: Canvas, x: Float, y: Float, size: Float) {
-        paint.color = 0xffffe4a0.toInt()
-        c.drawOval(x - size, y - 1.4f, x + size, y + 1.4f, paint)
-        c.drawOval(x - 1.4f, y - size, x + 1.4f, y + size, paint)
     }
 
     // Break only unusually long headings and regions, leaving localized counters intact.

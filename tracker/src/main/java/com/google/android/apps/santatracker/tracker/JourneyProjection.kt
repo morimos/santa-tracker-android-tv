@@ -28,7 +28,8 @@ internal data class JourneyProjection(
             previous: JourneyProjection? = null, elapsedMs: Long = 0
         ): JourneyProjection {
             val anchor = if (panelVisible) 1015f else 800f
-            val width = if (zoom == 0 && !panelVisible) 1360 else 1024 shl zoom
+            // Leave room above the North Pole for the clocks and the whole iceberg.
+            val width = if (zoom == 0 && !panelVisible) 1160 else 1024 shl zoom
             val scale = width / 360f
             val limit = (90.0 - 352.0 / scale).coerceAtLeast(0.0)
             val latitude = focus.lat.coerceIn(-limit, limit)

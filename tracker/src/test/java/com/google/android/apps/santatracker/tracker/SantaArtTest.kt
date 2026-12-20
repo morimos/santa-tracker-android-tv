@@ -15,17 +15,25 @@ class SantaArtTest {
                 assertEquals((i + 1) % 8, MarkerMotion.direction(angle + 22.5))
             }
         }
-        assertEquals(0, MarkerMotion.direction(Double.NaN))
+        assertEquals(4, MarkerMotion.direction(Double.NaN))
     }
 
-    @Test fun deliveryFramesLoopOnTheOriginalSixTickInterval() {
-        for (i in 0..7) {
-            assertEquals(i, MarkerMotion.delivery(i * 102L))
-            assertEquals(i, MarkerMotion.delivery(i * 102L + 101L))
-            assertEquals(i, MarkerMotion.delivery(816L * 3_000_000_000L + i * 102L))
+    @Test fun deliveryUsesTheTwoWebChimneys() {
+        assertEquals(0, MarkerMotion.chimney(0.0))
+        assertEquals(1, MarkerMotion.chimney(-45.2))
+        assertEquals(0, MarkerMotion.chimney(46.99))
+        assertEquals(1, MarkerMotion.chimney(361.0))
+    }
+
+    @Test fun layersFollowTheSixSecondWebCycle() {
+        for (start in listOf(0L, 6_000_000_000L, -6000L)) {
+            assertEquals(0f, MarkerMotion.lift(start, true), .001f)
+            assertEquals(-6f, MarkerMotion.lift(start + 3300, false), .001f)
+            assertEquals(8f, MarkerMotion.lift(start + 3900, true), .001f)
+            assertEquals(7f, MarkerMotion.lift(start + 3900, false), .001f)
+            assertEquals(1.5f, MarkerMotion.lift(start + 5700, false), .001f)
+            assertEquals(0f, MarkerMotion.lift(start + 6000, false), .001f)
         }
-        assertEquals(0, MarkerMotion.delivery(816L))
-        assertEquals(7, MarkerMotion.delivery(-1L))
     }
 
     @Test fun bellsAndArrivalRequireBothAudibilityAndFocus() {

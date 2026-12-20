@@ -1,0 +1,190 @@
+/*
+ * Copyright 2019. Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * Offline Natural Earth rendering with colors from Google Santa Tracker Web,
+ * Copyright 2020 Google LLC, static/src/deps/mapstyles.json.
+ */
+package com.google.android.apps.santatracker.tracker
+
+import android.content.res.AssetManager
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Matrix
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RectF
+import android.graphics.Rect
+import android.graphics.Region
+import android.graphics.RegionIterator
+import java.io.DataInputStream
+import java.util.concurrent.ForkJoinPool
+import kotlin.math.abs
+
+/** Adapted from TraditionsAtlas. Paths belong to one worker at a time. Publish
+ * only complete bitmaps, keeping one global fallback and one oversized detail. */
+internal class JourneyAtlas(private val assets: AssetManager) {
+    private class Land(val path: Path, val bounds: RectF, val code: Int)
+    class Country(val code: String, val center: GeoPoint, val span: Float)
+    @Volatile var countries: List<Country> = emptyList()
+        private set
+    private class Page(val image: Bitmap, val lng: Double, val lat: Double, val scale: Float)
+    private val land by lazy { readLand() }
+    private val bitmapPaint = Paint(Paint.FILTER_BITMAP_FLAG)
+    private val rect = RectF()
+    @Volatile private var overview: Bitmap? = null
+    @Volatile private var detail: Page? = null
+    @Volatile private var busy = true
+
+    init {
+        ForkJoinPool.commonPool().execute {
+            overview = render(2048, 1024, 0.0, 0.0, 2048f / 360)
+            countries = countryCenters()
+            busy = false
+        }
+    }
+
+    fun draw(c: Canvas, view: JourneyProjection) {
+        val page = detail
+        if (page != null && page.scale == view.scale) {
+            val x = view.x(page.lng) - page.image.width / 2f
+            val y = view.y(page.lat) - page.image.height / 2f
+            if (x <= 0f && y <= 0f && x + page.image.width >= 1600 && y + page.image.height >= 900) {
+                c.drawBitmap(page.image, x, y, bitmapPaint)
+                if (x > -64f || y > -64f || x + page.image.width < 1664 || y + page.image.height < 964) {
+                    request(view)
+                }
+                return
+            }
+        }
+        if (view.scale > 2048f / 360) request(view)
+        val world = overview ?: return
+        val halfWidth = 180f * view.scale
+        for (wrap in -1..1) {
+            val x = view.x(0.0) + wrap * 2 * halfWidth
+            rect.set(x - halfWidth, view.y(90.0), x + halfWidth, view.y(-90.0))
+            if (rect.left < 1600 && rect.right > 0) c.drawBitmap(world, null, rect, bitmapPaint)
+        }
+    }
+
+    private fun request(view: JourneyProjection) {
+        if (busy) return
+        busy = true
+        val lng = longitudeNear(view.lng + (800f - view.anchorX) / view.scale, 0.0)
+        val lat = view.lat - 10f / view.scale
+        ForkJoinPool.commonPool().execute {
+            val image = render(1984, 1280, lng, lat, view.scale)
+            detail = Page(image, lng, lat, view.scale)
+            busy = false
+        }
+    }
+
+    // tools/import-traditions.cjs encodes Natural Earth polygons as outer rings and holes.
+    private fun readLand() = DataInputStream(assets.open("traditions/land.bin").buffered()).use { input ->
+        require(input.readInt() == 0x4e453530) // NE50
+        val result = ArrayList<Land>()
+        repeat(input.readInt()) {
+            val country = input.readUnsignedShort()
+            repeat(input.readInt()) {
+                val path = Path().apply { fillType = Path.FillType.EVEN_ODD }
+                repeat(input.readInt()) {
+                    val points = input.readInt()
+                    path.moveTo(input.readFloat(), -atlasLatitude(input.readFloat()))
+                    repeat(points - 1) { path.lineTo(input.readFloat(), -atlasLatitude(input.readFloat())) }
+                    path.close()
+                }
+                val bounds = RectF()
+                path.computeBounds(bounds, true)
+                result.add(Land(path, bounds, country))
+            }
+        }
+        result
+    }
+
+    // Find an interior label anchor in each country's largest polygon, once on the atlas
+    // worker. A bounding-box midpoint alone would put labels in lakes or offshore.
+    private fun countryCenters(): List<Country> {
+        val scale = 8f
+        val matrix = Matrix().apply { setScale(scale, scale) }
+        val clip = Region(-1440, -720, 1441, 721)
+        val region = Region()
+        val path = Path()
+        val row = Rect()
+        val largest = land.filter { it.bounds.width() >= 1.5f && it.bounds.height() >= 1f }
+            .groupBy { it.code }.mapValues { (_, parts) ->
+                parts.maxBy { it.bounds.width() * it.bounds.height() }
+            }
+        return largest.mapNotNull { (country, shape) ->
+            val raw = "" + (country shr 8).toChar() + (country and 255).toChar()
+            if (raw == "--" || raw == "aq") return@mapNotNull null
+            val code = if (raw == "uk") "GB" else raw.uppercase()
+            shape.path.transform(matrix, path)
+            region.setPath(path, clip)
+            val rows = RegionIterator(region)
+            var best = 0f
+            var anchor: Country? = null
+            while (rows.next(row)) {
+                val y = row.exactCenterY() / scale
+                val span = row.width() / scale
+                val score = span * (1f - abs(y - shape.bounds.centerY()) / shape.bounds.height())
+                if (score > best) {
+                    best = score
+                    anchor = Country(code, GeoPoint(-y.toDouble(), row.exactCenterX().toDouble() / scale), span)
+                }
+            }
+            anchor
+        }.sortedByDescending { it.span }
+    }
+
+    private fun render(width: Int, height: Int, lng: Double, lat: Double, scale: Float): Bitmap {
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bitmap)
+        val fill = Paint(Paint.ANTI_ALIAS_FLAG)
+        val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeJoin = Paint.Join.ROUND
+        }
+        val dx = (width / 2f + 5) / scale
+        val dy = (height / 2f + 5) / scale
+        val cy = -lat.toFloat()
+        for (wrap in -1..1) {
+            val cx = lng.toFloat() + wrap * 360f
+            if (cx - dx > 180 || cx + dx < -180) continue
+            c.save()
+            c.translate(width / 2f, height / 2f)
+            c.scale(scale, scale)
+            c.translate(-cx, -cy)
+            // Avoid painting a coastal halo over the adjacent half of Russia.
+            c.clipRect(-180f, -90f, 180f, 90f)
+            val visible = land.filter { it.bounds.intersects(cx - dx, cy - dy, cx + dx, cy + dy) }
+            stroke.color = 0xffb3ebe4.toInt()
+            stroke.strokeWidth = 5f / scale
+            for (shape in visible) c.drawPath(shape.path, stroke)
+            stroke.color = 0xffcecdc9.toInt()
+            stroke.strokeWidth = 1.45f / scale
+            for (shape in visible) {
+                // Use the original warm neutral fill. Keep the two ice sheets distinct.
+                fill.color = when (shape.code) {
+                    0x6171, 0x676c -> 0xfff6fbfb.toInt()
+                    else -> 0xffede7dc.toInt()
+                }
+                c.drawPath(shape.path, fill)
+                c.drawPath(shape.path, stroke)
+            }
+            c.restore()
+        }
+        bitmap.prepareToDraw()
+        return bitmap
+    }
+}

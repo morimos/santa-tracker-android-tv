@@ -17,7 +17,9 @@ The verifier compares SHA-256 digests for generated assets, raw audio, fonts and
 
 ## Android tracker sources
 
-The offline check includes both Android manifests and the library's 30 recorded outputs. The project's [600 selected GeoNames rows and schedule](../tools/route/stops.tsv) are the sole itinerary input. The table stores integer seconds since takeoff and GeoNames population snapshots. Its 23 stages and both place name columns are reviewed in Git. Neither the app nor the build downloads a route or population dump. The [route manifest](../tracker/src/main/assets/legal/tracker-route.json) also pins the two Web references for time and spherical calculations. The [art manifest](../tracker/src/main/assets/legal/tracker-art.json) records the original Android files and renamed audio resources.
+The offline check covers all three tracker manifests and the library's 63 recorded outputs. The project's [600 selected GeoNames rows and schedule](../tools/route/stops.tsv) are the sole itinerary input. The table stores integer seconds since takeoff and GeoNames population snapshots. Its 23 stages and both place name columns are reviewed in Git. Neither the app nor the build downloads a route or population dump. The [route manifest](../tracker/src/main/assets/legal/tracker-route.json) also pins the two Web references for time and spherical calculations. The [art manifest](../tracker/src/main/assets/legal/tracker-art.json) records the original Android files and renamed audio resources.
+
+The [TV map manifest](../tracker/src/main/assets/legal/tracker-map.json) records 43 Web inputs, including the license and reference code, and 33 image outputs. The [map importer](../tools/import-tracker-map.cjs) preserves both markers, the two 36-frame chimney GIFs and the four local illustrations. It converts 24 layered sleigh SVGs and the effects SVG to transparent lossless WebP. Five back layers are intentionally empty. Keep the full canvas for each layer so that the rider and sleigh align. Only the artwork importer needs Sharp. Both Gradle and the Python offline verifier use the bundled files.
 
 For an extra comparison with the local Android Git history, use a clone containing commit `ee84db8e0f58f5777bb10e4d576c73f9cbcba5c9`. These commands never fetch missing Git objects.
 
@@ -69,6 +71,7 @@ npm install --prefix "$TOOLS" --no-audit --no-fund --ignore-scripts \
   sharp@0.35.6 sass@1.83.4 playwright@1.61.0 three@0.158.0 draco3dgltf@1.5.6 three-mesh-bvh@0.6.8
 export NODE_PATH="$TOOLS/node_modules"
 "$TOOLS/node_modules/.bin/playwright" install chromium
+node tools/import-tracker-map.cjs "$WEB"
 node tools/import-village.cjs "$WEB"
 node tools/import-nursery.cjs "$WEB"
 node tools/import-greenhouse.cjs "$WEB"
@@ -114,7 +117,7 @@ git diff --stat
 
 `CHROMIUM` can point to an existing compatible executable for the village, Gumball and Present Bounce importers. Run only the script for the activity you are changing.
 
-Only a map regeneration needs the Natural Earth download above. An existing copy of the exact 5.1.2 file works offline. The importer checks its SHA-256 before writing any output. The [manifest](../santa-tracker/src/main/assets/legal/traditions-sources.json) records this source separately from the approved Web revision. Changing the map source requires reviewing boundaries and credits, updating the pinned URL and digest, regenerating the atlas and checking every marker. Gradle builds use only the bundled files.
+Only regeneration of the shared Natural Earth outlines needs the geographic download above. An existing copy of the exact 5.1.2 file works offline. The importer checks its SHA-256 before writing any output. The [manifest](../santa-tracker/src/main/assets/legal/traditions-sources.json) records this source separately from the approved Web revision. Changing the map source requires reviewing boundaries and credits, updating the pinned URL and digest, regenerating the atlas and checking every marker. Gradle builds use only the bundled files.
 
 | Importer | Inputs and outputs |
 | --- | --- |

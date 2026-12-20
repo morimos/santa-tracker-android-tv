@@ -33,6 +33,9 @@ class JourneyMapTest {
         }
         val takeoff = JourneyProjection.follow(points.first(), 0, true)
         assertTrue(takeoff.y(points[1].lat) in 300f..700f)
+        val full = JourneyProjection.follow(center, 0, false)
+        assertTrue(full.y(90.0) - 40f > 108f)
+        assertTrue(full.y(-90.0) < 770f)
     }
 
     @Test fun polarFlightsKeepTheTrailMarkerAndSelectedPinOnTheSameMeridian() {

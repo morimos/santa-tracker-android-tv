@@ -6,7 +6,7 @@ Christmas Village TV is an independent, unofficial, non-commercial community for
 
 ## Choose a language
 
-Version `0.25.0` includes a [native offline Santa Tracker](docs/remote.md#offline-santa-tracker) with a 600-stop itinerary alongside eleven village sections and 29 playable activities. The app includes **46 language variants**. On first launch it follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
+Version `0.26.0` includes a [native offline Santa Tracker](docs/remote.md#offline-santa-tracker) with a 600-stop itinerary alongside eleven village sections and 29 playable activities. The app includes **46 language variants**. On first launch it follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
 
 From **Play**, press **Up** and **OK** to open the village menu. Choose the first item, **Language**. Use **Up / Down** to move one row or **Left / Right** to skip five. **OK** saves the choice on this TV. **Back** cancels. The first row, **Use TV language**, restores automatic selection. See [Contributing translations](docs/translations.md) to improve a label or remote hint.
 
@@ -74,6 +74,8 @@ The tracker opens on 24 December at 10:00 UTC and follows the sleigh for 25 hour
 Our [own itinerary](tools/route/stops.tsv) covers **600 destinations in 217 countries and territories** in 23 stages, from London on Kiritimati to Pago Pago. The North Pole is the start and finish. The dashboard shows the stop number, local time and progress toward eight billion gifts. Berlin is stop 218 at 19:30 UTC on 24 December.
 
 The schedule repeats each year. The TV calculates the sleigh's position from its clock, the bundled schedule and the offline Natural Earth map. The route uses [GeoNames](LICENSES.md#artwork-sound-and-activities) place data. It requires no annual route service or live position feed. No sign-in, Maps key, Firebase download or device location is required.
+
+The map combines the offline coastline and borders with [original Google Santa Tracker Web artwork](tracker/src/main/assets/legal/tracker-map.json). Follow the sleigh in eight directions, look for the chimney at a stop and find the North Pole by its ice floe. The green trail fades over the last 20 flights. Gift pins mark places already visited. Zoom in to separate nearby stops. The panel illustrations are from the village. No online map tiles, place photos or tracking services are used.
 
 Move **Left / Right** to inspect past stops. **Up / Down** changes the zoom. Press **OK** to follow the sleigh again. While following Santa, **OK** opens the map options. In a debug build, choose **Technical tests → Simulate journey** to [preview the flight](docs/remote.md#debug-journey-preview) at any time.
 

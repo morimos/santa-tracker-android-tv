@@ -59,9 +59,11 @@ From 24 December at 10:00 UTC until 25 December at 11:00 UTC, the tracker follow
 | Back | Close options, leave inspection or return to the village. |
 | Home | Suspend the app. When reopened, the clock and map catch up. |
 
-The city panel shows the destination number and country. The center clock shows the current date and time at that destination. The upper right clock uses the TV time zone. At the North Pole the center clock uses UTC.
+The city panel shows the destination number and country. The upper left clock shows the current date and time at that destination. The upper right clock uses the TV time zone. At the North Pole the center clock uses UTC.
 
-When inspecting a pin, the center clock shows the scheduled arrival in the town's time zone. The arrival row shows that same instant in the TV time zone. The gift and distance totals continue to reflect the journey. The arrow beside a city name points to the next destination in the itinerary.
+When inspecting a pin, the upper left clock shows the scheduled arrival in the town's time zone. The arrival row shows that same instant in the TV time zone. The gift and distance totals continue to reflect the journey. The arrow before a city name identifies the next destination. The sleigh itself faces the direction of travel.
+
+The green line shows the part of the current flight already covered and up to 20 recent flights. Gift pins appear at visited stops. Nearby pins are hidden at lower zoom levels, but Left and Right still visit every stop in order. The selected pin stays visible. Its information panel turns purple. The ice floe marks the North Pole.
 
 ## Debug journey preview
 

@@ -34,6 +34,38 @@ def merge(group, entries):
         require(group.setdefault(name, digest) == digest, f"Conflicting hashes for {name}")
 
 
+def verify_tracker_map(data):
+    """Check the complete catalog without needing Node, Sharp or the Web checkout."""
+    require(data["web"] == WEB_REV, "Tracker map Web pin mismatch")
+    require(data["artworkLicense"] == "CC-BY-4.0" and data["codeLicense"] == "Apache-2.0"
+            and "Google LLC" in data["credit"] and data["changes"], "Missing tracker map attribution")
+    sources, outputs = data["sha256"], data["generated"]
+    folder = "assets/tracker/map/"
+    images = "static/img/tracker/"
+    sleigh = "static/img/sleigh/"
+    copies = {folder + name: images + name for name in (
+        "marker.png", "northpole.png", "default0.png", "default1.png", "default2.png", "default3.png")}
+    copies.update({folder + name: sleigh + name for name in ("chimney0.gif", "chimney1.gif")})
+    layers = {f"sleigh-{direction}-{part}" for direction in ("n", "ne", "e", "se", "s", "sw", "w", "nw")
+              for part in ("back", "santa", "front")} | {"effects"}
+    references = {"LICENSE", "static/src/deps/mapstyles.json", "static/src/elements/santa-santa.js",
+                  "static/src/elements/santa-santa.scss"}
+    references.update("static/scenes/modvil/elements/" + name for name in (
+        "maputils.js", "modvil-tracker.js", "modvil-tracker.scss", "modvil-tracker-stats.js",
+        "modvil-tracker-stats.scss", "modvil-tracker-photos.js"))
+    require(set(sources) == references | set(copies.values()) | {sleigh + n + ".svg" for n in layers},
+            "Unexpected tracker map input catalog")
+    require(set(outputs) == set(copies) | {folder + n + ".webp" for n in layers},
+            "Unexpected tracker map output catalog")
+    for output, original in copies.items():
+        require(outputs[output] == sources[original], f"Expected an unchanged source for {output}")
+    verify_file(LEGAL, "Google-Santa-Tracker-Web.txt", sources["LICENSE"])
+    # Protect the reviewed source hashes even in source archives without a Web clone.
+    inputs = json.dumps(sources, sort_keys=True, separators=(",", ":")).encode("ascii")
+    require(hashlib.sha256(inputs).hexdigest() == "5d986a6410e1e5f3ba45c6d3bd7f8394c11a1d0c5a45b417934f1395552e2302",
+            "Tracker map input digests differ from the approved Web sources")
+
+
 def verify_tracker(sources):
     main = ROOT / "tracker/src/main"
     manifest = ET.parse(main / "AndroidManifest.xml")
@@ -48,6 +80,10 @@ def verify_tracker(sources):
             require(data["web"] == WEB_REV, "Tracker Web pin mismatch")
             merge(sources, data["sha256"])
         merge(expected, data["generated"])
+    map_data = json.loads((main / "assets/legal/tracker-map.json").read_text(encoding="utf-8"))
+    verify_tracker_map(map_data)
+    merge(sources, map_data["sha256"])
+    merge(expected, map_data["generated"])
     for name, digest in expected.items():
         verify_file(main, name, digest)
     packaged = {item.relative_to(main).as_posix() for folder in ("assets/tracker", "res/raw")

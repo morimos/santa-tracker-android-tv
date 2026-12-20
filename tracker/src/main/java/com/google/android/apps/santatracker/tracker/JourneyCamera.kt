@@ -41,7 +41,7 @@ internal class JourneyCamera(private val route: SantaRoute) {
     fun frame(frame: JourneyFrame, selected: Int?, zoom: Int, panel: Boolean,
               automatic: Boolean, timeMs: Long, explorer: GeoPoint? = null,
               returning: JourneyReturn? = null, dynamic: Boolean = false, bearing: Float = 0f,
-              journal: Boolean = false, homecoming: Float = 1f): JourneyProjection {
+              journal: Boolean = false, homecoming: Float = 1f, compact: Boolean = false): JourneyProjection {
         val following = automatic && selected == null && explorer == null && frame.stopIndex != 0 && !frame.finished
         flight.update(frame, dynamic && following && returning == null && bearing == 0f, timeMs)
         overview = frame.finished && selected == null && explorer == null && !journal
@@ -88,7 +88,10 @@ internal class JourneyCamera(private val route: SantaRoute) {
                     // longitude interval, e.g. between Tonga and Fiji.
                     val dx = abs(longitudeNear(target.lng, focus.lng) - focus.lng)
                     val dy = abs(target.lat - focus.lat)
-                    val span = maxOf(dx / 320.0, dy / 400.0)
+                    // Above the compact bar only 300 vertical units remain between
+                    // the lowest safe sleigh position and the header on the polar leg.
+                    val verticalSpan = if (compact) 295.0 else 400.0
+                    val span = maxOf(dx / 320.0, dy / verticalSpan)
                     val fit = if (span == 0.0) 4.0 else log2(360.0 / (1024.0 * span)).coerceIn(0.0, 4.0)
                     val wide = minOf((base - 1.0).coerceAtLeast(0.0), fit)
                     goal = base + (wide - base) * departure + (close - base) * approach
@@ -114,7 +117,7 @@ internal class JourneyCamera(private val route: SantaRoute) {
         val lag = if (prior == null || dt !in 0L..500L) 0.0 else exp(-dt / response)
         currentZoom = goal + (currentZoom - goal) * lag
         val live = JourneyProjection.follow(focus, currentZoom, panel, prior, dt,
-            if (following) target else null, lookAhead)
+            if (following) target else null, lookAhead, compact)
         val view = returning?.frame(previous, live, timeMs) ?: live
         val displayed = if (view === live) currentZoom else log2(view.scale * 360.0 / 1024.0)
         level = displayed.roundToInt().coerceIn(0, 4)

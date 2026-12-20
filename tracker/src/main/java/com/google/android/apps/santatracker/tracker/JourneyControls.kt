@@ -11,9 +11,22 @@ enum class JourneyCameraMode(val id: String) {
     }
 }
 
+/** The stored ID is independent of the menu position and the language of the TV. */
+enum class JourneyDataMode(val id: String) {
+    DETAILED("detailed"), COMPACT("compact"), OFF("off");
+
+    companion object {
+        fun fromSaved(id: String?) = entries.firstOrNull { it.id == id } ?: DETAILED
+    }
+}
+
 /** The map may be inspecting a stop while the underlying journey continues. */
-class JourneyControls(selected: Int? = null, zoom: Int = 2, var panel: Boolean = true,
+class JourneyControls(selected: Int? = null, zoom: Int = 2, panel: Boolean = true,
                       waiting: Boolean = false) {
+    var dataMode = if (panel) JourneyDataMode.DETAILED else JourneyDataMode.OFF
+    val panel get() = dataMode != JourneyDataMode.OFF
+    // The full card supplies the departure date at the pole and historic times on selected pins.
+    val compact get() = dataMode == JourneyDataMode.COMPACT && !waiting && selected == null && !exploring
     var waiting: Boolean = waiting
         private set
     var selected: Int? = selected.takeUnless { waiting }

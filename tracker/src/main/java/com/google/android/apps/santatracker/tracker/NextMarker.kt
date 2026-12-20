@@ -20,7 +20,7 @@ internal class NextMarker {
     val centerY get() = if (pole) y else y - 20f
 
     fun place(px: Float, py: Float, northPole: Boolean, sx: Float, sy: Float,
-              panel: Boolean, home: Boolean, badge: HomeMarker?): Boolean {
+              panel: Boolean, home: Boolean, badge: HomeMarker?, compact: Boolean = false): Boolean {
         pole = northPole
         anchorX = px
         anchorY = py
@@ -34,6 +34,7 @@ internal class NextMarker {
         fun clear(): Boolean {
             if (x - w < left || x + w > 1552f || centerY - h < 112f || centerY + h > 766f) return false
             if (home && panel && x + w > 1186f && centerY + h > 508f) return false
+            if (compact && x + w > 412f && x - w < 1188f && centerY + h > 570f) return false
             if (x + w > 1420f && centerY - h < 224f) return false
             if (abs(x - sx) < 84f + w && abs(centerY - sy) < 84f + h) return false
             if (abs(x - caption) < 208f + w && abs(centerY - sy - 110f) < 38f + h) return false

@@ -43,6 +43,8 @@ internal class TrackerView(
     private val bold = Typeface.create(sans, 720, false)
     private val script = resources.getFont(R.font.lobster)
     private val dashboard = JourneyDashboard(context, sans)
+    private val compactDashboard by lazy { CompactDashboard(context, sans) }
+    private var compactCaption = ""
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
     private val number = NumberFormat.getIntegerInstance(ui.locale)
     private var tvZone = ZoneId.systemDefault()
@@ -82,7 +84,7 @@ internal class TrackerView(
     private var lastJournalStop = 0
     private var liveStop = ""
     private var liveCountdown = ""
-    private var lastPanel = true
+    private var lastMode = JourneyDataMode.DETAILED
     private var muted = false
     private var date = ""
     private var mapDescription = ""
@@ -132,7 +134,7 @@ internal class TrackerView(
         val waiting = next.stopIndex == 0
         if (!waiting) mailbox.update(next, journal.open || point != null ||
             controls.returning != null || controls.selected != null, time)
-        val second = if (waiting) (next.remainingMs - 1L) / 1000L else -1L
+        val second = if (waiting || controls.compact) (next.remainingMs - 1L) / 1000L else -1L
         val tick = second != clockSecond
         if (tick && waiting) digits = countdown(next.remainingMs)
         clockSecond = second
@@ -140,12 +142,12 @@ internal class TrackerView(
         frame = next
         muted = soundOff
         if (tick || moved || previous == null || lastUpdate < 0 || time - lastUpdate >= 125 || lastSelection != controls.selected ||
-            lastPanel != controls.panel || next.stopIndex != previous.stopIndex || next.visiting != previous.visiting ||
+            lastMode != controls.dataMode || next.stopIndex != previous.stopIndex || next.visiting != previous.visiting ||
             lastJournalStop != journal.selected) {
             if (lastJournalStop != 0 && !journal.open) journalPanel.close()
             lastJournalStop = journal.selected
             lastSelection = controls.selected
-            lastPanel = controls.panel
+            lastMode = controls.dataMode
             lastUpdate = time
             // Use one time sample for the sleigh, arrival forecast and both clocks, even at 1000x.
             val now = departure.plusMillis(elapsedMs)
@@ -219,9 +221,18 @@ internal class TrackerView(
                     else -> ui["home_note"]
                 }
                 mapDescription = ui["journey_journal"] + " · $location · $region · $placeClock · $state"
-            } else homeIndex?.let {
-                homeCard.update(forecast.forDisplay(it, elapsedMs, next))
-                if (controls.panel) mapDescription += " · " + homeCard.description
+            } else if (controls.panel) {
+                val home = homeIndex?.let { forecast.forDisplay(it, elapsedMs, next) }
+                if (controls.compact) {
+                    val estimate = ArrivalEstimate.format(home?.remainingMs,
+                        ui["tracker_time_from_you_one"], ui["tracker_time_from_you_many"])
+                    val data = requireNotNull(details)
+                    compactCaption = estimate ?: data.distanceLabel + " · " + data.distance
+                    mapDescription += " · " + compactCaption
+                } else if (home != null) {
+                    homeCard.update(home)
+                    mapDescription += " · " + homeCard.description
+                }
             }
         }
         val text = when {
@@ -310,12 +321,14 @@ internal class TrackerView(
             else -> controls.selected
         }
         val returning = controls.returning
-        map.draw(canvas, current, focus, controls.zoom, center == null && (controls.panel || journal.open), time, homeIndex,
+        val compact = controls.compact && !journal.open
+        val sidebar = center == null && (journal.open || (controls.panel && !compact))
+        map.draw(canvas, current, focus, controls.zoom, sidebar, time, homeIndex,
             automatic = effects && controls.autoFollowing, presents = effects && !mail.open,
             showPole = !finale, journal = journal.open, explorer = center, returning = returning,
             bearing = if (effects) controls.bearing else 0f,
             dynamic = effects && controls.dynamicFollowing && hasWindowFocus() &&
-                !mail.open && !journal.open)
+                !mail.open && !journal.open, compact = compact)
         val anchor = map.focusPoint()
         if (!finale && center == null && returning == null) {
             val pending = journal.open && !journal.readable(mail)
@@ -341,9 +354,12 @@ internal class TrackerView(
         } else {
             // Until the camera is back, the sleigh can cross the dashboard's left margin.
             val showData = controls.panel && returning == null
-            if (showData) dashboard.draw(canvas, data)
+            if (showData && compact) {
+                compactDashboard.draw(canvas, data, compactCaption, current.remainingMs, time, effects,
+                    accelerated = JourneyTime.rate > 1)
+            } else if (showData) dashboard.draw(canvas, data)
             if (waiting || !mail.open) {
-                if (homeIndex != null && showData) homeCard.draw(canvas)
+                if (homeIndex != null && showData && !compact) homeCard.draw(canvas)
                 header(canvas)
                 footer(canvas, data.browsing, waiting)
             }

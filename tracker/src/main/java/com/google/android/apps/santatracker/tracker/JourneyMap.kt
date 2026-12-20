@@ -67,12 +67,12 @@ class JourneyMap(
         panelVisible: Boolean, timeMs: Long, home: Int? = null,
         automatic: Boolean = true, presents: Boolean = true, showPole: Boolean = true,
         journal: Boolean = false, explorer: GeoPoint? = null, returning: JourneyReturn? = null,
-        bearing: Float = 0f, dynamic: Boolean = false, homecoming: Float = 1f
+        bearing: Float = 0f, dynamic: Boolean = false, homecoming: Float = 1f, compact: Boolean = false
     ) {
         // The selected pin stays at its true position under the freely moving reticle.
         val target = selectedIndex?.let { route.mapPoints[it] } ?: explorer ?: frame.position
         val view = camera.frame(frame, selectedIndex, zoom, panelVisible, automatic, timeMs, explorer, returning,
-            dynamic, bearing, journal, homecoming)
+            dynamic, bearing, journal, homecoming, compact)
         focus.set(view.x(target), view.y(target))
         c.drawRect(0f, 0f, 1600f, 900f, sea)
         // Turn and tilt the geography only. Project anchors through the same transform below,
@@ -111,7 +111,7 @@ class JourneyMap(
         }
         val badge = home?.let { route.mapPoints[it] }?.let {
             if (marker.place(view.x(it), view.y(it), panelVisible, focus.x, focus.y, santaX, y,
-                    waiting, camera.overview))
+                    waiting, camera.overview, compact))
                 marker else null
         }
         if (waiting) {
@@ -125,13 +125,13 @@ class JourneyMap(
         val next = if (inFlight && !fixedNext && selectedIndex == null) {
             val point = route.mapPoints[frame.stopIndex]
             if (destination.place(view.x(point), view.y(point), flyingHome, santaX, y,
-                    panelVisible, home != null, badge)) destination else null
+                    panelVisible, home != null, badge, compact)) destination else null
         } else null
         if (presents && selectedIndex == null && !frame.finished) {
             art.drawPresents(c, santaX, y, frame.visiting, level, timeMs, view)
         }
         labels.draw(c, view, level, panelVisible, frame, selectedIndex, pins, home, badge, next,
-            journal, exploring = explorer != null)
+            journal, exploring = explorer != null, compact = compact)
         pins.draw { index, px, py, scale ->
             val covered = if (index == 0) next?.pole == true else next?.overlaps(px, py, scale) == true
             if (fixedNext && index == (if (flyingHome) 0 else frame.stopIndex)) {

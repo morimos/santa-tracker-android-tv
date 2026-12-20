@@ -129,10 +129,10 @@ internal data class JourneyProjection(
         fun follow(
             focus: GeoPoint, zoom: Double, panelVisible: Boolean,
             previous: JourneyProjection?, elapsedMs: Long,
-            destination: GeoPoint?, lookAhead: Double
+            destination: GeoPoint?, lookAhead: Double, compact: Boolean = false
         ): JourneyProjection {
             val anchor = if (panelVisible) 1015f else 800f
-            val scale = scaleFor(zoom, panelVisible)
+            val scale = scaleFor(zoom, panelVisible || compact)
             // Leave room above the North Pole for the clocks and the whole iceberg.
             val limit = (90.0 - 352.0 / scale).coerceAtLeast(0.0)
             val latitude = focus.lat.coerceIn(-limit, limit)
@@ -150,7 +150,12 @@ internal data class JourneyProjection(
             val dx = if (previous == null) 0.0 else previous.x(focus.lng) - anchor.toDouble()
             val dy = if (previous == null) 0.0 else previous.y(focus.lat) - 440.0
             val offsetX = (targetX + (dx - targetX) * lag).coerceIn(-230.0, 230.0)
-            val offsetY = (targetY + (dy - targetY) * lag).coerceIn(-195.0, 188.0)
+            // The compact bar starts at y=578. Aim at the middle of the free space,
+            // keeping both the sprite and its caption clear even after a camera switch.
+            val offsetY = if (compact) {
+                val aim = -110.0 + targetY.coerceIn(-105.0, 90.0)
+                (aim + (dy - aim) * lag).coerceIn(-215.0, -20.0)
+            } else (targetY + (dy - targetY) * lag).coerceIn(-195.0, 188.0)
             return JourneyProjection(focus.lng - offsetX / scale, focus.lat + offsetY / scale, scale, anchor)
         }
     }

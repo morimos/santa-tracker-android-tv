@@ -14,6 +14,7 @@ import androidx.activity.OnBackPressedCallback
 import com.google.android.apps.santatracker.tracker.GeoPoint
 import com.google.android.apps.santatracker.tracker.JourneyCameraMode
 import com.google.android.apps.santatracker.tracker.JourneyControls
+import com.google.android.apps.santatracker.tracker.JourneyDataMode
 import com.google.android.apps.santatracker.tracker.JourneyExplorer
 import com.google.android.apps.santatracker.tracker.JourneyForecast
 import com.google.android.apps.santatracker.tracker.JourneyFrame
@@ -42,6 +43,8 @@ class TrackerActivity : VillageScreen() {
     private lateinit var picker: HomePicker
     private lateinit var forecast: JourneyForecast
     private val cameraSettings by lazy { getSharedPreferences("journey_camera", MODE_PRIVATE) }
+    private val dataSettings by lazy { getSharedPreferences("journey_data", MODE_PRIVATE) }
+    private val screenTimer by lazy { JourneyScreenTimer(window) }
     private var muted = true
     private var resumed = false
     private var options: AlertDialog? = null
@@ -62,9 +65,9 @@ class TrackerActivity : VillageScreen() {
         controls = JourneyControls(
             restored?.getInt("stop", -1)?.takeIf { it >= 0 },
             restored?.getInt("zoom") ?: if (clock.waiting || JourneyTime.rate > 1) 0 else 2,
-            savedInstanceState?.getBoolean("panel") ?: true,
             waiting = clock.waiting
         )
+        controls.dataMode = JourneyDataMode.fromSaved(dataSettings.getString("mode", null))
         controls.selectCamera(JourneyCameraMode.fromSaved(
             cameraSettings.getString("mode", null), cameraSettings.getBoolean("automatic", true)
         ))
@@ -96,7 +99,6 @@ class TrackerActivity : VillageScreen() {
         screen = TrackerView(this, route, controls, mail, journal, departure, forecast)
         picker = HomePicker(this, route, screen.places) { city ->
             screen.selectHome(city)
-            if (city != null) controls.panel = true
             refresh()
         }
         screen.selectHome(forecast.find(picker.savedId()))
@@ -115,6 +117,7 @@ class TrackerActivity : VillageScreen() {
             if (!resumed || isFinishing) return
             val now = JourneyTime.now()
             val elapsed = now.toEpochMilli() - departure.toEpochMilli()
+            screenTimer.visible(ending == null && elapsed in 0L until JourneySchedule.DURATION_MS)
             if (ending != null || elapsed >= JourneySchedule.DURATION_MS) {
                 renderReview(now)
                 return
@@ -188,15 +191,22 @@ class TrackerActivity : VillageScreen() {
     }
 
     override fun onResume() { super.onResume(); resumed = true; refresh() }
+    override fun onUserInteraction() {
+        super.onUserInteraction()
+        screenTimer.interact()
+    }
+
     override fun onWindowFocusChanged(hasFocus: Boolean) { super.onWindowFocusChanged(hasFocus); refresh() }
     override fun onPause() {
         resumed = false
+        screenTimer.visible(false)
         if (::controls.isInitialized) controls.cancelOrbit()
         refresh()
         super.onPause()
     }
 
     override fun onDestroy() {
+        screenTimer.close()
         options?.dismiss()
         if (::picker.isInitialized) picker.dismiss()
         if (::sound.isInitialized) sound.close()
@@ -219,7 +229,6 @@ class TrackerActivity : VillageScreen() {
                 outState.putDouble("mapLng", it.lng)
                 outState.putInt("mapZoom", controls.zoom)
             }
-            outState.putBoolean("panel", controls.panel)
             outState.putBoolean("muted", muted)
             outState.putInt("journal", journal.selected)
             outState.putBoolean("reading", mail.open)
@@ -277,9 +286,7 @@ class TrackerActivity : VillageScreen() {
             }
             item(ui["tracker_track"]) { controls.follow() }
         }
-        item(ui["journey_data"] + " · " + ui[if (controls.panel) "off" else "on"]) {
-            controls.panel = !controls.panel
-        }
+        item(ui["journey_data"] + " · " + ui["journey_data_" + controls.dataMode.id], ::dataMenu)
         if (!controls.waiting) {
             item(cameraLabel(), ::cameraMenu)
         }
@@ -289,6 +296,21 @@ class TrackerActivity : VillageScreen() {
     }
 
     private fun cameraLabel() = ui["journey_camera"] + " · " + ui["journey_camera_" + controls.cameraMode.id]
+
+    private fun dataMenu() {
+        val modes = JourneyDataMode.entries
+        val current = controls.dataMode.ordinal
+        val dialog = AlertDialog.Builder(this).setTitle(ui["journey_data"])
+            .setSingleChoiceItems(modes.map { ui["journey_data_" + it.id] }.toTypedArray(), current) { picker, index ->
+                if (!isFinishing && ending == null) {
+                    controls.dataMode = modes[index]
+                    dataSettings.edit().putString("mode", controls.dataMode.id).apply()
+                }
+                picker.dismiss()
+            }
+            .setNegativeButton(ui["back"], null).create()
+        showOptions(dialog, current)
+    }
 
     private fun cameraMenu() {
         val modes = JourneyCameraMode.entries
@@ -309,6 +331,11 @@ class TrackerActivity : VillageScreen() {
 
     private fun showOptions(dialog: AlertDialog, initial: Int? = null) {
         options = dialog
+        // A dialog dispatches remote events through its own window.
+        dialog.setOnKeyListener { _, _, event ->
+            if (event.action == KeyEvent.ACTION_DOWN) screenTimer.interact()
+            false
+        }
         dialog.setOnDismissListener {
             // A choice may already have opened arrival details or the camera menu.
             if (options === dialog) {

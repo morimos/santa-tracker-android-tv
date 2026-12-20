@@ -63,7 +63,8 @@ internal class HomeMarker {
         private set
 
     fun place(px: Float, py: Float, panel: Boolean, focusX: Float, focusY: Float,
-              santaX: Float, santaY: Float, waiting: Boolean = false, overview: Boolean = false): Boolean {
+              santaX: Float, santaY: Float, waiting: Boolean = false, overview: Boolean = false,
+              compact: Boolean = false): Boolean {
         if (px !in 0f..1600f || py !in 0f..900f) return false
         anchorX = px
         anchorY = py
@@ -78,6 +79,7 @@ internal class HomeMarker {
         val left = if (panel) 523f else 90f
         x = px.coerceIn(left, 1510f)
         y = (py - 44f).coerceIn(150f, 732f)
+        if (compact && x in 388f..1212f) y = y.coerceAtMost(540f)
         if (panel && x > 1160f) y = y.coerceAtMost(482f)
         if (x > 1390f) y = y.coerceAtLeast(251f)
         val nearFocus = abs(x - focusX) < 105f && abs(y - focusY) < 119f

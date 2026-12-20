@@ -31,6 +31,7 @@ scene_mercator scene_glider scene_runner
 scene_snowdodgeball scene_presentdrop
 tracker_arrival tracker_arriving_in tracker_current_stop tracker_departing_in tracker_distance_travelled
 tracker_gifts_delivered tracker_next_stop tracker_see_route tracker_stats tracker_track tracker_travelogue
+tracker_time_from_you_one tracker_time_from_you_many
 """.split()
 # Keep the offline mailbox separate from sharing, downloads and branded stamps.
 POSTCARD_UI = """

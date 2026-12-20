@@ -25,7 +25,8 @@ internal class LabelSpace {
 
     fun reset(panel: Boolean, focusX: Float, focusY: Float, santaX: Float, santaY: Float,
               home: Boolean = false, badge: HomeMarker? = null, next: NextMarker? = null,
-              waiting: Boolean = false, journal: Boolean = false, exploring: Boolean = false) {
+              waiting: Boolean = false, journal: Boolean = false, exploring: Boolean = false,
+              compact: Boolean = false) {
         used = 0
         margin = when {
             !panel -> 60f
@@ -39,6 +40,7 @@ internal class LabelSpace {
             reserve(1112f, 799f, 444f, 58f)
         }
         if (waiting) reserve(1328f, 182f, 220f, 64f)
+        if (compact) reserve(800f, 665f, 388f, 95f)
         if (card) reserve(1368f, 636f, 182f, 128f)
         if (badge != null) reserve(badge.x, badge.y, 32f, 32f)
         if (next != null) reserve(next.x, next.centerY, next.halfWidth, next.halfHeight)
@@ -103,7 +105,8 @@ internal class JourneyLabels(
 
     fun draw(c: Canvas, view: JourneyProjection, zoom: Int, panel: Boolean,
              frame: JourneyFrame, selected: Int?, pins: JourneyPins, home: Int?, badge: HomeMarker?,
-             next: NextMarker?, journal: Boolean = false, exploring: Boolean = false) {
+             next: NextMarker?, journal: Boolean = false, exploring: Boolean = false,
+             compact: Boolean = false) {
         val focus = selected?.let { route.mapPoints[it] } ?: frame.position
         val x = view.x(focus)
         val y = view.y(focus)
@@ -113,7 +116,7 @@ internal class JourneyLabels(
         val santaX = if (!displaced) sx else if (sx >= x) x + 124f else x - 124f
         val sidebar = if (exploring) selected != null else panel
         space.reset(sidebar, x, y, santaX, sy, home != null, badge, next,
-            waiting = frame.stopIndex == 0, journal = journal, exploring = exploring)
+            waiting = frame.stopIndex == 0, journal = journal, exploring = exploring, compact = compact)
         val anchors = atlas.countries
         for (i in anchors.indices) {
             val a = anchors[i]

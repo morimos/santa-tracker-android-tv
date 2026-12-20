@@ -28,6 +28,11 @@ camera uses the offline schedule and projects the bundled map locally.
 The travel journal adapts the destination list and side panel from Google
 Santa Tracker Android (Copyright 2019 Google LLC) to the local itinerary,
 TV remote and bundled postcard illustrations.
+The compact dashboard and screen timer adapt card_dashboard.xml,
+TrackerViewModel and TrackerActivity from Google Santa Tracker Android
+(Copyright 2019 Google LLC). The colors and offline arrival estimates
+follow modvil-tracker-stats.js and its stylesheet from Google Santa
+Tracker Web (Copyright 2020 Google LLC). See languages-sources.json.
 The homecoming camera and trail follow modvil-tracker.js and maputils.js
 from Google Santa Tracker Web (Copyright 2020 Google LLC). The offline
 recap combines existing map and village artwork with the TV itinerary.

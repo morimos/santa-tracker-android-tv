@@ -92,6 +92,7 @@ internal class HomePicker(
                 override fun handleOnBackPressed() = back()
             })
             window.setOnKeyListener { _, code, event ->
+                if (event.action == KeyEvent.ACTION_DOWN) activity.onUserInteraction()
                 when (code) {
                     KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_ESCAPE ->
                         if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) back()

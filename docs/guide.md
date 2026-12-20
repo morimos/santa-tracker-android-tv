@@ -6,9 +6,12 @@ Start at **Play** (*Spielen* in German). Press **OK** to start the activity name
 
 [Language](#choose-a-language) · [Village navigation](#explore-the-village) · [All 33 activities](#all-33-activities) · [Santa Tracker](#follow-the-christmas-journey) · [Current limits](#current-limits-and-seasonal-plans)
 
+The [Family Guide](remote.md#family-guide) groups ten activities by coding,
+holiday traditions, creativity and story time. Press **Left** from **Play** to open it with **OK**.
+
 ## Choose a language
 
-Version `0.58.0` includes [46 offline language variants](translations.md#supported-variants). On first launch the app follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
+Version `0.59.0` includes [46 offline language variants](translations.md#supported-variants). On first launch the app follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
 
 1. From **Play**, press **Up**, then **OK** to open the village menu.
 2. Press **Up** again to reach **Options**, then **OK** twice to open **Language**.

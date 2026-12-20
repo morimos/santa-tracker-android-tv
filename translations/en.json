@@ -132,6 +132,7 @@
   "express_nav": "← →  {move}      ↑ ↓  {level}      OK  {pick} / {drop}      {back}  {pause_label}",
   "express_sort": "←  {pick}  × 2       ↑ ↓  {level}       →  {drop}\n{hint_express}",
   "express_ten": "10 × ♻   ·   {gameover}",
+  "family_traditions": "Choose a country on the map and press OK to discover how people celebrate Christmas there.",
   "fast": "Hold to move faster",
   "files": "{village}",
   "film_suffix": " · {poster}",

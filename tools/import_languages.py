@@ -16,7 +16,7 @@ PACKS = MAIN / "assets/i18n"
 MANIFEST = MAIN / "assets/legal/languages-sources.json"
 TV = ROOT / "translations"
 KEYS = """
-santatracker santasvillage village_explore play featured scene_family explore fullscreen
+santatracker santasvillage village_explore play featured scene_family explore fullscreen help
 scene_railroad scene_santaselfie scene_elfmaker scene_ollieundersea scene_codelab
 scene_gumball scene_presentbounce scene_elfexpress scene_snowball
 scene_traditions scene_translations scene_build scene_quickdraw scene_canvas scene_snowbox
@@ -35,6 +35,14 @@ tracker_gifts_delivered tracker_next_stop tracker_see_route tracker_stats tracke
 tracker_time_from_you_one tracker_time_from_you_many tracker_world_facts
 tracker_santa_update_1 tracker_flight_start tracker_flight_nearby
 """.split()
+# Four Family Guide sections and ten playable cards from static/scenes/familyguide/js/strings.js.
+# Keep Google's text intact. The TV displays its own map instructions and omits the cinema intro.
+FAMILY_GUIDE = ["familyguide_title", "familyguide_body", "familyguide_card_age"]
+for group in range(1, 5):
+    FAMILY_GUIDE.extend((f"familyguide_nav_link_{group:02}", f"familyguide_group_{group:02}_title",
+                         f"familyguide_group_{group:02}_body"))
+FAMILY_GUIDE.extend(f"familyguide_card_{card:02}_body" for card in (1, 3, 4, 5, 6, 9, 10, 11, 12, 16))
+
 # Keep the offline mailbox separate from sharing, downloads and branded stamps.
 POSTCARD_UI = """
 postcard_mailbox_label postcard_mailbox_empty postcard_journal_title postcard_close_mailbox
@@ -100,7 +108,7 @@ def web_inputs(repo):
     if len(set(words)) != 31:
         raise ValueError("Review Speed Sketch vocabulary before updating its local matcher")
     drawing = ["speedsketch_item~" + ("santa claus" if w == "santa" else w) for w in words]
-    keys = KEYS + traditions + translations + drawing + [
+    keys = KEYS + FAMILY_GUIDE + traditions + translations + drawing + [
         k for k in english if k.startswith(("codelab-", "elfexpress_", "snowball_", "snowdodgeball_", "buildandbolt-", "quickdraw-", "santasearch_")) and "mwc-promo" not in k]
     # The final map also includes Mongolia and South Africa. Their names
     # appear in the same catalogs as quiz answers, outside the HTML list.

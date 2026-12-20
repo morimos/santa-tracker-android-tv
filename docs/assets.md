@@ -226,3 +226,10 @@ For entrance audio, the importer matches unique MP3 IDs from the Web sound
 configuration, copies the original files unchanged and records both hashes.
 For the game transition, the same command copies `static/img/interlude/loader.json`
 and both original menu transition cues. Layer timing and easing live in Kotlin.
+
+### Family Guide
+
+Run `node tools/import-family-guide.cjs santa-tracker-web-reference` to copy the desktop
+illustration and the Elf Maker and Santa Selfie previews. The other eight pictures
+already ship with the village. Append `--check` to compare files and the
+[manifest](../santa-tracker/src/main/assets/legal/family-guide-sources.json) without writing.

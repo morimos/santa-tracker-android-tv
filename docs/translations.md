@@ -126,3 +126,10 @@ python3 tools/import_languages.py --web santa-tracker-web-reference --check
 ```
 
 For an approved source refresh, follow the [asset regeneration steps](assets.md#optional-regeneration). Review any English fallback reported by the importer and repeat the offline tests. If the set of supported variants changes, review the dictionaries, locale resolver, coverage tests and table above together.
+
+### Family Guide
+
+The four topic labels, introductions and activity descriptions come from the pinned
+Web locale files. Keep `family_traditions` specific to selecting a country with OK.
+The last topic uses the story description alone because streaming is disabled.
+`guide` is the separate TV help text.

@@ -13,6 +13,7 @@ flowchart TD
     Remote["D-pad / OK / Back"] --> Entry["VillageActivity"]
     Entry --> State["VillageModel · focus, page, column"]
     Entry --> Tiles["VillageMenu · cards and header"]
+    Entry --> Guide["FamilyGuideView · four topics, ten activity shortcuts and TV help"]
     Tiles --> Grid["VillageMenuGrid · row, column and span"]
     Tiles --> Options["VillageOptions · language, sections, help and credits"]
     State --> View["DorfView · controls, scroll, Canvas"]

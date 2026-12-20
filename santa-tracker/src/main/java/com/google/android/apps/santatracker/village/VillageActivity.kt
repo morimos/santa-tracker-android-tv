@@ -29,6 +29,7 @@ class VillageActivity : VillageScreen() {
     }
     private var preview: VillageJourneyView? = null
     private var menuView: VillageMenu? = null
+    private var family: FamilyGuideView? = null
     private var letter: VillageLetter? = null
     private var foreground=false
     private var curtain: VillageCurtain? = null
@@ -67,7 +68,7 @@ class VillageActivity : VillageScreen() {
             syncJourney(clock)
             village.showCountdown(clock)
             menuView?.syncHeader()
-            val interactive = foreground && !openingGame && hasWindowFocus() && !village.lab && menuView == null && !isFinishing
+            val interactive = foreground && !openingGame && hasWindowFocus() && !village.lab && menuView == null && family == null && !isFinishing
             when (entry.step(now, JourneyTime.session, interactive)) {
                 JourneyEntry.Action.OPEN -> openJourney(clock)
                 JourneyEntry.Action.OFFER -> AlertDialog.Builder(this@VillageActivity)
@@ -83,7 +84,7 @@ class VillageActivity : VillageScreen() {
     override fun onStart() {
         super.onStart()
         entry.resumed(JourneyTime.now())
-        menuView?.cover(false)
+        menuView?.cover(family != null)
         clockTick.run()
     }
 
@@ -144,13 +145,15 @@ class VillageActivity : VillageScreen() {
         setContentView(stage)
         village.choose(model.focus,false)
         savedInstanceState?.getBundle("menu")?.let(::openMenu)
+        savedInstanceState?.getBundle("family")?.let(::showFamily)
         onBackPressedDispatcher.addCallback(this,object:OnBackPressedCallback(true){
             override fun handleOnBackPressed() {
                 if (openingGame) {
                     if (!launched) cancelCurtain()
                     return
                 }
-                if (menuView != null) closeMenu()
+                if (family != null) closeFamily()
+                else if (menuView != null) closeMenu()
                 else if (journey.open) {
                     if (preview?.closeLetter() != true && !journey.leaveSelection()) leaveJourney()
                 } else if(village.lab) village.exitLab()
@@ -165,6 +168,7 @@ class VillageActivity : VillageScreen() {
         outState.putStringArray("recent", recommendations.recent.map { it.name }.toTypedArray())
         outState.putString("handledJourney", entry.handled)
         menuView?.let { outState.putBundle("menu", it.save()) }
+        family?.let { outState.putBundle("family", it.save()) }
         outState.putString("focus",model.focus.name)
         outState.putInt("page",model.page)
         outState.putInt("column",model.column)
@@ -213,8 +217,9 @@ class VillageActivity : VillageScreen() {
         if (journey.open) journey.sync(VillageCountdown.at(JourneyTime.now()))
         if (!journey.open || !foreground || (!show && preview?.showingDialog != true)) releasePreview()
         if (!journey.open) letter = null
-        village.playing(show && !journey.open && menuView == null)
-        village.showOverlay(journey.open, menuView != null)
+        val covered = menuView != null || family != null
+        village.playing(show && !journey.open && !covered)
+        village.showOverlay(journey.open, covered)
         if (show && journey.open && preview == null) {
             journey.interact(SystemClock.uptimeMillis())
             val surface = VillageJourneyView(this, journey, letter) {
@@ -261,6 +266,25 @@ class VillageActivity : VillageScreen() {
             KeyEvent.KEYCODE_DPAD_UP -> Way.UP
             KeyEvent.KEYCODE_DPAD_DOWN -> Way.DOWN
             else -> null
+        }
+        family?.let { guide ->
+            when {
+                way != null -> if (event.repeatCount % 4 == 0 && guide.move(way)) audio.click()
+                code == KeyEvent.KEYCODE_BUTTON_B || code == KeyEvent.KEYCODE_ESCAPE ||
+                    code == KeyEvent.KEYCODE_MENU || code == KeyEvent.KEYCODE_BUTTON_START ->
+                    if (event.repeatCount == 0) closeFamily()
+                code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_BUTTON_A ||
+                    code == KeyEvent.KEYCODE_ENTER || code == KeyEvent.KEYCODE_NUMPAD_ENTER ||
+                    code == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> if (event.repeatCount == 0) {
+                        val target = guide.selected
+                        if (target != null) activate(target) else {
+                            audio.click()
+                            menuMessage(ui["help"], ui["guide"], ui["read_ok"])
+                        }
+                    }
+                else -> return super.onKeyDown(code, event)
+            }
+            return true
         }
         if (way!=null) {
             if (journey.open) {
@@ -464,9 +488,32 @@ class VillageActivity : VillageScreen() {
         }
     }
 
-    private fun guide() {
-        menuMessage(ui["scene_family"], ui["guide"], ui["read_ok"])
+    private fun guide() = showFamily(null)
+
+    private fun showFamily(saved: Bundle?) {
+        val surface = FamilyGuideView(this, saved)
+        family = surface
+        menuView?.cover(true)
+        menuView?.visibility = android.view.View.INVISIBLE
+        refresh()
+        (village.parent as FrameLayout).addView(surface, FrameLayout.LayoutParams(village.layoutParams).apply {
+            gravity = Gravity.CENTER
+        })
+        surface.requestFocus()
     }
+
+    private fun closeFamily() {
+        val surface = family ?: return
+        family = null
+        (village.parent as FrameLayout).removeView(surface)
+        menuView?.run {
+            visibility = android.view.View.VISIBLE
+            cover(false)
+            focusSelection()
+        }
+        refresh()
+    }
+
     private fun credits() {
         val sources=listOf("NOTICE.txt","Google-Santa-Tracker-Web.txt","Google-Santa-Tracker.txt",
             "lobster-OFL.txt","googlesans-OFL.txt","googlesans-TRADEMARKS.md",
@@ -480,7 +527,7 @@ class VillageActivity : VillageScreen() {
             "gym-sources.json","mercator-sources.json","glider-sources.json","runner-sources.json",
             "footer-sources.json","snowdodgeball-sources.json","presentdrop-sources.json",
             "playroom-sources.json","boatload-sources.json","matching-sources.json","postcard-sources.json","latlong-sources.json",
-            "tracker-route.json","tracker-art.json","tracker-map.json","village-details-sources.json")
+            "tracker-route.json","tracker-art.json","tracker-map.json","village-details-sources.json","family-guide-sources.json")
         menuChoices(ui["credits"],listOf(ui["notices"],"Google Santa Tracker Web",
             "Google Santa Tracker Android","Lobster","Google Sans",ui["trademarks"],
             ui["libraries"],ui["boost"],ui["files"],ui["scene_railroad"],ui["scene_elfmaker"],ui["scene_santaselfie"],ui["scene_ollieundersea"],ui["scene_codelab"],
@@ -492,7 +539,7 @@ class VillageActivity : VillageScreen() {
             ui["gym"],ui["scene_mercator"],ui["scene_glider"],ui["scene_runner"],
             ui["footer"],ui["scene_snowdodgeball"],ui["scene_presentdrop"],
             ui["playroom"],ui["scene_boatload"],ui["scene_matching"],ui["scene_postcard"],ui["scene_latlong"],
-            ui["journey_label"],ui["santatracker"],ui["santatracker"] + " · Web",ui["village"] + " · Web")){i->
+            ui["journey_label"],ui["santatracker"],ui["santatracker"] + " · Web",ui["village"] + " · Web",ui["scene_family"])){i->
             val content=assets.open("legal/"+sources[i]).bufferedReader().use {it.readText()}
             menuMessage(sources[i],content,ui["back"])
         }

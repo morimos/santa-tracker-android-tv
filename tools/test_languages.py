@@ -9,6 +9,30 @@ from web_reference import ROOT
 
 
 class LanguagePacksTest(unittest.TestCase):
+    def test_family_guide_and_remote_help(self):
+        expected = {"familyguide_title", "familyguide_body", "familyguide_card_age"}
+        for group in ("01", "02", "03", "04"):
+            expected.add(f"familyguide_nav_link_{group}")
+            expected.update(f"familyguide_group_{group}_{field}" for field in ("title", "body"))
+        expected.update(f"familyguide_card_{card}_body"
+                        for card in ("01", "03", "04", "05", "06", "09", "10", "11", "12", "16"))
+        for tag, pack in self.packs.items():
+            with self.subTest(tag=tag):
+                google, tv = pack["google"], pack["tv"]
+                self.assertEqual(expected, {k for k in google if k.startswith("familyguide_")})
+                for key in expected | {"help"}:
+                    self.assertTrue(google[key].strip(), key)
+                base = read(TV / (tag.partition("-")[0] + ".json"))
+                regional = TV / (tag + ".json")
+                if regional.exists():
+                    base.update(read(regional))
+                self.assertEqual(base["family_traditions"], tv["family_traditions"])
+                self.assertIn("OK", tv["family_traditions"])
+                self.assertNotEqual(google["familyguide_card_04_body"], tv["family_traditions"])
+                self.assertIn(google["scene_railroad"], tv["guide"])
+        self.assertEqual("Hilfe", self.packs["de"]["google"]["help"])
+        self.assertIn("Spielen", self.packs["de"]["tv"]["guide"].splitlines()[0])
+
     def test_playroom_uses_original_titles_and_resolved_remote_hints(self):
         games = ("boatload", "matching", "postcard", "latlong")
         for tag, pack in self.packs.items():

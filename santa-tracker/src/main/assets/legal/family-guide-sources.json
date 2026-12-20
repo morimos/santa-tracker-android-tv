@@ -1,0 +1,19 @@
+{
+  "web": "569b9e8837739e4e230c7afdd753fae9d7f60674",
+  "sha256": {
+    "static/scenes/familyguide/index.html": "b2f40e6122a09260aa6efdb439a2387d21bd2f2366b372f7cae2b001f04a6d43",
+    "static/scenes/familyguide/js/strings.js": "8e5f2176b3a3448cc5e56294639452b6cd08644fad8044691be353b7a35e2551",
+    "static/scenes/familyguide/js/accordion.js": "4799c39f0fb90809a57a9666950531a59a27d350098108761fc6d00fbaf6f6e4",
+    "static/scenes/familyguide/scss/_hero.scss": "0c0ee57b3083322f9c66c7483af04e630365f7e1c1668e028a9b5b4fcaee2fd0",
+    "static/scenes/familyguide/scss/_accordion.scss": "1fa9ce29a0fe24f345355079b81c70e9e1655817a999b400aebf7cb45a24122b",
+    "static/scenes/familyguide/scss/_navbar.scss": "0f6a727bb3b45e31d9a8f285f9ce6cad7b081c7710a19e1e175bd592bbe8d368",
+    "static/scenes/familyguide/img/family-bg-desktop.png": "b89f9c4ee8c099677abd72a462c5aea9d429f57488d701f0de790aa149712998",
+    "static/img/scenes/elfmaker_2x.png": "6511ee5311f4f7e20332fe78bf01a6e4e8c671f36beffee8e1ebb1472a9f75f8",
+    "static/img/scenes/santaselfie_2x.png": "b41ba949fb09d8e3557ec3785bf7af10fbc4649e2e9606b18f468af5526016ae"
+  },
+  "generated": {
+    "assets/dorf/family-bg.png": "b89f9c4ee8c099677abd72a462c5aea9d429f57488d701f0de790aa149712998",
+    "assets/dorf/elfmaker_preview.png": "6511ee5311f4f7e20332fe78bf01a6e4e8c671f36beffee8e1ebb1472a9f75f8",
+    "assets/dorf/santaselfie_preview.png": "b41ba949fb09d8e3557ec3785bf7af10fbc4649e2e9606b18f468af5526016ae"
+  }
+}

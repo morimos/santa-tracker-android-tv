@@ -105,11 +105,16 @@ def reference(offline):
     return report
 
 
+def village_web_manifests():
+    # The collection artwork comes entirely from Android, including its license.
+    return sorted(file for file in LEGAL.glob("*-sources.json") if file.name != "collection-sources.json")
+
+
 def inventory():
     inputs = defaultdict(list)
     scenes = set()
     cards = set()
-    files = sorted(LEGAL.glob("*-sources.json"))
+    files = village_web_manifests()
     # tracker-art.json is Android-only.
     for name in ("tracker-route.json", "tracker-map.json", "tracker-postcards.json"):
         files.extend(TRACKER_LEGAL.glob(name))

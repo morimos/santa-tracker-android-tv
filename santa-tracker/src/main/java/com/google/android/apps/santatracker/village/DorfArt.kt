@@ -65,7 +65,12 @@ internal class DorfArt(private val ctx: Context) {
 
     fun prepareFinale() {
         load("footer_0.webp")
+        load("bg_finalscore.webp")
+        load("penguin_swim_banner.webp")
+        collectionCards.forEach { load(it.asset + ".webp") }
     }
+
+    fun collectionIcon(stop: Stop): Bitmap? = cache[stop.asset + ".webp"]
     fun prepareGym() {
         load("gym_0.webp")
         load("gym_divider.webp")

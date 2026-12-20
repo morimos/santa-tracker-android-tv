@@ -51,6 +51,8 @@ From **Play**, press **Down**, then **OK** to try [Memory Match](remote.md#memor
 
 Base contributions on `develop`. Describe the D-pad path and test results for each change. Check focus, Back, sound and resume behavior on an offline TV emulator.
 
+To check the last village section, press **Down** from either game card in the [village finale](remote.md#dorfabschluss-village-finale). Open **My pictures** and **My records** in turn. Check that **Back** restores the card you opened. Repeat from the [last menu row](remote.md#village-menu) and check that each shortcut below it returns to the original card with **Up**.
+
 Android views, Canvas, OpenGL ES and Lottie render the village without a WebView. See the [architecture](architecture.md) for focus, lifecycle and seasonal tests. The [tracker comparison](tracker-comparison.md) covers the original Android tracker, the Web version and the TV implementation.
 
 - To verify bundled assets, run `python3 tools/verify-sources.py` from the repository root. The [asset guide](assets.md#verify-the-packaged-inputs) explains what the offline checks cover.

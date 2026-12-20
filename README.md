@@ -8,12 +8,12 @@
 </p>
 
 <p align="center">
-  <strong>33</strong> activities &nbsp;·&nbsp; <strong>12</strong> village sections &nbsp;·&nbsp;
+  <strong>33</strong> activities &nbsp;·&nbsp; <strong>13</strong> village sections &nbsp;·&nbsp;
   <strong>600</strong> stops &nbsp;·&nbsp; <strong>46</strong> language variants
 </p>
 
 <p align="center">
-  <a href="docs/build.md"><strong>Build v0.73.0 from source</strong></a> &nbsp;·&nbsp;
+  <a href="docs/build.md"><strong>Build v0.74.0 from source</strong></a> &nbsp;·&nbsp;
   <a href="docs/guide.md#all-33-activities"><strong>All activities</strong></a> &nbsp;·&nbsp;
   <a href="docs/compatibility.md"><strong>Tested TVs</strong></a>
 </p>
@@ -33,6 +33,8 @@
 You’ll need Android 11 or later. We publish **source code only**, with no prebuilt APK or store download. [Build and install the app](docs/build.md).
 
 From **Play**, press **OK** to start the suggested activity or **↓** to visit the Gingerbread Playroom. Press **↑** then **OK** to browse every activity.
+
+Find **My pictures** and **My records** just below the village finale or in the last row of the village menu.
 
 [Player guide](docs/guide.md) · [Remote controls](docs/remote.md) · [My records](docs/remote.md#my-records) · [My pictures](docs/remote.md#my-pictures) · [Christmas cinema](docs/remote.md#weihnachtskino-christmas-cinema) · [Change language](docs/guide.md#choose-a-language) · [Known limits](docs/guide.md#current-limits-and-seasonal-plans)
 

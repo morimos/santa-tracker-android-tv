@@ -35,9 +35,9 @@ internal const val GYM_END = GYM + MODULE_HEIGHT + DIVIDER_HEIGHT
 internal const val FINALE = GYM_END
 internal const val FINALE_HEIGHT = VW * 1000 / 1440
 internal const val FINALE_END = FINALE + FINALE_HEIGHT
-// Leave enough room to scroll the last card row completely above the return view.
-internal const val FOOTER_HEIGHT = 288
-internal const val RETURN_Y = FINALE_END + FOOTER_HEIGHT / 2
+// The collection and its return control share one viewport.
+internal const val COLLECTION = FINALE_END
+internal const val RETURN_Y = COLLECTION + 766
 
 internal enum class Way { LEFT, RIGHT, UP, DOWN }
 internal enum class Stop(val labelKey:String, val asset:String = "") {
@@ -77,6 +77,8 @@ internal enum class Stop(val labelKey:String, val asset:String = "") {
     RUNNER("scene_runner","runner"),
     DODGE("scene_snowdodgeball","snowdodgeball"),
     DROP("scene_presentdrop","presentdrop"),
+    PICTURES("gallery_title", "avatar_photo"),
+    RECORDS("records_title", "winner"),
     TOP("top")
 }
 // animationSoundTriggers.js plays the laugh when the first loop reaches frame 40 of 96.
@@ -96,6 +98,7 @@ internal val wrappingCards = listOf(Stop.SKI, Stop.GIVING, Stop.RACER)
 internal val discoCards = listOf(Stop.BOOGIE, Stop.JAM, Stop.BATTLE)
 internal val gymCards = listOf(Stop.MERCATOR, Stop.GLIDER, Stop.RUNNER)
 internal val footerCards = listOf(Stop.DODGE, Stop.DROP)
+internal val collectionCards = listOf(Stop.PICTURES, Stop.RECORDS)
 internal val animatedCards = listOf(Stop.BOATLOAD, Stop.SELFIE, Stop.ELF) + scienceCards + workshopCards + kitchenCards + nurseryCards + greenhouseCards + wrappingCards + discoCards + gymCards + footerCards
 
 internal const val CARD_WIDTH = 416
@@ -104,7 +107,6 @@ internal const val CARD_FOCUS_SCALE = 1.055f
 
 // The same ordered cards drive D-pad movement, the village menu and Android focus targets.
 internal class VillageSection(
-    val titleKey: String,
     val cards: List<Stop>,
     val cameraY: Int,
     private val sideY: Int,
@@ -131,24 +133,25 @@ internal class VillageSection(
 
 internal val villageSections = listOf(
     // Keep the entire back row of faces below the cards throughout the loop.
-    VillageSection("playroom", playroomCards, PLAYROOM + 328, 234,
+    VillageSection(playroomCards, PLAYROOM + 328, 234,
         cardWidth = 304, cardHeight = 228),
-    VillageSection("cinema", films, MOVIES + 12, 384),
-    VillageSection("station", stationCards, TRANSIT + 320, 438, -24),
-    VillageSection("lab", scienceCards, SCIENCE, 300, 22),
-    VillageSection("workshop", workshopCards, WORKSHOP + 96, 562, 42),
+    VillageSection(films, MOVIES + 12, 384),
+    VillageSection(stationCards, TRANSIT + 320, 438, -24),
+    VillageSection(scienceCards, SCIENCE, 300, 22),
+    VillageSection(workshopCards, WORKSHOP + 96, 562, 42),
     // Keep the stove and the moving cook below the focused middle card.
-    VillageSection("kitchen", kitchenCards, KITCHEN - DIVIDER_HEIGHT, 308, -34),
+    VillageSection(kitchenCards, KITCHEN - DIVIDER_HEIGHT, 308, -34),
     // Keep the teacher and the young reindeer in view under the middle card.
-    VillageSection("nursery", nurseryCards, NURSERY - DIVIDER_HEIGHT, 304, -30),
-    VillageSection("greenhouse", greenhouseCards, GREENHOUSE + 110, 340, -38),
-    VillageSection("wrapping", wrappingCards, WRAPPING + 302, 308, -24),
+    VillageSection(nurseryCards, NURSERY - DIVIDER_HEIGHT, 304, -30),
+    VillageSection(greenhouseCards, GREENHOUSE + 110, 340, -38),
+    VillageSection(wrappingCards, WRAPPING + 302, 308, -24),
     // Leave the DJ and the dancers visible below the centre card.
-    VillageSection("disco", discoCards, DISCO - DIVIDER_HEIGHT, 314, -42),
+    VillageSection(discoCards, DISCO - DIVIDER_HEIGHT, 314, -42),
     // Keep the pool and the exercising reindeer above the card row.
-    VillageSection("gym", gymCards, GYM - DIVIDER_HEIGHT, 653, -10),
+    VillageSection(gymCards, GYM - DIVIDER_HEIGHT, 653, -10),
     // Keep Santa visible between the two games and the sleigh below them.
-    VillageSection("footer", footerCards, FINALE, 302)
+    VillageSection(footerCards, FINALE, 302),
+    VillageSection(collectionCards, COLLECTION, 350, cardWidth = 428, cardHeight = 338)
 )
 
 private val rows = buildMap {
@@ -223,7 +226,7 @@ internal class VillageModel(
 
     fun camera(): Float = when (page) {
         0 -> 0f
-        Stop.TOP.row -> (FINALE_END + FOOTER_HEIGHT - VH).toFloat()
+        Stop.TOP.row -> COLLECTION.toFloat()
         else -> villageSections[page - 1].cameraY.toFloat()
     }
 }

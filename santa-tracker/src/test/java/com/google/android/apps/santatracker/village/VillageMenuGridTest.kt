@@ -10,6 +10,7 @@ class VillageMenuGridTest {
         val assets = File("src/main/assets")
         val paths = VillageMenuGrid().tiles.map { it.stop.menuArtPath() }
         assertEquals(7, paths.count { it.endsWith(".png") })
+        assertEquals(listOf("dorf/avatar_photo.webp", "dorf/winner.webp"), paths.filter { it.endsWith(".webp") })
         assertEquals(29, paths.count { it.endsWith(".json") })
         paths.forEach { path -> assertTrue(path, File(assets, path).length() > 0) }
     }
@@ -17,7 +18,7 @@ class VillageMenuGridTest {
     @Test fun allVillageCardsAppearExactlyOnceInVisualOrder() {
         val grid = VillageMenuGrid()
         val cards = villageSections.flatMap { it.cards }
-        assertEquals(33, grid.tiles.count { it.stop !in films })
+        assertEquals(33, grid.tiles.count { it.stop !in films && it.stop !in collectionCards })
         assertEquals(3, grid.tiles.count { it.stop in films })
         assertEquals(cards.sortedBy { it.name }, grid.tiles.map { it.stop }.sortedBy { it.name })
         assertEquals(7, grid.rowCount)
@@ -29,7 +30,7 @@ class VillageMenuGridTest {
             "GUMBALL PRESENT GLIDER SKETCH CANVAS GIVING",
             "PENGUIN TRADITIONS SEARCH TRANSLATIONS RUNNER",
             "SNOWBOX MERCATOR SKI RACER DODGE BOATLOAD",
-            "MATCHING POSTCARD LATLONG"
+            "MATCHING POSTCARD LATLONG PICTURES RECORDS"
         ), rows.values.map { row -> row.joinToString(" ") { it.stop.name } })
         for ((index, row) in rows) {
             var column = 0
@@ -38,7 +39,7 @@ class VillageMenuGridTest {
                 assertEquals(if (tile.stop in films) 2 else 1, tile.span)
                 column += tile.span
             }
-            assertEquals(if (index == grid.rowCount - 1) 3 else 6, column)
+            assertEquals(if (index == grid.rowCount - 1) 5 else 6, column)
         }
     }
 
@@ -76,7 +77,7 @@ class VillageMenuGridTest {
             grid.select(start.stop)
             fun step(way: Way, row: Int) {
                 assertTrue(grid.move(way))
-                val column = if (row == 6) minOf(2, start.column) else start.column
+                val column = if (row == 6) minOf(4, start.column) else start.column
                 val tile = grid.focused
                 assertEquals(row, tile.row)
                 assertTrue(column in tile.column until tile.column + tile.span)

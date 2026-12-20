@@ -11,7 +11,7 @@ holiday traditions, creativity and story time. Press **Left** from **Play** to o
 
 ## Choose a language
 
-Version `0.73.0` includes [46 offline language variants](translations.md#supported-variants). On first launch the app follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
+Version `0.74.0` includes [46 offline language variants](translations.md#supported-variants). On first launch the app follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
 
 1. From **Play**, press **Up**, then **OK** to open the village menu.
 2. Press **Up** again to reach **Options**, then **OK** twice to open **Language**.
@@ -22,14 +22,16 @@ See [Contributing translations](translations.md) to improve a label or remote hi
 
 ## Explore the village
 
-- Press **Menu** or use **Up**, then **OK** from **Play** to open the [village menu](remote.md#village-menu). The six-column grid uses the Web artwork and keeps your place when you return from a game. Press **Down** below the final row to change language, open the Family Guide or read the credits. **Options → Santa's Village** jumps to a section. **Back** from the grid returns to the village.
-- Use **Up / Down** to move between the twelve sections and **Left / Right** to select a card. **OK** opens the selected card and **Back** returns. **Home** remains a system action.
+- Press **Menu** or use **Up**, then **OK** from **Play** to open the [village menu](remote.md#village-menu). The six-column grid keeps your place when you return from a game. **Back** closes the grid and returns to the same spot in the village.
+- Open **Options** above the grid or press **Down** below the last row to change the language, open the Family Guide or read the credits.
+- Use **Up / Down** to move between the 13 village sections and **Left / Right** to select a card. **OK** opens the selected card and **Back** returns. **Home** remains a system action.
+- The last section and the last menu row both offer [My pictures](#my-pictures) and [My records](#my-records). The cards keep your pictures, scores and names hidden until you open them.
 - The village starts muted. Press **Up**, **Right**, then **OK** from **Play** to toggle sound. When sound is on, moving between activities in the village, menu or Family Guide plays a short cue. Pausing on a card for its automatic preview does not trigger a cue. In *Translations*, choosing **Listen** plays one phrase even with background music off.
 - From **Play**, press **Up**, **Right** twice, then **OK** on the [red clock](remote.md#north-pole-and-takeoff). The clock opens the North Pole before takeoff, Santa's route in flight or the [recap](remote.md#journey-recap) after landing.
 
 ## My records
 
-Open **Menu → Options → My records** to [browse the leaderboards](remote.md#my-records), launch a game or clear old results.
+Select **My records** on the right below the [village finale](#village-finale) or at the end of the village menu. Press **OK** to [browse the leaderboards](remote.md#my-records), launch a game or clear old results.
 
 21 activities show the best result for the current challenge at the start of a round. A new best appears above the game's own results. Only completed attempts with a positive result count. Pausing, leaving or restarting a round never awards a score. Records stay on this TV across updates and Christmas seasons.
 
@@ -41,7 +43,7 @@ Nicknames are visible to everyone using this installation. Use a nickname or jus
 
 ## My pictures
 
-Open **Menu → Options → My pictures** to [view and manage artwork](remote.md#my-pictures) saved on this TV. Elf Maker, Santa Selfie, Santa Postcards, Santa’s Canvas, Season of Giving and Snowbox share one gallery. Snowbox GIFs play in full screen.
+Select **My pictures** on the left below the [village finale](#village-finale) or next to **My records** in the village menu. Press **OK** to [view and manage artwork](remote.md#my-pictures) saved on this TV. Elf Maker, Santa Selfie, Santa Postcards, Santa’s Canvas, Season of Giving and Snowbox share one gallery. Snowbox GIFs play in full screen.
 
 The gallery warns you at **40 files or 8 MB**. It refuses saves that would exceed **50 files or 10 MB** or leave less than **500 MB** available on the TV. Identical files are saved only once. If a save is blocked, choose **Manage pictures** to free space, then press **Back** to return and try again. The app never removes old pictures automatically.
 
@@ -152,7 +154,7 @@ In *Build & Bolt*, one remote is enough for solo play. Move with the D-pad and p
 
 ### [Village finale](remote.md#dorfabschluss-village-finale)
 
-The left and middle columns lead to Snow Dodgeball, the right column to Present Drop. Press **Down** again for the separate button that returns to the start.
+The left and middle columns lead to Snow Dodgeball and the right column to Present Drop. Press **Down** from either game for [My pictures](#my-pictures) and [My records](#my-records). Press **Down** once more for **Village entrance**, then **OK** to return to **Play** or **Up** to return to the card you selected.
 
 | Activity | From Play | What you can do |
 | --- | --- | --- |

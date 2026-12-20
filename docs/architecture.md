@@ -16,8 +16,11 @@ flowchart TD
     Entry --> Guide["FamilyGuideView · four topics, ten activity shortcuts and TV help"]
     Tiles --> Shortcuts["VillageMenuAction · language, family guide and credits"]
     Tiles --> Grid["VillageMenuGrid · row, column and span"]
-    Tiles --> Options["VillageOptions · language, sections, help and credits"]
-    Options --> Records["RecordGallery · 29 boards and replay"]
+    Tiles --> Options["VillageOptions · language, family guide and credits"]
+    Entry --> Collection["My pictures and My records"]
+    Grid --> Collection
+    Collection --> Pictures["PictureGalleryActivity · saved pictures and GIFs"]
+    Collection --> Records["RecordGallery · 29 boards and replay"]
     Records --> Entry
     State --> View["DorfView · controls, scroll, Canvas"]
     View --> Loops["VillageEntranceLoops · cinema and station playback while visible"]
@@ -100,21 +103,25 @@ The [translation guide](translations.md) describes the two text sources and offl
 
 **Example.** From the initial Play button, press Down to select Memory Match. Move Right and then Down to reach the middle cinema poster from Santa Postcards. Back restores Santa Postcards. Another Back returns to Play. This path is covered in [VillageModelTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/VillageModelTest.kt).
 
-The ordered `villageSections` list supplies the section menu, navigation and card geometry. Each `VillageSection` declares two to four cards, one camera position and a small optional height offset for the middle card. Each row uses the same dimensions for artwork and Android buttons, 304 × 228 in the playroom and 416 × 312 elsewhere. The playroom shares the middle navigation column between two cards. The saved `playroomInner` index distinguishes them on the return trip. At each edge the focus stops. Up, Down, Back and menu jumps use the currently selected column. In a two-card row, horizontal movement uses the actual card index. The model remembers the logical column separately so a round trip through the middle column works even across activity recreation.
+The ordered `villageSections` list defines navigation and card geometry for 13 rows. Each `VillageSection` declares two to four cards, one camera position and a small optional height offset for the middle card. Artwork and Android buttons share the same dimensions. Cards measure 304 × 228 in the playroom, 428 × 338 in the last row and 416 × 312 elsewhere. The playroom shares the middle navigation column between two cards. The saved `playroomInner` index distinguishes them on the return trip. At each edge the focus stops. Up, Down and Back use the currently selected column. In a two-card row, horizontal movement uses the actual card index. The model remembers the logical column separately so a round trip through the middle column works even across activity recreation.
 
-When adding a section, register its cards in left-to-right order, place the row between its neighbors and keep the return button below the finale. Run the grid tests for all paths, focus ring margins and column changes. Check the original artwork at each fixed camera position, including the foreground during transitions.
+When adding a section, register its cards in left-to-right order, place the row between its neighbors and keep the return button below My pictures and My records. Run the grid tests for all paths, focus ring margins and column changes. Check the original artwork at each fixed camera position, including the foreground during transitions.
 
 ## Village menu
 
 [VillageMenu](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/VillageMenu.kt) overlays the current scene at the same 1600 × 900 design size. It reuses the village header and clock. The countdown stays in the corner during the last ten seconds so the cards remain usable. The village stops drawing animation frames and blocks input to its underlying controls. Automatic tracker entry waits until the menu closes.
 
-[VillageMenuGrid](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/VillageMenuGrid.kt) arranges the available activities and posters in a fixed offline order based on the Web menu. Each row has six 200-unit cells with 20-unit gaps. A cinema poster takes two cells. The model remembers the preferred column across a wide poster or the short bottom row. The focused card, first visible row and selected header control survive activity recreation. Selecting a card calls the same activity launcher as the village. Only an explicit section jump changes the underlying page.
+[VillageMenuGrid](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/VillageMenuGrid.kt) places 33 activities, three cinema posters and two cards for My pictures and My records in seven rows. Each row has six 200-unit cells with 20-unit gaps. A cinema poster takes two cells. The model remembers the preferred column across a wide poster or the short bottom row. The focused card, first visible row and selected header control survive activity recreation. Both the grid and the village call `VillageActivity.activate`. Opening a card from the grid leaves the village page and selection intact.
 
-[VillageMenuCard](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/VillageMenuCard.kt) draws a localized title, poster, storybook cover or Lottie preview. The tile selects its PNG or Lottie file independently of the caption gradient. Only visible rows, including the partial row, request artwork. Focus animates the selected card. Leaving the screen releases the card drawables. [VillageOptions](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/VillageOptions.kt) provides the TV controls in place of the Web install prompt. Its six main options fit in one panel. Reading a notice leaves the list and its focus in place. The menu restores the last records page during the same visit, always on the game card.
+[VillageMenuCard](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/VillageMenuCard.kt) draws a localized title, poster, storybook cover or Lottie preview. The tile selects its PNG, WebP or Lottie file independently of the caption gradient. Only visible rows, including the partial row, request artwork. Focus animates the selected card. Leaving the screen releases the card drawables.
 
-For future ports, add a launcher, bundled art, translations and a tested return path before enabling a tile. The four playroom cards follow Snow Dodgeball in the menu. Check [grid navigation](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/VillageMenuGridTest.kt) whenever the catalog changes.
+[VillageOptions](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/VillageOptions.kt) and the menu footer share three `VillageMenuAction` entries for Language, Family Guide and Sources and licenses. Each shortcut spans two grid columns. Down from the last row focuses the link below the selected card. Up restores that card even after lateral movement in the footer. Reading a notice leaves the list and its focus in place.
+
+For future ports, add a launcher, bundled art, translations and a tested return path before enabling a tile. The four playroom cards follow Snow Dodgeball in the menu. My pictures and My records follow Present Delivery. Check [grid navigation](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/VillageMenuGridTest.kt) whenever the catalog changes.
 
 ## Local game records
+
+`VillageActivity` displays `RecordGallery` above the village or menu and blocks focus on the controls beneath it. The two entry points share `recordPage` for the village session, including after closing and reopening the menu. Saved state retains the board index across activity recreation. Reopening a board always focuses its game card. Reset actions require a fresh selection.
 
 The village keeps the launching surface beneath each game. `GameReturn` carries a caption hint through recreation, so exits can name the section, village, menu, Family Guide or records. A board can preselect a map or mode, never a locked level or a second controller. Penguin Dash uses one player identity for the two independently ranked results.
 
@@ -145,7 +152,7 @@ The six editors keep their existing formats. Each calls `PictureStore.save` on a
 
 ### Entrance recommendations
 
-`VillageRecommendations` replaces the Web configuration service with our own 31-day December schedule. The local date comes from the journey clock and the TV time zone. `VillageActivity` records the date of the last daily pick played in local preferences. The last five distinct activities and the current suggestion survive activity recreation in the saved state. All entry points report actual launches. Play draws from the full activity grid with the Web's fourth-power bias toward earlier entries, skipping posters, recent selections and the current daily pick. A remote can still launch the daily pick repeatedly. Outside December the card leaves both the layout and the focus path.
+`VillageRecommendations` replaces the Web configuration service with our own 31-day December schedule. The local date comes from the journey clock and the TV time zone. `VillageActivity` records the date of the last daily pick played in local preferences. The last five distinct activities and the current suggestion survive activity recreation in the saved state. All entry points report actual launches. Play draws from the 33 activities with the Web's fourth-power bias toward earlier entries. It excludes cinema posters, My pictures, My records, recent selections and the current daily pick. A remote can still launch the daily pick repeatedly. Outside December the card leaves both the layout and the focus path.
 
 The entrance updates 40 flakes and six clouds on the existing village clock. The sky sits behind the buildings. The elf uses short clipped offsets of the existing artwork. Disabling system animations freezes the weather and stars and removes the elf effect. The embedded map clips the covered sky before drawing.
 
@@ -186,7 +193,7 @@ The left card starts Code Lab. The middle card opens Gumball. The right card use
 
 ### Spielzeugwerkstatt
 
-The workshop follows the original desktop module. Two static backgrounds sit behind the scroll animation. Cards appear between that animation and the cropped foreground. Entering the lab or jumping directly to the workshop starts the bitmap decoder and requests the four Lottie compositions. The foreground starts at logical y = 840. The top 1,008 physical rows contain no artwork at 1080p and are omitted during import.
+The workshop follows the original desktop module. Two static backgrounds sit behind the scroll animation. Cards appear between that animation and the cropped foreground. Entering the lab starts the bitmap decoder and requests the four Lottie compositions for the workshop. The foreground starts at logical y = 840. The top 1,008 physical rows contain no artwork at 1080p and are omitted during import.
 
 The workshop uses the same three columns as the lab and kitchen. Down moves to the kitchen in the selected column. The activity restores the selected card after recreation. The three cards launch Present Bounce, Elf Express and Snowball Storm from left to right.
 
@@ -194,13 +201,13 @@ The scroll position determines the frame of the 178-frame scene. The snowman and
 
 ### Weihnachtsküche (Christmas kitchen)
 
-Selecting the workshop or jumping farther down the village starts loading the kitchen. Its desktop composition draws layer 0, the 168-frame loop, layer 2, the three cards and the static foreground in that order. The kitchen clock runs at 24 fps while the room is visible. Crossing frame 20 triggers the fire cue. The Web module uses `4.png` for the foreground, so the unused animation `4.json` and its pancake cue stay outside the APK.
+Entering the workshop starts loading the kitchen. Its desktop composition draws layer 0, the 168-frame loop, layer 2, the three cards and the static foreground in that order. The kitchen clock runs at 24 fps while the room is visible. Crossing frame 20 triggers the fire cue. The Web module uses `4.png` for the foreground, so the unused animation `4.json` and its pancake cue stay outside the APK.
 
 The kitchen uses the shared focus grid. Long titles can wrap to two lines. From left to right, the cards open Holiday Traditions, Translations and Build & Bolt. Each activity returns to the same card. Down crosses the divider into Reindeer Daycare in the same column. [KitchenTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/KitchenTest.kt) covers this path, layer clearance, animation timing and sound transitions.
 
 ### Reindeer Daycare and the three creative activities
 
-The kitchen triggers preloading of the daycare. A direct menu jump uses the same path. `DorfView` extends the yellow wall behind the TV row to keep the teacher visible. It draws the background, the 121-frame loop, the cards and the 73-frame scroll layer in Web order. The 24 fps clock advances only while the scene is visible. Frame crossings at 45, 65 and 80 trigger claps. The room ambience fades as the camera scrolls. [NurseryTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/NurseryTest.kt) covers timing, menu restoration and moving down into the Greenhouse.
+The kitchen triggers preloading of the daycare. `DorfView` extends the yellow wall behind the TV row to keep the teacher visible. It draws the background, the 121-frame loop, the cards and the 73-frame scroll layer in Web order. The 24 fps clock advances only while the scene is visible. Frame crossings at 45, 65 and 80 trigger claps. The room ambience fades as the camera scrolls. [NurseryTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/NurseryTest.kt) covers timing, menu restoration and moving down into the Greenhouse.
 
 **Quick Draw.** [SketchGame](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/SketchGame.kt) picks four different prompts, updates the cursor while keys are held and pauses the round timer during menu use. [SketchMatcher](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/SketchMatcher.kt) normalizes strokes onto a grid and compares distances in both directions against hand-authored examples. It ranks the three closest shapes. Google's illustrations are kept for the result view. No drawing leaves the device. `SketchSound` uses installed offline voices only. Without a matching voice, guesses remain visible.
 
@@ -232,15 +239,21 @@ The eighth room starts loading as the camera reaches the Greenhouse. Two raster 
 
 ### Village finale
 
-Entering the Gym starts loading the desktop footer image and two card animations. The original 1440 × 1000 artwork spans 1600 × 1111 logical units. There is no divider or room loop. The cards sit on the same row for horizontal D-pad travel and leave Santa visible between them. The separate return button has its own camera position.
+Entering the Gym starts loading the desktop footer image and two card animations. The original 1440 × 1000 artwork spans 1600 × 1111 logical units. There is no divider or room loop. The cards sit on the same row for horizontal D-pad travel and leave Santa visible between them.
 
 **Snow Dodgeball.** `DodgeGame` tracks both three-elf teams, ball pickups, movement, dodges, five-hit rounds and results. Targeting follows a stable elf ID. A horizontal press sorts the selected team by current screen position. The throw aims at the selected opponent's position at release. The other team uses the game's local AI. TV demonstrations replace the Web mouse prompts.
 
 **Present Drop.** `PresentDropGame` handles rail movement, one drop per press, scoring and ten 21-second levels. It checks gifts crossing the chimney lip. One successful delivery adds one second, matching the runtime in the Web game. Key release stops movement. Pausing clears held input. The stage draws four environments from the bundled sheets.
 
+### My pictures and My records
+
+The two cards below the finale share one camera position with the return button. Down moves to the button. Up restores the selected card without scrolling. `DorfView` and `VillageMenuCard` use bundled illustrations for both cards. Drawing them requires no gallery or leaderboard query and reveals no pictures, scores or names.
+
+`Stop.PICTURES` opens `PictureGalleryActivity` and `Stop.RECORDS` opens `RecordGallery`. Back restores the card in the village or the menu that opened it. The editor’s existing gallery shortcut keeps the draft on the back stack.
+
 ### Reindeer Gym and its three activities
 
-The Disco triggers background loading of the Gym. Both room layers loop at 30 fps while visible. The 16-frame exercise and 72-frame pool animations use the same elapsed clock. The sound cue crosses frame 1 of every third exercise loop. The navigation tests follow all three columns into the Gym, back to the Disco and through the finale to the return button.
+The Disco triggers background loading of the Gym. Both room layers loop at 30 fps while visible. The 16-frame exercise and 72-frame pool animations use the same elapsed clock. The sound cue crosses frame 1 of every third exercise loop. The navigation tests follow all three columns into the Gym, back to the Disco and through the finale and the last two cards to the return button.
 
 **Map Quiz.** The importer decodes the Web level data. The game places the outlines over the same Natural Earth data used by Holiday Traditions. Hit testing uses the level geometry so a small difference in the background border cannot block a match. The last level recalculates the outline on the globe as the player moves it. D-pad selection orders pieces along the chosen axis to keep overlapping outlines reachable.
 
@@ -361,7 +374,7 @@ The camera control renders the character into a bitmap. It never requests the de
 `BookText` lays out each of the 22 translated pages in the text areas of the original illustrations, adjusting the type size to fit. `BookView` decodes regions of the original illustrations on a worker and renders the page, text, page-turn animation and water grid. `BookSound` follows both activity visibility and window focus. Release the decoder and sound resources when the activity is destroyed.
 ### Diagnostics
 
-Only debug builds expose `Techniktests`. Hold OK on the Options header to open it. A tap opens the same six choices as a release build. The debug menu includes a greenhouse scene and an isolated 3D test. The greenhouse lazily loads its Lottie compositions and lets the remote step the camera. The 3D test reports input-to-render-start latency. It cannot measure wireless remote latency or the display panel's response time.
+Only debug builds expose `Techniktests`. Hold OK on the Options header to open it. A tap opens the same three choices as a release build. The debug menu includes a greenhouse scene and an isolated 3D test. The greenhouse lazily loads its Lottie compositions and lets the remote step the camera. The 3D test reports input-to-render-start latency. It cannot measure wireless remote latency or the display panel's response time.
 
 ## Extending the village
 

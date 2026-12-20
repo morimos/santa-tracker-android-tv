@@ -44,7 +44,9 @@ The mailbox imports 301 city messages, five note templates and 16 controls or ad
 
 The TV dictionaries override three Google greetings under their original keys. Check `postcard_note_cairns` against the evening arrival at 21:38 and `postcard_note_charleston` against the night arrival at 01:55 (both local times). Hilo is the last illustrated card, with five more stops before the North Pole. Keep `postcard_note_hilo` free of farewells and leave Honolulu to the separate next-stop line. Recheck these details when the [itinerary](../tools/route/stops.tsv) changes.
 
-The last section uses `footer`, `scene_snowdodgeball` and `scene_presentdrop`. Translate `dodge_elf` and `dodge_avoid` in the TV dictionaries. Check `back_footer`, `dodge_select`, `dodge_throw`, `dodge_evade`, `dodge_controls` and `presentdrop_controls` on screen. The Web catalog supplies the match statistics and results. The TV displays remote instructions in place of the two mouse prompts.
+The village finale uses `footer`, `scene_snowdodgeball` and `scene_presentdrop`. Translate `dodge_elf` and `dodge_avoid` in the TV dictionaries. Check `back_footer`, `dodge_select`, `dodge_throw`, `dodge_evade`, `dodge_controls` and `presentdrop_controls` on screen. The Web catalog supplies the match statistics and results. The TV displays remote instructions in place of the two mouse prompts.
+
+Below the finale, check `gallery_title` on the left, `records_title` on the right and `top` on the return button. The same card titles appear in the last row of the village menu and in the Family Guide help. Check both card sizes and keep the labels consistent by referencing the keys in `guide`.
 
 Reindeer Gym uses `scene_mercator`, `scene_glider` and `scene_runner`. Edit the room name `gym` and verbs `gym_fly` and `gym_slide` in the TV dictionaries. Check `mercator_controls`, `mercator_move`, `glider_controls` and `runner_controls` in the family guide and games. Map Quiz imports the 117 country labels from the Web page. Mongolia and South Africa use `trivia_hard_009_answer2` and `trivia_beginner_095_answer1` from the same message catalogs because the page omits their labels.
 

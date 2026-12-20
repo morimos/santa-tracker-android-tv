@@ -16,6 +16,7 @@ Each report covers one app version and the features listed. Other models from th
 
 | Virtual device and OS | App | Result |
 | --- | --- | --- |
+| **Android TV emulator**<br>Android TV 12 (API 31) | 0.74.0 | **Worked.** At 720p, we opened My pictures and My records from the village and the menu. Back restored the selected card. After a restart, the leaderboard reopened on the same game with Play selected. |
 | **Android TV emulator**<br>Android TV 12 (API 31) | 0.73.0 | **Worked.** At 720p, we navigated all seven menu rows, reopened a leaderboard, paged through help and credits and checked the return from the trip. Holding OK on Options opened the test tools only in the debug build. |
 | **Android TV emulator**<br>Android TV 12 (API 31) | 0.53.0 | **Worked.** The gallery found 33 earlier exports after an update. We checked all six editors, both file and byte limits, the 500 MB reserve and retrying a postcard after freeing space. A file from another owner stayed outside the gallery. |
 | **Android TV emulator**<br>Android TV 12 (API 31) | 0.52.0 | **Worked.** We opened the village menu, switched languages and revealed pictures in Memory Match at 1280 × 720. |

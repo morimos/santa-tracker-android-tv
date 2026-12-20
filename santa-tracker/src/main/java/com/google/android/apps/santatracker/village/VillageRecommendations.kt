@@ -15,7 +15,7 @@ internal class VillageRecommendations(
 ) {
     private companion object {
         const val HISTORY_SIZE = 5
-        val activities = VillageMenuGrid().tiles.map { it.stop }.filterNot { it in films }
+        val activities = VillageMenuGrid().tiles.map { it.stop }.filterNot { it in films || it in collectionCards }
 
         // Our offline calendar replaces the Web's remotely configured December picks.
         val december = listOf(

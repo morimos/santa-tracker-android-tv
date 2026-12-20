@@ -23,6 +23,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
     : FrameLayout(ctx) {
     private val ui = ctx.ui
     private val art = DorfArt(ctx.applicationContext)
+    private val collection = CollectionArt()
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val lobster = resources.getFont(R.font.lobster)
     private val sans = Typeface.create(resources.getFont(R.font.sans),600,false)
@@ -69,7 +70,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
     private var finaleRequested = false
     private var finaleReady = false
     private val longTitles by lazy {
-        (playroomCards + films + kitchenCards + nurseryCards + greenhouseCards + wrappingCards + discoCards + gymCards + footerCards).associateWith { cardTitle(ui[it.labelKey], villageSections[it.row - 1].cardWidth) }
+        (playroomCards + films + kitchenCards + nurseryCards + greenhouseCards + wrappingCards + discoCards + gymCards + footerCards + collectionCards).associateWith { cardTitle(ui[it.labelKey], villageSections[it.row - 1].cardWidth) }
     }
     private var camera = model.camera()
     private var animator:ValueAnimator? = null
@@ -285,7 +286,14 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             isFocusable=true
             isSoundEffectsEnabled=false
             importantForAccessibility=IMPORTANT_FOR_ACCESSIBILITY_YES
-            setOnClickListener { if(!lab) activate(k) }
+            setOnClickListener {
+                // A pointer must not open another card through the records overlay.
+                if (!lab && !menuOpen && !embedded) {
+                    // Set real focus too, or the next D-pad press can jump to the header.
+                    if (k in collectionCards) requestFocusFromTouch()
+                    activate(k)
+                }
+            }
             onFocusChangeListener=OnFocusChangeListener { _,yes ->
                 if(yes && model.focus!=k && !lab) choose(k)
             }
@@ -362,7 +370,9 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
                 stop.row > 0 -> camera
                 else -> 0f
             }
-            val show= !lab && (stop != Stop.PICK || featured != null) && (stop.row<0 || stop.row==model.page)
+            val onPage = stop.row == model.page ||
+                (stop.row >= Stop.PICTURES.row && model.page >= Stop.PICTURES.row)
+            val show= !lab && (stop != Stop.PICK || featured != null) && (stop.row < 0 || onPage)
             view.importantForAccessibility=if (show) IMPORTANT_FOR_ACCESSIBILITY_YES else IMPORTANT_FOR_ACCESSIBILITY_NO
             view.isClickable=show
             if (show) view.isFocusable=true
@@ -862,7 +872,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         if(camera+VH>DISCO && camera<DISCO_END) disco(c)
         if(camera+VH>GYM && camera<GYM_END) gym(c)
         if(camera+VH>FINALE && camera<FINALE_END) finale(c)
-        if(camera+VH>FINALE_END) returnButton(c)
+        if(camera+VH>COLLECTION) collectionScene(c)
     }
 
     private fun scienceLab(c: Canvas) {
@@ -1009,16 +1019,24 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         c.restore()
     }
 
+    private fun collectionScene(c: Canvas) {
+        c.save()
+        c.translate(0f, COLLECTION.toFloat())
+        c.clipRect(0, 0, VW, VH)
+        collection.drawScene(c, art, finaleReady)
+        collectionCards.forEach { card(c, it, COLLECTION) }
+        c.restore()
+        returnButton(c)
+    }
+
     private fun returnButton(c: Canvas) {
         c.save()
         c.translate(0f,RETURN_Y.toFloat())
-        val half = FOOTER_HEIGHT / 2f
-        shape(c,RectF(0f,-half,VW.toFloat(),half),0f,0xff15528b)
         val button = bounds.getValue(Stop.TOP)
         val top = RectF(button).apply { offset(-button.exactCenterX(), -button.exactCenterY()) }
         c.translate(button.exactCenterX(),0f)
         shape(c,top,40f,0xff00798e)
-        label(c,ui[Stop.TOP.labelKey],0f,10f,28f,bold,360f)
+        label(c,ui[Stop.TOP.labelKey],0f,10f,28f,bold,top.width()-40f)
         ring(c,Stop.TOP,top,40f)
         c.restore()
     }
@@ -1048,6 +1066,11 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         c.save()
         c.clipPath(clip)
         when(k) {
+            in collectionCards -> {
+                c.drawColor(k.cardColor())
+                c.translate(-w, -h)
+                art.collectionIcon(k)?.let { collection.drawCard(c, k, it, w * 2, h * 2) }
+            }
             in animatedCards -> {
                 val background = when(k) {
                     Stop.BOATLOAD -> 0xff57c4e9

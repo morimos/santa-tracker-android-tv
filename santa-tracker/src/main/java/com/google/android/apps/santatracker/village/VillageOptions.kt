@@ -76,7 +76,7 @@ private class OptionsPanel(private val screen: VillageScreen) : DefaultLifecycle
     fun button(value: String, action: () -> Unit) = label(value, 33, bold).apply {
         setTextColor(villageActionInk)
         minHeight = px(72)
-        // Leave room for tall fallback fonts on Android TV 11. Six choices fit above the hints.
+        // Leave room for tall fallback fonts on Android TV 11.
         setPadding(px(24), px(3), px(24), px(3))
         maxLines = 2
         setAutoSizeTextTypeUniformWithConfiguration(px(16), px(33), 1, TypedValue.COMPLEX_UNIT_PX)

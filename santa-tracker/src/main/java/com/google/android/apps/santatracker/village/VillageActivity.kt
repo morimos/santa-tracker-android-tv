@@ -30,6 +30,8 @@ class VillageActivity : VillageScreen() {
     private var preview: VillageJourneyView? = null
     private var menuView: VillageMenu? = null
     private var leaderboard: RecordGallery? = null
+    // Both entry points share the last board, never a reset selection.
+    private var recordPage = 0
     private var family: FamilyGuideView? = null
     private var letter: VillageLetter? = null
     private var foreground=false
@@ -181,6 +183,7 @@ class VillageActivity : VillageScreen() {
         village.choose(model.focus,false)
         savedInstanceState?.getBundle("menu")?.let(::openMenu)
         savedInstanceState?.getBundle("family")?.let(::showFamily)
+        recordPage = savedInstanceState?.getInt("recordPage") ?: 0
         savedInstanceState?.getInt("records", -1)?.takeIf { it >= 0 }?.let(::showRecords)
         onBackPressedDispatcher.addCallback(this,object:OnBackPressedCallback(true){
             override fun handleOnBackPressed() {
@@ -209,6 +212,7 @@ class VillageActivity : VillageScreen() {
         outState.putString("handledJourney", entry.handled)
         outState.putString("pendingJourney", entry.pending)
         menuView?.let { outState.putBundle("menu", it.save()) }
+        outState.putInt("recordPage", recordPage)
         leaderboard?.let { outState.putInt("records", it.pageIndex) }
         family?.let { outState.putBundle("family", it.save()) }
         outState.putString("focus",model.focus.name)
@@ -261,7 +265,7 @@ class VillageActivity : VillageScreen() {
         if (journey.open) journey.sync(VillageCountdown.at(JourneyTime.now()))
         if (!journey.open || !foreground || (!show && preview?.showingDialog != true)) releasePreview()
         if (!journey.open) letter = null
-        val covered = menuView != null || family != null
+        val covered = menuView != null || family != null || leaderboard != null
         village.playing(show && !journey.open && !covered)
         village.showOverlay(journey.open, covered)
         if (show && journey.open && preview == null) {
@@ -437,6 +441,11 @@ class VillageActivity : VillageScreen() {
                 return
             }
             Stop.FAMILY -> return guide()
+            Stop.PICTURES -> {
+                launched = true
+                return openPictureGallery()
+            }
+            Stop.RECORDS -> return showRecords(recordPage)
             Stop.TOP -> return village.choose(Stop.PLAY)
             Stop.LIGHT, Stop.LOG, Stop.PENGUIN -> {
                 launched = true
@@ -543,22 +552,15 @@ class VillageActivity : VillageScreen() {
 
     private fun options() {
         val language = if (ui.locale.language == "en") ui["language"] else ui["select_language"]
-        val choices = listOf(language, ui["village"], ui["gallery_title"], ui["records_title"], ui["scene_family"], ui["credits"])
-        menuChoices(ui["menu_options"], choices) { index ->
-            when (index) {
-                0 -> chooseLanguage()
-                1 -> {
-                    val sections = listOf(ui["home"]) + villageSections.map { ui[it.titleKey] }
-                    menuChoices(ui["village"], sections, model.page) { page ->
-                        closeMenu()
-                        village.choose(model.inPage(page))
-                    }
-                }
-                2 -> openPictureGallery()
-                3 -> showRecords(menuView?.recordPage ?: 0)
-                4 -> guide()
-                5 -> credits()
+        val choices = VillageMenuAction.entries.map {
+            when (it) {
+                VillageMenuAction.LANGUAGE -> language
+                VillageMenuAction.FAMILY -> ui["scene_family"]
+                VillageMenuAction.CREDITS -> ui["credits"]
             }
+        }
+        menuChoices(ui["menu_options"], choices) { index ->
+            footerAction(VillageMenuAction.entries[index])
         }
     }
 
@@ -579,6 +581,7 @@ class VillageActivity : VillageScreen() {
         val surface = RecordGallery(this, page)
         leaderboard = surface
         menuView?.cover(true)
+        refresh()
         (village.parent as FrameLayout).addView(surface, FrameLayout.LayoutParams(village.layoutParams).apply {
             gravity = Gravity.CENTER
         })
@@ -590,8 +593,8 @@ class VillageActivity : VillageScreen() {
         val surface = leaderboard ?: return
         if (surface.back()) return
         leaderboard = null
+        recordPage = surface.pageIndex
         menuView?.run {
-            recordPage = surface.pageIndex
             visibility = android.view.View.VISIBLE
             focusSelection()
             cover(false)
@@ -643,7 +646,8 @@ class VillageActivity : VillageScreen() {
             "gym-sources.json","mercator-sources.json","glider-sources.json","runner-sources.json",
             "footer-sources.json","snowdodgeball-sources.json","presentdrop-sources.json",
             "playroom-sources.json","boatload-sources.json","matching-sources.json","postcard-sources.json","latlong-sources.json",
-            "tracker-route.json","tracker-art.json","tracker-map.json","village-details-sources.json","family-guide-sources.json","village-focus-sources.json","cinema-sources.json")
+            "tracker-route.json","tracker-art.json","tracker-map.json","village-details-sources.json","family-guide-sources.json","village-focus-sources.json","cinema-sources.json",
+            "collection-sources.json")
         menuChoices(ui["credits"],listOf(ui["notices"],"Google Santa Tracker Web",
             "Google Santa Tracker Android","Lobster","Google Sans",ui["trademarks"],
             ui["libraries"],ui["boost"],ui["files"],ui["scene_railroad"],ui["scene_elfmaker"],ui["scene_santaselfie"],ui["scene_ollieundersea"],ui["scene_codelab"],
@@ -655,7 +659,8 @@ class VillageActivity : VillageScreen() {
             ui["gym"],ui["scene_mercator"],ui["scene_glider"],ui["scene_runner"],
             ui["footer"],ui["scene_snowdodgeball"],ui["scene_presentdrop"],
             ui["playroom"],ui["scene_boatload"],ui["scene_matching"],ui["scene_postcard"],ui["scene_latlong"],
-            ui["journey_label"],ui["santatracker"],ui["santatracker"] + " · Web",ui["village"] + " · Web",ui["scene_family"],ui["village"] + " · MP3",ui["cinema"]),
+            ui["journey_label"],ui["santatracker"],ui["santatracker"] + " · Web",ui["village"] + " · Web",ui["scene_family"],ui["village"] + " · MP3",ui["cinema"],
+            ui["gallery_title"] + " · " + ui["records_title"]),
             pageJump = true, keepList = true) { i ->
             val content=assets.open("legal/"+sources[i]).bufferedReader().use {it.readText()}
             menuMessage(sources[i],content,ui["back"])

@@ -20,6 +20,10 @@ The village menu adapts santa-cardnav, santa-card and santa-card-player
 from Google Santa Tracker Web (Copyright 2020 Google LLC, Apache 2.0).
 The native grid adds D-pad navigation, local options and offline poster
 notices. It uses the bundled village previews and translations.
+The village picture and high score cards use the camera elf, winning elf,
+mountain backdrop and finish banner from Google Santa Tracker Android
+(Copyright 2019 Google LLC, CC BY 4.0). The TV app scales and arranges
+the four original WebP files at runtime. See collection-sources.json.
 The tracker adapts the nearest-stop calculation and time zone fallback
 from Google Santa Tracker Web (Copyright 2020 Google LLC). Viewers select
 a point with the TV remote to find the nearest city on the offline route.

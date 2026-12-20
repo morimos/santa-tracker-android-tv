@@ -46,8 +46,6 @@ internal class VillageMenu(
         saved?.getInt("column", -1),
         saved?.getString("action")?.let(VillageMenuAction::valueOf)
     )
-    // Retain the last board only for this menu visit. Never restore a destructive action.
-    var recordPage = saved?.getInt("recordPage") ?: 0
     private var header = saved?.getString("header")?.let(Header::valueOf)
     private var firstRow = saved?.getInt("firstRow") ?: (grid.focused.row - 2).coerceAtLeast(0)
     private val scale = village.layoutParams.width.toFloat() / VW
@@ -104,7 +102,7 @@ internal class VillageMenu(
             }
             card.setOnClickListener {
                 schedulePreview()
-                card.requestFocus()
+                if (tile.stop in collectionCards) card.requestFocusFromTouch() else card.requestFocus()
                 activate(tile.stop)
             }
         }
@@ -197,7 +195,6 @@ internal class VillageMenu(
     }
 
     fun save() = Bundle().apply {
-        putInt("recordPage", recordPage)
         putString("tile", grid.focused.stop.name)
         putInt("column", grid.preferredColumn)
         putString("action", grid.action?.name)

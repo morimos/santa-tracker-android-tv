@@ -23,10 +23,17 @@ The village menu opens over the current scene. From *Spielen*, press **Up** then
 
 - The white outline starts on the current card, or on *Weihnachtsmann-Selfie* at the entrance. **Left / Right** moves one card in the row. **Up / Down** keeps your column even across a double-width poster or the shorter final row.
 - Press **OK** to start any of the 33 activities. Leaving the game restores its menu card. The three cinema cards start [offline shows](#weihnachtskino-christmas-cinema) using your saved pictures.
-- Press **Down** from the last row for **Language**, **Family Guide** and **Sources and licenses**. Move **Left / Right** between these shortcuts and press **OK** to open one. **Up** returns to the card you came from, even after moving sideways. **Back** from a shortcut panel restores its menu selection.
+- The last row ends with [My pictures](#my-pictures) and [My records](#my-records). Press **OK** to open either card. The menu shows no saved pictures, scores or player names.
+- Press **Down** from a card in the last row to reach the nearest shortcut in the table below. Move **Left / Right** between shortcuts and press **OK** to open one. **Back** closes the panel. **Up** from any shortcut returns to the exact card you came from, even after moving sideways.
 - Press **Up** from the first row for *Optionen*. Move **Left** for sound and left again to close the menu. Move **Right** from *Optionen* for the countdown, tracker or journey recap. **Down** restores the last selected card.
-- Choose *Optionen → Weihnachtsdorf* to jump to a section. *Optionen* also holds language, [My pictures](#my-pictures), [My records](#my-records), the Family Guide and credits. In **Sources and licenses**, jump five entries with **Left / Right**. Scroll a document with **Up / Down** or page with **Left / Right**. **Back** returns to the same entry.
+- *Optionen* offers the same three choices as the shortcuts below the grid. In **Sources and licenses**, jump five entries with **Left / Right**. Scroll a document with **Up / Down** or page with **Left / Right**. **Back** returns to the same entry.
 - **Back** dismisses an open panel. **Back** or **Menu** from the grid returns to the original village position.
+
+| Last menu row | Press Down for |
+| --- | --- |
+| Memory Match or Santa Postcards | Language |
+| Present Delivery or My pictures | Family Guide |
+| My records | Sources and licenses |
 
 ### Family Guide
 
@@ -38,7 +45,7 @@ instructions. **Back** closes the guide and restores the village or menu.
 
 ## My records
 
-From **Play**, open the menu with **Up**, **OK**. Press **Up**, **OK** for **Options**, then **Down** three times and **OK** for **My records** (*Meine Rekorde*).
+Highlight either game in the [village finale](#dorfabschluss-village-finale) and press **Down**. Select **My records** (*Meine Rekorde*) on the right and press **OK**. You can also open the last card in the [village menu](#village-menu).
 
 | Action | Remote |
 | --- | --- |
@@ -51,11 +58,11 @@ From **Play**, open the menu with **Up**, **OK**. Press **Up**, **OK** for **Opt
 | Clear all records and names | From the same card press **Down**, **Right**, then **OK**. |
 | Confirm or cancel | **Cancel** has focus first. **Down** then **OK** deletes the selected records permanently. Pictures and settings stay intact. **Back** cancels. |
 
-**Up** or **Back** from the reset buttons returns to the card. **Back** from the card restores the village menu. Reopen My records during this menu visit to resume on the same board with the game card selected. See [scoring and local storage](guide.md#my-records).
+**Up** or **Back** from the reset buttons returns to the game card. **Back** from the game card returns to **My records** in the village or menu, wherever you opened it. Reopen it from either place during the same village visit to resume on the same board with the game card selected. See [scoring and local storage](guide.md#my-records).
 
 ## My pictures
 
-From *Play*, press **Up**, **OK** to open the village menu. Press **Up** from the first row and **OK** on *Options* (*Optionen*). Press **Down** twice and **OK** on *My pictures* (*Meine Bilder*). The newest picture comes first. The two meters show the number of files and the space they use.
+Highlight either game in the [village finale](#dorfabschluss-village-finale) and press **Down**. Select **My pictures** (*Meine Bilder*) on the left and press **OK**. You can also find it between **Present Delivery** and **My records** in the [village menu](#village-menu). The newest picture comes first. The two meters show the number of files and the space they use.
 
 | Action | Remote |
 | --- | --- |
@@ -65,11 +72,11 @@ From *Play*, press **Up**, **OK** to open the village menu. Press **Up** from th
 | Delete the selection | Press **Up** above the first row, or press **Menu** from any row. Press **OK** on *Delete* to check the number of pictures. |
 | Confirm or cancel | *Cancel* has focus first. Press **OK** or **Back** to keep everything. Press **Down** then **OK** on *Delete* to permanently remove only the chosen files. |
 
-**Back** from the regular grid returns to the village menu or the editor that opened the gallery. See [storage limits and existing pictures](guide.md#my-pictures).
+**Back** from the regular grid returns to the card in the village or menu that opened the gallery. If you opened it from an editor, **Back** returns to your draft. See [storage limits and existing pictures](guide.md#my-pictures).
 
 ## Village
 
-Start on *Spielen*. The focus outline tells you what OK will open. On a fresh launch, the middle column is selected. The Gingerbread Playroom has four cards. The next ten sections show three cards each. The finale has two. Left and Right change the selected card without scrolling. Vertical movement and menu jumps preserve the column. The middle column enters the finale on the left.
+Start on *Spielen*. The focus outline tells you what OK will open. On a fresh launch, the middle column is selected. The Gingerbread Playroom has four cards. The next ten sections show three cards each. The last two sections have two cards each. Left and Right change the selected card without scrolling. Vertical movement preserves the column. The middle column enters both two-card rows on the left.
 
 Select an activity in the table for its controls. The titles match the German TV interface.
 
@@ -87,11 +94,12 @@ Select an activity in the table for its controls. The titles match the German TV
 | Weihnachts-Disco | [Code-Boogie](#code-boogie) | [Wichtel-Wunschkonzert](#elf-jamband) | [Verpackungskünstler](#wrap-battle) |
 | Rentier-Turnhalle | [Kartenquiz](#map-quiz) | [Schwebender Wichtel](#elf-glider) | [Rasendes Rentier](#reindeer-runner) |
 | Dorfabschluss | [Schneeball-Spiel](#snow-dodgeball) | — | [Bescherung](#present-drop) |
+| Below the finale | [Meine Bilder](#my-pictures) | — | [Meine Rekorde](#my-records) |
 
 | Button | Action |
 | --- | --- |
 | OK on *Spielen* | Start the activity named below the button. In December the first suggestion is the daily pick. After opening it you get a different suggestion. |
-| Down | Move through the Gingerbread Playroom, cinema, station, science lab, toy workshop, Christmas kitchen, Reindeer Daycare, Greenhouse, Gift Wrapping, Christmas Disco, Reindeer Gym and village finale. The return button is below the finale. |
+| Down | Move to the next row in the table. Below My pictures and My records, press OK on *Zum Dorfanfang* to return to *Spielen* or Up to return to the selected card. |
 | Up | Move to the previous section in the selected column. From *Spielen*, go up to *Menü*. Right selects sound and then the countdown. |
 | Left or Right | Move between adjacent cards. The focus stops at the outer edges. At the entrance, Left reaches *Leitfaden für Familien* and Right reaches the featured card in December. In other months Right stays on *Spielen*. |
 | OK on the speaker | Toggle village sound. Sound starts muted and the app remembers the choice locally. |
@@ -103,7 +111,7 @@ Select an activity in the table for its controls. The titles match the German TV
 
 ## Gingerbread Playroom
 
-Press Down from *Spielen* or choose *Optionen → Weihnachtsdorf → Lebkuchen-Spielstube*. Left and Right move along all four cards. Memory and Santa Postcards both lead down to the centre cinema poster. Up from that poster returns to the last of those two cards you used. Up or Back from the playroom returns to *Spielen*.
+Press Down from *Spielen*. Left and Right move along all four cards. Memory and Santa Postcards both lead down to the centre cinema poster. Up from that poster returns to the last of those two cards you used. Up or Back from the playroom returns to *Spielen*.
 
 In the three timed games, press OK on the title screen to start. Back during play pauses the game. Choose Resume, Restart, Sound or the last option to leave, then press OK. Back from the title screen also exits. Leaving returns to the same village or menu card.
 
@@ -141,7 +149,7 @@ From *Spielen*, press **Down** twice. Choose a show with **Left / Right** and pr
 
 Shows repeat until you leave. Press **OK** to pause or resume, **Left / Right** to step through pictures and **Down** to cycle through 5, 8, 12, 18 and 30 seconds. **Up** toggles the soundtrack for this showing. It starts with the village sound setting. **Back** returns to the same poster.
 
-If you haven't saved anything, use the arrows and **OK** to open one of the six creative activities. Save your work and leave the editor to see it in your chosen show. The cinema makes no copies and cannot delete pictures. Use **Menu → Options → My pictures** to manage them.
+If you haven't saved anything, use the arrows and **OK** to open one of the six creative activities. Save your work and leave the editor to see it in your chosen show. The cinema makes no copies and cannot delete pictures. Open [My pictures](#my-pictures) to manage them.
 
 ## Wichtelbahnhof (Elf station)
 
@@ -376,7 +384,7 @@ In the village menu, highlight *Optionen* (Options) and hold **OK** for half a s
 
 ## Forschungslabor (Science Lab)
 
-Press Down four times from *Spielen* or choose *Optionen → Weihnachtsdorf → Forschungslabor* from the village menu. The middle card is *Lolli-Flipper*. Left selects *Code-Labor* and Right selects *Bimmelbahnfahrt* from the middle.
+Press Down four times from *Spielen*. The middle card is *Lolli-Flipper*. Left selects *Code-Labor* and Right selects *Bimmelbahnfahrt* from the middle.
 
 | From the station, press Down on | Lab card | OK |
 | --- | --- | --- |
@@ -398,7 +406,7 @@ Press Down five times from *Spielen* after a fresh start to select *Wichtel-Expr
 
 ## Weihnachtsküche (Christmas kitchen)
 
-From *Spielen* on a fresh start, press Down six times to select *Übersetzungen*. Left selects *Weihnachtstraditionen aus aller Welt*. Right from the middle selects *In der Weihnachtswerkstatt*. The menu also lists the kitchen and all three cards.
+From *Spielen* on a fresh start, press Down six times to select *Übersetzungen*. Left selects *Weihnachtstraditionen aus aller Welt*. Right from the middle selects *In der Weihnachtswerkstatt*.
 
 | Button | Action |
 | --- | --- |
@@ -410,7 +418,7 @@ From *Spielen* on a fresh start, press Down six times to select *Übersetzungen*
 
 ## Rentierkindergarten (Reindeer Daycare)
 
-From *Spielen*, press Down seven times. The centre card opens Santa’s Canvas. Left selects Quick Draw and Right from the centre selects Snowbox. Press OK to enter. The menu provides shortcuts to the room and each card. Up or Back returns to the kitchen in the same column. Down moves to the Greenhouse in the same column.
+From *Spielen*, press Down seven times. The centre card opens Santa’s Canvas. Left selects Quick Draw and Right from the centre selects Snowbox. Press OK to enter. Up or Back returns to the kitchen in the same column. Down moves to the Greenhouse in the same column.
 
 ## Quick Draw
 
@@ -450,7 +458,7 @@ Save writes a JPEG to `Pictures/Weihnachtsdorf` on the TV. This is a flattened p
 
 ## Gewächshaus (Greenhouse)
 
-From *Spielen*, press Down eight times. The centre card opens Santa Search. Choose Left for Elf Jetpack or Right for Penguin Dash. The village menu also lists the Greenhouse and each activity. From any card, Up or Back returns to Reindeer Daycare in the same column. Down moves to Gift Wrapping in the same column.
+From *Spielen*, press Down eight times. The centre card opens Santa Search. Choose Left for Elf Jetpack or Right for Penguin Dash. From any card, Up or Back returns to Reindeer Daycare in the same column. Down moves to Gift Wrapping in the same column.
 
 ## Elf Jetpack
 
@@ -490,7 +498,7 @@ Press OK to start. The clock counts up. Each gift earns 10 points and each move 
 
 ## Geschenkepackerei (Gift Wrapping)
 
-From *Spielen*, press Down nine times to reach Season of Giving. Choose Left for Elf Ski or Right for Reindeer Racer. The menu also offers shortcuts to this room and its three cards. Up or Back goes to the Greenhouse in the same column. Down goes to the same column in the Christmas Disco.
+From *Spielen*, press Down nine times to reach Season of Giving. Choose Left for Elf Ski or Right for Reindeer Racer. Up or Back goes to the Greenhouse in the same column. Down goes to the same column in the Christmas Disco.
 
 ## Elf Ski
 
@@ -519,7 +527,7 @@ The countdown starts when the sleigh crosses the starting line. Collect gifts an
 
 ## Weihnachts-Disco (Christmas Disco)
 
-From *Spielen*, press Down ten times. Elf Jamband is in the middle, Code Boogie on the left and Wrap Battle on the right. Choose a card with Left or Right and press OK. The village menu also lists the room and all three activities. Up or Back returns to Gift Wrapping in the same column. Down moves to the same column in the Reindeer Gym.
+From *Spielen*, press Down ten times. Elf Jamband is in the middle, Code Boogie on the left and Wrap Battle on the right. Choose a card with Left or Right and press OK. Up or Back returns to Gift Wrapping in the same column. Down moves to the same column in the Reindeer Gym.
 
 ## Code Boogie
 
@@ -564,7 +572,9 @@ The reindeer runs automatically. Press Up or OK to jump. Release and press again
 
 ## Dorfabschluss (Village finale)
 
-Press Down twelve times from *Spielen* on a fresh launch. From the Gym, the left and middle cards lead to *Schneeball-Spiel*. The right card leads to *Bescherung*. Left and Right switch games. Up or Back restores the Gym column you came from. After a horizontal change, it selects the corresponding outer column. Down selects *Zum Dorfanfang*. OK returns to *Spielen*. Up or Back returns to the selected game card.
+Press Down twelve times from *Spielen* on a fresh launch. From the Gym, the left and middle cards lead to *Schneeball-Spiel*. The right card leads to *Bescherung*. Left and Right switch games. Up or Back restores the Gym column you came from. After a horizontal change, it selects the corresponding outer column.
+
+Press **Down** from *Schneeball-Spiel* to select [Meine Bilder](#my-pictures) or from *Bescherung* to select [Meine Rekorde](#my-records). Switch cards with **Left / Right**. **Up** or **Back** returns to the game above. Press **Down** once more for *Zum Dorfanfang*. **OK** returns to *Spielen* and **Up** restores the selected picture or records card.
 
 In either game, press OK on the title screen to start. During play, press Back to pause. Use the arrows and OK to resume, restart, change sound or return to the finale. Back on the title or results screen returns to the same card.
 

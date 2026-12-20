@@ -7,7 +7,11 @@ internal data class MenuTile(val stop: Stop, val row: Int, val column: Int, val 
 
 /** Artwork format is independent of the shading used for readable captions. */
 internal fun Stop.menuArtPath(): String {
-    val extension = if (this in films || this in pictureCards) "png" else "json"
+    val extension = when (this) {
+        in collectionCards -> "webp"
+        in films, in pictureCards -> "png"
+        else -> "json"
+    }
     return "dorf/$asset.$extension"
 }
 
@@ -30,7 +34,7 @@ internal class VillageMenuGrid(
             Stop.GUMBALL, Stop.PRESENT, Stop.GLIDER, Stop.SKETCH, Stop.CANVAS, Stop.GIVING,
             Stop.PENGUIN, Stop.TRADITIONS, Stop.SEARCH, Stop.TRANSLATIONS, Stop.RUNNER,
             Stop.SNOWBOX, Stop.MERCATOR, Stop.SKI, Stop.RACER, Stop.DODGE
-        ) + playroomCards)
+        ) + playroomCards + collectionCards)
 
         internal fun pack(order: List<Stop>): List<MenuTile> = buildList {
             val pending = order.toMutableList()
@@ -72,7 +76,8 @@ internal class VillageMenuGrid(
 
     fun enterFooter(): Boolean {
         if (action != null || focused.row != rowCount - 1) return false
-        action = VillageMenuAction.values().getOrElse(focused.column) { VillageMenuAction.CREDITS }
+        // The three links each sit below a pair of the six grid columns.
+        action = VillageMenuAction.entries[focused.column / 2]
         return true
     }
 

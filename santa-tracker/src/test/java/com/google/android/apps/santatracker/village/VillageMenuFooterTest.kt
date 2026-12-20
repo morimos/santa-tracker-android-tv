@@ -5,11 +5,13 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class VillageMenuFooterTest {
-    @Test fun onlyTheLastRowEntersTheFooterAndEachCardOpensItsOwnLink() {
+    @Test fun onlyTheLastRowEntersTheFooterAndEachCardSelectsTheNearestLink() {
         val entries = mapOf(
             Stop.MATCHING to VillageMenuAction.LANGUAGE,
-            Stop.POSTCARD to VillageMenuAction.FAMILY,
-            Stop.LATLONG to VillageMenuAction.CREDITS
+            Stop.POSTCARD to VillageMenuAction.LANGUAGE,
+            Stop.LATLONG to VillageMenuAction.FAMILY,
+            Stop.PICTURES to VillageMenuAction.FAMILY,
+            Stop.RECORDS to VillageMenuAction.CREDITS
         )
         for (tile in VillageMenuGrid().tiles) {
             val grid = VillageMenuGrid(tile.stop)
@@ -22,7 +24,7 @@ class VillageMenuFooterTest {
     }
 
     @Test fun linksStayInBoundsAndUpReturnsToTheExactEntryCard() {
-        for (start in listOf(Stop.MATCHING, Stop.POSTCARD, Stop.LATLONG)) {
+        for (start in listOf(Stop.MATCHING, Stop.POSTCARD, Stop.LATLONG) + collectionCards) {
             val grid = VillageMenuGrid(start)
             assertTrue(grid.enterFooter())
             repeat(2) { grid.move(Way.LEFT) }

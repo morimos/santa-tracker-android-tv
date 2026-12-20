@@ -35,7 +35,10 @@ class ReferenceTests(unittest.TestCase):
         overrides.start()
         self.addCleanup(overrides.stop)
 
-    def test_tracker_web_references_exclude_android_inputs(self):
+    def test_web_references_exclude_android_inputs(self):
+        (self.root / "collection-sources.json").write_text(json.dumps({
+            "android": "android-only", "sha256": {"common/src/main/res/drawable-xxhdpi/winner.webp": "digest"}
+        }))
         web.TRACKER_LEGAL.mkdir()
         (web.TRACKER_LEGAL / "tracker-route.json").write_text(json.dumps({
             "web": self.base, "sha256": {"static/src/api/spherical.js": "digest"},
@@ -44,6 +47,7 @@ class ReferenceTests(unittest.TestCase):
         references, _, _ = web.inventory()
         self.assertIn("tracker-route", references["static/src/api/spherical.js"])
         self.assertNotIn("tracker/src/androidTest/res/raw/santa.json", references)
+        self.assertNotIn("common/src/main/res/drawable-xxhdpi/winner.webp", references)
 
     def git(self, *args):
         return web.git(self.repo, *args)

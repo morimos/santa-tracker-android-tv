@@ -35,6 +35,8 @@ internal fun Stop.cardColor(): Int = when (this) {
     Stop.SEARCH -> 0xffe7ad03
     Stop.RUNNER -> 0xffd92626
     Stop.DROP -> 0xff2c84db
+    Stop.PICTURES -> 0xff00a99f
+    Stop.RECORDS -> 0xfff45459
     else -> 0xff2a57ad
 }.toInt()
 
@@ -51,6 +53,7 @@ internal class VillageMenuCard(context: Context, val stop: Stop) : View(context)
         addRoundRect(0f, 0f, cardWidth, 200f, 30f, 30f, Path.Direction.CW)
     }
     private val color = stop.cardColor()
+    private val collection = if (stop in collectionCards) CollectionArt() else null
 
     private val imageBounds = RectF()
     // Give white captions the same backing on bright animations and photographic cards.
@@ -150,7 +153,9 @@ internal class VillageMenuCard(context: Context, val stop: Stop) : View(context)
         }
         ForkJoinPool.commonPool().execute {
             val bitmap = app.assets.open(path).use {
-                BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = 2 })
+                BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply {
+                    inSampleSize = if (collection == null) 2 else 1
+                })
             } ?: return@execute
             app.mainExecutor.execute {
                 if (generation == request) {
@@ -228,7 +233,8 @@ internal class VillageMenuCard(context: Context, val stop: Stop) : View(context)
             canvas.restore()
         }
         image?.let {
-            canvas.drawBitmap(it, null, imageBounds, paint)
+            if (collection != null) collection.drawCard(canvas, stop, it, cardWidth, 200f)
+            else canvas.drawBitmap(it, null, imageBounds, paint)
         }
         paint.color = Color.WHITE
         paint.shader = shade

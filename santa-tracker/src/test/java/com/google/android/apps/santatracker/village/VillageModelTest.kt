@@ -74,7 +74,7 @@ class VillageModelTest {
     )
 
     @Test fun everyDirectionAndBackWorkFromEveryCard() {
-        assertEquals(listOf(playroomCards) + rows + listOf(listOf(Stop.DODGE, Stop.DROP)), villageSections.map { it.cards })
+        assertEquals(listOf(playroomCards) + rows + listOf(footerCards, collectionCards), villageSections.map { it.cards })
         rows.forEachIndexed { index, cards ->
             cards.forEachIndexed { col, card ->
                 val m = VillageModel().apply { select(card) }
@@ -105,7 +105,12 @@ class VillageModelTest {
             m.select(m.move(Way.DOWN))
             assertEquals(finale, m.focus)
             m.select(m.move(Way.DOWN))
+            val tile = if (col == 2) Stop.RECORDS else Stop.PICTURES
+            assertEquals(tile, m.focus)
+            m.select(m.move(Way.DOWN))
             assertEquals(Stop.TOP, m.focus)
+            m.select(m.move(Way.UP))
+            assertEquals(tile, m.focus)
             m.select(m.move(Way.UP))
             assertEquals(finale, m.focus)
             assertEquals(col, m.column)
@@ -172,10 +177,12 @@ class VillageModelTest {
         m.select(Stop.RUNNER)
         assertEquals(Stop.DROP,m.move(Way.DOWN))
         m.select(Stop.DROP)
+        assertEquals(Stop.RECORDS,m.move(Way.DOWN))
+        m.select(Stop.RECORDS)
         assertEquals(Stop.TOP,m.move(Way.DOWN))
         m.select(Stop.TOP)
-        assertEquals(Stop.DROP,m.move(Way.UP))
-        assertEquals((FINALE_END + FOOTER_HEIGHT).toFloat(), m.camera()+VH, 0f)
+        assertEquals(Stop.RECORDS,m.move(Way.UP))
+        assertEquals(COLLECTION.toFloat(), m.camera(), 0f)
         m.select(Stop.PLAY)
         assertEquals(0f,m.camera())
     }

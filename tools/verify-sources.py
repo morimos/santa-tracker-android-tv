@@ -10,7 +10,8 @@ import subprocess
 import sys
 import xml.etree.ElementTree as ET
 
-from web_reference import PIN as WEB_REV, validate_source
+from import_collection import check as verify_collection
+from web_reference import PIN as WEB_REV, validate_source, village_web_manifests
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -141,8 +142,8 @@ def verify(web):
             require(name not in {"android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE"},
                     f"Unexpected network permission: {name}")
 
-    sources, outputs = {}, {}
-    for file in sorted(LEGAL.glob("*-sources.json")):
+    sources, outputs = {}, verify_collection()
+    for file in village_web_manifests():
         data = json.loads(file.read_text(encoding="utf-8"))
         require(data.get("web", data.get("rev")) == WEB_REV, f"Unexpected source revision in {file.name}")
         # The village importer predates the shorter field names used by the activity importers.

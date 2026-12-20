@@ -15,6 +15,18 @@ python3 tools/import_languages.py --check
 
 The verifier compares SHA-256 digests for generated assets, raw audio, fonts and the TV banner. The language check independently rebuilds each pack in memory using the [TV dictionaries](../translations) and the Google text recorded in the packs. See [Contributing translations](translations.md) for the offline edit cycle. It checks the source manifest's permission declarations and verifies that the three posters match the credited images. The tree icon is project-authored vector art. Its attribution is in [the XML](../santa-tracker/src/main/res/drawable/app_icon.xml) and [NOTICE](../NOTICE).
 
+## Village collection artwork
+
+The picture and high score cards use four original WebP files from Google Santa Tracker Android. The [collection manifest](../santa-tracker/src/main/assets/legal/collection-sources.json) records the camera elf from `tracker`, the winning elf from `common`, the mountain backdrop from `rocketsleigh` and the finish banner from `penguinswim`. The app scales and arranges the artwork at runtime. The Web comparison excludes these Android inputs.
+
+The offline verifier checks all four files, the manifest and the bundled Android license against the hashes in the [collection importer](../tools/import_collection.py). With Android commit `ee84db8e0f58f5777bb10e4d576c73f9cbcba5c9` available locally, also compare the images, README and license to their Git originals.
+
+```sh
+python3 tools/import_collection.py --check --verify-git
+```
+
+For approved regeneration, run `python3 tools/import_collection.py --write` in a disposable checkout. The importer verifies all six inputs before copying the four images unchanged into `assets/dorf` and writing the manifest. It never fetches missing Git objects.
+
 ## Android tracker sources
 
 The offline check covers all four tracker manifests and the library's 263 recorded outputs. The project's [600 selected GeoNames rows and schedule](../tools/route/stops.tsv) are the sole itinerary input. The table stores integer seconds since takeoff and GeoNames population snapshots. Its 23 stages and both place name columns are reviewed in Git. Neither the app nor the build downloads a route or population dump. The [route manifest](../tracker/src/main/assets/legal/tracker-route.json) also pins the two Web references for time and spherical calculations. The [art manifest](../tracker/src/main/assets/legal/tracker-art.json) records the original Android files and renamed audio resources.

@@ -9,7 +9,7 @@ import org.junit.Test
 
 class VillageRecommendationsTest {
     private val december = LocalDate.of(2026, 12, 1)
-    private val games = villageSections.flatMap { it.cards }.filterNot { it in films }
+    private val games = animatedCards + pictureCards
 
     @Test fun everyDecemberDateHasItsOwnPlayablePick() {
         val model = VillageRecommendations(Random(1))
@@ -54,7 +54,7 @@ class VillageRecommendationsTest {
         assertEquals(model.play, restored.play)
         assertEquals(model.recent, restored.recent)
 
-        for (invalid in listOf(Stop.MENU, Stop.LIGHT, model.recent.last())) {
+        for (invalid in listOf(Stop.MENU, Stop.LIGHT, model.recent.last(), Stop.PICTURES, Stop.RECORDS)) {
             val fresh = VillageRecommendations(Random(5), model.recent, invalid)
             fresh.update(december, played = true)
             assertTrue(fresh.play in games)
@@ -92,7 +92,7 @@ class VillageRecommendationsTest {
     }
 
     @Test fun webWeightingCanReachEveryActivityIncludingThePlayroom() {
-        val order = VillageMenuGrid().tiles.map { it.stop }.filterNot { it in films }
+        val order = VillageMenuGrid().tiles.map { it.stop }.filter { it in games }
         assertEquals(33, order.size)
         assertEquals(games.toSet(), order.toSet())
         for (index in order.indices) {

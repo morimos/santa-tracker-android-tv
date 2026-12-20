@@ -1,0 +1,29 @@
+{
+  "source": "https://github.com/google/santa-tracker-android",
+  "android": "ee84db8e0f58f5777bb10e4d576c73f9cbcba5c9",
+  "credit": "Google Santa Tracker Android, Copyright 2019 Google LLC",
+  "license": "Images CC BY 4.0. See legal/Google-Santa-Tracker.txt.",
+  "changes": [
+    "Copied four WebP images byte for byte. The TV app scales and arranges them for the village collection of pictures and high scores."
+  ],
+  "sha256": {
+    "LICENSE": "7d84c4b4ced823593c8531763474bce06ff15f1cf1301e328a7e6a96f09bf4d4",
+    "README.md": "0d9c1dfe810dfa6d014760d12c9ead6e75c7c9176bb9825caf1962b95f0c465d",
+    "tracker/src/main/res/drawable-xxxhdpi/avatar_photo.webp": "a02f639539a03965524be525c1cf2ff39583fc980e024179d865f526861e6227",
+    "common/src/main/res/drawable-xxhdpi/winner.webp": "37c2b5bd761d7abd92ff3d761fe0e756846c9b5fed861a31e83a07fe13d90f55",
+    "rocketsleigh/src/main/res/drawable-xxhdpi/bg_finalscore.webp": "a5151e23cbe696f6a8aba40a047546e0df5ba05e21dcc6a1173c1592efd19c79",
+    "penguinswim/src/main/res/drawable-nodpi/penguin_swim_banner.webp": "d65da353cd0e2f25cfbae1aacda3d1d759673f472a679fc72fadefff9e8c3785"
+  },
+  "generated": {
+    "assets/dorf/avatar_photo.webp": "a02f639539a03965524be525c1cf2ff39583fc980e024179d865f526861e6227",
+    "assets/dorf/winner.webp": "37c2b5bd761d7abd92ff3d761fe0e756846c9b5fed861a31e83a07fe13d90f55",
+    "assets/dorf/bg_finalscore.webp": "a5151e23cbe696f6a8aba40a047546e0df5ba05e21dcc6a1173c1592efd19c79",
+    "assets/dorf/penguin_swim_banner.webp": "d65da353cd0e2f25cfbae1aacda3d1d759673f472a679fc72fadefff9e8c3785"
+  },
+  "unchanged": {
+    "assets/dorf/avatar_photo.webp": "tracker/src/main/res/drawable-xxxhdpi/avatar_photo.webp",
+    "assets/dorf/winner.webp": "common/src/main/res/drawable-xxhdpi/winner.webp",
+    "assets/dorf/bg_finalscore.webp": "rocketsleigh/src/main/res/drawable-xxhdpi/bg_finalscore.webp",
+    "assets/dorf/penguin_swim_banner.webp": "penguinswim/src/main/res/drawable-nodpi/penguin_swim_banner.webp"
+  }
+}

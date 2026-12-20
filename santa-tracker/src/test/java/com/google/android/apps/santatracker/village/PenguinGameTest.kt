@@ -101,6 +101,8 @@ class PenguinGameTest {
         step(119)
         assertEquals(PenguinPhase.PLAY,game.phase)
         assertEquals(22,game.seconds)
+        // Three initial ticks and 150 falling ticks, plus the 20-second penalty. No paused ticks.
+        assertEquals(22_550,game.timeMs)
         assertEquals(1107.5f,game.x,0f)
         assertEquals(407.5f,game.y,0f)
         assertTrue(gift.collected)
@@ -143,6 +145,9 @@ class PenguinGameTest {
             }
         }
         assertEquals(PenguinPhase.RESULT,game.phase)
+        assertEquals(166,game.timeMs)
+        step(120)
+        assertEquals(166,game.timeMs)
         assertEquals(9,sounds.count { it == PenguinCue.NEXT })
         assertEquals(1,sounds.count { it == PenguinCue.WIN })
         assertEquals(450+10*sounds.count { it == PenguinCue.GIFT },game.score)
@@ -151,6 +156,7 @@ class PenguinGameTest {
         assertEquals(0,game.page)
         assertEquals(0,game.score)
         assertEquals(0,game.seconds)
+        assertEquals(0,game.timeMs)
     }
 
     @Test fun remotePauseResumeRestartMuteAndReturn() {

@@ -201,7 +201,8 @@ internal class SearchView(context: SearchActivity, private val game: SearchGame)
         camY = camY.coerceIn(hh,SearchGame.HEIGHT-hh)
         val hit = progress(now,hitAt,1000)
         c.drawColor(navy)
-        picture?.draw(c,camX,camY,camZoom,hit)
+        // The clock is stopped in Tools and while the window has lost focus.
+        if (active && game.mode != SearchMode.TOOLS) picture?.draw(c,camX,camY,camZoom,hit)
         if (game.mode == SearchMode.FIND) {
             val miss = progress(now,missedAt,420)
             val x = 800f+(game.x-camX)*camZoom*SearchGame.SCALE
@@ -277,7 +278,8 @@ internal class SearchView(context: SearchActivity, private val game: SearchGame)
         art.draw(c,"title-background",800f,283f,841f,425f)
         label(c,ui["success"],800f,136f,780f,77f,fancy=true)
         art.draw(c,"gameover",800f,332f,522f,294f)
-        label(c,mapNames[game.choice]+"    ·    6/6",800f,510f,799f,35f)
+        val time = if (game.elapsedMs > 0) "    ·    " + RecordBoard(Stop.SEARCH).format(game.elapsedMs) else ""
+        label(c,mapNames[game.choice]+"    ·    6/6"+time,800f,510f,799f,35f)
         for (i in 0..2) button(c,resultLabel(i),800f,593f+i*86,685f,i == game.result)
     }
 }

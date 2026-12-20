@@ -42,6 +42,13 @@ class GliderActivity : VillageScreen() {
             true
         }
         setContentView(screen)
+        watchRecords(Stop.GLIDER) {
+            when (game.phase) {
+                GliderPhase.INTRO, GliderPhase.FLIGHT -> playing()
+                GliderPhase.RESULT -> finishRound(game.score)
+                GliderPhase.PAUSE, GliderPhase.EXIT -> Unit
+            }
+        }
         screen.requestFocus()
         onBackPressedDispatcher.addCallback(this,object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = send(GliderKey.BACK,true)

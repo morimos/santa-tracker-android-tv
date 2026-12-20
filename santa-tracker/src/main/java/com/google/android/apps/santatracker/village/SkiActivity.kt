@@ -54,6 +54,14 @@ class SkiActivity : VillageScreen(), Choreographer.FrameCallback {
             addView(surface,FrameLayout.LayoutParams(w,w*9/16,Gravity.CENTER))
             addView(hud,FrameLayout.LayoutParams(w,w*9/16,Gravity.CENTER))
         })
+        watchRecords(Stop.SKI) {
+            if (game.exit) return@watchRecords
+            when (game.phase) {
+                SkiPhase.READY, SkiPhase.RUN -> playing()
+                SkiPhase.RESULT -> finishRound(game.score)
+                SkiPhase.PAUSE, SkiPhase.CRASH -> Unit
+            }
+        }
         hud.requestFocus()
         onBackPressedDispatcher.addCallback(this,object: OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = key(SkiKey.BACK,true,0)

@@ -32,6 +32,14 @@ class BounceActivity : VillageScreen() {
             setBackgroundColor(Color.BLACK)
             addView(screen,FrameLayout.LayoutParams(w,w*9/16,Gravity.CENTER))
         })
+        watchRecords(Stop.PRESENT) {
+            if (game.exit) return@watchRecords
+            when (game.mode) {
+                BounceMode.SELECT, BounceMode.MOVE, BounceMode.ROTATE -> playing()
+                BounceMode.FINISHED -> finishRound(game.score)
+                BounceMode.PAUSE, BounceMode.ACTIONS, BounceMode.NEXT -> Unit
+            }
+        }
         onBackPressedDispatcher.addCallback(this,object: OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = press(BounceKey.BACK,0)
         })

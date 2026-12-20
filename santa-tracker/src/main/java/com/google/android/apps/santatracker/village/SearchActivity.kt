@@ -5,6 +5,7 @@ package com.google.android.apps.santatracker.village
 import android.content.Context
 import android.media.*
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.KeyEvent
 import androidx.activity.OnBackPressedCallback
 import com.google.android.apps.santatracker.R
@@ -34,8 +35,15 @@ class SearchActivity : VillageScreen() {
         onBackPressedDispatcher.addCallback(this,object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = send(SearchInput.BACK)
         })
+        watchRecords(Stop.SEARCH) {
+            if (game.mode == SearchMode.FIND) playing(game.choice)
+            else if (game.mode == SearchMode.RESULT && game.elapsedMs > 0) {
+                finishRound(game.elapsedMs, game.choice)
+            }
+        }
     }
     override fun onSaveInstanceState(outState: Bundle) {
+        game.syncClock(SystemClock.uptimeMillis(), screen.active)
         outState.putIntArray("search",game.save())
         super.onSaveInstanceState(outState)
     }
@@ -49,6 +57,7 @@ class SearchActivity : VillageScreen() {
         if (!visible) cancelZoom()
         screen.active = visible
         audio.enable(visible && !game.muted)
+        game.syncClock(SystemClock.uptimeMillis(), visible)
     }
     override fun onResume() { super.onResume(); resumed = true; sync() }
     override fun onWindowFocusChanged(hasFocus: Boolean) { super.onWindowFocusChanged(hasFocus); sync() }
@@ -100,6 +109,7 @@ class SearchActivity : VillageScreen() {
     }
     private fun send(key: SearchInput) {
         if (!screen.active) return
+        val inputAt = SystemClock.uptimeMillis()
         val effect = game.key(key)
         if (game.mode != SearchMode.FIND) {
             cancelZoom()
@@ -113,6 +123,8 @@ class SearchActivity : VillageScreen() {
             else -> Unit
         }
         screen.update(effect)
+        // Exclude the initial map decode. Stop at the final key, before feedback and drawing.
+        game.syncClock(if (effect == SearchEffect.OPEN) SystemClock.uptimeMillis() else inputAt, screen.active)
     }
 }
 

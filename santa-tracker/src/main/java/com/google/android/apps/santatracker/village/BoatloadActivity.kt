@@ -39,6 +39,13 @@ class BoatloadActivity : VillageScreen() {
             true
         }
         setContentView(screen)
+        watchRecords(Stop.BOATLOAD) {
+            when (game.phase) {
+                BoatloadPhase.INTRO, BoatloadPhase.RUN -> playing()
+                BoatloadPhase.RESULT -> finishRound(game.score)
+                BoatloadPhase.PAUSE, BoatloadPhase.EXIT -> Unit
+            }
+        }
         screen.requestFocus()
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = send(BoatloadKey.BACK)

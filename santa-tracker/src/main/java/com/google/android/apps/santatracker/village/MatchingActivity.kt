@@ -42,6 +42,13 @@ class MatchingActivity : VillageScreen() {
             true
         }
         setContentView(screen)
+        watchRecords(Stop.MATCHING) {
+            when (game.phase) {
+                MatchingPhase.INTRO, MatchingPhase.RUN -> playing()
+                MatchingPhase.RESULT -> finishRound(game.score)
+                MatchingPhase.PAUSE, MatchingPhase.EXIT -> Unit
+            }
+        }
         screen.requestFocus()
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = send(MatchingKey.BACK)

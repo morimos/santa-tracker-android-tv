@@ -66,6 +66,18 @@ internal class SearchGame(val maps: List<SearchMap>, var muted: Boolean, private
     private val indices = IntArray(6)
     val map get() = maps[choice]
     val score get() = mask.countOneBits()
+    var elapsedMs = 0
+        private set
+    private var runningSince = -1L
+
+    // Sample at input and visibility changes. A stationary cursor often needs no redraws.
+    fun syncClock(nowMs: Long, visible: Boolean) {
+        if (runningSince >= 0L && nowMs > runningSince && elapsedMs >= 0) {
+            elapsedMs = (elapsedMs + (nowMs - runningSince)).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+        }
+        runningSince = if (visible && mode == SearchMode.FIND) nowMs else -1L
+    }
+
     fun found(i: Int) = mask and (1 shl i) != 0
     fun spot(i: Int) = map.options[i][indices[i]]
 
@@ -81,6 +93,8 @@ internal class SearchGame(val maps: List<SearchMap>, var muted: Boolean, private
         private set
 
     private fun start(): SearchEffect {
+        elapsedMs = 0
+        runningSince = -1L
         for (i in indices.indices) indices[i] = random.nextInt(map.options[i].size)
         focused = 0
         mask = 0
@@ -190,11 +204,11 @@ internal class SearchGame(val maps: List<SearchMap>, var muted: Boolean, private
         return SearchEffect.MOVE
     }
 
-    /** Retain the exact selected SVG groups and camera across activity recreation. */
+    /** Retain the selected SVG groups, camera and active time, never an uptime timestamp. */
     fun save() = intArrayOf(choice,mode.ordinal,action.ordinal,result,focused,mask,zoom,
-        x.toBits(),y.toBits(),cx.toBits(),cy.toBits(),if (muted) 1 else 0,*indices)
+        x.toBits(),y.toBits(),cx.toBits(),cy.toBits(),if (muted) 1 else 0,*indices,elapsedMs)
     fun restore(state: IntArray) {
-        if (state.size != 18 || state[0] !in maps.indices || state[1] !in SearchMode.values().indices ||
+        if (state.size !in 18..19 || state[0] !in maps.indices || state[1] !in SearchMode.values().indices ||
             state[2] !in SearchAction.values().indices || state[3] !in 0..2 || state[4] !in indices.indices ||
             state[5] !in 0..63 || state[6] !in 1..4) return
         val phase = SearchMode.values()[state[1]]
@@ -214,6 +228,9 @@ internal class SearchGame(val maps: List<SearchMap>, var muted: Boolean, private
         cx = Float.fromBits(state[9])
         cy = Float.fromBits(state[10])
         muted = state[11] == 1
+        // Older saved rounds have no start time and cannot set a record.
+        elapsedMs = state.getOrNull(18) ?: -1
+        runningSince = -1L
         if (phase != SearchMode.CHOOSE) state.copyInto(indices,0,12,18)
     }
 }

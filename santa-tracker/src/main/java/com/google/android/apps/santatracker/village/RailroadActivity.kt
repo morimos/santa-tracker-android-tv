@@ -49,6 +49,16 @@ class RailroadActivity:VillageScreen(),Choreographer.FrameCallback {
             addView(screen,FrameLayout.LayoutParams(w,w*9/16,Gravity.CENTER))
             addView(hud,FrameLayout.LayoutParams(w,w*9/16,Gravity.CENTER))
         })
+        watchRecords(Stop.RAILROAD) {
+            // Only the immutable HUD snapshot crosses over from the GL thread.
+            if (failed) return@watchRecords
+            val state = hud.state ?: return@watchRecords
+            when (state.mode) {
+                RailMode.PLAY -> playing()
+                RailMode.OVER -> finishRound(state.score)
+                RailMode.PAUSED -> Unit
+            }
+        }
         onBackPressedDispatcher.addCallback(this,object:OnBackPressedCallback(true) {
             override fun handleOnBackPressed()=send(RailKey.BACK)
         })

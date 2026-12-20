@@ -43,6 +43,13 @@ class PenguinActivity : VillageScreen(), Choreographer.FrameCallback {
         onBackPressedDispatcher.addCallback(this,object: OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = key(PenguinKey.BACK,true,0)
         })
+        watchRecords(Stop.DASH) {
+            when (game.phase) {
+                PenguinPhase.PLAY, PenguinPhase.FALL, PenguinPhase.NEXT -> playing()
+                PenguinPhase.RESULT -> if (!game.exit) finishRound(game.score, timeMs = game.timeMs)
+                else -> Unit
+            }
+        }
     }
 
     private fun refresh() {

@@ -39,6 +39,13 @@ class JetpackActivity : VillageScreen() {
             true
         }
         setContentView(screen)
+        watchRecords(Stop.JETPACK) {
+            when (game.phase) {
+                JetpackPhase.INTRO, JetpackPhase.FLIGHT, JetpackPhase.FINISH -> playing()
+                JetpackPhase.RESULT -> finishRound(game.score)
+                JetpackPhase.PAUSE, JetpackPhase.EXIT -> Unit
+            }
+        }
         screen.requestFocus()
         onBackPressedDispatcher.addCallback(this,object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = send(JetpackKey.BACK,true)

@@ -40,6 +40,13 @@ class BattleActivity : VillageScreen() {
             true
         }
         setContentView(screen)
+        watchRecords(Stop.BATTLE) {
+            when (game.phase) {
+                BattlePhase.INTRO, BattlePhase.PLAY -> playing()
+                BattlePhase.RESULT -> finishRound(game.score)
+                BattlePhase.PAUSE, BattlePhase.EXIT -> Unit
+            }
+        }
         screen.requestFocus()
         onBackPressedDispatcher.addCallback(this,object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {

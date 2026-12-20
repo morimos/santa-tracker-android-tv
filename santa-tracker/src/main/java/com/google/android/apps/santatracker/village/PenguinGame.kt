@@ -111,6 +111,8 @@ internal class PenguinGame(val levels: List<PenguinLevel>,var muted: Boolean,
         private set
     private var clock = 0
     val seconds get() = clock / 60
+    // Keep sub-second precision and the fall penalties already applied to the course clock.
+    val timeMs get() = (clock * 1000L / 60).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
     var frame = 0
         private set
     var elapsed = 0

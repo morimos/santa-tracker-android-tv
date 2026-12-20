@@ -40,6 +40,13 @@ class PresentDropActivity : VillageScreen() {
             true
         }
         setContentView(screen)
+        watchRecords(Stop.DROP) {
+            when (game.phase) {
+                PresentDropPhase.INTRO, PresentDropPhase.RUN -> playing()
+                PresentDropPhase.RESULT -> finishRound(game.score)
+                PresentDropPhase.PAUSE, PresentDropPhase.EXIT -> Unit
+            }
+        }
         screen.requestFocus()
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = send(PresentDropKey.BACK, true)

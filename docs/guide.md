@@ -11,7 +11,7 @@ holiday traditions, creativity and story time. Press **Left** from **Play** to o
 
 ## Choose a language
 
-Version `0.64.0` includes [46 offline language variants](translations.md#supported-variants). On first launch the app follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
+Version `0.65.0` includes [46 offline language variants](translations.md#supported-variants). On first launch the app follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
 
 1. From **Play**, press **Up**, then **OK** to open the village menu.
 2. Press **Up** again to reach **Options**, then **OK** twice to open **Language**.
@@ -26,6 +26,12 @@ See [Contributing translations](translations.md) to improve a label or remote hi
 - Use **Up / Down** to move between the twelve sections and **Left / Right** to select a card. **OK** opens the selected card and **Back** returns. **Home** remains a system action.
 - The village starts muted. Press **Up**, **Right**, then **OK** from **Play** to toggle sound. When sound is on, moving between activities in the village, menu or Family Guide plays a short cue. Pausing on a card for its automatic preview does not trigger a cue. In *Translations*, choosing **Listen** plays one phrase even with background music off.
 - From **Play**, press **Up**, **Right** twice, then **OK** on the [red clock](remote.md#north-pole-and-takeoff). The clock opens the North Pole before takeoff, Santa's route in flight or the [recap](remote.md#journey-recap) after landing.
+
+## My records
+
+21 activities show the best result for the current challenge at the start of a round. A new best appears above the game's own results. Only completed attempts with a positive result count. Pausing, leaving or restarting a round never awards a score. Records stay on this TV across updates and Christmas seasons.
+
+Santa Search tracks active search time on each map. Penguin Dash keeps separate records for points and time, including fall penalties. Snowball Fight compares accuracy on wins at the same level. Snowball Storm keeps each match size separate. Build and Bolt counts deliveries over the whole game, with separate solo and two-player standings.
 
 ## My pictures
 

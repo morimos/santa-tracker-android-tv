@@ -32,6 +32,14 @@ class ExpressActivity : VillageScreen() {
             setBackgroundColor(Color.BLACK)
             addView(screen,FrameLayout.LayoutParams(w,w*9/16,Gravity.CENTER))
         })
+        watchRecords(Stop.EXPRESS) {
+            if (game.exit) return@watchRecords
+            when (game.mode) {
+                ExpressMode.SELECT, ExpressMode.PLAY -> playing()
+                ExpressMode.WON, ExpressMode.LOST -> finishRound(game.score)
+                else -> Unit
+            }
+        }
         onBackPressedDispatcher.addCallback(this,object: OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = press(ExpressKey.BACK,0)
         })

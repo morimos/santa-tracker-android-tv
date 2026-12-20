@@ -41,6 +41,12 @@ class DodgeActivity : VillageScreen() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = send(DodgeKey.BACK)
         })
+        watchRecords(Stop.DODGE) {
+            if (game.active) playing(game.level)
+            else if (game.phase == DodgePhase.RESULT && game.won && game.accuracy > 0) {
+                finishRound(game.accuracy, game.level)
+            }
+        }
     }
 
     private fun send(key: DodgeKey) {

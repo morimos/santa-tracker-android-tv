@@ -38,6 +38,13 @@ class SketchActivity : VillageScreen() {
             true
         }
         setContentView(screen)
+        watchRecords(Stop.SKETCH) {
+            when (game.phase) {
+                SketchPhase.INTRO, SketchPhase.TASK, SketchPhase.DRAW -> playing()
+                SketchPhase.RESULTS -> finishRound(game.score)
+                SketchPhase.PAUSE, SketchPhase.FEEDBACK, SketchPhase.DETAIL, SketchPhase.EXIT -> Unit
+            }
+        }
         screen.requestFocus()
         onBackPressedDispatcher.addCallback(this,object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = send(SketchKey.BACK,true)

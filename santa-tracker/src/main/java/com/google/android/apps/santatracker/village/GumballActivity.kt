@@ -32,6 +32,14 @@ class GumballActivity : VillageScreen() {
             setBackgroundColor(Color.BLACK)
             addView(screen,FrameLayout.LayoutParams(w,w*9/16,Gravity.CENTER))
         })
+        watchRecords(Stop.GUMBALL) {
+            if (game.exit) return@watchRecords
+            when (game.mode) {
+                GumMode.PLAY -> playing()
+                GumMode.OVER -> finishRound(game.score)
+                GumMode.PAUSED -> Unit
+            }
+        }
         onBackPressedDispatcher.addCallback(this,object: OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = press(GumKey.BACK,true)
         })

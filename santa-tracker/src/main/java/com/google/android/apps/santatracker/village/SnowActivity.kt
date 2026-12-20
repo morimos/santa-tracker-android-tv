@@ -58,6 +58,15 @@ class SnowActivity : VillageScreen(), Choreographer.FrameCallback {
         onBackPressedDispatcher.addCallback(this,object: OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = key(SnowKey.BACK,true,0)
         })
+        watchRecords(Stop.SNOWBALL) {
+            when (game.mode) {
+                SnowMode.INTRO, SnowMode.PLAY -> playing(game.index)
+                SnowMode.WON, SnowMode.LOST -> if (!game.exit) {
+                    game.match?.let { finishRound(it.score, game.index) }
+                }
+                else -> Unit
+            }
+        }
     }
 
     private fun refresh() {

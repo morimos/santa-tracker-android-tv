@@ -48,6 +48,13 @@ abstract class VillageScreen : ComponentActivity() {
         private set
 
     private var reveal: VillageCurtain? = null
+    internal var sampleRecords: Runnable? = null
+
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        // A result and a fast replay press may arrive in the same frame.
+        if (event.action == android.view.KeyEvent.ACTION_DOWN) sampleRecords?.run()
+        return super.dispatchKeyEvent(event)
+    }
 
     override fun onPostCreate(savedInstanceState: Bundle?) {
         super.onPostCreate(savedInstanceState)

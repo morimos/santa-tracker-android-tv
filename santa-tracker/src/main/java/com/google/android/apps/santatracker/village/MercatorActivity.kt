@@ -44,6 +44,13 @@ class MercatorActivity : VillageScreen() {
             true
         }
         setContentView(screen)
+        watchRecords(Stop.MERCATOR) {
+            when (game.phase) {
+                MercatorPhase.INTRO, MercatorPhase.PLAY -> playing()
+                MercatorPhase.RESULT -> finishRound(game.score)
+                MercatorPhase.PAUSE, MercatorPhase.EXIT -> Unit
+            }
+        }
         screen.requestFocus()
         onBackPressedDispatcher.addCallback(this,object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = send(MercatorKey.BACK,true)

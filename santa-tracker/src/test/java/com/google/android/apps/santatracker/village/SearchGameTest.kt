@@ -125,6 +125,49 @@ class SearchGameTest {
         assertEquals(0,restored.score)
     }
 
+    @Test fun activeTimeIncludesStationarySearchButSkipsMenusFocusLossAndRecreation() {
+        val g = game()
+        g.syncClock(0,true)
+        g.press(LEFT,OK)
+        g.syncClock(240,true)
+        g.key(BACK)
+        g.syncClock(1477,true)
+        assertEquals(1237,g.elapsedMs)
+        g.key(BACK)
+        g.syncClock(6000,true)
+        g.syncClock(6300,false)
+        g.syncClock(9000,true)
+        g.syncClock(9025,true)
+        assertEquals(1562,g.elapsedMs)
+
+        val resumed = game()
+        resumed.restore(g.save())
+        assertEquals(3,resumed.choice)
+        resumed.syncClock(11000,true)
+        repeat(6) { resumed.aim(it); resumed.key(OK) }
+        resumed.syncClock(11100,true)
+        assertEquals(SearchMode.RESULT,resumed.mode)
+        resumed.syncClock(40000,true)
+        assertEquals(1662,resumed.elapsedMs)
+        resumed.key(OK)
+        assertEquals(0,resumed.elapsedMs)
+    }
+
+    @Test fun legacyRoundStaysUntimedUntilRestart() {
+        val g = game()
+        g.key(OK)
+        val restored = game()
+        restored.restore(g.save().copyOf(18))
+        restored.syncClock(20,true)
+        restored.syncClock(5000,true)
+        assertEquals(SearchMode.FIND,restored.mode)
+        assertEquals(-1,restored.elapsedMs)
+        restored.press(BACK,DOWN,DOWN,OK)
+        restored.syncClock(6000,true)
+        restored.syncClock(6123,true)
+        assertEquals(123,restored.elapsedMs)
+    }
+
     @Test fun everyActionIsAvailableWithArrowsOkAndBackOnly() {
         val g = game()
         g.press(OK,BACK)

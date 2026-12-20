@@ -41,6 +41,13 @@ class LatLongActivity : VillageScreen() {
             true
         }
         setContentView(screen)
+        watchRecords(Stop.LATLONG) {
+            when (game.phase) {
+                LatLongPhase.INTRO, LatLongPhase.PLAY -> playing()
+                LatLongPhase.RESULT -> finishRound(game.score)
+                LatLongPhase.PAUSE, LatLongPhase.EXIT -> Unit
+            }
+        }
         screen.requestFocus()
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = send(LatLongKey.BACK)

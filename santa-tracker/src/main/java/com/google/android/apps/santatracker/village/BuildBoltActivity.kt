@@ -34,6 +34,14 @@ class BuildBoltActivity : VillageScreen(), InputManager.InputDeviceListener {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = send(0,BoltKey.BACK,true)
         })
+        watchRecords(Stop.BUILD) {
+            val variant = if (game.two) 1 else 0
+            // Each level has a result screen, but the toy collections span the whole game.
+            if (game.active) playing(variant)
+            else if (game.phase == BoltPhase.RESULT && game.last) {
+                finishRound(game.scores[0].size, variant, opponent = if (game.two) game.scores[1].size else -1)
+            }
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

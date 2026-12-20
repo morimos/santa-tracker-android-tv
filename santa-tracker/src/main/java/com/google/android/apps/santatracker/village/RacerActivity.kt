@@ -39,6 +39,13 @@ class RacerActivity : VillageScreen() {
             true
         }
         setContentView(screen)
+        watchRecords(Stop.RACER) {
+            when (game.phase) {
+                RacerPhase.INTRO, RacerPhase.RACE -> playing()
+                RacerPhase.RESULT -> finishRound(game.score)
+                RacerPhase.PAUSE, RacerPhase.EXIT -> Unit
+            }
+        }
         screen.requestFocus()
         onBackPressedDispatcher.addCallback(this,object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = send(RacerKey.BACK,true)

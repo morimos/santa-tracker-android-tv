@@ -134,6 +134,8 @@ The entrance updates 40 flakes and six clouds on the existing village clock. The
 
 The square, cinema and station mix their own ambience by scroll position. `VillageSquareCues` follows the visible animation clock. Short effects use SoundPool. The bicycle and ambient loops use asynchronously prepared MediaPlayers. Closing a scene, losing focus or muting releases them. The menu keeps music and navigation clicks only.
 
+After eight idle seconds, `VillageCardPreview` can temporarily change the artwork pose of a fully visible, loaded, unfocused card. It never selects a card or plays a sound. The village uses its frame clock and the menu schedules only the start and end of a preview. Both reset on interaction or loss of visibility and respect the system animation switch.
+
 ### Gingerbread Playroom
 
 The Web Android module follows the entrance. The TV version keeps its two illustrated layers, both 96-frame loops at 24 fps and its divider above the cinema. The laugh cue crosses frame 40 of the first loop. Four native activities replace the six Android launch links. Both village and menu draw the Boatload animation, the two still previews for Matching and Postcard, and a rasterized version of the LatLong loading illustration. See the [remote guide](remote.md#gingerbread-playroom).

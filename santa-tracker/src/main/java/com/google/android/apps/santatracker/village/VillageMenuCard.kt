@@ -69,6 +69,8 @@ internal class VillageMenuCard(context: Context, val stop: Stop) : View(context)
     private var nearby = false
     private var generation = 0
     private var highlighted = false
+    private var previewing = false
+    val canPreview get() = nearby && !highlighted && player != null
     private var changedAt = 0L
     private var startPose = 0f
     private var pose = 0f
@@ -85,6 +87,17 @@ internal class VillageMenuCard(context: Context, val stop: Stop) : View(context)
     fun active(value: Boolean) {
         if (value == highlighted) return
         highlighted = value
+        if (value) previewing = false
+        transition()
+    }
+
+    fun preview(value: Boolean) {
+        if (value == previewing || (value && !canPreview)) return
+        previewing = value
+        transition()
+    }
+
+    private fun transition() {
         startPose = pose
         startLift = lift
         changedAt = SystemClock.uptimeMillis()
@@ -110,6 +123,7 @@ internal class VillageMenuCard(context: Context, val stop: Stop) : View(context)
     private fun releaseArt() {
         // A fast scroll or a closed menu can outlive an in-flight decode.
         generation++
+        previewing = false
         player = null
         image = null
         changedAt = 0L
@@ -180,15 +194,17 @@ internal class VillageMenuCard(context: Context, val stop: Stop) : View(context)
     }
 
     override fun onDraw(canvas: Canvas) {
-        val target = if (highlighted) 1f else 0f
-        if (changedAt != 0L && nearby && ValueAnimator.areAnimatorsEnabled()) {
+        val enabled = nearby && ValueAnimator.areAnimatorsEnabled()
+        val targetLift = if (highlighted) 1f else 0f
+        val targetPose = if (previewing && enabled) 1f else targetLift
+        if (changedAt != 0L && enabled) {
             val elapsed = SystemClock.uptimeMillis() - changedAt
-            lift = startLift + (target - startLift) * (elapsed / 160f).coerceIn(0f, 1f)
-            pose = cardPose(elapsed, startPose, target, player?.composition?.duration ?: 160f)
-            if (pose != target || lift != target) postInvalidateOnAnimation() else changedAt = 0L
+            lift = startLift + (targetLift - startLift) * (elapsed / 160f).coerceIn(0f, 1f)
+            pose = cardPose(elapsed, startPose, targetPose, player?.composition?.duration ?: 160f)
+            if (pose != targetPose || lift != targetLift) postInvalidateOnAnimation() else changedAt = 0L
         } else {
-            pose = target
-            lift = target
+            pose = targetPose
+            lift = targetLift
             changedAt = 0L
         }
         canvas.save()

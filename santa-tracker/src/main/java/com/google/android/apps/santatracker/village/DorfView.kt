@@ -80,6 +80,8 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
     private var scienceTime=0L
     private var playroomTime=0L
     private var focusTime=0L
+    private val preview = VillageCardPreview()
+    private var previewCard: Stop? = null
     private var greeting: String? = null
     private var reviewAvailable = false
     private var launchDeadline = 0L
@@ -349,7 +351,26 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         }
         position()
     }
+    private fun changePreview(next: Stop?) {
+        if (next == previewCard) return
+        for (i in poseStart.indices) poseStart[i] = pose(i)
+        focusTime = time
+        previewCard = next
+    }
+
+    fun stopPreview() {
+        preview.reset(time)
+        changePreview(null)
+    }
+
+    private fun previewVisible(stop: Stop): Boolean {
+        if (stop.row != model.page || stop.asset !in animations) return false
+        val rect = bounds.getValue(stop)
+        return rect.top >= camera && rect.bottom <= camera + VH
+    }
+
     fun choose(k:Stop,animate:Boolean=true) {
+        stopPreview()
         if(model.focus!=k) {
             for(i in poseStart.indices) poseStart[i]=pose(i)
             focusTime=time
@@ -411,6 +432,11 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             val before=time
             time+=delta
             last=now
+            if (time >= preview.nextAt || previewCard != null) {
+                val enabled = sectionsReady && !lab && model.page > 0 && animator?.isRunning != true &&
+                    ValueAnimator.areAnimatorsEnabled()
+                changePreview(preview.update(time, model.focus, enabled, ::previewVisible))
+            }
             if(lab) {
                 labScroll=(labScroll+labDir*delta/4500f).coerceIn(0f,1f)
                 if(labScroll==0f || labScroll==1f) labDir= -labDir
@@ -472,6 +498,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
     fun playing(value:Boolean) {
         if(value==active)return
         active=value
+        stopPreview()
         removeCallbacks(frames)
         if(value) {
             launch.reset()
@@ -918,7 +945,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             Stop.DODGE -> 13_000f / 29.97f
             else -> 500f
         }
-        return cardPose(time-focusTime,poseStart[i],if(model.focus==card)1f else 0f,duration)
+        return cardPose(time-focusTime,poseStart[i],if(model.focus==card || card==previewCard)1f else 0f,duration)
     }
 
     private fun card(c:Canvas,k:Stop,start:Int) {

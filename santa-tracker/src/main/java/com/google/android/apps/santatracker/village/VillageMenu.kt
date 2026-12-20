@@ -10,6 +10,7 @@ import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.Typeface
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
@@ -49,6 +50,10 @@ internal class VillageMenu(
     }
     private val labelWidth = ink.measureText(caption)
     private var covered = false
+    private var visible = false
+    private val preview = VillageCardPreview()
+    private val previewBounds = Rect()
+    private val previewTick = Runnable { schedulePreview(reset = false) }
 
     private fun px(value: Int) = (value * scale).roundToInt()
 
@@ -81,6 +86,7 @@ internal class VillageMenu(
                 }
             }
             card.setOnClickListener {
+                schedulePreview()
                 card.requestFocus()
                 activate(tile.stop)
             }
@@ -97,6 +103,7 @@ internal class VillageMenu(
                 }
             }
             button.setOnClickListener {
+                schedulePreview()
                 button.requestFocus()
                 if (key.stop == null) options() else activate(key.stop)
             }
@@ -136,8 +143,50 @@ internal class VillageMenu(
     }
 
     private fun highlight() {
+        schedulePreview()
         for ((stop, card) in cards) card.active(header == null && stop == grid.focused.stop)
         invalidate()
+    }
+
+    // Wake only at the two preview boundaries. The selected card retains its outline and lift.
+    private fun schedulePreview(reset: Boolean = true) {
+        removeCallbacks(previewTick)
+        val now = SystemClock.uptimeMillis()
+        val enabled = visible && !covered && hasWindowFocus() && ValueAnimator.areAnimatorsEnabled()
+        val previous = preview.stop
+        if (reset || !enabled) {
+            preview.reset(now)
+        } else {
+            val focus = if (header == null) grid.focused.stop else null
+            preview.update(now, focus, enabled) { stop ->
+                val card = cards.getValue(stop)
+                // The grid loads an extra row for scrolling. Exclude clipped or still loading cards.
+                card.canPreview && card.getLocalVisibleRect(previewBounds) &&
+                    previewBounds.contains(0, 0, card.width, card.height)
+            }
+        }
+        if (previous != preview.stop) {
+            previous?.let { cards.getValue(it).preview(false) }
+            preview.stop?.let { cards.getValue(it).preview(true) }
+        }
+        if (enabled) postDelayed(previewTick, preview.nextAt - now)
+    }
+
+    override fun onVisibilityAggregated(isVisible: Boolean) {
+        super.onVisibilityAggregated(isVisible)
+        visible = isVisible
+        schedulePreview()
+    }
+
+    override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
+        super.onWindowFocusChanged(hasWindowFocus)
+        schedulePreview()
+    }
+
+    override fun onDetachedFromWindow() {
+        visible = false
+        schedulePreview()
+        super.onDetachedFromWindow()
     }
 
     fun syncHeader() {
@@ -151,6 +200,7 @@ internal class VillageMenu(
     fun cover(value: Boolean) {
         if (covered == value) return
         covered = value
+        schedulePreview()
         loadWindow()
     }
 
@@ -203,6 +253,7 @@ internal class VillageMenu(
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.action == KeyEvent.ACTION_DOWN) schedulePreview()
         val way = when (event.keyCode) {
             KeyEvent.KEYCODE_DPAD_LEFT -> Way.LEFT
             KeyEvent.KEYCODE_DPAD_RIGHT -> Way.RIGHT

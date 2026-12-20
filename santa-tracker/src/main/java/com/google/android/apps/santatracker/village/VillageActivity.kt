@@ -219,6 +219,7 @@ class VillageActivity : VillageScreen() {
     }
 
     override fun onKeyDown(code:Int,event:KeyEvent):Boolean {
+        village.stopPreview()
         val way=when(code) {
             KeyEvent.KEYCODE_DPAD_LEFT -> Way.LEFT
             KeyEvent.KEYCODE_DPAD_RIGHT -> Way.RIGHT

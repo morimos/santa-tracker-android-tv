@@ -1,4 +1,4 @@
-Weihnachtsdorf TV · Test 0.33.0
+Weihnachtsdorf TV · Test 0.34.0
 Unabhängiges Open-Source-Projekt ohne kommerzielles Ziel.
 Kein offizielles Angebot von Google. Android is a trademark of Google LLC.
 Google, Google Home, Google Sans und Android TV sind Marken von Google LLC.
@@ -22,6 +22,9 @@ Kartendarstellung, Animation und Bedienung für Android TV angepasst.
 Rundflug und Weihnachtsmanngruß nach TrackerMapFragment.whirl, SantaMarker
 und TrackerSoundPlayer aus Google Santa Tracker Android, © 2019 Google LLC.
 Die TV-Kamera dreht sich in zwei Halbkreisen zurück zur Nordausrichtung.
+Die dynamische Kamera übernimmt Flug- und Landeperspektiven aus
+MoveAroundSanta und AtLocation (Google Santa Tracker Android, © 2019
+Google LLC). Schwenks, Zoom und Neigung sind an die Offline-Karte angepasst.
 Die freie Karte und die Rückkehr zum Schlitten orientieren sich an
 FollowSantaButton und TrackerMapFragment aus Google Santa Tracker Android
 sowie an modvil-tracker.js aus Google Santa Tracker Web (© 2020 Google LLC).

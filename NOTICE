@@ -22,6 +22,9 @@ Fly around the sleigh adapts TrackerMapFragment.whirl, SantaMarker and
 TrackerSoundPlayer from Google Santa Tracker Android (Copyright 2019
 Google LLC). The offline camera returns to true north and reuses the
 bundled directional artwork and original greeting.
+Dynamic flight and landing views adapt MoveAroundSanta and AtLocation
+from Google Santa Tracker Android (Copyright 2019 Google LLC). The TV
+camera uses the offline schedule and projects the bundled map locally.
 The travel journal adapts the destination list and side panel from Google
 Santa Tracker Android (Copyright 2019 Google LLC) to the local itinerary,
 TV remote and bundled postcard illustrations.

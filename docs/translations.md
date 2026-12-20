@@ -16,11 +16,13 @@ Elf Express keeps all 27 original `elfexpress_` messages in each pack. The TV us
 
 The German launcher name, TV banner and the original language of the legal notices stay fixed. Artwork and sound are shared across languages.
 
-The tracker imports the Web `tracker_*` headings for flight, arrival and counters. Check the TV keys `journey_label` (600 destinations), `journey_local` (local time), `journey_pole`, `journey_previous`, `journey_camera` (automatic camera toggle), `journey_simulate`, `journey_clock` and `journey_hint`. The [offline route](../tools/route/stops.tsv) contains German (`cityDe`) and international (`city`) place names. All German locales use `cityDe`. The other interface languages share `city`. Android localizes country names from two-letter codes. Check the date, country and stop number on a TV when reviewing a language.
+The tracker imports the Web `tracker_*` headings for flight, arrival and counters. Check the TV keys `journey_label` (600 destinations), `journey_local` (local time), `journey_pole`, `journey_previous`, `journey_camera` (automatic camera menu), `journey_simulate`, `journey_clock` and `journey_hint`. The [offline route](../tools/route/stops.tsv) contains German (`cityDe`) and international (`city`) place names. All German locales use `cityDe`. The other interface languages share `city`. Android localizes country names from two-letter codes. Check the date, country and stop number on a TV when reviewing a language.
 
 The [travel journal](remote.md#travel-journal) uses `journey_journal` for the title, `journey_rows` for single steps and `journey_jump` for ten-stop jumps. Keep these labels short. Check the arrival times in both time zones and the transition from a destination preview to a postcard or greeting.
 
 The [free map](remote.md#explore-the-map) uses `journey_explore` for the menu and header and `journey_return` next to the sleigh and countdown. Keep the return label short enough for the badge. Check the guide, the zoom list and the changing OK action over empty space, one city and overlapping cities.
+
+The [camera menu](remote.md#automatic-camera) uses `journey_camera_off`, `journey_camera_classic` and `journey_camera_dynamic`. Translate them as three states. The selected label also appears beside `journey_camera` in both menus. Check the combined text and the last line of the family guide.
 
 For [Fly around the sleigh](remote.md#fly-around-the-sleigh), translate `journey_orbit` as a camera move around Santa. The short `journey_greeting` replaces the title during the turn, including when muted. Check both the options list and the guide. The original recorded laugh is shared across languages.
 

@@ -20,6 +20,7 @@ package com.google.android.apps.santatracker.tracker
 
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PointF
@@ -53,6 +54,8 @@ class JourneyMap(
     private val destination = NextMarker()
     val level get() = camera.level
     private val focus = PointF()
+    private val ground = Matrix()
+    private val groundValues = FloatArray(9)
 
     /** Read-only logical coordinates of the focused marker until the next draw. */
     fun focusPoint(): PointF = focus
@@ -63,24 +66,29 @@ class JourneyMap(
         panelVisible: Boolean, timeMs: Long, home: Int? = null,
         automatic: Boolean = true, presents: Boolean = true, showPole: Boolean = true,
         journal: Boolean = false, explorer: GeoPoint? = null, returning: JourneyReturn? = null,
-        bearing: Float = 0f
+        bearing: Float = 0f, dynamic: Boolean = false
     ) {
         // The selected pin stays at its true position under the freely moving reticle.
         val target = selectedIndex?.let { route.mapPoints[it] } ?: explorer ?: frame.position
-        val view = camera.frame(frame, selectedIndex, zoom, panelVisible, automatic, timeMs, explorer, returning)
+        val view = camera.frame(frame, selectedIndex, zoom, panelVisible, automatic, timeMs, explorer, returning,
+            dynamic = dynamic && bearing == 0f)
             .orbit(frame.position, bearing)
         focus.set(view.x(target), view.y(target))
         c.drawRect(0f, 0f, 1600f, 900f, sea)
-        // Rotate the geography only. Project anchors through the same transform below,
+        // Turn and tilt the geography only. Project anchors through the same transform below,
         // keeping text, badges and sprites upright with screen-space collision bounds.
-        if (view.bearing != 0f) {
+        if (view.transformed) {
             c.save()
-            c.rotate(-view.bearing, view.pivotX, view.pivotY)
+            view.groundMatrix(groundValues)
+            ground.setValues(groundValues)
+            c.translate(view.pivotX, view.pivotY)
+            c.concat(ground)
+            c.translate(-view.pivotX, -view.pivotY)
         }
         atlas.draw(c, view)
         val waiting = frame.stopIndex == 0
         if (!waiting) drawRoute(c, view, frame)
-        if (view.bearing != 0f) c.restore()
+        if (view.transformed) c.restore()
         val flyingHome = frame.stopIndex == route.stops.lastIndex
         // Keep the next pin at its hit-test coordinate in free view and during the flight
         // back. Only follow mode may move it aside and draw a line to the destination.

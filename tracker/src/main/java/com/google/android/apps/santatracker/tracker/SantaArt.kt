@@ -152,9 +152,9 @@ class SantaArt(context: Context) {
             if (!present.sample(slot, timeMs, visiting, zoom)) continue
             val bitmap = gifts[present.sprite]
             val width = present.size * bitmap.width / maxOf(bitmap.width, bitmap.height)
-            // Rotate the parcel's path with the map but keep its own tumble and shadow.
-            val cx = x + view.rotateX(present.dx, present.dy)
-            val cy = y + view.rotateY(present.dx, present.dy)
+            // Project the parcel's path with the map but keep its own tumble and shadow.
+            val cx = x + view.projectX(present.dx, present.dy)
+            val cy = y + view.projectY(present.dx, present.dy)
             c.save()
             c.rotate(present.angle, cx, cy)
             paint.colorFilter = shadow

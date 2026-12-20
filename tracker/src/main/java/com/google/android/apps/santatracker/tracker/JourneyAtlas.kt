@@ -59,7 +59,7 @@ internal class JourneyAtlas(private val assets: AssetManager) {
         val page = detail
         // A square centred on Santa covers every angle with the same pixel budget
         // as a normal detail page. Leave slack for travel while the worker renders.
-        val pageScale = if (view.bearing == 0f) view.scale else
+        val pageScale = if (!view.transformed) view.scale else
             view.scale * (ORBIT_SIDE / 2f) / (view.radius + 160f)
         val detailed = pageScale > 2048f / 360
         if (page != null && detailed) {
@@ -96,7 +96,7 @@ internal class JourneyAtlas(private val assets: AssetManager) {
         val lng = longitudeNear(view.lng + (view.pivotX - view.anchorX) / view.scale, 0.0)
         val lat = view.lat - (view.pivotY - 440f) / view.scale
         ForkJoinPool.commonPool().execute {
-            val image = if (view.bearing == 0f) render(1984, 1280, lng, lat, pageScale)
+            val image = if (!view.transformed) render(1984, 1280, lng, lat, pageScale)
                 else render(ORBIT_SIDE, ORBIT_SIDE, lng, lat, pageScale)
             detail = Page(image, lng, lat, pageScale)
             busy = false

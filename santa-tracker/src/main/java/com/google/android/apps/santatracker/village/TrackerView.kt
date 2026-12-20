@@ -252,7 +252,9 @@ internal class TrackerView(
         map.draw(canvas, current, focus, controls.zoom, center == null && (controls.panel || journal.open), time, homeIndex,
             automatic = effects && controls.autoFollowing, presents = effects && !mail.open,
             showPole = !finale, journal = journal.open, explorer = center, returning = returning,
-            bearing = if (effects) controls.bearing else 0f)
+            bearing = if (effects) controls.bearing else 0f,
+            dynamic = effects && controls.dynamicFollowing && hasWindowFocus() &&
+                !mail.open && !journal.open)
         val anchor = map.focusPoint()
         if (!finale && center == null && returning == null) {
             val pending = journal.open && !journal.readable(mail)

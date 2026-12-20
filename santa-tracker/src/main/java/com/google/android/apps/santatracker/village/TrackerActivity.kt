@@ -11,6 +11,7 @@ import android.os.SystemClock
 import android.view.KeyEvent
 import androidx.activity.OnBackPressedCallback
 import com.google.android.apps.santatracker.tracker.GeoPoint
+import com.google.android.apps.santatracker.tracker.JourneyCameraMode
 import com.google.android.apps.santatracker.tracker.JourneyControls
 import com.google.android.apps.santatracker.tracker.JourneyExplorer
 import com.google.android.apps.santatracker.tracker.JourneyForecast
@@ -60,7 +61,9 @@ class TrackerActivity : VillageScreen() {
             savedInstanceState?.getBoolean("panel") ?: true,
             waiting = clock.waiting
         )
-        controls.automatic = cameraSettings.getBoolean("automatic", true)
+        controls.selectCamera(JourneyCameraMode.fromSaved(
+            cameraSettings.getString("mode", null), cameraSettings.getBoolean("automatic", true)
+        ))
         if (!clock.waiting && restored?.containsKey("mapLat") == true) {
             explorer.show(GeoPoint(restored.getDouble("mapLat"), restored.getDouble("mapLng")))
             controls.explore(SystemClock.uptimeMillis(), restored.getInt("mapZoom"))
@@ -224,25 +227,36 @@ class TrackerActivity : VillageScreen() {
             controls.panel = !controls.panel
         }
         if (!controls.waiting) {
-            item(cameraLabel(), ::toggleCamera)
+            item(cameraLabel(), ::cameraMenu)
         }
         item(ui[if (muted) "unmute_sound" else "mute_sound"]) { muted = !muted }
         item(ui["gotovillage"]) { finish() }
         choose(ui["santatracker"], items.map { it.first }) { items[it].second() }
     }
 
-    private fun cameraLabel() = ui["journey_camera"] + " · " + ui[if (controls.automatic) "off" else "on"]
+    private fun cameraLabel() = ui["journey_camera"] + " · " + ui["journey_camera_" + controls.cameraMode.id]
 
-    private fun toggleCamera() {
-        if (controls.autoFollowing) controls.interact(SystemClock.uptimeMillis(), screen.zoomLevel)
-        controls.automatic = !controls.automatic
-        cameraSettings.edit().putBoolean("automatic", controls.automatic).apply()
+    private fun cameraMenu() {
+        val modes = JourneyCameraMode.entries
+        val labels = modes.map { ui["journey_camera_" + it.id] }.toTypedArray()
+        val current = controls.cameraMode.ordinal
+        val dialog = AlertDialog.Builder(this).setTitle(ui["journey_camera"])
+            .setSingleChoiceItems(labels, current) { picker, index ->
+                if (!isFinishing) {
+                    val mode = modes[index]
+                    controls.selectCamera(mode, screen.zoomLevel)
+                    cameraSettings.edit().putString("mode", mode.id).apply()
+                }
+                picker.dismiss()
+            }
+            .setNegativeButton(ui["back"], null).create()
+        showOptions(dialog, current)
     }
 
-    private fun showOptions(dialog: AlertDialog) {
+    private fun showOptions(dialog: AlertDialog, initial: Int? = null) {
         options = dialog
         dialog.setOnDismissListener {
-            // A city choice may already have opened its arrival details.
+            // A choice may already have opened arrival details or the camera menu.
             if (options === dialog) {
                 options = null
                 if (controls.exploring) controls.interact(SystemClock.uptimeMillis())
@@ -250,15 +264,17 @@ class TrackerActivity : VillageScreen() {
             }
         }
         dialog.show()
+        if (initial != null) {
+            dialog.listView.requestFocus()
+            dialog.listView.setSelection(initial)
+        }
     }
 
     private fun choose(title: String, labels: List<String>, initial: Int = 0, select: (Int) -> Unit) {
         val dialog = AlertDialog.Builder(this).setTitle(title)
             .setItems(labels.toTypedArray()) { _, i -> if (!isFinishing) select(i) }
             .setNegativeButton(ui["back"], null).create()
-        showOptions(dialog)
-        dialog.listView.requestFocus()
-        dialog.listView.setSelection(initial)
+        showOptions(dialog, initial)
     }
 
     private fun zoomMenu() {
@@ -266,7 +282,7 @@ class TrackerActivity : VillageScreen() {
         choose(ui["journey_explore"], levels + cameraLabel() + ui["journey_return"], controls.zoom) {
             when (it) {
                 in levels.indices -> controls.zoomBy(it - controls.zoom)
-                levels.size -> toggleCamera()
+                levels.size -> cameraMenu()
                 else -> controls.follow()
             }
         }

@@ -1,6 +1,16 @@
 // Copyright 2026 Christmas Village TV contributors. SPDX-License-Identifier: Apache-2.0
 package com.google.android.apps.santatracker.tracker
 
+/** Stable preference IDs. Pre-0.34 TVs only stored whether the camera was automatic. */
+enum class JourneyCameraMode(val id: String) {
+    OFF("off"), CLASSIC("classic"), DYNAMIC("dynamic");
+
+    companion object {
+        fun fromSaved(id: String?, automatic: Boolean = true): JourneyCameraMode =
+            entries.firstOrNull { it.id == id } ?: if (automatic) CLASSIC else OFF
+    }
+}
+
 /** The map may be inspecting a stop while the underlying journey continues. */
 class JourneyControls(selected: Int? = null, zoom: Int = 2, var panel: Boolean = true,
                       waiting: Boolean = false) {
@@ -60,24 +70,37 @@ class JourneyControls(selected: Int? = null, zoom: Int = 2, var panel: Boolean =
     val countdownSeconds: Int get() =
         if (lastActiveMs >= 0L && remainingMs in 1L..5_000L) ((remainingMs + 999L) / 1000L).toInt() else 0
 
-    var automatic: Boolean = true
+    var cameraMode = JourneyCameraMode.CLASSIC
+        private set
+    var automatic: Boolean
+        get() = cameraMode != JourneyCameraMode.OFF
         set(value) {
-            if (field == value) return
-            field = value
-            cancelReturn()
-            // Exploration always borrows its own zoom, even in fixed camera mode.
-            if (exploring) {
-                resetTimer()
-                return
-            }
-            // Turning automation off makes the user's current zoom the fixed level.
-            resetInteraction()
-            // A stop is already one level closer. Never add that bonus again on each toggle.
-            if (value) {
-                if (selected == null) zoom = cruiseZoom else previousZoom = cruiseZoom
-            }
+            if (automatic != value) selectCamera(if (value) JourneyCameraMode.CLASSIC else JourneyCameraMode.OFF)
         }
+
+    fun selectCamera(mode: JourneyCameraMode, displayedZoom: Int = zoom) {
+        if (mode == cameraMode) return
+        val wasAutomatic = automatic
+        if (mode == JourneyCameraMode.OFF && autoFollowing) zoom = displayedZoom.coerceIn(0, 4)
+        cameraMode = mode
+        // Switching follow styles must not end a manual inspection or change its deadline.
+        if (wasAutomatic == automatic) return
+        cancelReturn()
+        // Exploration always borrows its own zoom, even in fixed camera mode.
+        if (exploring) {
+            resetTimer()
+            return
+        }
+        resetInteraction()
+        // A stop is already one level closer. Never add that bonus again on each toggle.
+        if (automatic) {
+            if (selected == null) zoom = cruiseZoom else previousZoom = cruiseZoom
+        }
+    }
+
     val autoFollowing: Boolean get() = !waiting && automatic && !exploring && selected == null && previousZoom == null
+    val dynamicFollowing: Boolean get() = cameraMode == JourneyCameraMode.DYNAMIC && autoFollowing &&
+        returning == null && !orbitRequested && !orbiting
 
     /** The pole has its own overview zoom. Keep dashboard and camera preferences at launch. */
     fun takeOff() {

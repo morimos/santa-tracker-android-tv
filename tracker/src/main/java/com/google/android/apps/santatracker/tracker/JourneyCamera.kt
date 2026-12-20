@@ -27,6 +27,7 @@ import kotlin.math.roundToInt
 
 /** Route time controls the shot. Monotonic time only smooths the view between draws. */
 internal class JourneyCamera(private val route: SantaRoute) {
+    private val flight = JourneyFlight(route)
     private var previous: JourneyProjection? = null
     private var lastDraw = 0L
     private var currentZoom = 0.0
@@ -36,7 +37,9 @@ internal class JourneyCamera(private val route: SantaRoute) {
 
     fun frame(frame: JourneyFrame, selected: Int?, zoom: Int, panel: Boolean,
               automatic: Boolean, timeMs: Long, explorer: GeoPoint? = null,
-              returning: JourneyReturn? = null): JourneyProjection {
+              returning: JourneyReturn? = null, dynamic: Boolean = false): JourneyProjection {
+        val following = automatic && selected == null && explorer == null && frame.stopIndex != 0
+        flight.update(frame, dynamic && following && returning == null, timeMs)
         if (explorer != null) {
             wasExploring = true
             level = zoom.coerceIn(0, 4)
@@ -49,7 +52,6 @@ internal class JourneyCamera(private val route: SantaRoute) {
         val focus = selected?.let { route.mapPoints[it] } ?: frame.position
         val base = zoom.coerceIn(0, 4).toDouble()
         // The preflight map opens on the world. The D-pad still controls all five levels.
-        val following = automatic && selected == null && frame.stopIndex != 0
         val target = route.mapPoints[frame.stopIndex]
         var goal = base
         var lookAhead = 0.0
@@ -76,6 +78,8 @@ internal class JourneyCamera(private val route: SantaRoute) {
                     lookAhead = 0.5 * (departure + approach)
                 }
             }
+            goal = (goal + flight.zoomOffset).coerceIn(0.0, 4.0)
+            lookAhead += flight.lookAhead
         }
 
         val dt = timeMs - lastDraw
@@ -99,7 +103,8 @@ internal class JourneyCamera(private val route: SantaRoute) {
         level = displayed.roundToInt().coerceIn(0, 4)
         previous = view
         lastDraw = timeMs
-        return view
+        // Keep the underlying view level for easing, map exploration and the return glide.
+        return view.orbit(frame.position, flight.bearing, flight.tilt)
     }
 
     private fun ease(value: Double): Double {

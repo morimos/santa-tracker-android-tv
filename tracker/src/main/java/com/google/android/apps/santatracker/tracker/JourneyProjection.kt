@@ -20,40 +20,76 @@ internal fun longitudeNear(lng: Double, reference: Double) =
 internal fun atlasLatitude(mercatorY: Float): Float =
     -Math.toDegrees(atan(sinh(Math.toRadians(mercatorY.toDouble())))).toFloat()
 
-/** Equidistant cylindrical projection with an optional camera turn around the moving sleigh. */
+/** Equidistant cylindrical map with an optional turn and tilt around the moving sleigh. */
 internal data class JourneyProjection(
     val lng: Double, val lat: Double, val scale: Float, val anchorX: Float,
-    val bearing: Float = 0f, val pivotX: Float = 800f, val pivotY: Float = 450f
+    val bearing: Float = 0f, val pivotX: Float = 800f, val pivotY: Float = 450f,
+    val tilt: Float = 0f
 ) {
     // Keep the underlying camera north-up. Never feed an orbit back into the follow easing.
-    fun orbit(santa: GeoPoint, degrees: Float) = if (degrees == 0f) this else
-        copy(bearing = degrees, pivotX = x(santa.lng), pivotY = y(santa.lat))
+    fun orbit(santa: GeoPoint, degrees: Float, tilt: Float = 0f) =
+        if (degrees == 0f && tilt == 0f) this else
+            copy(bearing = degrees, pivotX = x(santa.lng), pivotY = y(santa.lat), tilt = tilt)
 
     // The atlas and paths use a rotated canvas with unrotated map coordinates.
     fun x(longitude: Double) = anchorX + ((longitudeNear(longitude, lng) - lng) * scale).toFloat()
     fun y(latitude: Double) = 440f + ((lat - latitude) * scale).toFloat()
 
-    // Labels and markers stay upright. Their anchors rotate opposite to the camera.
+    // Rotate the ground opposite to the camera, then pitch it around the screen's
+    // horizontal axis through Santa. Distant (negative Y) objects recede in depth.
+    val transformed = bearing != 0f || tilt != 0f
     private val cosine = if (bearing == 0f) 1f else cos(Math.toRadians(bearing.toDouble())).toFloat()
     private val sine = if (bearing == 0f) 0f else sin(Math.toRadians(bearing.toDouble())).toFloat()
-    fun rotateX(dx: Float, dy: Float) = dx * cosine + dy * sine
-    fun rotateY(dx: Float, dy: Float) = dy * cosine - dx * sine
-    fun x(point: GeoPoint) = if (bearing == 0f) x(point.lng) else
-        pivotX + rotateX(x(point.lng) - pivotX, y(point.lat) - pivotY)
-    fun y(point: GeoPoint) = if (bearing == 0f) y(point.lat) else
-        pivotY + rotateY(x(point.lng) - pivotX, y(point.lat) - pivotY)
+    private val pitch = if (tilt == 0f) 1f else cos(Math.toRadians(tilt.toDouble())).toFloat()
+    private val depth = if (tilt == 0f) 0f else sin(Math.toRadians(tilt.toDouble())).toFloat() / FOCAL_LENGTH
 
-    // The farthest screen corner sets a stable coverage radius for the whole turn,
-    // including the off-centre shot beside the dashboard and the polar offsets.
-    val radius = if (bearing == 0f) 0f else
-        hypot(maxOf(pivotX, 1600f - pivotX), maxOf(pivotY, 900f - pivotY)) + 1f
-    val left get() = if (bearing == 0f) 0f else pivotX - radius
-    val right get() = if (bearing == 0f) 1600f else pivotX + radius
-    val top get() = if (bearing == 0f) 0f else pivotY - radius
-    val bottom get() = if (bearing == 0f) 900f else pivotY + radius
+    /** Homogeneous transform of ground offsets relative to the pivot, in Android Matrix order. */
+    fun groundMatrix(out: FloatArray) {
+        out[0] = cosine
+        out[1] = sine
+        out[2] = 0f
+        out[3] = -sine * pitch
+        out[4] = cosine * pitch
+        out[5] = 0f
+        out[6] = sine * depth
+        out[7] = -cosine * depth
+        out[8] = 1f
+    }
+
+    // Project the anchors of upright labels, markers and parcels with the same matrix.
+    // Distant offscreen pins behind the eye must never wrap back into the viewport.
+    private fun weight(v: Float) = maxOf(0.1f, 1f - v * depth)
+    fun projectX(dx: Float, dy: Float): Float {
+        val u = dx * cosine + dy * sine
+        return if (tilt == 0f) u else u / weight(dy * cosine - dx * sine)
+    }
+
+    fun projectY(dx: Float, dy: Float): Float {
+        val v = dy * cosine - dx * sine
+        return if (tilt == 0f) v else v * pitch / weight(v)
+    }
+
+    fun x(point: GeoPoint) = if (!transformed) x(point.lng) else
+        pivotX + projectX(x(point.lng) - pivotX, y(point.lat) - pivotY)
+    fun y(point: GeoPoint) = if (!transformed) y(point.lat) else
+        pivotY + projectY(x(point.lng) - pivotX, y(point.lat) - pivotY)
+
+    // Invert the pitch at the two farthest horizontal corners. Rotation preserves
+    // their radii, so a square page of this size covers every intermediate bearing.
+    private fun cornerRadius(y: Float) =
+        hypot(maxOf(pivotX, 1600f - pivotX) * pitch, y) / (pitch + depth * y)
+    val radius = if (!transformed) 0f else maxOf(cornerRadius(-pivotY), cornerRadius(900f - pivotY)) + 1f
+    val left get() = if (!transformed) 0f else pivotX - radius
+    val right get() = if (!transformed) 1600f else pivotX + radius
+    val top get() = if (!transformed) 0f else pivotY - radius
+    val bottom get() = if (!transformed) 900f else pivotY + radius
     fun worldAt(pixel: Float) = floor((pixel - x(0.0)) / (360f * scale) + .5f).toInt()
 
     companion object {
+        // Logical 1600 × 900 pixels. At 35° even the highest visible corner
+        // remains comfortably below the horizon on every supported zoom.
+        private const val FOCAL_LENGTH = 2600f
+
         fun scaleFor(zoom: Double, panelVisible: Boolean): Float {
             // Fade out the extra width of the unobstructed world view up to level one.
             val extra = if (panelVisible) 0.0 else 136.0 * (1.0 - zoom).coerceAtLeast(0.0)

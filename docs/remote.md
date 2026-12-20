@@ -73,7 +73,7 @@ From 24 December at 10:00 UTC until 25 December at 11:00 UTC, the tracker follow
 | Left / Right | Start at the previous stop or at the North Pole, then move backward or forward through visited stops. |
 | Up / Down | Zoom in or out through five levels. |
 | OK | Open options while following the sleigh. Read the selected city's card or note. At the North Pole, return to the sleigh. |
-| Menu | Open options directly. Read postcards, set your location, open the journal, explore the map, resume following, toggle the dashboard, automatic camera or sound, or return to the village. |
+| Menu | Open options directly. Read postcards, set your location, open the journal, explore the map, resume following, choose a camera mode, toggle the dashboard or sound, or return to the village. |
 | Back | Close the mailbox or options, resume following after inspection or manual zoom, or return to the village. |
 | Home | Suspend the app. When reopened, the clock and map catch up. |
 
@@ -100,22 +100,31 @@ During the flight press **OK → Explore map** (*Karte erkunden*). To start at a
 | Arrows | Move the center of the map. Hold to move faster. East and west wrap across the date line. |
 | OK over a city | Open its postcard or note. For the next destination, check the scheduled arrival until the mail unlocks. |
 | OK over several cities | Choose from the list, nearest first. A **+** and a number show how many other cities are within the ring. |
-| Menu or OK over empty space | Choose one of five zoom levels, toggle the automatic camera or return to Santa. Zoom keeps the same point in the center. |
+| Menu or OK over empty space | Choose one of five zoom levels, choose a camera mode or return to Santa. Zoom keeps the same point in the center. |
 | Back | Close the current letter or dialog. From the free map, return to the sleigh and the previous camera setting. |
 
 The ring turns gold over visited stops and the current flight destination. It also finds stops hidden by other pins. The North Pole and later destinations have no selectable mail. For a list of stops in route order, use the [travel journal](#travel-journal).
 
 ### Automatic camera
 
-With **Automatic camera** on, the map shows the departure area and next stop together for the first few seconds. It eases back to the sleigh by the tenth second. During the final 15 seconds of a flight the camera moves closer. It stays close during the visit. North stays at the top except during a manual turn.
+While following the sleigh, press **OK → Automatic camera** (*Automatische Kamera*). From a selected stop or the free map, press **Menu** to find the same setting. Use **Up / Down** and **OK** to save a mode on this TV. **Back** cancels the choice.
+
+| Mode | What you see |
+| --- | --- |
+| **Off** (*Aus*) | Your zoom stays fixed. You can inspect a stop or explore until you choose to return. |
+| **Classic** (*Klassisch*) | The view faces north. It shows the next destination at departure, follows the sleigh and moves closer during the last 15 seconds. |
+| **Dynamic** (*Dynamisch*) | On flights of at least one minute the camera also pans, tilts and follows the sleigh from changing angles. At the stop the view moves in for a closer look. Shorter flights and their stops keep the Classic view. |
+
+The default is **Classic**. Upgrading keeps the previous automatic camera setting. An enabled camera becomes **Classic**, a disabled one stays **Off**.
+
+To see the difference, try the [Tokyo preview](#debug-journey-preview). In Dynamic mode the camera faces north again before the final approach. After touchdown the map tilts over two seconds. The sleigh, pins and labels stay upright. The map levels out during the last five seconds at the stop. A [manual turn](#fly-around-the-sleigh) takes priority in all three modes.
 
 A translucent pin marks the next destination when it is in view. A thin line connects a displaced pin to its actual location. On the final flight, look for the translucent ice floe instead. The [travel journal](#travel-journal) can focus the flight target before arrival. The map arrows still browse visited stops only. Flying parcels are decorative. The gift total and mailbox follow the schedule even when animations are off.
 
 - Use the arrows to take control. **Back** starts the return to the sleigh. Press **Back** again to return to the village.
-- After 20 seconds without input on the map, the camera returns to the sleigh. A five-second countdown appears at the top right before the return. Move an arrow to keep exploring. Time spent in the mailbox, journal, menus, city picker or another app does not count.
+- In **Classic** and **Dynamic**, after 20 seconds without input on the map, the camera returns to the sleigh. A five-second countdown appears at the top right before the return. Move an arrow to keep exploring. Time spent in the mailbox, journal, menus, city picker or another app does not count.
 - Returning from a stop or the free map takes two seconds. If Android animations are disabled the camera skips the glide.
-- Press **OK** while following, or **Menu** on the map, and choose **Automatic camera** to toggle it. The choice is saved on this TV. With it off, your zoom stays fixed and inspected stops stay selected until you leave them.
-- Disabling Android animations also suppresses the automatic zoom and flying parcels.
+- Disabling Android animations also suppresses the automatic zoom, turns, tilt and flying parcels.
 
 ### My location and arrival time
 

@@ -100,6 +100,12 @@ class PicturePolicyTest {
         assertNull(PicturePolicy.usedBytes(listOf(PictureSize(Long.MAX_VALUE, false), PictureSize(1, false))))
     }
 
+    @Test fun exactDuplicateProtectsDraftWithoutClaimingANewSave() {
+        val writes = setOf(PictureResult.SAVED, PictureResult.WARNING)
+        assertEquals(writes, PictureResult.values().filter { it.stored }.toSet())
+        assertEquals(writes + PictureResult.DUPLICATE, PictureResult.values().filter { it.inGallery }.toSet())
+    }
+
     @Test fun duplicateRequiresExactBytesAndEndOfStream() {
         val bytes = ByteArray(20_000) { it.toByte() }
         val encoded = EncodedPicture().apply { write(bytes) }

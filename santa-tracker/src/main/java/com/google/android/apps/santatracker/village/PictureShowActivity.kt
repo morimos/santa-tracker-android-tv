@@ -29,6 +29,7 @@ class PictureShowActivity : VillageScreen() {
     private var choosing = 0
     private var generation = 0
     private var catalog = emptyMap<Long, Picture>()
+    private val skipped = mutableSetOf<Long>()
     private var reel: CinemaReel? = null
     private var screen: CinemaProjection? = null
     private var restored: Bundle? = null
@@ -41,6 +42,7 @@ class PictureShowActivity : VillageScreen() {
             ?: CinemaProgram.PREMIERE
         muted = savedInstanceState?.getBoolean("muted") ?: intent.getBooleanExtra("muted", true)
         choosing = savedInstanceState?.getInt("studio") ?: 0
+        savedInstanceState?.getLongArray("skipped")?.let { skipped.addAll(it.toList()) }
         restored = savedInstanceState
         sound = CinemaSound(this, program)
         stage = FrameLayout(this).apply { setBackgroundColor(0xff09152d.toInt()) }
@@ -68,6 +70,7 @@ class PictureShowActivity : VillageScreen() {
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putBoolean("muted", muted)
         outState.putInt("studio", choosing)
+        outState.putLongArray("skipped", skipped.toLongArray())
         reel?.let {
             outState.putLongArray("order", it.ids.toLongArray())
             outState.putLong("current", it.id())
@@ -87,7 +90,7 @@ class PictureShowActivity : VillageScreen() {
             val result = try { PictureStore.list(app) } catch (_: Exception) { null }
             mainExecutor.execute update@{
                 if (ticket != generation) return@update
-                catalog = result.orEmpty().filter { it.size.bytes != null }.associateBy { it.id }
+                catalog = result.orEmpty().filter { it.size.bytes != null && it.id !in skipped }.associateBy { it.id }
                 when {
                     result == null -> lobby("gallery_error")
                     result.isEmpty() -> lobby("gallery_empty")
@@ -163,13 +166,16 @@ class PictureShowActivity : VillageScreen() {
                 updateControls()
             }
         }, unavailable = { id ->
-            // A damaged or externally removed file is skipped for this showing only.
-            screen?.close()
-            sound.play(false)
-            hints.removeCallbacks(hideHints)
-            stage.removeAllViews()
-            catalog = catalog - id
-            if (catalog.isEmpty()) lobby("gallery_unavailable") else project()
+            // Retry on a new visit, never alter the actual gallery.
+            skipped += id
+            if (show.skipUnavailable(id)) {
+                screen?.prepare()
+            } else {
+                screen?.close()
+                hints.removeCallbacks(hideHints)
+                stage.removeAllViews()
+                lobby("gallery_unavailable")
+            }
         })
         screen = projection
         stage.addView(projection)

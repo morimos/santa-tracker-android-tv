@@ -113,6 +113,20 @@ class GivingGameTest {
         assertEquals(GivingEffect.EXIT,press(BACK))
     }
 
+    @Test fun duplicateClearsOnlyTheExportedOrnament() {
+        press(OK,OK,BACK,BACK,RIGHT,OK,OK,BACK,BACK)
+        assertEquals(1,game.index)
+        game.exportFinished(0,PictureResult.DUPLICATE)
+        game.exportFinished(1,PictureResult.LIMIT)
+        assertTrue(game.unsaved)
+        press(BACK)
+        assertEquals(GivingMode.LEAVE,game.mode)
+        press(BACK)
+        game.exportFinished(1,PictureResult.DUPLICATE)
+        assertFalse(game.unsaved)
+        assertEquals(GivingEffect.EXIT,press(BACK))
+    }
+
     @Test fun infoSoundExportAndSafeExitRemainReachableFromTheRemote() {
         press(OK,OK,BACK,LEFT,DOWN,OK)
         assertEquals(GivingMode.INFO,game.mode)

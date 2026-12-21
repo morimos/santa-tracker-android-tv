@@ -91,6 +91,10 @@ internal class CanvasGame(val catalog: CanvasCatalog, var muted: Boolean) {
     }
     fun stop() { active = false }
 
+    fun exportFinished(result: PictureResult) {
+        if (result.inGallery) dirty = false
+    }
+
     fun key(key: CanvasInput): CanvasEffect {
         val dx = key.dx
         val dy = key.dy

@@ -5,9 +5,6 @@ import android.content.Intent
 import android.widget.Toast
 import androidx.lifecycle.Lifecycle
 
-internal val PictureResult.stored: Boolean
-    get() = this == PictureResult.SAVED || this == PictureResult.WARNING
-
 internal fun VillageScreen.openPictureGallery() {
     startActivity(Intent(this, PictureGalleryActivity::class.java))
 }

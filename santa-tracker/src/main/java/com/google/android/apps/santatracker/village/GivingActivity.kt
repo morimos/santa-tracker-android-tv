@@ -28,6 +28,7 @@ internal class GivingSession : ViewModel() {
     }
     fun save(context: Context) {
         if (saving) return
+        val ornament = board.game.index
         val image = board.capture()
         val app = context.applicationContext
         saving = true
@@ -38,7 +39,7 @@ internal class GivingSession : ViewModel() {
             image.recycle()
             Handler(Looper.getMainLooper()).post {
                 saving = false
-                if (outcome.stored) board.game.saved()
+                board.game.exportFinished(ornament, outcome)
                 result?.invoke(outcome)
             }
         }

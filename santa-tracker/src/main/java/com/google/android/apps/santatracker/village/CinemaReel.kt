@@ -13,7 +13,7 @@ internal enum class CinemaProgram(val card: Stop, val seconds: Int) {
 /** The clock advances only while the current picture is ready and the activity has focus. */
 internal class CinemaReel(
     val program: CinemaProgram,
-    val ids: List<Long>,
+    ids: List<Long>,
     val animate: Boolean,
     startId: Long? = null,
     seconds: Int = program.seconds,
@@ -27,6 +27,8 @@ internal class CinemaReel(
 
     init { require(ids.isNotEmpty()) }
 
+    var ids = ids
+        private set
     val count get() = ids.size
     var index = ids.indexOf(startId).coerceAtLeast(0)
         private set
@@ -35,6 +37,8 @@ internal class CinemaReel(
         private set
     var outroMs = 0L
         private set
+    // Manual browsing still has a direction while paused or with animations disabled.
+    private var stepDirection = 1
     var direction = 0
         private set
     var timeMs = 0L
@@ -47,6 +51,26 @@ internal class CinemaReel(
 
     fun id(offset: Int = 0) = ids[Math.floorMod(index + offset, count)]
 
+    /** False means the lobby must replace the projection. Never restart a good slide for a bad neighbour. */
+    fun skipUnavailable(failed: Long): Boolean {
+        val missing = ids.indexOf(failed)
+        if (missing < 0) return true
+        if (count == 1) return false
+        if (direction != 0 && failed == id(-direction)) direction = 0
+        ids = ids - failed
+        when {
+            missing < index -> index--
+            missing == index -> {
+                // The following slide has moved into this slot. Left should keep moving back.
+                index = if (stepDirection < 0) Math.floorMod(index - 1, count) else index % count
+                elapsedMs = 0
+                outroMs = 0
+                direction = 0
+            }
+        }
+        return true
+    }
+
     fun nextInterval() {
         interval = intervals[(intervals.indexOf(interval) + 1) % intervals.size]
         // Keep a finished transition finished and give the current picture time to be seen.
@@ -57,6 +81,7 @@ internal class CinemaReel(
         require(delta == 1 || delta == -1)
         introLeftMs = 0
         outroMs = 0
+        stepDirection = delta
         direction = if (animate && !paused && count > 1) delta else 0
         index = Math.floorMod(index + delta, count)
         elapsedMs = 0

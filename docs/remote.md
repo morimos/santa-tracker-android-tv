@@ -445,7 +445,7 @@ Press OK to begin, then OK on the prompt to start the 30-second clock. The game 
 | Actions | Up / Down, OK | Change color, size or rotation, undo, redo, toggle snow, save, clear, toggle sound or exit. Back cancels a picker. |
 | Categories | Back | Return to Reindeer Daycare. Confirm before discarding unsaved edits. |
 
-Save writes a JPEG to `Pictures/Weihnachtsdorf` on the TV. This is a flattened picture. To keep editing, stay on the canvas.
+Save writes a JPEG to `Pictures/Weihnachtsdorf` on the TV. This is a flattened picture. To keep editing, stay on the canvas. Saving an identical picture again leaves one copy in the gallery. You can then leave without a warning unless you make further changes.
 
 ## Snowbox
 
@@ -517,7 +517,7 @@ OK or Back during a run opens the pause menu. Use the arrows and OK to resume, r
 | Crayons | Choose one of ten colors, a random rainbow color per stroke or the eraser. OK returns to drawing. Move above or below the tray for four widths, then choose with Left, Right and OK. |
 | Actions | Move past either side of the crayon tray or press Menu while drawing. Up and Down select an action. On the first row, Left and Right change the ornament. OK resumes drawing. |
 | Information | Scroll with the arrows. OK or Back closes the text. |
-| Save | Select Save and press OK to store the current ornament as a PNG in `Pictures/Weihnachtsdorf`. Save each ornament separately. |
+| Save | Select Save and press OK to store the current ornament as a PNG in `Pictures/Weihnachtsdorf`. Save each ornament separately. Saving an exact duplicate counts as saving only that ornament. |
 | Reset | Confirm to clear only the current ornament. Back cancels. |
 | Return | Back from the crayons or actions shows the gallery. The drawings remain available during this visit. |
 

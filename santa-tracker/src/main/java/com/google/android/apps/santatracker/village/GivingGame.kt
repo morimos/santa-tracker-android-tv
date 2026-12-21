@@ -65,7 +65,12 @@ internal class GivingGame(val catalog: GivingCatalog, var muted: Boolean, privat
         private set
     private var dirty = 0
     val unsaved get() = dirty != 0
-    fun saved() { dirty = dirty and (1 shl index).inv() }
+    fun saved(ornament: Int = index) { dirty = dirty and (1 shl ornament).inv() }
+
+    fun exportFinished(ornament: Int, result: PictureResult) {
+        if (result.inGallery) saved(ornament)
+    }
+
     fun stop() { drawing = false }
 
     fun move(dx: Float, dy: Float) {

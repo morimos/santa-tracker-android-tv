@@ -38,7 +38,7 @@ internal class CanvasSession : ViewModel() {
             image.recycle()
             Handler(Looper.getMainLooper()).post {
                 saving = false
-                if (outcome.stored) board.game.dirty = false
+                board.game.exportFinished(outcome)
                 onSave?.invoke(outcome)
             }
         }

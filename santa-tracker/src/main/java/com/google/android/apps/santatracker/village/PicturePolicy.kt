@@ -4,7 +4,13 @@ package com.google.android.apps.santatracker.village
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
 
-internal enum class PictureResult { SAVED, WARNING, DUPLICATE, LIMIT, LOW_SPACE, UNAVAILABLE, ERROR }
+internal enum class PictureResult {
+    SAVED, WARNING, DUPLICATE, LIMIT, LOW_SPACE, UNAVAILABLE, ERROR;
+
+    val stored get() = this == SAVED || this == WARNING
+    // A byte-for-byte match protects the draft too, without publishing another file.
+    val inGallery get() = stored || this == DUPLICATE
+}
 
 /** Keep the provider's raw value for a conditional delete. A partial write has no reliable size. */
 internal data class PictureSize(val reported: Long?, val pending: Boolean) {

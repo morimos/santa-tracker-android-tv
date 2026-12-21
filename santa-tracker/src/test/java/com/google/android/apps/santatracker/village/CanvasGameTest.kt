@@ -78,6 +78,28 @@ class CanvasGameTest {
         assertEquals(CanvasEffect.EXIT,press(BACK,RIGHT,OK))
     }
 
+    @Test fun exactDuplicateLetsThePlayerLeaveAndNewStrokesRequireSavingAgain() {
+        press(OK,OK,OK,MENU)
+        assertTrue(game.dirty)
+        game.exportFinished(PictureResult.DUPLICATE)
+        assertEquals(CanvasEffect.EXIT,press(BACK,BACK))
+        press(OK,OK,OK,MENU)
+        assertTrue(game.dirty)
+        press(BACK,BACK)
+        assertEquals(CanvasMode.LEAVE,game.mode)
+    }
+
+    @Test fun failedOrBlockedExportsKeepTheExitWarning() {
+        for (result in listOf(PictureResult.ERROR, PictureResult.UNAVAILABLE, PictureResult.LOW_SPACE,
+            PictureResult.LIMIT)) {
+            press(OK,OK,OK,MENU)
+            game.exportFinished(result)
+            press(BACK,BACK)
+            assertEquals(result.name,CanvasMode.LEAVE,game.mode)
+            press(BACK)
+        }
+    }
+
     @Test fun paletteChangesCanBeCancelledAndActionsAreReachableWithoutMenuKey() {
         val red = game.color
         press(LEFT,OK,RIGHT,BACK)

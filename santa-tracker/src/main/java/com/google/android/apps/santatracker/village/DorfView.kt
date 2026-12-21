@@ -713,6 +713,9 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
     }
     fun headerLabel(stop: Stop): CharSequence = controls.getValue(stop).contentDescription
 
+    // The accessible label can give the departure date while the visible seconds still change.
+    val menuClockText: String get() = greeting ?: launch.description
+
     // Both layers use the same controls and the same clock, including after takeoff.
     fun chrome(c: Canvas, focus: Stop?): Boolean {
         val now = SystemClock.uptimeMillis()

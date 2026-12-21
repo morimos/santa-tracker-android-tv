@@ -25,6 +25,16 @@ import android.widget.TextView
 import com.google.android.apps.santatracker.R
 import kotlin.math.roundToInt
 
+/** Only visible changes on a clock tick or sound toggle need a new header frame. */
+internal class VillageMenuHeader(private var clock: String, private var muted: Boolean) {
+    fun update(clock: String, muted: Boolean): Boolean {
+        if (this.clock == clock && this.muted == muted) return false
+        this.clock = clock
+        this.muted = muted
+        return true
+    }
+}
+
 /** A separate focus scope. Launching an activity leaves this grid and the village beneath it intact. */
 @android.annotation.SuppressLint("ViewConstructor")
 internal class VillageMenu(
@@ -69,6 +79,16 @@ internal class VillageMenu(
     private val preview = VillageCardPreview()
     private val previewBounds = Rect()
     private val previewTick = Runnable { schedulePreview(reset = false) }
+    private val headerState = VillageMenuHeader(village.menuClockText, village.audio.muted)
+    // Keep clock rolls and button motion out of the full-screen menu's display list.
+    private val headerStrip = object : View(screen) {
+        override fun onDraw(canvas: Canvas) {
+            canvas.save()
+            canvas.scale(scale, scale)
+            if (village.chrome(canvas, header?.stop) && !covered) postInvalidateOnAnimation()
+            canvas.restore()
+        }
+    }
 
     private fun px(value: Int) = (value * scale).roundToInt()
 
@@ -81,6 +101,8 @@ internal class VillageMenu(
     init {
         layoutDirection = LAYOUT_DIRECTION_LTR
         setBackgroundColor(0xf24803b8.toInt())
+        headerStrip.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+        addView(headerStrip, box(0, 0, VW, 94))
         // Clip the scroll window, but leave the raised card and its white outline intact.
         val window = FrameLayout(screen)
         window.clipBounds = Rect(0, 0, px(VW), px(VH - 94))
@@ -215,6 +237,7 @@ internal class VillageMenu(
         val inGrid = header == null && grid.action == null
         for ((stop, card) in cards) card.active(inGrid && stop == grid.focused.stop)
         footer.visibility = if (grid.action != null) VISIBLE else GONE
+        headerStrip.invalidate()
         invalidate()
     }
 
@@ -265,12 +288,13 @@ internal class VillageMenu(
             val label = village.headerLabel(key.stop ?: continue)
             if (button.contentDescription != label) button.contentDescription = label
         }
-        invalidate()
+        if (headerState.update(village.menuClockText, village.audio.muted) && !covered) headerStrip.invalidate()
     }
 
     fun cover(value: Boolean) {
         if (covered == value) return
         covered = value
+        if (!covered) headerStrip.invalidate()
         schedulePreview()
         loadWindow()
     }
@@ -373,7 +397,6 @@ internal class VillageMenu(
     override fun onDraw(canvas: Canvas) {
         canvas.save()
         canvas.scale(scale, scale)
-        if (village.chrome(canvas, header?.stop) && !covered) postInvalidateOnAnimation()
         // The native app is already installed. Use the Web install slot for TV options.
         val focused = header == Header.OPTIONS
         ink.style = if (focused) Paint.Style.FILL else Paint.Style.STROKE

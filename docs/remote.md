@@ -6,6 +6,8 @@ Christmas Village TV works with a D-pad, OK and Back. The examples below use the
 
 Sound buttons and remote shortcuts show what pressing the button will do. If you see *Ton einschalten* (turn sound on), the game is currently muted. Press once to enable sound. The button then reads *Ton ausschalten* (turn sound off).
 
+In Code Boogie, Elf Ski, Penguin Dash and Snowball Storm, press **Home** to step away. Return to the same task to pick up your edits or resume a paused round, even if Android freed the app's memory. Release any held direction and press it again to move. Leaving a game deliberately ends that session.
+
 ## Change the language
 
 1. From *Play*, press Up and OK on the menu icon. A dedicated Menu key also works in the village.

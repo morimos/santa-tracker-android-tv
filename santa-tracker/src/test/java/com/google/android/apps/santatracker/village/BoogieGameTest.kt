@@ -211,4 +211,81 @@ class BoogieGameTest {
         }
         assertEquals("Less",boogieFeedback("Less",6))
     }
+
+    @Test fun restoredEditorKeepsLiftedLoopAndBothCancelAndDropSlots() {
+        game.open(2)
+        keys(OK)
+        add('C')
+        keys(RIGHT,UP,UP,UP,UP,UP,OK,DOWN,OK,DOWN)
+        assertEquals(BoogieMode.MOVE, game.mode)
+        val data = checkNotNull(game.save())
+        assertTrue(data.size < 1024)
+        val restored = checkNotNull(BoogieGame.restore(data, lessons))
+        assertEquals("R2(AB)", restored.moving?.save())
+        assertEquals(2, restored.level)
+        assertEquals(game.row, restored.row)
+        restored.key(BACK)
+        assertEquals("R2(AB)C", restored.program.joinToString("") { it.save() })
+        val moved = checkNotNull(BoogieGame.restore(data, lessons))
+        moved.key(OK)
+        assertEquals("CR2(AB)", moved.program.joinToString("") { it.save() })
+    }
+
+    @Test fun restoredFreestyleKeepsStageEditorFocusAndPendingCount() {
+        game.open(0, free = true, stage = 3)
+        add('R')
+        keys(UP, RIGHT, RIGHT)
+        val restored = checkNotNull(BoogieGame.restore(game.save(), lessons))
+        assertTrue(restored.freestyle)
+        assertEquals(3, restored.lesson.stage)
+        assertEquals(game.editCount, restored.editCount)
+        restored.key(OK)
+        assertEquals("R4()", restored.program.single().save())
+        repeat(8) { restored.key(DOWN) }
+        assertEquals(BoogieMode.START, restored.mode)
+        val start = checkNotNull(BoogieGame.restore(restored.save(), lessons))
+        start.key(UP)
+        assertEquals(BoogieMode.TOOLS, start.mode)
+        assertEquals(start.lesson.tools.lastIndex, start.tool)
+    }
+
+    @Test fun restoredPerformanceWaitsForResumeAndDoesNotLoseTimingOrResult() {
+        keys(OK, OK)
+        applyCode("AB")
+        keys(PLAY)
+        game.advance(2400)
+        val restored = checkNotNull(BoogieGame.restore(game.save(), lessons))
+        assertEquals(BoogieMode.OPTIONS, restored.mode)
+        restored.advance(60000)
+        assertEquals(game.musicMillis, restored.musicMillis)
+        restored.key(OK)
+        assertEquals(BoogieMode.RUN, restored.mode)
+        assertSame(restored.program.first(), restored.current?.block)
+        restored.advance(60000)
+        restored.key(DOWN)
+        val result = checkNotNull(BoogieGame.restore(restored.save(), lessons))
+        assertEquals(BoogieMode.RESULT, result.mode)
+        assertEquals(1, result.option)
+        assertTrue(result.won)
+        assertEquals(restored.result, result.result)
+        result.key(OK)
+        assertEquals(BoogieMode.TOOLS, result.mode)
+    }
+
+    @Test fun interruptedDemoKeepsIntroAndInvalidStateFallsBackToFreshStart() {
+        game.open(6)
+        game.advance(2100)
+        game.pausePerformance()
+        keys(DOWN, DOWN, DOWN, OK)
+        val data = checkNotNull(game.save())
+        val restored = checkNotNull(BoogieGame.restore(data, lessons))
+        assertTrue(restored.muted)
+        assertTrue(restored.demo)
+        assertEquals(game.routine, restored.routine)
+        assertEquals(game.option, restored.option)
+        assertNull(BoogieGame.restore(data.copyOf(data.size - 1), lessons))
+        data[8] = (data[8].toInt() xor 1).toByte()
+        assertNull(BoogieGame.restore(data, lessons))
+        assertNull(GameCheckpoint.save("test") { it.write(ByteArray(100_000)) })
+    }
 }

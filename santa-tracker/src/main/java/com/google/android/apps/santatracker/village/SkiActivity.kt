@@ -34,8 +34,9 @@ class SkiActivity : VillageScreen(), Choreographer.FrameCallback {
         val state = ViewModelProvider(this)[SkiState::class.java]
         game = state.game ?: run {
             val noise = SkiNoise(assets.open("ski/noise.bin").use { it.readBytes() })
-            SkiGame(noise,intent.getBooleanExtra("muted",true)).also { state.game = it }
-        }
+            SkiGame.restore(savedInstanceState?.getByteArray("ski"), noise)
+                ?: SkiGame(noise,intent.getBooleanExtra("muted",true))
+        }.also { state.game = it }
         sound = SkiSound(this)
         game.sound = sound::play
         renderer = SkiRenderer(assets,SkiFrame(game))
@@ -112,6 +113,10 @@ class SkiActivity : VillageScreen(), Choreographer.FrameCallback {
         visibilityChanged()
         surface.onPause()
         super.onPause()
+    }
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putByteArray("ski", game.save())
+        super.onSaveInstanceState(outState)
     }
     override fun onDestroy() {
         game.sound = null

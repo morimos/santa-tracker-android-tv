@@ -282,4 +282,63 @@ class SnowTest {
             assertTrue(g.exit)
         }
     }
+
+    @Test fun restoredArenaKeepsIceBotsShotsAndSpawnStreamInBothModes() {
+        for (i in rules.indices) {
+            val g = SnowGame(rules, false, i) { 42 }
+            g.start()
+            repeat(300) { g.step() }
+            g.key(SnowKey.RIGHT, true)
+            g.tap(SnowKey.OK)
+            g.pause()
+            g.tap(SnowKey.DOWN)
+            g.tap(SnowKey.DOWN)
+            g.tap(SnowKey.OK)
+            val bytes = checkNotNull(g.save())
+            assertTrue(bytes.size < 32 * 1024)
+            val restored = checkNotNull(SnowGame.restore(bytes, rules))
+            assertEquals(SnowMode.PAUSE, restored.mode)
+            assertEquals(2, restored.choice)
+            assertTrue(restored.muted)
+            repeat(100) { restored.step() }
+            assertArrayEquals(bytes, restored.save())
+            val before = g.match!!
+            val after = restored.match!!
+            assertArrayEquals(before.island.state, after.island.state)
+            assertArrayEquals(before.island.changed, after.island.changed)
+            assertSame(after.me, after.shots.last().owner)
+            g.tap(SnowKey.BACK)
+            restored.tap(SnowKey.BACK)
+            repeat(4) {
+                repeat(100) { g.step(); restored.step() }
+                assertArrayEquals(g.save(), restored.save())
+            }
+        }
+    }
+
+    @Test fun interruptedIntroAndFinalScoreAreDistinctFromNewRounds() {
+        val g = game()
+        g.tap(SnowKey.RIGHT)
+        val select = checkNotNull(SnowGame.restore(g.save(), rules))
+        assertEquals(SnowMode.SELECT, select.mode)
+        assertEquals(1, select.index)
+        g.tap(SnowKey.OK)
+        repeat(180) { g.step() }
+        val restored = checkNotNull(SnowGame.restore(g.save(), rules))
+        assertEquals(SnowMode.PAUSE, restored.mode)
+        restored.tap(SnowKey.OK)
+        assertEquals(SnowMode.INTRO, restored.mode)
+        repeat(120) { restored.step() }
+        assertEquals(SnowMode.PLAY, restored.mode)
+        for (frame in 0..90000) {
+            if (restored.mode != SnowMode.PLAY) break
+            restored.step()
+        }
+        restored.tap(SnowKey.DOWN)
+        val result = checkNotNull(SnowGame.restore(restored.save(), rules))
+        assertTrue(result.mode == SnowMode.WON || result.mode == SnowMode.LOST)
+        assertEquals(1, result.choice)
+        assertEquals(restored.match!!.score, result.match!!.score)
+        assertArrayEquals(restored.save(), result.save())
+    }
 }

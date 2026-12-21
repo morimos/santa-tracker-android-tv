@@ -2,6 +2,8 @@
  * Native TV adaptation under Apache-2.0. See assets/legal for attribution. */
 package com.google.android.apps.santatracker.village
 
+import java.io.DataInputStream
+import java.io.DataOutputStream
 import kotlin.math.*
 import kotlin.random.Random
 
@@ -50,16 +52,37 @@ internal data class SkiGift(val x: Double,val y: Double,val style: Int,val spin:
                             val pickup: Int = -1)
 
 /** A bounded window of the endless slope. Trees and presents use the same noise as the Web game. */
-internal class SkiSlope(private val field: SkiNoise,random: Random) {
-    private val ox = random.nextDouble()*1000-500
-    private val oy = random.nextDouble()*1000-500
-    private val seed = random.nextInt()
+internal class SkiSlope private constructor(
+    private val field: SkiNoise, private val ox: Double, private val oy: Double, private val seed: Int
+) {
+    constructor(field: SkiNoise, random: Random) : this(field, random.nextDouble()*1000-500,
+        random.nextDouble()*1000-500, random.nextInt())
     private var col = Int.MIN_VALUE
     private var row = Int.MIN_VALUE
     var trees: List<SkiTree> = emptyList()
         private set
     var gifts: List<SkiGift> = emptyList()
         private set
+
+    // Rebuild only the current slope window, including pickups that must not score again.
+    fun save(out: DataOutputStream) {
+        out.writeDouble(ox)
+        out.writeDouble(oy)
+        out.writeInt(seed)
+        out.writeInt(col)
+        out.writeInt(row)
+        out.writeInt(gifts.size)
+        gifts.forEach { out.writeInt(it.pickup) }
+    }
+
+    companion object {
+        fun restore(field: SkiNoise, input: DataInputStream) =
+            SkiSlope(field, input.readDouble(), input.readDouble(), input.readInt()).apply {
+                follow(input.readInt()*96.0, input.readInt()*96.0)
+                require(input.readInt() == gifts.size)
+                gifts = gifts.map { it.copy(pickup = input.readInt()) }
+            }
+    }
 
     private fun noise(x: Double,y: Double) = field(ox+x,oy+y)
 
@@ -131,7 +154,59 @@ internal class SkiSlope(private val field: SkiNoise,random: Random) {
 internal class SkiGame(
     private val noise: SkiNoise, var muted: Boolean, private val random: Random = Random.Default
 ) {
+    fun save() = GameCheckpoint.save("ski1") { out ->
+        out.writeBoolean(muted)
+        out.writeUTF(phase.name)
+        out.writeUTF(previous.name)
+        out.writeInt(menu)
+        out.writeInt(tick)
+        out.writeInt(score)
+        out.writeInt(collected)
+        out.writeDouble(x)
+        out.writeDouble(y)
+        out.writeDouble(angle)
+        out.writeDouble(speed)
+        out.writeInt(crashTicks)
+        out.writeDouble(crashX)
+        out.writeDouble(crashY)
+        out.writeFloat(roll)
+        out.writeFloat(twist)
+        out.writeFloat(spin)
+        out.writeDouble(lastX)
+        out.writeDouble(lastY)
+        trailX.forEach(out::writeFloat)
+        trailY.forEach(out::writeFloat)
+        slope.save(out)
+    }
+
     companion object {
+        fun restore(data: ByteArray?, noise: SkiNoise) = GameCheckpoint.read(data, "ski1") { input ->
+            SkiGame(noise, input.readBoolean()).apply {
+                phase = SkiPhase.valueOf(input.readUTF())
+                previous = SkiPhase.valueOf(input.readUTF())
+                menu = input.readInt()
+                tick = input.readInt()
+                score = input.readInt()
+                collected = input.readInt()
+                x = input.readDouble()
+                y = input.readDouble()
+                angle = input.readDouble()
+                speed = input.readDouble()
+                crashTicks = input.readInt()
+                crashX = input.readDouble()
+                crashY = input.readDouble()
+                roll = input.readFloat()
+                twist = input.readFloat()
+                spin = input.readFloat()
+                lastX = input.readDouble()
+                lastY = input.readDouble()
+                trailX.indices.forEach { trailX[it] = input.readFloat() }
+                trailY.indices.forEach { trailY[it] = input.readFloat() }
+                slope = SkiSlope.restore(noise, input)
+                pause()
+            }
+        }
+
         const val MAX_SPEED = .66
         const val TRAIL = 80
         fun points(y: Double,presents: Int) = max(0,floor((y-850.0)/100).toInt()+presents*25)

@@ -4,6 +4,8 @@
 package com.google.android.apps.santatracker.village
 
 
+import java.io.DataInputStream
+import java.io.DataOutputStream
 import kotlin.math.*
 import kotlin.random.Random
 
@@ -28,6 +30,35 @@ internal class SnowGame(private val rules: List<SnowRules>, var muted: Boolean, 
     var sound: ((SnowCue) -> Unit)? = null
     private var resume = SnowMode.PLAY
     private var held = 0
+
+    fun save() = GameCheckpoint.save("snow1") { out ->
+        out.writeBoolean(muted)
+        out.writeInt(index)
+        out.writeUTF(mode.name)
+        out.writeUTF(resume.name)
+        out.writeInt(choice)
+        out.writeInt(ticks)
+        match?.save(out)
+    }
+
+    companion object {
+        fun restore(data: ByteArray?, rules: List<SnowRules>) =
+            GameCheckpoint.read(data, "snow1") { input ->
+                val muted = input.readBoolean()
+                val variant = input.readInt().also { require(it in rules.indices) }
+                SnowGame(rules, muted, variant).apply {
+                    mode = SnowMode.valueOf(input.readUTF())
+                    resume = SnowMode.valueOf(input.readUTF())
+                    choice = input.readInt()
+                    ticks = input.readInt()
+                    if (mode != SnowMode.SELECT) {
+                        match = SnowMatch(rules[index], input.readInt()) { sound?.invoke(it) }
+                            .also { it.restore(input) }
+                        pause()
+                    }
+                }
+            }
+    }
 
     fun pause() {
         held = 0
@@ -98,7 +129,9 @@ internal class SnowGame(private val rules: List<SnowRules>, var muted: Boolean, 
     }
 }
 
-internal class SnowElf(val id: Int, var tile: Int, val landing: Int, island: SnowIsland) {
+internal class SnowElf(val id: Int, var tile: Int, val landing: Int, island: SnowIsland,
+                       val hair: Int = island.random.int(4), val skin: Int = island.random.int(4),
+                       val suit: Int = island.random.int(6), val fall: Int = island.random.int(3)) {
     var x = island.x[tile]
     var y = island.y[tile]
     var dx = 0f
@@ -115,10 +148,6 @@ internal class SnowElf(val id: Int, var tile: Int, val landing: Int, island: Sno
     val alive get() = out == -1
     val steps = ArrayDeque<Int>()
     var goal = -1
-    val hair = island.random.int(4)
-    val skin = island.random.int(4)
-    val suit = island.random.int(6)
-    val fall = island.random.int(3)
 
     fun collect(guard: Boolean, tick: Int) {
         when {
@@ -139,9 +168,8 @@ internal data class SnowGift(val tile: Int, val shield: Boolean, val landing: In
 internal class SnowBurst(val x: Float, val y: Float, val z: Float, val tick: Int, val size: Float)
 
 internal class SnowShot(val owner: SnowElf, val dx: Float, val dy: Float, val range: Float,
-                        val born: Int, val big: Boolean) {
-    private val x0 = owner.x
-    private val y0 = owner.y
+                        val born: Int, val big: Boolean,
+                        val x0: Float = owner.x, val y0: Float = owner.y) {
     val size = if (big) 40f else 12f
     private val length = range / 256f
     private val arc = (atan2(abs(dx),abs(dy))*2f/PI.toFloat()).let { 20f * it*it * length }
@@ -159,7 +187,7 @@ internal class SnowShot(val owner: SnowElf, val dx: Float, val dy: Float, val ra
 }
 
 /** LocalLevel at a fixed 60 Hz. No wall clock, Android framework or network dependency. */
-internal class SnowMatch(val rules: SnowRules, seed: Int, val cue: (SnowCue) -> Unit) {
+internal class SnowMatch(val rules: SnowRules, private val seed: Int, val cue: (SnowCue) -> Unit) {
     val island = SnowIsland(rules, seed)
     private val random = island.random
     private val sight = SnowSight(island)
@@ -189,6 +217,122 @@ internal class SnowMatch(val rules: SnowRules, seed: Int, val cue: (SnowCue) -> 
         repeat(rules.bots) { join() }
         cameraX = me.x
         cameraY = me.y
+    }
+
+    // Erosion has its own deterministic stream. Rebuild the island from seed + time,
+    // keeping only the dynamic actors, their references and the independent AI stream.
+    // No replay of input or bot decisions on the TV's UI thread.
+    fun save(out: DataOutputStream) = with(out) {
+        writeInt(seed)
+        writeInt(tick)
+        writeInt(random.state())
+        writeInt(iced)
+        writeInt(score)
+        writeBoolean(shields)
+        writeFloat(cameraX)
+        writeFloat(cameraY)
+        fun gift(g: SnowGift) {
+            writeInt(g.tile)
+            writeBoolean(g.shield)
+            writeInt(g.landing)
+        }
+        writeInt(gifts.size)
+        gifts.forEach(::gift)
+        writeInt(elves.size)
+        for (elf in elves) {
+            writeInt(elf.tile)
+            writeInt(elf.landing)
+            writeByte(elf.hair)
+            writeByte(elf.skin)
+            writeByte(elf.suit)
+            writeByte(elf.fall)
+            writeFloat(elf.x)
+            writeFloat(elf.y)
+            writeFloat(elf.dx)
+            writeFloat(elf.dy)
+            writeInt(elf.shield)
+            writeInt(elf.ammo)
+            writeBoolean(elf.reserve)
+            writeInt(elf.thrown)
+            writeInt(elf.lastAim)
+            writeInt(elf.out)
+            writeBoolean(elf.sunk)
+            writeInt(elf.goal)
+            writeInt(elf.steps.size)
+            elf.steps.forEach(::writeShort)
+            writeInt(elf.target?.id ?: -1)
+            // A just-collected gift can still be a bot's target for one frame.
+            writeBoolean(elf.seeking != null)
+            elf.seeking?.let(::gift)
+        }
+        writeInt(shots.size)
+        for (ball in shots) {
+            writeInt(ball.owner.id)
+            writeFloat(ball.dx)
+            writeFloat(ball.dy)
+            writeFloat(ball.range)
+            writeInt(ball.born)
+            writeBoolean(ball.big)
+            writeFloat(ball.x0)
+            writeFloat(ball.y0)
+        }
+        writeInt(bursts.size)
+        for (burst in bursts) {
+            writeFloat(burst.x)
+            writeFloat(burst.y)
+            writeFloat(burst.z)
+            writeInt(burst.tick)
+            writeFloat(burst.size)
+        }
+    }
+
+    fun restore(input: DataInputStream) = with(input) {
+        tick = readInt().also { require(it in 0..1_000_000) }
+        for (t in 17..tick step 17) island.erode(t)
+        random.restore(readInt())
+        iced = readInt()
+        score = readInt()
+        shields = readBoolean()
+        cameraX = readFloat()
+        cameraY = readFloat()
+        fun tile() = readInt().also { require(it in island.state.indices) }
+        fun gift() = SnowGift(tile(), readBoolean(), readInt())
+        gifts.clear()
+        repeat(readInt().also { require(it in 0..island.area) }) { gifts.add(gift()) }
+        elves.clear()
+        val targets = IntArray(readInt().also { require(it in 1..rules.maximum) })
+        for (id in targets.indices) {
+            val elf = SnowElf(id, tile(), readInt(), island, readUnsignedByte(), readUnsignedByte(),
+                readUnsignedByte(), readUnsignedByte())
+            elf.x = readFloat()
+            elf.y = readFloat()
+            elf.dx = readFloat()
+            elf.dy = readFloat()
+            elf.shield = readInt()
+            elf.ammo = readInt()
+            elf.reserve = readBoolean()
+            elf.thrown = readInt()
+            elf.lastAim = readInt()
+            elf.out = readInt()
+            elf.sunk = readBoolean()
+            elf.goal = readInt().also { require(it in -1 until island.area) }
+            repeat(readInt().also { require(it in 0..island.area) }) {
+                elf.steps.addLast(readUnsignedShort().also { require(it in island.state.indices) })
+            }
+            targets[id] = readInt()
+            if (readBoolean()) elf.seeking = gift()
+            elves.add(elf)
+        }
+        for (elf in elves) elf.target = elves.getOrNull(targets[elf.id])
+        repeat(readInt()) {
+            val ball = SnowShot(elves[readInt()], readFloat(), readFloat(), readFloat(), readInt(),
+                readBoolean(), readFloat(), readFloat())
+            ball.move(tick)
+            shots.add(ball)
+        }
+        repeat(readInt()) {
+            bursts.add(SnowBurst(readFloat(), readFloat(), readFloat(), readInt(), readFloat()))
+        }
     }
 
     private fun free() = island.spawn { tile ->

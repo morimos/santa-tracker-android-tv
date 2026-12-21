@@ -36,9 +36,10 @@ class SnowActivity : VillageScreen(), Choreographer.FrameCallback {
         val state = ViewModelProvider(this)[SnowState::class.java]
         game = state.game ?: run {
             val rules = assets.open("snowball/modes.txt").bufferedReader().use { SnowRules.read(it.readLines()) }
-            SnowGame(rules, intent.getBooleanExtra("muted",true),
-                initialMode = intent.getIntExtra(RecordGallery.EXTRA_VARIANT, 0)).also { state.game = it }
-        }
+            SnowGame.restore(savedInstanceState?.getByteArray("snow"), rules)
+                ?: SnowGame(rules, intent.getBooleanExtra("muted",true),
+                    initialMode = intent.getIntExtra(RecordGallery.EXTRA_VARIANT, 0))
+        }.also { state.game = it }
         sound = SnowSound(this)
         game.sound = sound::play
         surface = GLSurfaceView(this).apply {
@@ -121,6 +122,10 @@ class SnowActivity : VillageScreen(), Choreographer.FrameCallback {
         visibilityChanged()
         surface.onPause()
         super.onPause()
+    }
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putByteArray("snow", synchronized(game) { game.save() })
+        super.onSaveInstanceState(outState)
     }
     override fun onDestroy() {
         game.sound = null

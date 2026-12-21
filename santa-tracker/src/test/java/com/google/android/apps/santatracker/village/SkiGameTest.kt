@@ -159,4 +159,49 @@ class SkiGameTest {
         key(OK)
         assertTrue(game.exit)
     }
+
+    @Test fun resumeRetainsTheSameSlopeTracksAndCollectedGifts() {
+        key(OK)
+        while (game.tick < 1800 && game.phase == SkiPhase.RUN && game.collected == 0) game.step()
+        assertTrue(game.collected > 0)
+        game.key(LEFT)
+        game.pause()
+        key(DOWN)
+        key(DOWN)
+        key(OK)
+        val data = checkNotNull(game.save())
+        assertTrue(data.size < 4096)
+        val restored = checkNotNull(SkiGame.restore(data, noise))
+        assertEquals(SkiPhase.PAUSE, restored.phase)
+        assertTrue(restored.muted)
+        assertEquals(2, restored.menu)
+        assertEquals(game.slope.trees, restored.slope.trees)
+        assertEquals(game.slope.gifts, restored.slope.gifts)
+        assertTrue(restored.slope.gifts.any { it.pickup >= 0 })
+        assertArrayEquals(data, restored.save())
+        restored.key(BACK)
+        key(BACK)
+        repeat(20) { restored.step(); game.step() }
+        assertEquals(game.score, restored.score)
+        assertEquals(game.x, restored.x, 0.0)
+        assertEquals(game.y, restored.y, 0.0)
+        assertEquals(game.collected, restored.collected)
+    }
+
+    @Test fun crashKeepsItsOwnTimingAndAResultRemainsFinal() {
+        key(OK)
+        while (game.tick < 1800 && game.phase == SkiPhase.RUN) game.step()
+        step(137)
+        val restored = checkNotNull(SkiGame.restore(game.save(), noise))
+        assertEquals(SkiPhase.PAUSE, restored.phase)
+        assertEquals(137, restored.crashTicks)
+        restored.key(OK)
+        repeat(43) { restored.step() }
+        assertEquals(SkiPhase.RESULT, restored.phase)
+        restored.key(DOWN)
+        val result = checkNotNull(SkiGame.restore(restored.save(), noise))
+        assertEquals(SkiPhase.RESULT, result.phase)
+        assertEquals(game.score, result.score)
+        assertEquals(1, result.menu)
+    }
 }

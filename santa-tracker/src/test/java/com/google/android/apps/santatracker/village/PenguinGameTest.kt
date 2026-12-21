@@ -183,4 +183,69 @@ class PenguinGameTest {
         game.key(OK)
         assertTrue(game.exit)
     }
+
+    @Test fun restoredPlatformKeepsItsRiderAndFractionalClock() {
+        start()
+        finishCourse()
+        game.key(OK)
+        val p = game.level.platforms.single()
+        game.x = p.x + 107.5f
+        game.y = p.y + 107.5f
+        step(87)
+        game.pause()
+        game.key(DOWN)
+        game.key(DOWN)
+        game.key(OK)
+        val data = checkNotNull(game.save())
+        val freshLevels = PenguinLevel.read(File(dir,"levels.txt").inputStream())
+        val restored = checkNotNull(PenguinGame.restore(data, freshLevels))
+        assertTrue(data.size < 4096)
+        assertTrue(restored.muted)
+        assertEquals(2, restored.menu)
+        assertEquals(PenguinPhase.PAUSE, restored.phase)
+        assertSame(freshLevels[1].platforms.single(), restored.platform)
+        assertEquals(p.x, restored.platform!!.x, 0f)
+        repeat(120) { restored.step() }
+        assertArrayEquals(data, restored.save())
+        restored.key(BACK)
+        game.key(BACK)
+        repeat(32) { game.step(); restored.step() }
+        assertEquals(game.x, restored.x, 0f)
+        assertEquals(game.timeMs, restored.timeMs)
+    }
+
+    @Test fun recoveredFallChargesExactlyOnceAndKeepsTheSameGifts() {
+        start()
+        game.x = game.gifts.first().x
+        game.y = game.gifts.first().y
+        step(2)
+        game.x = 100f
+        game.y = 100f
+        step(32)
+        val restored = checkNotNull(PenguinGame.restore(game.save(), levels))
+        assertEquals(PenguinPhase.FALL, restored.visiblePhase)
+        assertTrue(restored.gifts.first().collected)
+        restored.key(BACK)
+        repeat(119) { restored.step() }
+        assertEquals(22_550, restored.timeMs)
+        assertEquals(game.score, restored.score)
+        assertTrue(restored.gifts.first().collected)
+    }
+
+    @Test fun interruptedCourseTransitionAdvancesOnceAndResultStaysFinished() {
+        start()
+        finishCourse()
+        step(40)
+        val next = checkNotNull(PenguinGame.restore(game.save(), levels))
+        assertEquals(PenguinPhase.NEXT, next.visiblePhase)
+        next.key(BACK)
+        repeat(70) { next.step() }
+        assertEquals(1, next.page)
+        assertEquals(game.score, next.score)
+        repeat(9) { game.key(OK); finishCourse() }
+        val end = checkNotNull(PenguinGame.restore(game.save(), levels))
+        assertEquals(PenguinPhase.RESULT, end.phase)
+        assertEquals(game.timeMs, end.timeMs)
+        assertEquals(game.score, end.score)
+    }
 }

@@ -94,6 +94,8 @@ The language control under **Menu → Options** opens a single-choice list. OK w
 
 The [translation guide](translations.md) describes the two text sources and offline generation. [LanguageTest](../santa-tracker/src/test/java/com/google/android/apps/santatracker/village/LanguageTest.kt) covers system and manual selection and localized dates. [Pack tests](../tools/test_languages.py) check keys, story layout and retained German copy.
 
+[GameCheckpoint](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/GameCheckpoint.kt) backs up Code Boogie, Penguin Dash, Elf Ski and Snowball Storm to the retained Android task. A ViewModel takes precedence while the process lives. After process death, each activity reads its own versioned state with a checksum and a 96 KiB cap. Damaged or unknown state falls back to a fresh game. The snapshot contains model data, never graphics handles, audio resources or held buttons. Moving blocks retain both the picked-up group and its original insertion point. Running games and performances return paused. The record overlay keeps its own saved state so restoring a result does not post it again.
+
 ## How input reaches a scene
 
 1. [VillageActivity](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/VillageActivity.kt) translates D-pad directions to `Way` values. Holding a direction repeats at a reduced rate. OK, Enter and the primary gamepad button activate the selection once per press. The menu is also reachable through the visible menu button.

@@ -387,7 +387,83 @@ internal class BoogieGame(
         } else if (before != beat.toLong()) cue()
     }
 
+    fun pausePerformance() {
+        if (mode == BoogieMode.RUN) pause()
+    }
+
+    // Keep an in-progress move separate from the program. Both the current drop slot and
+    // the original cancel slot are addresses in the tree with the block lifted out.
+    fun save() = GameCheckpoint.save("boogie1") { out ->
+        out.writeBoolean(muted)
+        out.writeBoolean(freestyle)
+        out.writeUTF(mode.name)
+        if (mode != BoogieMode.CHOOSE) {
+            out.writeInt(level)
+            out.writeInt(lesson.stage)
+            out.writeUTF(program.joinToString("") { it.save() })
+            out.writeInt(row)
+            out.writeInt(tool)
+            out.writeInt(option)
+            out.writeUTF(previous.name)
+            out.writeUTF(startOrigin.name)
+            out.writeBoolean(adding)
+            out.writeChar(editKind.code)
+            out.writeInt(editCount)
+            out.writeLong(elapsed)
+            out.writeBoolean(demo)
+            out.writeInt(introBars)
+            if (mode == BoogieMode.MOVE) {
+                val slot = checkNotNull(original)
+                out.writeInt(rows.indexOfFirst { it.list === slot.list && it.index == slot.index })
+                out.writeUTF(checkNotNull(moving).save())
+            }
+        }
+    }
+
     companion object {
+        fun restore(data: ByteArray?, lessons: List<BoogieLesson>) =
+            GameCheckpoint.read(data, "boogie1") { input ->
+                BoogieGame(lessons, input.readBoolean()).apply {
+                    freestyle = input.readBoolean()
+                    val screen = BoogieMode.valueOf(input.readUTF())
+                    if (screen == BoogieMode.CHOOSE) return@apply
+                    open(input.readInt(), freestyle, input.readInt())
+                    program = CodeBlock.read(input.readUTF())
+                    rebuild()
+                    row = input.readInt().also { require(it in rows.indices) }
+                    tool = input.readInt().also { require(it in lesson.tools.indices) }
+                    val focus = input.readInt()
+                    previous = BoogieMode.valueOf(input.readUTF())
+                    startOrigin = BoogieMode.valueOf(input.readUTF())
+                    adding = input.readBoolean()
+                    editKind = input.readChar()
+                    editCount = input.readInt()
+                    val time = input.readLong()
+                    val watching = input.readBoolean()
+                    val lead = input.readInt()
+                    if (screen == BoogieMode.MOVE) {
+                        original = rows[input.readInt()]
+                        moving = CodeBlock.read(input.readUTF()).single()
+                    }
+                    // Rebuild beats against the new block identities before reattaching audio.
+                    // Score feedback is recomputed without replaying the success sound.
+                    mode = screen
+                    if (running) {
+                        require(lead in 1..lesson.intro)
+                        begin(watching, lead)
+                        elapsed = time
+                        require(current != null)
+                    } else if (screen == BoogieMode.RESULT) {
+                        begin()
+                        require(result.isNotEmpty())
+                    }
+                    mode = screen
+                    option = focus
+                    elapsed = time
+                    pausePerformance()
+                }
+            }
+
         private val editable = setOf(BoogieMode.TOOLS,BoogieMode.PROGRAM,BoogieMode.START)
     }
 }

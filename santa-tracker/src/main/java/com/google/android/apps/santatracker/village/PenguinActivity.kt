@@ -29,11 +29,15 @@ class PenguinActivity : VillageScreen(), Choreographer.FrameCallback {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val state = ViewModelProvider(this)[PenguinState::class.java]
-        game = state.game ?: PenguinGame(PenguinLevel.read(assets.open("penguin/levels.txt")),
-            intent.getBooleanExtra("muted",true)).also { state.game = it }
+        game = state.game ?: run {
+            val levels = PenguinLevel.read(assets.open("penguin/levels.txt"))
+            PenguinGame.restore(savedInstanceState?.getByteArray("penguin"), levels)
+                ?: PenguinGame(levels, intent.getBooleanExtra("muted",true))
+        }.also { state.game = it }
         sound = PenguinSound(this)
         game.sound = sound::play
         screen = PenguinView(this,game)
+        screen.tick = savedInstanceState?.getInt("animationTick") ?: 0
         val bounds = windowManager.currentWindowMetrics.bounds
         val w = minOf(bounds.width(),bounds.height()*16/9)
         setContentView(FrameLayout(this).apply {
@@ -94,6 +98,11 @@ class PenguinActivity : VillageScreen(), Choreographer.FrameCallback {
         resumed = false
         visibilityChanged()
         super.onPause()
+    }
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putByteArray("penguin", game.save())
+        outState.putInt("animationTick", screen.tick)
+        super.onSaveInstanceState(outState)
     }
     override fun onDestroy() {
         game.sound = null

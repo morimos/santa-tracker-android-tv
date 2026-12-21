@@ -19,6 +19,9 @@ internal data class SnowRules(val maximum: Int, val bots: Int, val density: Doub
 
 /** Same wrapping 32-bit operations and separate erosion stream as SeedRandom. */
 internal class SnowRandom(private var s: Int) {
+    fun state() = s
+    fun restore(state: Int) { s = state }
+
     fun next(): Double {
         s = (s + 0x7ed55d16) + (s shl 12)
         s = (s xor 0xc761c23c.toInt()) xor (s ushr 19)

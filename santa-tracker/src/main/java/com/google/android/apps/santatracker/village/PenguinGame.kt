@@ -138,6 +138,73 @@ internal class PenguinGame(val levels: List<PenguinLevel>,var muted: Boolean,
 
     init { spawn() }
 
+    // Store the exact course clock including fall penalties. Moving platforms are
+    // deterministic from the frame, but the gifts were scattered at random.
+    fun save() = GameCheckpoint.save("penguin1") { out ->
+        out.writeBoolean(muted)
+        out.writeUTF(phase.name)
+        out.writeUTF(previous.name)
+        out.writeInt(page)
+        out.writeInt(menu)
+        out.writeInt(score)
+        out.writeInt(clock)
+        out.writeInt(frame)
+        out.writeInt(elapsed)
+        out.writeInt(lastFast)
+        out.writeInt(lastBump)
+        out.writeFloat(x)
+        out.writeFloat(y)
+        out.writeFloat(vx)
+        out.writeFloat(vy)
+        out.writeFloat(angle)
+        out.writeBoolean(accelerating)
+        out.writeBoolean(ice)
+        out.writeInt(level.platforms.indexOfFirst { it === platform })
+        out.writeInt(gifts.size)
+        for (gift in gifts) {
+            out.writeUTF(gift.sprite)
+            out.writeFloat(gift.x)
+            out.writeFloat(gift.y)
+            out.writeFloat(gift.w)
+            out.writeFloat(gift.h)
+            out.writeBoolean(gift.collected)
+        }
+    }
+
+    companion object {
+        fun restore(data: ByteArray?, levels: List<PenguinLevel>) =
+            GameCheckpoint.read(data, "penguin1") { input ->
+                PenguinGame(levels, input.readBoolean()).apply {
+                    phase = PenguinPhase.valueOf(input.readUTF())
+                    previous = PenguinPhase.valueOf(input.readUTF())
+                    page = input.readInt().also { require(it in levels.indices) }
+                    menu = input.readInt()
+                    score = input.readInt()
+                    clock = input.readInt()
+                    frame = input.readInt()
+                    elapsed = input.readInt()
+                    lastFast = input.readInt()
+                    lastBump = input.readInt()
+                    x = input.readFloat()
+                    y = input.readFloat()
+                    vx = input.readFloat()
+                    vy = input.readFloat()
+                    angle = input.readFloat()
+                    accelerating = input.readBoolean()
+                    ice = input.readBoolean()
+                    level.platforms.forEach { it.move(frame) }
+                    platform = level.platforms.getOrNull(input.readInt())
+                    val count = input.readInt()
+                    require(count == (level.snow.size + level.fast.size) / 2)
+                    gifts = List(count) {
+                        PenguinGift(input.readUTF(), input.readFloat(), input.readFloat(),
+                            input.readFloat(), input.readFloat()).also { it.collected = input.readBoolean() }
+                    }
+                    pause()
+                }
+            }
+    }
+
     private fun transition(next: PenguinPhase) {
         held.fill(false)
         pressed.fill(false)

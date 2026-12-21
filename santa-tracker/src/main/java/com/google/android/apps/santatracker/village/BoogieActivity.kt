@@ -36,10 +36,11 @@ class BoogieActivity : VillageScreen() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val session = ViewModelProvider(this)[BoogieSession::class.java]
-        game = session.game ?: BoogieGame(
-            assets.open("boogie/levels.tsv").bufferedReader().use(BoogieLesson::read),
-            intent.getBooleanExtra("muted",true)
-        ).also { session.game = it }
+        game = session.game ?: run {
+            val lessons = assets.open("boogie/levels.tsv").bufferedReader().use(BoogieLesson::read)
+            BoogieGame.restore(savedInstanceState?.getByteArray("dance"), lessons)
+                ?: BoogieGame(lessons, intent.getBooleanExtra("muted",true))
+        }.also { session.game = it }
         screen = BoogieView(this,game)
         audio = BoogieAudio(this)
         game.sound = audio::play
@@ -117,7 +118,17 @@ class BoogieActivity : VillageScreen() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) { super.onWindowFocusChanged(hasFocus); sync() }
     override fun onResume() { super.onResume(); resumed = true; sync() }
-    override fun onPause() { resumed = false; sync(); super.onPause() }
+    override fun onPause() {
+        resumed = false
+        game.pausePerformance()
+        screen.refresh()
+        sync()
+        super.onPause()
+    }
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putByteArray("dance", game.save())
+        super.onSaveInstanceState(outState)
+    }
     override fun onDestroy() {
         screen.removeCallbacks(clock)
         game.sound = null

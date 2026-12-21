@@ -47,7 +47,11 @@ internal class JetpackSound(context: VillageScreen) : AutoCloseable {
 
     fun play(cue: JetpackCue) {
         if (!focused) return
-        val volume = if (cue == JetpackCue.HIT || cue == JetpackCue.CLOCK) .64f else .38f
+        val volume = when (cue) {
+            JetpackCue.HIT, JetpackCue.CLOCK -> .64f
+            JetpackCue.IN, JetpackCue.OUT, JetpackCue.PRESENT -> .22f
+            JetpackCue.PICKUP -> .38f
+        }
         pool.play(effects.getValue(cue).random(),volume,volume,1,0,1f)
     }
 

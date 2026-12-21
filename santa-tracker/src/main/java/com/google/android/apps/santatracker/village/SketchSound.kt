@@ -58,7 +58,9 @@ internal class SketchSound(context: VillageScreen) : AutoCloseable {
     }
 
     fun play(cue: SketchEffect) {
-        if (focused) pool.play(cues.getValue(cue),.48f,.48f,1,0,1f)
+        if (!focused) return
+        val volume = if (cue == SketchEffect.NEXT) TvSoundLevels.LEVEL else .48f
+        pool.play(cues.getValue(cue), volume, volume, 1, 0, 1f)
     }
 
     fun sync(game: SketchGame, visible: Boolean, sentence: String) {

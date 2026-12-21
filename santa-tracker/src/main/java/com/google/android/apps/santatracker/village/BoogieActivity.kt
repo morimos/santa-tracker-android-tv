@@ -171,7 +171,7 @@ private class BoogieAudio(private val context: Context) : AutoCloseable {
 
     fun play(cue: BoogieCue, index: Int) {
         if (enabled && focused) {
-            val volume = if (cue == BoogieCue.RIGHT) .45f else .85f
+            val volume = TvSoundLevels.boogieCue(cue)
             pool.play(samples.getValue(cue)[index],volume,volume,1,0,1f)
         }
     }
@@ -199,7 +199,8 @@ private class BoogieAudio(private val context: Context) : AutoCloseable {
             player?.release()
             player = MediaPlayer.create(context,tracks[track],attrs,AudioManager.AUDIO_SESSION_ID_GENERATE)?.apply {
                 isLooping = true
-                setVolume(.55f,.55f)
+                val gain = TvSoundLevels.boogieMusic(game.performing)
+                setVolume(gain, gain)
                 setOnErrorListener { _,_,_ -> true }
             }
         }

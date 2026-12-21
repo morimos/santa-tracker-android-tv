@@ -51,7 +51,11 @@ internal class BounceSound(context: Context) : AutoCloseable {
         if (!focused || !playing || closed) return
         val ids = samples.getValue(cue)
         if (cue == BounceCue.GOAL) pool.play(samples.getValue(BounceCue.WALL)[0],.4f,.4f,1,0,1f)
-        val volume = if (cue == BounceCue.BOUNCE || cue == BounceCue.WALL) .25f else .48f
+        val volume = when (cue) {
+            BounceCue.BOUNCE, BounceCue.WALL -> .25f
+            BounceCue.LEVEL -> TvSoundLevels.LEVEL
+            else -> .48f
+        }
         pool.play(ids[Random.nextInt(ids.size)],volume,volume,1,0,1f)
     }
 

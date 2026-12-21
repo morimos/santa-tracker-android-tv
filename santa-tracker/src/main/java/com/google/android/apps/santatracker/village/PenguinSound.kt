@@ -45,7 +45,8 @@ internal class PenguinSound(context: Context) : AutoCloseable {
 
     fun play(cue: PenguinCue) {
         if (!focused) return
-        pool.play(effects.getValue(cue).random(),.48f,.48f,1,0,1f)
+        val volume = if (cue == PenguinCue.NEXT) TvSoundLevels.LEVEL else .48f
+        pool.play(effects.getValue(cue).random(), volume, volume, 1, 0, 1f)
         if (cue == PenguinCue.NEXT) play(PenguinCue.WIN)
     }
 

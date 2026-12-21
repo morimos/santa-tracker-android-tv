@@ -47,7 +47,11 @@ internal class PresentDropSound(context: VillageScreen) : AutoCloseable {
             PresentDropCue.MISS -> misses.random()
             PresentDropCue.SCORE -> points.random()
         }
-        val gain = if (cue == PresentDropCue.DROP) .5f else .3f
+        val gain = when (cue) {
+            PresentDropCue.LEVEL -> TvSoundLevels.LEVEL
+            PresentDropCue.DROP -> .5f
+            else -> .3f
+        }
         pool.play(id, gain, gain, 1, 0, 1f)
     }
 

@@ -41,7 +41,11 @@ internal class ExpressSound(context: Context) : AutoCloseable {
     fun play(cue: ExpressCue) {
         if (!focused || !playing || closed) return
         val ids = samples.getValue(cue)
-        val volume = .48f
+        val volume = when (cue) {
+            ExpressCue.LEVEL -> TvSoundLevels.LEVEL
+            ExpressCue.PICK -> .30f
+            else -> .48f
+        }
         pool.play(ids[Random.nextInt(ids.size)],volume,volume,1,0,1f)
     }
 

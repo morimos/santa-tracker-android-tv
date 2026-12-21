@@ -48,7 +48,11 @@ internal class GumballSound(context: Context) : AutoCloseable {
     fun play(cue: GumCue) {
         if (!focused || !playing || closed) return
         val ids = samples.getValue(cue)
-        val volume = if (cue == GumCue.BOUNCE || cue == GumCue.TURN) .25f else .48f
+        val volume = when (cue) {
+            GumCue.BOUNCE, GumCue.TURN -> .25f
+            GumCue.LEVEL -> TvSoundLevels.LEVEL
+            else -> .48f
+        }
         pool.play(ids[Random.nextInt(ids.size)],volume,volume,1,0,1f)
     }
 

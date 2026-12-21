@@ -158,6 +158,10 @@ The six editors keep their existing formats. Each calls `PictureStore.save` on a
 
 ## Scene implementation
 
+### Sound levels
+
+`TvSoundLevels` balances the editing and dance loops in Code Boogie, the three layers in Wrap Battle and the level cue shared by several games. Compare matching tracks at their in-game gains. If the recordings change, measure the decoded audio again and update the reference levels in `TvSoundLevelsTest`. Check pause, resume and mute separately. A short effect can sound loud even when its average level is low.
+
 ### Entrance recommendations
 
 `VillageRecommendations` replaces the Web configuration service with our own 31-day December schedule. The local date comes from the journey clock and the TV time zone. `VillageActivity` records the date of the last daily pick played in local preferences. The last five distinct activities and the current suggestion survive activity recreation in the saved state. All entry points report actual launches. Play draws from the 33 activities with the Web's fourth-power bias toward earlier entries. It excludes cinema posters, My pictures, My records, recent selections and the current daily pick. A remote can still launch the daily pick repeatedly. Outside December the card leaves both the layout and the focus path.

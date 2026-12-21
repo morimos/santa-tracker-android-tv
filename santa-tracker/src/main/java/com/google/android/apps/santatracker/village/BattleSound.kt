@@ -64,7 +64,7 @@ internal class BattleSound(context: VillageScreen) : AutoCloseable {
             transition = player(R.raw.battle_transition,.26f)?.apply { start() }
             return
         }
-        val gain = if (cue == BattleCue.HIT) .21f else .38f
+        val gain = TvSoundLevels.battleCue(cue)
         pool.play(clips.getValue(cue).random(),gain,gain,1,0,1f)
     }
 
@@ -83,7 +83,7 @@ internal class BattleSound(context: VillageScreen) : AutoCloseable {
             startMs+(g.elapsed-startMs)%period
         unwrapped = g.elapsed-offset
         nextSample = g.elapsed+250
-        main = player(mainIds[stage],.46f)?.apply {
+        main = player(mainIds[stage], TvSoundLevels.BATTLE_MAIN)?.apply {
             setOnCompletionListener {
                 if (main === it && focused) {
                     unwrapped += period
@@ -132,14 +132,15 @@ internal class BattleSound(context: VillageScreen) : AutoCloseable {
             return
         }
         if (stage != g.round) open(g)
-        val gain = if (g.mega) min(.36f,megaVolume+.03f) else max(0f,megaVolume-.03f)
+        val step = TvSoundLevels.BATTLE_FADE_STEP
+        val gain = if (g.mega) min(TvSoundLevels.BATTLE_LAYER, megaVolume + step) else max(0f, megaVolume - step)
         if (gain != megaVolume) {
             megaVolume = gain
-            mega?.setVolume(gain,gain)
+            mega?.setVolume(gain, gain)
         }
         if ((g.holding >= 0) != scratching) {
             scratching = !scratching
-            val volume = if (scratching) .36f else 0f
+            val volume = if (scratching) TvSoundLevels.BATTLE_LAYER else 0f
             scratch?.setVolume(volume,volume)
         }
     }

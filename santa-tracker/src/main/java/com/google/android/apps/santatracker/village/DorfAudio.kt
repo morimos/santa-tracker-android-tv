@@ -242,7 +242,7 @@ internal class DorfAudio(context:Context) : AutoCloseable {
             if (kickStream != 0) pool.stop(kickStream)
             kickStream = 0
         } else if (beat) {
-            val volume = .4f * gain
+            val volume = .18f * gain
             kickStream = pool.play(kick, volume, volume, 1, 0, 1f)
         }
     }

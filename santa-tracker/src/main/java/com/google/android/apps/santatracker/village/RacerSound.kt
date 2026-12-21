@@ -43,9 +43,9 @@ internal class RacerSound(context: VillageScreen) : AutoCloseable {
 
     fun play(cue: RacerCue) {
         if (!focused) return
-        if (cue == RacerCue.LEVEL) pool.play(level,.3f,.3f,1,0,1f)
+        if (cue == RacerCue.LEVEL) pool.play(level, TvSoundLevels.LEVEL, TvSoundLevels.LEVEL, 1, 0, 1f)
         val volume = when (cue) {
-            RacerCue.LEVEL -> .67f
+            RacerCue.LEVEL -> .32f
             RacerCue.PICKUP -> .32f
             RacerCue.CRASH -> .45f
             RacerCue.BRAKE -> .5f

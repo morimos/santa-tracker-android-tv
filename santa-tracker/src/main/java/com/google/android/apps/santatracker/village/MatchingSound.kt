@@ -44,7 +44,7 @@ internal class MatchingSound(context: Context) : AutoCloseable {
     fun play(cue: MatchingCue) {
         if (!focused) return
         val id = if (cue == MatchingCue.OPEN) opening.random() else effects.getValue(cue)
-        val volume = if (cue == MatchingCue.LEVEL) .3f else .5f
+        val volume = if (cue == MatchingCue.LEVEL) TvSoundLevels.LEVEL else .5f
         pool.play(id, volume, volume, 1, 0, 1f)
     }
 

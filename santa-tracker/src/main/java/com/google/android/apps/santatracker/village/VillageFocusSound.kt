@@ -31,12 +31,11 @@ internal class VillageFocusSound {
     }
 
     companion object {
-        // Relative Klang gains for menu_<scene>_over, scaled for TV playback.
+        // Klang gains for menu_<scene>_over with TV trims for the louder clips.
         fun volume(stop: Stop): Float = .2f * when (stop) {
-            Stop.CANVAS -> 1.7783f
             Stop.SKETCH -> 4.4668f
             Stop.ELF -> .8913f
-            Stop.GIVING -> .631f
+            Stop.GUMBALL, Stop.GIVING -> .631f
             Stop.TRADITIONS, Stop.JAM, Stop.JETPACK, Stop.PRESENT -> .7079f
             Stop.RUNNER -> .7943f
             Stop.SEARCH -> 1.9953f

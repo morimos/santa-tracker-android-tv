@@ -2,7 +2,13 @@
  * Attribution and transformations are listed in assets/legal. */
 package com.google.android.apps.santatracker.village
 
+import java.io.ByteArrayOutputStream
+import java.io.DataInputStream
+import java.io.DataOutputStream
+import java.io.IOException
 import kotlin.math.*
+
+private const val TARGETS=20
 
 internal data class WorldPoint(val x:Float,val y:Float,val z:Float) {
     fun distance(other:WorldPoint):Float {
@@ -25,6 +31,36 @@ internal class Parcel(val target:Aim, val transform:FloatArray, val wrap:Int) {
     private val arc=min(10f*duration,8f)
     var age=0f
         private set
+    // The renderer mutates the translation in place. Save the original launch
+    // transform so resuming at the same age does not change the trajectory.
+    fun save(out:DataOutputStream) {
+        out.writeInt(target.id)
+        out.writeFloat(target.x); out.writeFloat(target.y)
+        out.writeFloat(target.radius); out.writeFloat(target.distance)
+        out.writeFloat(to.x); out.writeFloat(to.y); out.writeFloat(to.z)
+        for(i in 0 until 12) out.writeFloat(transform[i])
+        out.writeFloat(from.x); out.writeFloat(from.y); out.writeFloat(from.z)
+        out.writeFloat(transform[15])
+        out.writeInt(wrap)
+        out.writeFloat(age)
+    }
+
+    companion object {
+        fun read(input:DataInputStream):Parcel {
+            val target=Aim(input.readInt(),input.readFloat(),input.readFloat(),
+                input.readFloat(),input.readFloat(),
+                WorldPoint(input.readFloat(),input.readFloat(),input.readFloat()))
+            val matrix=FloatArray(16) { input.readFloat() }
+            val wrap=input.readInt()
+            require(target.id in 0 until TARGETS && wrap in 0..3)
+            val parcel=Parcel(target,matrix,wrap)
+            val age=input.readFloat()
+            require(age>=0f && age<parcel.duration)
+            parcel.advance(age)
+            return parcel
+        }
+    }
+
     fun advance(dt:Float):Boolean {
         age=min(duration,age+dt)
         val f=age/duration
@@ -90,6 +126,72 @@ internal class RailGame(initialMuted:Boolean) {
             flights.remove()
         }
         if(visible.none { it.id==manual }) manual=-1
+    }
+
+    /** Only game data crosses the pause boundary. Scene poses follow the saved ride time. */
+    fun save():ByteArray {
+        val bytes=ByteArrayOutputStream()
+        DataOutputStream(bytes).use { out ->
+            out.writeInt(1)
+            out.writeBoolean(muted)
+            out.writeInt(round)
+            out.writeInt(if(mode==RailMode.PLAY) 0 else option)
+            out.writeFloat(seconds)
+            out.writeFloat(elapsed)
+            out.writeInt(delivered)
+            out.writeInt(manual)
+            out.writeFloat(throwUntil)
+            out.writeInt(wrap)
+            out.writeInt(parcels.size)
+            parcels.forEach { it.save(out) }
+            out.writeInt(awards.size)
+            for(a in awards) {
+                out.writeFloat(a.x); out.writeFloat(a.y); out.writeFloat(a.start)
+            }
+        }
+        return bytes.toByteArray()
+    }
+
+    companion object {
+        fun restore(data:ByteArray):RailGame? {
+            try {
+                DataInputStream(data.inputStream()).use { input ->
+                    require(input.readInt()==1)
+                    val game=RailGame(input.readBoolean())
+                    with(game) {
+                        round=input.readInt()
+                        option=input.readInt()
+                        seconds=input.readFloat()
+                        elapsed=input.readFloat()
+                        delivered=input.readInt()
+                        manual=input.readInt()
+                        throwUntil=input.readFloat()
+                        wrap=input.readInt()
+                        require(round>=0 && seconds in 0f..60f && elapsed.isFinite() && elapsed>=seconds)
+                        require(delivered in 0 until (1 shl TARGETS) && (delivered!=0 || seconds==0f))
+                        require(manual in -1 until TARGETS && wrap in 0..3)
+                        mode=if(seconds==60f) RailMode.OVER else RailMode.PAUSED
+                        require(option in 0..(if(mode==RailMode.OVER) 1 else 3))
+                        reserved=delivered
+                        repeat(input.readInt().also { require(it in 0..TARGETS) }) {
+                            val parcel=Parcel.read(input)
+                            require(available(parcel.target.id))
+                            reserved=reserved or (1 shl parcel.target.id)
+                            parcels.add(parcel)
+                        }
+                        repeat(input.readInt().also { require(it in 0..Integer.bitCount(delivered)) }) {
+                            awards.add(Award(input.readFloat(),input.readFloat(),input.readFloat()))
+                        }
+                        require(input.read()==-1)
+                    }
+                    return game
+                }
+            } catch(_:IOException) {
+                return null
+            } catch(_:IllegalArgumentException) {
+                return null
+            }
+        }
     }
 
     private fun nextWrap()=min(3,kotlin.random.Random.nextInt(5))

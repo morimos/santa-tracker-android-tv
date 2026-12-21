@@ -18,10 +18,14 @@ import kotlin.math.*
 /** OpenGL ES 3 renders the original meshes directly. The train moves on the
  * source timeline, independently of display refresh rate or controller input. */
 internal class RailRenderer(
-    private val files:AssetManager, muted:Boolean, private val publish:(RailHudState)->Unit,
+    private val files:AssetManager, muted:Boolean, saved:ByteArray?, private val publish:(RailHudState)->Unit,
     private val finished:()->Unit, private val failure:()->Unit
 ):GLSurfaceView.Renderer {
-    private val game=RailGame(muted)
+    private val game=saved?.let { RailGame.restore(it) } ?: RailGame(muted)
+    // PAUSE is queued before GLSurfaceView.onPause(). No UI access to mutable
+    // game objects and no per-frame serialization or wait for a save callback.
+    @Volatile var checkpoint:ByteArray?=saved
+        private set
     private lateinit var scene:RailScene
     private var failed=false
     private var previous=0L
@@ -95,6 +99,7 @@ internal class RailRenderer(
             }
             files.open("railroad/workshop.bin",AssetManager.ACCESS_STREAMING).use {
                 scene=RailScene(it,::upload)
+                scene.sample(game.seconds)
             }
             previous=0L
             check(glGetError()==GL_NO_ERROR) {"GPU upload failed"}
@@ -126,6 +131,7 @@ internal class RailRenderer(
         if(::scene.isInitialized) game.key(k,scene.visible,scene.pose)
         else game.key(k, emptyList(), FloatArray(32))
         if(game.exit) {finished();return}
+        if(k==RailKey.PAUSE) checkpoint=game.save()
         if(before!=game.mode) {
             previous=0L
             frameCount=0

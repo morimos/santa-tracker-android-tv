@@ -734,6 +734,7 @@ Look for the ring around an elf and press OK to throw your first gift. The 60-se
 | --- | --- |
 | OK during the ride | Throw a gift at the marked elf. The ring automatically moves to the nearest available elf. You can play the whole ride with OK alone. |
 | D-pad | Choose another visible elf. The ring skips elves who already have a gift or have one on the way. If the ring disappears, wait for another elf to come into view. |
+| Home | Return to Android TV. Reopen the suspended task to resume from pause with the same time, score and sound setting. Closing the task ends the ride. |
 | Back, Menu or Play/Pause | Pause the ride and the clock. Back resumes. |
 | Up or Down, then OK while paused | Resume, restart, toggle sound or choose *Zum Dorf* to leave. To exit quickly, press Up once from *Weiterspielen*, then OK. |
 | After the ride | Press OK on *Noch einmal* to play again. To leave, press Back or select *Zum Dorf* with Down and OK. |

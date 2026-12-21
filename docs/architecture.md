@@ -353,6 +353,8 @@ The start callback replaces the startup deadline with a separate 20-second playb
 
 [RailroadActivity](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/RailroadActivity.kt) pairs a 1280 × 720 OpenGL ES 3.0 surface with a Canvas HUD at display resolution. Key decisions enter the rendering thread through `queueEvent`. `RailRenderer` sends HUD state back to the main thread. `Choreographer` requests frames during play. Pause and game over update on demand. Window focus loss pauses a round and silences sound.
 
+When Android pauses the ride, the render thread captures a compact snapshot before the surface stops. The activity saves these bytes with the task. Recreating the screen restores the paused round or its result, including gifts in flight. The scene resamples the train position from the ride clock. Saved targets stay reserved until their gifts land. The snapshot contains no textures or GL handles.
+
 `RailScene` reads `workshop.bin`. `RailGame` chooses visible targets, reserves elves while gifts are in flight and starts the round on the first successful delivery. Missing an explicit target falls back to automatic selection. Keep the binary layout and the importer in sync.
 
 ### Wichtelkiste

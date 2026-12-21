@@ -25,7 +25,8 @@ class RailroadActivity:VillageScreen(),Choreographer.FrameCallback {
         super.onCreate(savedInstanceState)
         sound=RailSound(this)
         hud=RailHud(this)
-        renderer=RailRenderer(assets,intent.getBooleanExtra("muted",true),{ state ->
+        renderer=RailRenderer(assets,intent.getBooleanExtra("muted",true),
+            savedInstanceState?.getByteArray("railroad"),{ state ->
             hud.post {
                 if(!isFinishing && !isDestroyed) {
                     hud.display(state)
@@ -113,6 +114,10 @@ class RailroadActivity:VillageScreen(),Choreographer.FrameCallback {
         screen.onPause()
         sound.silence()
         super.onPause()
+    }
+    override fun onSaveInstanceState(outState:Bundle) {
+        renderer.checkpoint?.let { outState.putByteArray("railroad",it) }
+        super.onSaveInstanceState(outState)
     }
     override fun onDestroy() { sound.close();super.onDestroy() }
 }

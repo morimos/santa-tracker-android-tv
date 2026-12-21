@@ -56,6 +56,7 @@ internal class BookView(context: android.content.Context) : View(context) {
     private var message=""
     private var until=0L
     private var help=false
+    val canHoldForHelp get()=model.mode==BookMode.READ && !help && !failed
     var playing=false
         set(value) {
             field=value

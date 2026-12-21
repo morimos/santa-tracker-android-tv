@@ -13,6 +13,10 @@ class BookActivity:VillageScreen() {
     private lateinit var screen:BookView
     private lateinit var audio:BookSound
     private var resumed=false
+    private val readingPress by lazy {
+        RemoteOkPress(screen, { resumed && !isFinishing && screen.canHoldForHelp },
+            { handle(BookKey.OK) }, { handle(BookKey.MENU) })
+    }
 
     override fun onCreate(savedInstanceState:Bundle?) {
         super.onCreate(savedInstanceState)
@@ -43,9 +47,13 @@ class BookActivity:VillageScreen() {
         if(screen.playing!=play) screen.playing=play
         audio.sync(play && !screen.model.muted,screen.model.lullaby)
     }
-    override fun onWindowFocusChanged(hasFocus:Boolean) {super.onWindowFocusChanged(hasFocus);sync()}
+    override fun onWindowFocusChanged(hasFocus:Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if(!hasFocus && ::screen.isInitialized) readingPress.cancel()
+        sync()
+    }
     override fun onResume() {super.onResume();resumed=true;sync()}
-    override fun onPause() {resumed=false;sync();super.onPause()}
+    override fun onPause() {readingPress.cancel();resumed=false;sync();super.onPause()}
     override fun onDestroy() {screen.close();audio.close();super.onDestroy()}
 
     private fun map(code:Int)=when(code) {
@@ -60,18 +68,26 @@ class BookActivity:VillageScreen() {
         else -> null
     }
     override fun onKeyDown(code:Int,event:KeyEvent):Boolean {
+        if(readingPress.repeat(event)) return true
+        readingPress.cancel()
         val key=map(code) ?: return super.onKeyDown(code,event)
+        if(key==BookKey.OK && code!=KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE && screen.canHoldForHelp) {
+            if(event.repeatCount==0) readingPress.begin(event)
+            return true
+        }
         if(event.repeatCount==0 || (screen.model.mode==BookMode.SEEK && key.dx!=0 && event.repeatCount%3==0)) {
             handle(key)
         }
         return true
     }
     override fun onKeyUp(code:Int,event:KeyEvent):Boolean {
+        if(readingPress.release(event)) return true
         val key=map(code) ?: return super.onKeyUp(code,event)
         screen.release(key)
         return true
     }
     private fun handle(key:BookKey) {
+        readingPress.cancel()
         when(screen.press(key)) {
             BookEvent.EXIT -> finish()
             BookEvent.MOVE -> screen.hold(key)

@@ -40,6 +40,13 @@ class TrackerActivity : VillageScreen() {
     private val targets by lazy { JourneyTargets(route) }
     private lateinit var mail: JourneyMailbox
     private val postcardPress = PostcardPress()
+    private val mapPress by lazy {
+        RemoteOkPress(screen, {
+            resumed && !isFinishing && options == null && !picker.showing &&
+                explorer.open && !mail.open && !journal.open && !facts.open &&
+                (ending?.let { !it.automatic } ?: controls.exploring)
+        }, { inspectMap(); refresh() }, ::zoomMenu)
+    }
     private lateinit var journal: JourneyJournal
     private lateinit var facts: JourneyFacts
     private val review by lazy { JourneyReview(route, journal, mail, explorer, facts) }
@@ -200,6 +207,7 @@ class TrackerActivity : VillageScreen() {
         val time = SystemClock.elapsedRealtime()
         val frame = route.at(JourneySchedule.DURATION_MS)
         val finale = ending ?: Homecoming(time).also {
+            mapPress.cancel()
             postcardPress.cancel()
             ending = it
             sound.sync(false, muted, null, 0L)
@@ -242,8 +250,13 @@ class TrackerActivity : VillageScreen() {
         screenTimer.interact()
     }
 
-    override fun onWindowFocusChanged(hasFocus: Boolean) { super.onWindowFocusChanged(hasFocus); refresh() }
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (!hasFocus && ::screen.isInitialized) mapPress.cancel()
+        refresh()
+    }
     override fun onPause() {
+        if (::screen.isInitialized) mapPress.cancel()
         postcardPress.cancel()
         resumed = false
         screenTimer.visible(false)
@@ -293,6 +306,7 @@ class TrackerActivity : VillageScreen() {
     }
 
     private fun back() {
+        mapPress.cancel()
         postcardPress.cancel()
         when {
             ending != null -> if (!review.back()) return finish()
@@ -502,6 +516,7 @@ class TrackerActivity : VillageScreen() {
     }
 
     override fun onKeyUp(code: Int, event: KeyEvent): Boolean {
+        if (::screen.isInitialized && mapPress.release(event)) return true
         if (!postcardPress.matches(code, event.deviceId)) return super.onKeyUp(code, event)
         finishPostcardPress(event)
         return true
@@ -509,6 +524,8 @@ class TrackerActivity : VillageScreen() {
 
     override fun onKeyDown(code: Int, event: KeyEvent): Boolean {
         if (!::screen.isInitialized || isFinishing) return super.onKeyDown(code, event)
+        if (mapPress.repeat(event)) return true
+        mapPress.cancel()
         if (postcardPress.matches(code, event.deviceId) && event.repeatCount > 0) {
             if (event.isLongPress) finishPostcardPress(event)
             return true
@@ -585,7 +602,10 @@ class TrackerActivity : VillageScreen() {
                 if (event.repeatCount == 0) {
                     when {
                         mail.open -> mail.flip()
-                        controls.exploring -> inspectMap()
+                        controls.exploring -> {
+                            controls.interact(SystemClock.uptimeMillis())
+                            mapPress.begin(event)
+                        }
                         journal.open -> {
                             // Sample all unlocks together, including arrivals between two frames.
                             val frame = route.at(elapsed())
@@ -628,7 +648,7 @@ class TrackerActivity : VillageScreen() {
             }
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER,
             KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_SPACE -> if (repeat == 0) {
-                if (finale.automatic) finale.stay() else if (!review.confirm()) inspectMap()
+                if (finale.automatic) finale.stay() else if (!review.confirm()) mapPress.begin(event)
                 else if (facts.open) screen.factPanel.scroll = 0
             }
             KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE ->

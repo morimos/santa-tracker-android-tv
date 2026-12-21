@@ -11,7 +11,7 @@ holiday traditions, creativity and story time. Press **Left** from **Play** to o
 
 ## Choose a language
 
-Version `0.82.0` includes [46 offline language variants](translations.md#supported-variants). On first launch the app follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
+Version `0.83.0` includes [46 offline language variants](translations.md#supported-variants). On first launch the app follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
 
 1. From **Play**, press **Up**, then **OK** to open the village menu.
 2. Press **Up** again to reach **Options**, then **OK** twice to open **Language**.
@@ -78,7 +78,7 @@ From **Play**, press **Down** twice. Choose **The Big Premiere** for a full-scre
 | --- | --- | --- |
 | [Santa Selfie](remote.md#weihnachtsmann-selfie-santa-selfie) | Down three times, Left, OK | Style Santa's beard, add decorations and save a portrait on the TV. |
 | [Elf Maker](remote.md#wichtelkiste-elf-maker) | Down three times, OK | Dress an elf, try a dance and save a portrait on the TV. |
-| [Ollie Under The Sea](remote.md#ollie-im-meer-ollie-under-the-sea) | Down three times, Right, OK | Press Right to start the 22-page story or OK on the cover to make ripples with the D-pad. |
+| [Ollie Under The Sea](remote.md#ollie-im-meer-ollie-under-the-sea) | Down three times, Right, OK | Press Right to start the 22-page story. Tap OK on the cover to make ripples or hold OK for help. |
 
 ### [Science lab](remote.md#forschungslabor-science-lab)
 
@@ -196,7 +196,7 @@ During the trip, use **Back** to return to the village. From **Play**, press **U
 
 Press **Left / Right** to inspect past stops and **Up / Down** to change the zoom. Press **OK** on a visited city to read its postcard or note. **Back** closes the card. Press it again to follow the sleigh.
 
-Choose **OK → [Explore map](remote.md#explore-the-map)** during the flight. Use the arrows to move, **OK** to inspect a city and **Menu** to zoom. **Back** takes you to the sleigh. With the automatic camera on, the map returns to Santa after 20 seconds without input. A countdown appears for the last five seconds.
+Choose **OK → [Explore map](remote.md#explore-the-map)** during the flight. Use the arrows to move. Tap **OK** to inspect a city or hold **OK** anywhere to choose a zoom level. **Menu** opens the same options. **Back** takes you to the sleigh. With the automatic camera on, the map returns to Santa after 20 seconds without input. A countdown appears for the last five seconds.
 
 ### Check your arrival time
 

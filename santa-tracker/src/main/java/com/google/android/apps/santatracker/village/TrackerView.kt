@@ -71,7 +71,7 @@ internal class TrackerView(
     private var center: GeoPoint? = null
     private var targets = emptyList<Int>()
     private var sample = departure
-    private val exploreKeys = arrayOf("←↑↓→", "OK", ui["menu"], ui["back"])
+    private val exploreKeys = arrayOf("←↑↓→", "OK", ui["journey_map_hold"], ui["back"])
     var returnToVillageMap = false
     private val launch = MapCountdownView(activity, departure, 128f)
     private var clockSecond = -1L
@@ -437,10 +437,15 @@ internal class TrackerView(
         pill(c, 800f, 816f, 1480f, 86f, Color.WHITE)
         for (i in exploreKeys.indices) {
             val x = 245f + 370f * i
+            if (i == 2) {
+                pill(c, x, 805f, 332f, 45f, teal)
+                text(c, exploreKeys[i], x, 805f, 23f, 310f, Color.WHITE)
+                zoomDots(c, x, 840f, review?.zoom ?: controls.zoom)
+                continue
+            }
             val label = when (i) {
                 0 -> ui["move"]
                 1 -> exploreAction()
-                2 -> ui["box_zoom"]
                 else -> when {
                     review != null -> ui["journey_review"]
                     returnToVillageMap -> ui["village"]
@@ -449,8 +454,7 @@ internal class TrackerView(
             }
             pill(c, x - 112f, 816f, 106f, 51f, if (i == 1) red else teal)
             text(c, exploreKeys[i], x - 112f, 816f, 24f, 91f, Color.WHITE)
-            text(c, label, x + 53f, if (i == 2) 808f else 816f, 25f, 202f, navy)
-            if (i == 2) zoomDots(c, x + 53f, 837f, review?.zoom ?: controls.zoom)
+            text(c, label, x + 53f, 816f, 25f, 202f, navy)
         }
     }
 

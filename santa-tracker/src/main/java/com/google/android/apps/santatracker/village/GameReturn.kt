@@ -34,7 +34,7 @@ internal enum class GameReturn(val title: String?) {
             "traditions_map" -> "↔ ↕   ${text("select")}     OK   ${text("read")}     ${exit()}"
             "style_nav" -> "OK   ${text("select")}    ↑   ${text("tabs")}    ${text("menu")}   Selfie    ${exit()}"
             "category_nav" -> "↔ ↕   ${text("category")}    OK   ${text("select")}    ↑   ${text("actions")}    ${exit()}"
-            "book_leave" -> "${exit()}      ${text("menu")}   ${text("close")}"
+            "book_leave" -> "OK   ${text("close")}      ${exit()}"
             else -> text(id)
         }
     }

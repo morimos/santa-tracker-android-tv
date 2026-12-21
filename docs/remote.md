@@ -277,7 +277,7 @@ During the flight press **OK → Explore map** (*Karte erkunden*). To start at a
 | Arrows | Move the center of the map. Hold to move faster. East and west wrap across the date line. |
 | OK over a city | Open its postcard or note. For the next destination, check the scheduled arrival until the mail unlocks. |
 | OK over several cities | Choose from the list, nearest first. A **+** and a number show how many other cities are within the ring. |
-| Menu or OK over empty space | Choose one of five zoom levels, choose a camera mode or return to Santa. Zoom keeps the same point in the center. |
+| Hold OK anywhere, press Menu or tap OK over empty space | Choose one of five zoom levels, choose a camera mode or return to Santa. Zoom keeps the same point in the center. |
 | Back | Close the current letter or dialog. From the free map, return to the sleigh and the previous camera setting. |
 
 The ring turns gold over visited stops and the current flight destination. It also finds stops hidden by other pins. The North Pole and later destinations have no selectable mail. For a list of stops in route order, use the [travel journal](#travel-journal).
@@ -368,7 +368,7 @@ Use **Left / Right** to choose a view and **OK** to open it.
 | --- | --- |
 | [Travel journal](#travel-journal) | Start with Santa’s return to the North Pole. Press Down to find the last stop announcement and the letter from Pago Pago. Press OK to read any entry. |
 | [Postcards](#postcards) | Start with Hilo, the most recent of 190 pictures. OK flips the card. Right moves to older pictures and Left to newer ones. Find the 410 text greetings in the journal or on the map. |
-| [Explore map](#explore-the-map) | Move the crosshair with the arrows. OK opens mail or a list of nearby cities. Menu opens the five zoom levels. OK over open water also opens zoom. |
+| [Explore map](#explore-the-map) | Move the crosshair with the arrows. Tap OK to open mail or a list of nearby cities. Hold OK anywhere or press Menu to choose a zoom level. A tap over open water also opens zoom. |
 | [Did you know?](#holiday-fact-cards) | Start with the United States. Left goes to New Zealand and Right goes to Canada. Back returns to the same button. |
 
 **Back** closes a letter or dialog first, then returns from the journal or map to the recap. From the recap, **Back** returns to the village.
@@ -792,8 +792,8 @@ From *Spielen*, press Down three times, Right, then OK. Each visit opens the cov
 | Left or Right | Turn a page. Left stops at the cover. Right after *Ende* returns to the cover. |
 | Down while reading | Open the page selector. Use Left or Right to choose one of 22 pages, OK to open it or Back to keep your current page. |
 | Up | Toggle music for this visit. The initial setting comes from the village. |
-| OK while reading | Make ripples on the cover, pages 7–19 and the last page. On other pages OK advances the story. |
-| Menu | Show help and the current page number. Press any key to dismiss. |
+| Tap OK while reading | Make ripples on the cover, pages 7–19 and the last page. On other pages OK advances the story. |
+| Hold OK while reading or press Menu | Show help and the current page number. Press OK or Back to dismiss it and keep reading. |
 | Back while reading | Return to the right station card. If the page selector or water play is active, press Back once to close it and again to leave. |
 
 The story uses all 22 desktop illustrations. Text appears one paragraph at a time. Page 20 introduces the lullaby. Turning back to page 18 restores the first track. Page 19 keeps the previous music. Text wrapping, ripples and transition timing may differ from the browser version.

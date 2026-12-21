@@ -379,6 +379,8 @@ The camera control renders the character into a bitmap. It never requests the de
 
 ### Ollie im Meer
 
+The storybook in reading mode and the full map during flight and review share `RemoteOkPress`. It waits for release before performing a tap. A 480 ms timer or a long key event opens help or map options once, including on remotes without repeats. Losing focus, pausing or another command cancels the gesture. The sleigh's postcard preview keeps its own delivery checks.
+
 [BookActivity](../santa-tracker/src/main/java/com/google/android/apps/santatracker/village/BookActivity.kt) maps input to reading, page selection, help and water interaction. `BookModel` determines which action OK performs. Back leaves an interaction before it closes the book. Activity recreation restores the page, mute setting and lullaby state.
 
 `BookText` lays out each of the 22 translated pages in the text areas of the original illustrations, adjusting the type size to fit. `BookView` decodes regions of the original illustrations on a worker and renders the page, text, page-turn animation and water grid. `BookSound` follows both activity visibility and window focus. Release the decoder and sound resources when the activity is destroyed.

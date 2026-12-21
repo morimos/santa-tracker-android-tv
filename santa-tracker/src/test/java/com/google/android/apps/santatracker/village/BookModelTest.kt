@@ -6,6 +6,20 @@ import org.junit.Test
 import java.io.File
 
 class BookModelTest {
+    @Test fun helpPreservesTheCurrentPageAndTheNextTapAction() {
+        for (page in 1..BookModel.COUNT) {
+            val book = BookModel(page)
+            assertEquals(BookEvent.HELP, book.press(MENU))
+            assertEquals(page, book.page)
+            assertEquals(BookMode.READ, book.mode)
+            book.press(OK)
+            if (BookModel.underwater(page)) {
+                assertEquals(BookMode.WATER, book.mode)
+                assertEquals(page, book.page)
+            } else assertEquals(page + 1, book.page)
+        }
+    }
+
     @Test fun rightAndLeftReachEveryPageAndRestartAtEnd() {
         val book=BookModel()
         assertEquals(BookEvent.STAY,book.press(LEFT))

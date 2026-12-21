@@ -28,41 +28,50 @@ internal fun Placement.dashCaption(points: String, time: String): String {
 /** All game models stay independent of Android storage and the result overlay. */
 internal fun VillageScreen.watchRecords(stop: Stop, observe: RoundObserver.() -> Unit) {
     val content = findViewById<FrameLayout>(android.R.id.content)
-    val scale = windowManager.currentWindowMetrics.bounds.let { minOf(it.width() / 1600f, it.height() / 900f) }
+    val bounds = windowManager.currentWindowMetrics.bounds
+    val scale = minOf(bounds.width() / 1600f, bounds.height() / 900f)
     fun px(n: Int) = (n * scale).roundToInt()
     val label = TextView(this).apply {
         visibility = View.GONE
         gravity = Gravity.CENTER
         setTextColor(Color.WHITE)
         typeface = resources.getFont(R.font.sans)
-        setTextSize(TypedValue.COMPLEX_UNIT_PX, 26f * scale)
-        setPadding(px(24), px(8), px(24), px(8))
-        maxWidth = px(1420)
         background = GradientDrawable().apply {
             cornerRadius = px(26).toFloat()
             setColor(0xf2261264.toInt())
             setStroke(px(2), 0xffffda62.toInt())
         }
     }
-    content.addView(label, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
-        topMargin = px(36)
-    })
+    content.addView(label, FrameLayout.LayoutParams(-2, -2))
     val hide = Runnable { label.visibility = View.GONE }
     val store = RecordStore(this)
     val input = RecordInput(this, window.callback)
     fun show(lines: List<String>, brief: Boolean) {
         label.removeCallbacks(hide)
         val dashResult = stop == Stop.DASH && !brief
+        val hint = if (brief) recordHint(stop) else null
+        val padding = px(if (brief) 14 else 24)
+        label.setPadding(padding, px(8), padding, px(8))
+        label.maxWidth = px(hint?.maxWidth ?: 1420)
+        label.setTextSize(TypedValue.COMPLEX_UNIT_PX, 26f * scale)
+        if (brief) {
+            // Fit translated captions together. Allow wrapping before text becomes too small for TV.
+            val widest = lines.maxOfOrNull { label.paint.measureText(it) } ?: 0f
+            val available = label.maxWidth - 2 * padding - px(2)
+            if (widest > available) label.setTextSize(TypedValue.COMPLEX_UNIT_PX,
+                maxOf(20f * scale, label.textSize * available / widest))
+        }
         label.text = lines.joinToString(if (brief || dashResult) "\n" else "     ·     ")
         val position = label.layoutParams as FrameLayout.LayoutParams
         position.gravity = when {
-            brief -> Gravity.TOP or Gravity.START
+            hint?.left != null -> Gravity.TOP or Gravity.START
             // The top of Penguin's results screen already has Back and the finish banner.
             dashResult -> Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
             else -> Gravity.TOP or Gravity.CENTER_HORIZONTAL
         }
+        position.topMargin = if (hint == null) px(36) else (bounds.height() - px(900)) / 2 + px(hint.top)
+        position.marginStart = hint?.left?.let { (bounds.width() - px(1600)) / 2 + px(it) } ?: 0
         position.bottomMargin = if (dashResult) px(44) else 0
-        position.marginStart = if (brief) px(48) else 0
         label.layoutParams = position
         label.visibility = if (lines.isEmpty()) View.GONE else View.VISIBLE
         if (brief) label.postDelayed(hide, 2600)

@@ -139,6 +139,7 @@ class VillageActivity : VillageScreen() {
     }
 
     private fun openJourney(clock: VillageCountdown) {
+        launched = true
         entry.mark(clock, JourneyTime.session)
         val tracker = Intent(this, TrackerActivity::class.java).putExtra("muted", audio.muted)
         val center = journey.center
@@ -430,7 +431,7 @@ class VillageActivity : VillageScreen() {
             Stop.PICK -> recommendations.featured ?: return
             else -> request
         }
-        entry.opening(stop, pressedAt, JourneyTime.session)
+        val onLaunch = entry.onLaunch(pressedAt, JourneyTime.session)
         village.press(request)
         audio.click()
         val screen = when (stop) {
@@ -444,12 +445,14 @@ class VillageActivity : VillageScreen() {
             }
             Stop.FAMILY -> return guide()
             Stop.PICTURES -> {
+                onLaunch()
                 launched = true
                 return openPictureGallery()
             }
             Stop.RECORDS -> return showRecords(recordPage)
             Stop.TOP -> return village.choose(Stop.PLAY)
             Stop.LIGHT, Stop.LOG, Stop.PENGUIN -> {
+                onLaunch()
                 launched = true
                 return startActivity(Intent(this, PictureShowActivity::class.java)
                     .putExtra("show", stop.name).putExtra("muted", audio.muted))
@@ -491,14 +494,18 @@ class VillageActivity : VillageScreen() {
         leaderboard?.takeIf { it.selected == stop }?.launchVariant?.let {
             intent.putExtra(RecordGallery.EXTRA_VARIANT, it)
         }
+        fun launch(animated: Boolean) {
+            onLaunch()
+            startGame(stop, intent, animated)
+        }
         if (!ValueAnimator.areAnimatorsEnabled()) {
-            startGame(stop, intent, false)
+            launch(false)
             return
         }
         audio.curtain()
         curtain = VillageCurtain(this, opening = false) {
             if (foreground && hasWindowFocus() && !isFinishing && !launched) {
-                startGame(stop, intent, true)
+                launch(true)
             } else cancelCurtain()
         }.also { it.show() }
     }

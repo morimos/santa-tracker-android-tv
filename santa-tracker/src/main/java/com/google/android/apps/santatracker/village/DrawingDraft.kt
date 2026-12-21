@@ -1,6 +1,7 @@
 // Copyright 2026 Christmas Village TV contributors. SPDX-License-Identifier: Apache-2.0
 package com.google.android.apps.santatracker.village
 
+import android.os.StatFs
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.io.File
@@ -21,7 +22,8 @@ import java.util.zip.InflaterInputStream
 internal class DrawingDraft(
     private val file: File,
     private val storageLock: Any,
-    private val available: () -> Long = { file.parentFile!!.usableSpace }
+    // As with explicit exports, keep the reserve without asking Android to evict caches.
+    private val available: () -> Long = { StatFs(file.parentFile!!.absolutePath).availableBytes }
 ) {
     companion object {
         const val LIMIT = 2_000_000

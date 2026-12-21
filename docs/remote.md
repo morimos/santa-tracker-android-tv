@@ -163,7 +163,7 @@ Leaving an activity returns you to its card. From the station, Up or Back select
 
 ## Offline Santa Tracker
 
-From 24 December at 10:00 UTC until 25 December at 11:00 UTC, the tracker follows the same 600-stop schedule every year. If a game is running at departure, finish or leave the game first. During travel, use the village menu or the red clock (*Weihnachtsmann orten*) to return to the map.
+From 24 December at 10:00 UTC until 25 December at 11:00 UTC, the tracker follows the same 600-stop schedule every year. If a game is running at departure, finish or leave it first. You can then follow Santa or stay in the village. If you cancelled the game with **Back** while the curtain was closing, the flight opens automatically once the village is visible. During travel, use the village menu or the red clock (*Weihnachtsmann orten*) to return to the map.
 
 ### North Pole and takeoff
 

@@ -17,6 +17,7 @@ Each report covers one app version and the features listed. Other models from th
 
 | Virtual device and OS | App | Result |
 | --- | --- | --- |
+| **Android TV emulator**<br>Android TV 12 (API 31) | 0.84.0 | **Worked.** At 720p, all 33 activities and three cinema shows opened and returned to the village. We recovered both drawing editors after Android closed the background process. We also checked takeoff during a story and after cancelling a game launch. |
 | **Android TV emulator**<br>Android TV 12 (API 31) | 0.79.0 | **Worked.** At 720p, we opened all 33 activities and the three cinema shows with the remote and returned to the village. Railroad Ride resumed after Android reclaimed the background process. Its final score survived a restart. The cinema stayed open at takeoff and offered the tracker on return. |
 | **Android TV emulator**<br>Android TV 12 (API 31) | 0.74.0 | **Worked.** At 720p, we opened My pictures and My records from the village and the menu. Back restored the selected card. After a restart, the leaderboard reopened on the same game with Play selected. |
 | **Android TV emulator**<br>Android TV 12 (API 31) | 0.73.0 | **Worked.** At 720p, we navigated all seven menu rows, reopened a leaderboard, paged through help and credits and checked the return from the trip. Holding OK on Options opened the test tools only in the debug build. |

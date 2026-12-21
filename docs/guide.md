@@ -11,7 +11,7 @@ holiday traditions, creativity and story time. Press **Left** from **Play** to o
 
 ## Choose a language
 
-Version `0.83.0` includes [46 offline language variants](translations.md#supported-variants). On first launch the app follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
+Version `0.84.0` includes [46 offline language variants](translations.md#supported-variants). On first launch the app follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
 
 1. From **Play**, press **Up**, then **OK** to open the village menu.
 2. Press **Up** again to reach **Options**, then **OK** twice to open **Language**.
@@ -170,7 +170,7 @@ The [offline Santa Tracker](remote.md#offline-santa-tracker) follows a 25-hour s
 | When | What to expect |
 | --- | --- |
 | From 1 December in the TV's time zone | Press **Up** twice from **Play** for the [North Pole preview](remote.md#north-pole-preview) above the village. Press **OK** for **Fullscreen**. The village stays the home screen. The red clock opens the full map even before December. |
-| 24 December at 10:00 UTC | Santa leaves the North Pole for London on Kiritimati. The tracker follows the sleigh automatically. A game in progress stays open. |
+| 24 December at 10:00 UTC | Santa leaves the North Pole for London on Kiritimati. The tracker opens automatically in the village. If you are playing, the game stays open and you can choose to follow Santa when you return. |
 | 25 December at 11:00 UTC | Santa returns to the North Pole. The camera pulls back to show the whole world and the final totals. Press **OK** to stay or let the app return to the village. |
 | Until 1 January at 00:00 UTC | The village shows a holiday greeting. Choose the red clock in the village or its menu to reopen the [journey recap](remote.md#journey-recap). You can explore all 600 stops, 190 picture postcards, 410 greetings and 20 holiday facts even if you missed the flight. |
 

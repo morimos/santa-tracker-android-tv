@@ -70,34 +70,66 @@ class JourneyEntryTest {
         assertEquals(JourneyEntry.Action.NONE, entry.step(start.plusSeconds(9), 0, true))
     }
 
-    @Test fun galleryCinemaAndGamesOfferTheFlightOnceEvenWhenAndroidStopsTheVillageLate() {
+    @Test fun directAndCurtainLaunchesOfferTheFlightOnceEvenWhenAndroidStopsTheVillageLate() {
         val before = start.minusMillis(1)
         val after = start.plusMillis(1)
-        for (stop in films + Stop.PICTURES + Stop.MATCHING) {
+        for (animated in listOf(false, true)) {
             val entry = JourneyEntry()
-            entry.opening(stop, before, 8)
+            val launch = entry.onLaunch(before, 8)
+            if (animated) {
+                // A game curtain spans takeoff. Gallery and cinema launch immediately.
+                assertEquals(JourneyEntry.Action.NONE, entry.step(start, 8, false))
+            }
+            launch()
             entry.covered(after, 8)
             val restored = JourneyEntry(entry.handled, entry.pending)
             restored.resumed(after)
-            assertEquals(stop.name, JourneyEntry.Action.NONE, restored.step(after, 8, false))
-            assertEquals(stop.name, JourneyEntry.Action.OFFER, restored.step(after, 8, true))
+            assertEquals(JourneyEntry.Action.NONE, restored.step(after, 8, false))
+            assertEquals(JourneyEntry.Action.OFFER, restored.step(after, 8, true))
             assertTrue(restored.answer(VillageCountdown.at(after), 8))
-            assertEquals(stop.name, JourneyEntry.Action.NONE, restored.step(after, 8, true))
+            assertEquals(JourneyEntry.Action.NONE, restored.step(after, 8, true))
         }
     }
 
-    @Test fun inPlaceControlsAndCancelledLaunchesDoNotLeaveAnOfferBehind() {
+    @Test fun cancelledCurtainNeedsNoVisibleTickBeforeDeparture() {
         val before = start.minusMillis(1)
-        for (stop in listOf(Stop.MENU, Stop.FAMILY, Stop.RECORDS, Stop.SOUND, Stop.TOP, Stop.CLOCK)) {
-            entry.opening(stop, before, 0)
-            assertNull(stop.name, entry.pending)
+        for (villageVisible in listOf(false, true)) {
+            val entry = JourneyEntry()
+            // Back discards the launch callback. Menu, family or records can remain
+            // open until after takeoff, with no interactive tick in between.
+            entry.onLaunch(before, 0)
+            assertNull(entry.pending)
+            assertEquals(JourneyEntry.Action.NONE, entry.step(before, 0, villageVisible))
+            assertEquals(JourneyEntry.Action.NONE, entry.step(start, 0, false))
+            val restored = JourneyEntry(entry.handled, entry.pending)
+            assertEquals(JourneyEntry.Action.OPEN, restored.step(start.plusSeconds(1), 0, true))
+            assertEquals(JourneyEntry.Action.NONE, restored.step(start.plusSeconds(2), 0, true))
         }
-        entry.opening(Stop.MATCHING, before, 0)
-        assertNotNull(entry.pending)
-        // Back cancelled the curtain before takeoff.
-        assertEquals(JourneyEntry.Action.NONE, entry.step(before, 0, true))
-        assertNull(entry.pending)
+    }
+
+    @Test fun droppingAnotherLaunchDoesNotLoseAnEarlierGameOffer() {
+        entry.covered(start.minusMillis(1), 3)
+        entry.resumed(start)
+        entry.onLaunch(start.plusSeconds(1), 3)
+        assertEquals(JourneyEntry.Action.OFFER, entry.step(start.plusSeconds(2), 3, true))
+    }
+
+    @Test fun clockCorrectionInVisibleVillageRearmsTheSameSeasonWithoutOnStart() {
         assertEquals(JourneyEntry.Action.OPEN, entry.step(start, 0, true))
+        entry.resumed(start.plusSeconds(1))
+        assertEquals(JourneyEntry.Action.NONE, entry.step(start.minusSeconds(30), 0, true))
+        assertNull(entry.handled)
+        assertEquals(JourneyEntry.Action.OPEN, entry.step(start, 0, true))
+        assertEquals(JourneyEntry.Action.NONE, entry.step(start.plusMillis(1), 0, true))
+    }
+
+    @Test fun preflightTicksBehindTheNorthPoleDoNotRearmItsDeparture() {
+        val early = start.minusMillis(1)
+        entry.mark(VillageCountdown.at(early), 0)
+        assertEquals(JourneyEntry.Action.NONE, entry.step(early, 0, false))
+        entry.covered(early, 0)
+        entry.resumed(start)
+        assertEquals(JourneyEntry.Action.NONE, entry.step(start, 0, true))
     }
 
     @Test fun aGameCoveringTakeoffSurvivesRecreationBeforeAndDuringTheOffer() {

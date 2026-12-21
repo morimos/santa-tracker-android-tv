@@ -253,7 +253,9 @@ Entering the Gym starts loading the desktop footer image and two card animations
 
 ### My pictures and My records
 
-The village checks the departure time when the viewer selects an activity, including **My pictures** and all three cinema shows. If takeoff falls inside the transition or the visit, the village offers the tracker once on return. A menu or leaderboard alone does not count as leaving the village.
+The village captures the time when the viewer selects an activity, including **My pictures** and all three cinema shows. It records that time only when the activity launches. If takeoff falls inside the transition or the visit, the village offers the tracker once on return. Cancelling the curtain drops the pending launch. A menu or leaderboard alone does not count as leaving the village.
+
+If a clock correction brings back the visible preflight countdown, the village can trigger the same departure again. The tracker launch blocks village input immediately so a timer tick behind the North Pole cannot reset that departure.
 
 The two cards below the finale share one camera position with the return button. Down moves to the button. Up restores the selected card without scrolling. `DorfView` and `VillageMenuCard` use bundled illustrations for both cards. Drawing them requires no gallery or leaderboard query and reveals no pictures, scores or names.
 

@@ -4,6 +4,8 @@
 
 Christmas Village TV works with a D-pad, OK and Back. The examples below use the German interface, where the title is *Auf den Spuren des Weihnachtsmanns* and *Spielen* means *Play*. The controls work the same way in [all 46 variants](translations.md).
 
+Sound buttons and remote shortcuts show what pressing the button will do. If you see *Ton einschalten* (turn sound on), the game is currently muted. Press once to enable sound. The button then reads *Ton ausschalten* (turn sound off).
+
 ## Change the language
 
 1. From *Play*, press Up and OK on the menu icon. A dedicated Menu key also works in the village.

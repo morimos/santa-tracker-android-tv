@@ -49,7 +49,7 @@ internal class PenguinView(context: VillageScreen, private val game: PenguinGame
     private val instructions = ui["penguin_controls"]
     private val pause = "OK  ·  " + ui["pause_label"]
     private val intro = ui["scene_dash"]
-    private val menus = arrayOf(ui["resume"],ui["restart_game"],ui["sound_on"],ui["back_greenhouse"])
+    private val menus = arrayOf(ui["resume"],ui["restart_game"],ui["unmute_sound"],ui["back_greenhouse"])
     private val finish = arrayOf(ui["playagain"],ui["back_greenhouse"])
     private var lastTime = -1
     private var time = ""
@@ -243,7 +243,7 @@ internal class PenguinView(context: VillageScreen, private val game: PenguinGame
         box(640f,370f,572f,474f,48f,0x55124570)
         box(640f,360f,572f,474f,48f,Color.WHITE)
         text(ui["pause_label"],640f,182f,48f,470f,blue,script)
-        menus[2] = ui[if (game.muted) "sound_on" else "sound_off"]
+        menus[2] = ui[soundActionKey(game.muted)]
         menus.forEachIndexed { i,label -> button(640f,271f+i*83f,480f,label,i == game.menu) }
     }
 

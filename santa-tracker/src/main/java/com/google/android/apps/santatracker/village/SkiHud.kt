@@ -33,7 +33,7 @@ internal class SkiHud(context: VillageScreen, private val game: SkiGame) : View(
     private val instructions = ui["ski_controls"]
     private val points = ui["points"]
     private val clock = ui["time"]
-    private val menu = arrayOf(ui["resume"],ui["restart_game"],ui["sound_on"],ui["back_wrapping"])
+    private val menu = arrayOf(ui["resume"],ui["restart_game"],ui["unmute_sound"],ui["back_wrapping"])
     private val end = arrayOf(ui["playagain"],ui["back_wrapping"])
     private val pause = "OK  ·  "+ui["pause_label"]
     private var lastTime = -1
@@ -58,7 +58,7 @@ internal class SkiHud(context: VillageScreen, private val game: SkiGame) : View(
         describedPhase = game.phase
         describedSecond = second
         describedScore = game.score
-        menu[2] = ui[if (game.muted) "sound_on" else "sound_off"]
+        menu[2] = ui[soundActionKey(game.muted)]
         val detail = when (game.phase) {
             SkiPhase.READY -> instructions + " · OK " + ui["start"]
             SkiPhase.RUN, SkiPhase.CRASH -> "$points ${game.score} · $clock $second"

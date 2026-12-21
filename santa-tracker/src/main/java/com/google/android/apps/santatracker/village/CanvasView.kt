@@ -54,7 +54,7 @@ internal class CanvasView(context: CanvasActivity, private val board: CanvasBoar
         if (key == null) held.clear() else held.remove(key)
     }
     private fun command(item: CanvasCommand): String = when (item) {
-        CanvasCommand.SOUND -> ui[if (game.muted) "sound_on" else "sound_off"]
+        CanvasCommand.SOUND -> ui[soundActionKey(game.muted)]
         CanvasCommand.LEAVE -> backHint
         CanvasCommand.SIZE -> ui[item.text] + "  " + game.size*5 + "%"
         CanvasCommand.TURN -> ui[item.text] + "  " + game.angle + "°"

@@ -118,7 +118,7 @@ internal class SelfieView(context: android.content.Context) : View(context) {
         val chosen=game.area==SelfieArea.ACTIONS
         button(c,ui["selfie"],1604f,92f,220f,76f,chosen && game.action==0,red)
         button(c,ui["beard"],1604f,196f,220f,76f,chosen && game.action==1)
-        button(c,if(muted) ui["sound_off"] else ui["sound_on"],1604f,300f,220f,76f,chosen && game.action==2)
+        button(c,ui[soundActionKey(muted)],1604f,300f,220f,76f,chosen && game.action==2)
         button(c,ui["reset"],1604f,404f,220f,76f,chosen && game.action==3)
     }
     private fun instructions(c:Canvas) {

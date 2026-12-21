@@ -43,7 +43,7 @@ internal class CanvasCatalog(input: InputStream) {
 internal enum class CanvasMode { GROUP, GRID, ACTION, DRAW, COLOR, SIZE, TURN, CLEAR, LEAVE }
 internal enum class CanvasCommand(val text: String) {
     COLOR("color"), SIZE("canvas_size"), TURN("turn"), UNDO("canvas_undo"), REDO("canvas_redo"),
-    SNOW("canvas_snow"), SAVE("save"), CLEAR("delete"), SOUND("sound_on"), LEAVE("back_nursery")
+    SNOW("canvas_snow"), SAVE("save"), CLEAR("delete"), SOUND("unmute_sound"), LEAVE("back_nursery")
 }
 internal enum class CanvasInput(val dx: Int = 0, val dy: Int = 0) {
     UP(dy=-1), DOWN(dy=1), LEFT(dx=-1), RIGHT(dx=1), OK, BACK, MENU

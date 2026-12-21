@@ -181,7 +181,7 @@ class PictureShowActivity : VillageScreen() {
     private fun updateControls() {
         val show = reel ?: return
         val action = ui[if (show.paused) "cinema_resume" else "pause_label"]
-        val audio = ui[if (muted) "sound_off" else "sound_on"]
+        val audio = ui[soundActionKey(muted)]
         hints.text = listOf("‹   ${show.index + 1} / ${show.count}   ›", "OK  $action", "↑  $audio",
             "↓  ${show.interval} ${ui["countdown_seconds"]}", ui["back"]).joinToString("     ·     ")
     }

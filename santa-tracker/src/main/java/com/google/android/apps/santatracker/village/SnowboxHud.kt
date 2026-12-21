@@ -93,7 +93,7 @@ internal class SnowboxHud(context: VillageScreen, private val game: SnowboxGame)
         label(ui[if (reset) "restart_game" else "pause_label"],640f,top+58f,46f,w-64f,ink,script)
         val selected = if (reset) (if (game.confirm) 1 else 0) else game.pauseItem
         val items = if (reset) listOf("cancel","confirm") else
-            listOf("resume","restart_game",if (game.muted) "sound_on" else "sound_off",exitKey)
+            listOf("resume","restart_game",soundActionKey(game.muted),exitKey)
         items.forEachIndexed { i,key ->
             val y = top + 146f + 80f*i
             box(640f,y,w-88f,66f,if (i == selected) gold else 0xffe6f4ff.toInt(),32f)

@@ -13,6 +13,11 @@ class LanguageTest {
     private fun tv(system: String, choice: String? = null) =
         languageTag(choice, Locale.forLanguageTag(system), tags)
 
+    @Test fun soundButtonsNameTheActionForBothStates() {
+        assertEquals("unmute_sound", soundActionKey(muted = true))
+        assertEquals("mute_sound", soundActionKey(muted = false))
+    }
+
     @Test fun allBundledLanguagesCanBeSelectedAndDetected() {
         assertEquals(46, tags.size)
         for (tag in tags) {

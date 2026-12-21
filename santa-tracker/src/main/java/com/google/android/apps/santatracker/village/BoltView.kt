@@ -27,7 +27,7 @@ internal class BoltView(context: VillageScreen, private val game: BoltGame,
     private var lastDescription = ""
     private val players = listOf(ui["buildandbolt-player-one-label"],ui["buildandbolt-player-two-label"])
     private val modes = listOf(ui["buildandbolt-players-selection-one"],ui["buildandbolt-players-selection-two"])
-    private val menu = listOf("resume","restart_game","sound_on","back_kitchen")
+    private val menu = listOf("resume","restart_game","unmute_sound","back_kitchen")
     private val target = game.levels.map { level ->
         val key = if (level.toy == "teddy") "teddybear" else level.toy
         val form = if (level.capacity > 1) "multiple" else "single"
@@ -45,7 +45,7 @@ internal class BoltView(context: VillageScreen, private val game: BoltGame,
         if (visible) { describe(); invalidate() }
     }
 
-    private fun choice(i: Int) = if (i == 2 && game.muted) ui["sound_off"] else ui[menu[i]]
+    private fun choice(i: Int) = if (i == 2) ui[soundActionKey(game.muted)] else ui[menu[i]]
     private fun joinHint() = ui("bolt_join",players[game.missing])
     private fun description() = when (game.phase) {
         BoltPhase.SELECT -> ui["buildandbolt-players-selection"] + " · " + modes[if (game.two) 1 else 0]

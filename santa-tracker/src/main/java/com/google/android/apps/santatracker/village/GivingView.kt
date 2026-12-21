@@ -86,7 +86,7 @@ internal class GivingView(context: GivingActivity,private val board: GivingBoard
         GivingAction.INFO -> ui["giving_info"]
         GivingAction.SAVE -> ui["save"]
         GivingAction.CLEAR -> ui["reset"]
-        GivingAction.SOUND -> ui[if (game.muted) "sound_on" else "sound_off"]
+        GivingAction.SOUND -> ui[soundActionKey(game.muted)]
         GivingAction.GALLERY -> ui["giving_gallery"]
         GivingAction.EXIT -> backHint
     }

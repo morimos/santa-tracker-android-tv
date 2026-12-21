@@ -34,7 +34,7 @@ internal class ExpressView(
     private val elves = arrayOf(ui["elfexpress_elf_orange"],ui["elfexpress_elf_purple"],
         ui["elfexpress_elf_red"],ui["elfexpress_elf_green"],ui["elfexpress_elf_blue"],ui["elfexpress_elf_yellow"])
     private val controls = ui["express_nav"]
-    private val menu = arrayOf("resume","restart_game","sound_on","elfexpress_skip_tut","workshop")
+    private val menu = arrayOf("resume","restart_game","unmute_sound","elfexpress_skip_tut","workshop")
     private val counters = Array(8) { i ->
         ui["elfexpress_sleigh_counter"].replace("{current}",(i+1).toString()).replace("{total}","8")
     }
@@ -165,7 +165,7 @@ internal class ExpressView(
     }
 
     private fun option(i: Int) = when {
-        i == 2 -> if (game.muted) "sound_off" else "sound_on"
+        i == 2 -> soundActionKey(game.muted)
         i == 3 && !game.tutorial -> "workshop"
         else -> menu[i]
     }

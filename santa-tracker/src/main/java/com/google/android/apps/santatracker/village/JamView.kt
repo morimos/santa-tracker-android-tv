@@ -68,7 +68,7 @@ internal class JamView(context: VillageScreen, private val game: JamGame) : View
         if (!active && running) elapsed = nanos()
         running = active
         sound = ui[if (game.muted) "sound_off" else "sound_on"]
-        menu[2] = ui[if (game.muted) "unmute_sound" else "mute_sound"]
+        menu[2] = ui[soundActionKey(game.muted)]
         status = "$count / 6"
         val toDrawer = ui[if (game.band.find(game.held) == null) "cancel" else "delete"]
         val where = when {
@@ -244,7 +244,7 @@ internal class JamView(context: VillageScreen, private val game: JamGame) : View
             } else {
                 if (index == JAM_SHUFFLE) art.image(c,"random",x-29f,796f,58f,58f)
                 else label(c,if (game.muted) "♪ ×" else "♫",x,819f,52f,95f,yellow)
-                label(c,if (index == JAM_SOUND) sound else ui["tr_shuffle"],x,882f,24f,119f)
+                label(c,if (index == JAM_SOUND) menu[2] else ui["tr_shuffle"],x,882f,24f,119f)
             }
         }
         if (game.carrying && game.onTray) {

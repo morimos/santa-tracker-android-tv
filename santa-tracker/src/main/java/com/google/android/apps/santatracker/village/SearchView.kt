@@ -249,7 +249,7 @@ internal class SearchView(context: SearchActivity, private val game: SearchGame)
         SearchAction.HINT -> "◀    "+ui["santasearch_hint"]+" · "+names[game.focused]+"    ▶"
         SearchAction.RESTART -> ui["restart"]
         SearchAction.MAPS -> ui["search_maps"]
-        SearchAction.SOUND -> ui[if (game.muted) "sound_on" else "sound_off"]
+        SearchAction.SOUND -> ui[soundActionKey(game.muted)]
         SearchAction.EXIT -> ui["back_greenhouse"]
     }
     private fun button(c: Canvas, text: String, x: Float, y: Float, w: Float, focus: Boolean) {

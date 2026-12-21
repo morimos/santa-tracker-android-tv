@@ -51,13 +51,13 @@ internal class PostcardStudioView(
         invalidate()
     }
 
-    private val soundLabel get() = ui[if (studio.muted) "unmute_sound" else "mute_sound"]
+    private val soundLabel get() = ui[soundActionKey(studio.muted)]
 
     fun refresh() {
         if (studio.preview) art.settle()
         backgroundHint = "← →   " + ui["background"] + "   " + (studio.background + 1) + "/" + PostcardStudio.COUNT
         characterHint = "↑ ↓   " + ui["postcard_character"] + "   " + (studio.character + 1) + "/" + PostcardStudio.COUNT
-        soundHint = ui["menu"] + "  ·  " + ui[if (studio.muted) "sound_off" else "sound_on"]
+        soundHint = ui["menu"] + "  ·  " + soundLabel
         contentDescription = when (studio.mode) {
             StudioMode.COMPOSE -> listOf(title, backgroundHint, characterHint, previewHint, soundHint, backHint)
                 .joinToString(" · ")

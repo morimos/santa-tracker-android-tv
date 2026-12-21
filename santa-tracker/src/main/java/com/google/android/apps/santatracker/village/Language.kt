@@ -3,6 +3,9 @@ package com.google.android.apps.santatracker.village
 
 import java.util.Locale
 
+/** A button names the next action. Status indicators describe the current audio state. */
+internal fun soundActionKey(muted: Boolean) = if (muted) "unmute_sound" else "mute_sound"
+
 /** Resolve the TV's first locale without using the host's default region or a second TV locale. */
 internal fun languageTag(choice: String?, system: Locale, available: Set<String>): String {
     if (choice != null && choice in available) return choice

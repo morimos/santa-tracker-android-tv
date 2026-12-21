@@ -45,7 +45,7 @@ internal class SnowHud(context: VillageScreen, private val game: SnowGame) : Vie
     private val choose = ui["snow_choose"]
     private val hint = ui["hint_snowball"]
     private val result = arrayOf(ui["again"],ui["snow_modes"],ui.destination("workshop"))
-    private val menu = arrayOf(ui["resume"],ui["restart_game"],ui["sound_on"],ui.destination("workshop"))
+    private val menu = arrayOf(ui["resume"],ui["restart_game"],ui["unmute_sound"],ui.destination("workshop"))
     private var count = -1
     private var total = 0
     private var counter = ""
@@ -177,7 +177,7 @@ internal class SnowHud(context: VillageScreen, private val game: SnowGame) : Vie
             label(ui["snowball_iced_count"]+"   "+m.score+" / "+(m.rules.maximum-1),
                 640f,374f,32f,515f,font=script,shadow=true)
         }
-        menu[2] = if (game.muted) ui["sound_on"] else ui["sound_off"]
+        menu[2] = ui[soundActionKey(game.muted)]
         val choices = if (paused) menu else result
         for (i in choices.indices) {
             val y = (if (paused) 353f else 443f)+i*69f

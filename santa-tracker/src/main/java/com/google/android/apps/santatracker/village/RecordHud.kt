@@ -48,7 +48,7 @@ internal fun VillageScreen.watchRecords(stop: Stop, observe: RoundObserver.() ->
     val input = RecordInput(this, window.callback)
     fun show(lines: List<String>, brief: Boolean) {
         label.removeCallbacks(hide)
-        val dashResult = stop == Stop.DASH && !brief
+        val bottom = recordAtBottom(stop, brief)
         val hint = if (brief) recordHint(stop) else null
         val padding = px(if (brief) 14 else 24)
         label.setPadding(padding, px(8), padding, px(8))
@@ -61,17 +61,16 @@ internal fun VillageScreen.watchRecords(stop: Stop, observe: RoundObserver.() ->
             if (widest > available) label.setTextSize(TypedValue.COMPLEX_UNIT_PX,
                 maxOf(20f * scale, label.textSize * available / widest))
         }
-        label.text = lines.joinToString(if (brief || dashResult) "\n" else "     ·     ")
+        label.text = lines.joinToString(if (brief || stop == Stop.DASH) "\n" else "     ·     ")
         val position = label.layoutParams as FrameLayout.LayoutParams
         position.gravity = when {
             hint?.left != null -> Gravity.TOP or Gravity.START
-            // The top of Penguin's results screen already has Back and the finish banner.
-            dashResult -> Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            bottom -> Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
             else -> Gravity.TOP or Gravity.CENTER_HORIZONTAL
         }
         position.topMargin = if (hint == null) px(36) else (bounds.height() - px(900)) / 2 + px(hint.top)
         position.marginStart = hint?.left?.let { (bounds.width() - px(1600)) / 2 + px(it) } ?: 0
-        position.bottomMargin = if (dashResult) px(44) else 0
+        position.bottomMargin = if (bottom) px(44) else 0
         label.layoutParams = position
         label.visibility = if (lines.isEmpty()) View.GONE else View.VISIBLE
         if (brief) label.postDelayed(hide, 2600)

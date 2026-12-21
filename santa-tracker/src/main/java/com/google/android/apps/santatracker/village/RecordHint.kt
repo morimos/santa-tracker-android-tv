@@ -20,3 +20,7 @@ internal fun recordHint(game: Stop): RecordHint = when (game) {
     Stop.RACER, Stop.MERCATOR, Stop.RUNNER, Stop.DROP -> RecordHint(46)
     else -> error("No record hint for $game")
 }
+
+// Ski and Penguin keep their Back control at the top even after a run ends.
+internal fun recordAtBottom(game: Stop, brief: Boolean): Boolean =
+    !brief && (game == Stop.SKI || game == Stop.DASH)

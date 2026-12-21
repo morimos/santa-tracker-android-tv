@@ -5,6 +5,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RecordHintTest {
+    @Test fun resultMessagesLeaveTheBackButtonFreeWithoutMovingTheNextRoundHint() {
+        for (game in listOf(Stop.SKI, Stop.DASH)) {
+            assertTrue(recordAtBottom(game, brief = false))
+            assertTrue(!recordAtBottom(game, brief = true))
+        }
+        assertTrue(!recordAtBottom(Stop.GUMBALL, brief = false))
+    }
+
     @Test fun everyScoredGameReservesSpaceInsideTvMargins() {
         for (game in RecordBoard.games) {
             val hint = recordHint(game)

@@ -10,6 +10,37 @@ class HomecomingTest {
     private val clock = VillageCountdown.at(landing)
     private val departure = clock.departure
 
+    private fun restore(at: Instant, waiting: Boolean = false, review: Boolean = false,
+                        sameSession: Boolean = true) =
+        VillageCountdown.at(at).restoreTracker(departure.epochSecond, sameSession, waiting, review)
+
+    @Test fun aRecreatedFlightEntersTheTimedFinaleOnlyOnce() {
+        assertEquals(TrackerRestore.KEEP, restore(landing.minusMillis(1)))
+        assertEquals(TrackerRestore.LAND, restore(landing))
+        assertEquals(TrackerRestore.LAND, restore(landing.plusSeconds(30)))
+        assertEquals(TrackerRestore.LAND, restore(landing, waiting = true))
+        // A saved recap keeps its existing deadline, including no deadline after OK.
+        assertEquals(TrackerRestore.KEEP, restore(landing, review = true))
+        assertEquals(TrackerRestore.KEEP, restore(landing.plusSeconds(30), review = true))
+    }
+
+    @Test fun recreationNeverRestoresAnotherSeasonOrSession() {
+        val january = Instant.parse("2027-01-01T00:00:00Z")
+        assertEquals(TrackerRestore.KEEP, restore(january.minusMillis(1), review = true))
+        assertEquals(TrackerRestore.EXIT, restore(january, review = true))
+        assertEquals(TrackerRestore.EXIT, restore(january))
+        assertEquals(TrackerRestore.EXIT, restore(Instant.parse("2027-12-25T11:00:00Z"), review = true))
+        assertEquals(TrackerRestore.EXIT, restore(landing, sameSession = false))
+    }
+
+    @Test fun previewCanTakeOffButRewindsCloseTheOldMap() {
+        assertEquals(TrackerRestore.KEEP, restore(departure.minusMillis(1), waiting = true))
+        assertEquals(TrackerRestore.TAKE_OFF, restore(departure, waiting = true))
+        assertEquals(TrackerRestore.KEEP, restore(departure))
+        assertEquals(TrackerRestore.EXIT, restore(departure.minusMillis(1)))
+        assertEquals(TrackerRestore.EXIT, restore(landing.minusMillis(1), review = true))
+    }
+
     @Test fun reviewIsAvailableFromLandingUntilTheUtcYearChanges() {
         val recap = Homecoming()
         fun closed(time: Instant) = recap.shouldClose(VillageCountdown.at(time), departure, 0)

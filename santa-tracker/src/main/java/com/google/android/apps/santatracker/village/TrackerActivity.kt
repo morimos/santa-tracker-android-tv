@@ -60,14 +60,18 @@ class TrackerActivity : VillageScreen() {
         super.onCreate(savedInstanceState)
         val now = JourneyTime.now()
         val clock = VillageCountdown.at(now)
+        val transition = savedInstanceState?.takeIf { it.containsKey("departure") }?.let {
+            clock.restoreTracker(it.getLong("departure"), it.getLong("session") == JourneyTime.session,
+                it.getBoolean("waiting"), it.containsKey("review"))
+        }
+        if (transition == TrackerRestore.EXIT) {
+            finish()
+            return
+        }
         departure = clock.departure
         route = JourneyData.route(this)
-        // A recreation can straddle takeoff. Restore the dashboard, but never carry
-        // a preflight zoom into the flight or reveal mail from a different session.
-        val restored = savedInstanceState?.takeIf {
-            it.getBoolean("waiting") == clock.waiting &&
-                it.getLong("departure") == departure.epochSecond && it.getLong("session") == JourneyTime.session
-        }
+        // Never carry the preflight camera into a newly started flight.
+        val restored = savedInstanceState?.takeIf { transition == TrackerRestore.KEEP }
         controls = JourneyControls(
             restored?.getInt("stop", -1)?.takeIf { it >= 0 },
             restored?.getInt("zoom") ?: if (clock.waiting || JourneyTime.rate > 1) 0 else 2,
@@ -106,7 +110,9 @@ class TrackerActivity : VillageScreen() {
         }
         // The home choice determines which messages exist before we restore a selection.
         screen.selectHome(forecast.find(picker.savedId()))
-        if (clock.reviewAvailable) {
+        // Leave ending unset on LAND so the first resumed tick starts the same timed
+        // finale as a live arrival. A fresh visit from the clock has no deadline.
+        if (clock.reviewAvailable && transition != TrackerRestore.LAND) {
             val saved = restored?.takeIf { it.containsKey("review") }
             ending = Homecoming(saved?.takeIf { it.containsKey("landing") }?.getLong("landing"))
             if (saved == null) review.start(frame)

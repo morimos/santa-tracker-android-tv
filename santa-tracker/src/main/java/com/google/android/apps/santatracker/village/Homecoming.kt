@@ -3,6 +3,19 @@ package com.google.android.apps.santatracker.village
 
 import java.time.Instant
 
+/** Match a recreated fullscreen tracker to the same transitions as a paused one. */
+internal enum class TrackerRestore { KEEP, TAKE_OFF, LAND, EXIT }
+
+internal fun VillageCountdown.restoreTracker(
+    savedDeparture: Long, sameSession: Boolean, wasWaiting: Boolean, wasReview: Boolean
+): TrackerRestore = when {
+    !sameSession || savedDeparture != departure.epochSecond -> TrackerRestore.EXIT
+    wasReview && !reviewAvailable || !wasWaiting && waiting -> TrackerRestore.EXIT
+    reviewAvailable && !wasReview -> TrackerRestore.LAND
+    flying && wasWaiting -> TrackerRestore.TAKE_OFF
+    else -> TrackerRestore.KEEP
+}
+
 /** Only a viewer following the flight gets a timed finale. A visit from the clock is untimed. */
 internal class Homecoming(startedAt: Long? = null) {
     var startedAt = startedAt

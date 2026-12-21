@@ -422,13 +422,15 @@ class VillageActivity : VillageScreen() {
     }
     private fun activate(request: Stop) {
         if (openingGame || !foreground) return
+        val pressedAt = JourneyTime.now()
         village.stopPreview()
-        updateCalendar(JourneyTime.now())
+        updateCalendar(pressedAt)
         val stop = when (request) {
             Stop.PLAY -> recommendations.play
             Stop.PICK -> recommendations.featured ?: return
             else -> request
         }
+        entry.opening(stop, pressedAt, JourneyTime.session)
         village.press(request)
         audio.click()
         val screen = when (stop) {
@@ -483,8 +485,6 @@ class VillageActivity : VillageScreen() {
             Stop.DASH -> PenguinActivity::class.java
             Stop.BOOK -> BookActivity::class.java
         }
-        // The closing curtain can straddle takeoff before onStop is delivered.
-        entry.covered(JourneyTime.now(), JourneyTime.session)
         val origin = GameReturn.from(request, leaderboard != null, family != null, menuView != null)
         val intent = Intent(this, screen).putExtra("muted", audio.muted)
             .putExtra(GameReturn.EXTRA, origin.name)

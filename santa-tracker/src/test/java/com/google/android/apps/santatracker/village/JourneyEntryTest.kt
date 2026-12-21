@@ -70,6 +70,36 @@ class JourneyEntryTest {
         assertEquals(JourneyEntry.Action.NONE, entry.step(start.plusSeconds(9), 0, true))
     }
 
+    @Test fun galleryCinemaAndGamesOfferTheFlightOnceEvenWhenAndroidStopsTheVillageLate() {
+        val before = start.minusMillis(1)
+        val after = start.plusMillis(1)
+        for (stop in films + Stop.PICTURES + Stop.MATCHING) {
+            val entry = JourneyEntry()
+            entry.opening(stop, before, 8)
+            entry.covered(after, 8)
+            val restored = JourneyEntry(entry.handled, entry.pending)
+            restored.resumed(after)
+            assertEquals(stop.name, JourneyEntry.Action.NONE, restored.step(after, 8, false))
+            assertEquals(stop.name, JourneyEntry.Action.OFFER, restored.step(after, 8, true))
+            assertTrue(restored.answer(VillageCountdown.at(after), 8))
+            assertEquals(stop.name, JourneyEntry.Action.NONE, restored.step(after, 8, true))
+        }
+    }
+
+    @Test fun inPlaceControlsAndCancelledLaunchesDoNotLeaveAnOfferBehind() {
+        val before = start.minusMillis(1)
+        for (stop in listOf(Stop.MENU, Stop.FAMILY, Stop.RECORDS, Stop.SOUND, Stop.TOP, Stop.CLOCK)) {
+            entry.opening(stop, before, 0)
+            assertNull(stop.name, entry.pending)
+        }
+        entry.opening(Stop.MATCHING, before, 0)
+        assertNotNull(entry.pending)
+        // Back cancelled the curtain before takeoff.
+        assertEquals(JourneyEntry.Action.NONE, entry.step(before, 0, true))
+        assertNull(entry.pending)
+        assertEquals(JourneyEntry.Action.OPEN, entry.step(start, 0, true))
+    }
+
     @Test fun aGameCoveringTakeoffSurvivesRecreationBeforeAndDuringTheOffer() {
         entry.covered(start.minusMillis(1), 0)
         // A hidden tick or a late onStop must not overwrite the pending departure.

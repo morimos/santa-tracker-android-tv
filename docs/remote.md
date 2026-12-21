@@ -356,6 +356,8 @@ The collection follows the journey even when the app is closed. Returning from t
 
 At 11:00 UTC on 25 December, Santa lands at the North Pole. If you are watching the flight, the camera pulls back for three seconds and the totals stay on screen for ten more seconds. **OK** keeps the recap open. **Back** skips straight to the village. With no input you return to the village automatically.
 
+If you leave a flight in the background and return after landing, the same timed finale plays. A recap you chose to keep open with **OK** stays open until you leave or the season ends.
+
 From the village, select the red clock under **Happy Holidays!** or open the village menu and select its red clock (*Reiserückblick*). This opens the recap without a timer. It works even on a first visit after landing. The next countdown replaces it at 00:00 UTC on 1 January.
 
 Use **Left / Right** to choose a view and **OK** to open it.

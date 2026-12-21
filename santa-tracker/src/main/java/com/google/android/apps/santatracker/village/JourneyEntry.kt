@@ -16,6 +16,16 @@ internal class JourneyEntry(handled: String? = null, pending: String? = null) {
 
     private fun key(clock: VillageCountdown, session: Long) = "${clock.departure.epochSecond}/$session"
 
+    // Sample the press, not the end of the curtain or the Android transition. Play and
+    // the featured pick have already resolved to their actual activity by this point.
+    fun opening(stop: Stop, now: Instant, session: Long) {
+        when (stop) {
+            Stop.MENU, Stop.SOUND, Stop.CLOCK, Stop.FAMILY, Stop.RECORDS,
+            Stop.TOP, Stop.PLAY, Stop.PICK -> Unit
+            else -> covered(now, session)
+        }
+    }
+
     fun covered(now: Instant, session: Long) {
         val clock = VillageCountdown.at(now)
         if (clock.waiting) pending = key(clock, session).takeUnless { it == handled }

@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="docs/build.md"><strong>Build v0.79.0 from source</strong></a> &nbsp;·&nbsp;
+  <a href="docs/build.md"><strong>Build v0.80.0 from source</strong></a> &nbsp;·&nbsp;
   <a href="docs/guide.md#all-33-activities"><strong>All activities</strong></a> &nbsp;·&nbsp;
   <a href="docs/compatibility.md"><strong>Tested TVs</strong></a>
 </p>

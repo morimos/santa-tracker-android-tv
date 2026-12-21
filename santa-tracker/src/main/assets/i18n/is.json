@@ -1301,7 +1301,7 @@
     "spring": "Gormur",
     "star": "Stjarna",
     "start": "Byrja",
-    "start_hint": "OK  Byrja      ←  Forrit      ↓  Valmynd",
+    "start_hint": "OK  Byrja      ↑  {0}      Til baka  Valmynd",
     "start_label": "Byrja",
     "station": "Álfalestarstöð",
     "step": "Skref",

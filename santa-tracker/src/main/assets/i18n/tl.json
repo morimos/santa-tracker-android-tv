@@ -1301,7 +1301,7 @@
     "spring": "Spring",
     "star": "Bituin",
     "start": "Simulan",
-    "start_hint": "OK  Simulan      ←  Programa      ↓  Menu",
+    "start_hint": "OK  Simulan      ↑  {0}      Bumalik  Menu",
     "start_label": "Simulan",
     "station": "Istasyon ng mga duwende",
     "step": "Hakbang",

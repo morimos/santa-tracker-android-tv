@@ -1301,7 +1301,7 @@
     "spring": "彈簧",
     "star": "星星",
     "start": "開始",
-    "start_hint": "OK  開始      ←  程式      ↓  選單",
+    "start_hint": "OK  開始      ↑  {0}      返回  選單",
     "start_label": "開始",
     "station": "精靈車站",
     "step": "步驟",

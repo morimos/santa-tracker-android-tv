@@ -1301,7 +1301,7 @@
     "spring": "Muelle",
     "star": "Estrella",
     "start": "Iniciar",
-    "start_hint": "OK  Iniciar      ←  Programa      ↓  Menú",
+    "start_hint": "OK  Iniciar      ↑  {0}      Atrás  Menú",
     "start_label": "Iniciar",
     "station": "Estación de los elfos",
     "step": "Paso",

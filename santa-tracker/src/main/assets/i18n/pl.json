@@ -1301,7 +1301,7 @@
     "spring": "Sprężyna",
     "star": "Gwiazda",
     "start": "Start",
-    "start_hint": "OK  Start      ←  Program      ↓  Menu",
+    "start_hint": "OK  Start      ↑  {0}      Wstecz  Menu",
     "start_label": "Start",
     "station": "Stacja elfów",
     "step": "Krok",

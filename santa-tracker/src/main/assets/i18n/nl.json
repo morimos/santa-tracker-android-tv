@@ -1301,7 +1301,7 @@
     "spring": "Veer",
     "star": "Ster",
     "start": "Start",
-    "start_hint": "OK  Start      ←  Programma      ↓  Menu",
+    "start_hint": "OK  Start      ↑  {0}      Terug  Menu",
     "start_label": "Start",
     "station": "Elfenstation",
     "step": "Stap",

@@ -1301,7 +1301,7 @@
     "spring": "Ressort",
     "star": "Étoile",
     "start": "Démarrer",
-    "start_hint": "OK  Démarrer      ←  Programme      ↓  Menu",
+    "start_hint": "OK  Démarrer      ↑  {0}      Précédent  Menu",
     "start_label": "Démarrer",
     "station": "Gare des lutins",
     "step": "Étape",

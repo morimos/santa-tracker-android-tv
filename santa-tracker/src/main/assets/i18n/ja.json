@@ -1301,7 +1301,7 @@
     "spring": "バネ",
     "star": "星",
     "start": "開始",
-    "start_hint": "OK  開始      ←  プログラム      ↓  メニュー",
+    "start_hint": "OK  開始      ↑  {0}      戻る  メニュー",
     "start_label": "開始",
     "station": "妖精の駅",
     "step": "ステップ",

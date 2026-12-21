@@ -1301,7 +1301,7 @@
     "spring": "Molla",
     "star": "Stella",
     "start": "Avvia",
-    "start_hint": "OK  Avvia      ←  Programma      ↓  Menu",
+    "start_hint": "OK  Avvia      ↑  {0}      Indietro  Menu",
     "start_label": "Avvia",
     "station": "Stazione degli elfi",
     "step": "Passo",

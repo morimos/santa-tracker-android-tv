@@ -48,6 +48,13 @@ internal class CodeLabGame(val mazes:List<CodeMaze>,var muted:Boolean=true) {
         private set
     private var original:CodeRow?=null
     private var beforeOptions=LabMode.PIECES
+    var startOrigin=LabMode.PROGRAM
+        private set
+    val downToStart get()=when(mode) {
+        LabMode.TOOLS -> tool==maze.tools.lastIndex
+        LabMode.PROGRAM -> row==rows.lastIndex
+        else -> false
+    }
     private var changing:CodeBlock?=null
     var draft=CodeBlock('N')
         private set
@@ -130,6 +137,11 @@ internal class CodeLabGame(val mazes:List<CodeMaze>,var muted:Boolean=true) {
         if(mode in setOf(LabMode.PIECES,LabMode.TOOLS,LabMode.PROGRAM,LabMode.START)) {
             if(k==LabKey.MENU) { options(); return }
             if(k==LabKey.PLAY && !puzzle) { start(); return }
+            if((k==LabKey.DOWN && downToStart) || (k==LabKey.RIGHT && mode==LabMode.PROGRAM)) {
+                startOrigin=mode
+                mode=LabMode.START
+                return
+            }
         }
         val dy=k.dy
         val delta=dy+k.dx
@@ -157,7 +169,6 @@ internal class CodeLabGame(val mazes:List<CodeMaze>,var muted:Boolean=true) {
             }
             LabMode.PROGRAM -> when(k) {
                 LabKey.LEFT -> mode=LabMode.TOOLS
-                LabKey.RIGHT -> mode=LabMode.START
                 LabKey.OK -> if(rows[row].block==null) mode=LabMode.TOOLS else {
                     option=0
                     mode=LabMode.ACTION
@@ -167,7 +178,7 @@ internal class CodeLabGame(val mazes:List<CodeMaze>,var muted:Boolean=true) {
             LabMode.START -> when(k) {
                 LabKey.LEFT -> mode=LabMode.PROGRAM
                 LabKey.OK -> start()
-                LabKey.DOWN -> options()
+                LabKey.UP -> mode=startOrigin
                 else -> Unit
             }
             LabMode.ACTION -> if(k==LabKey.OK) act(actions[option])

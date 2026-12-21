@@ -1301,7 +1301,7 @@
     "spring": "Fjäder",
     "star": "Stjärna",
     "start": "Starta",
-    "start_hint": "OK  Starta      ←  Program      ↓  Meny",
+    "start_hint": "OK  Starta      ↑  {0}      Tillbaka  Meny",
     "start_label": "Starta",
     "station": "Nissarnas station",
     "step": "Steg",

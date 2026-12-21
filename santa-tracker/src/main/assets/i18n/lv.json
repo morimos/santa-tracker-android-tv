@@ -1301,7 +1301,7 @@
     "spring": "Atspere",
     "star": "Zvaigzne",
     "start": "Sākt",
-    "start_hint": "OK  Sākt      ←  Programma      ↓  Izvēlne",
+    "start_hint": "OK  Sākt      ↑  {0}      Atpakaļ  Izvēlne",
     "start_label": "Sākt",
     "station": "Elfu stacija",
     "step": "Solis",

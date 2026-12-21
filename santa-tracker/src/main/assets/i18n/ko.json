@@ -1301,7 +1301,7 @@
     "spring": "스프링",
     "star": "별",
     "start": "시작",
-    "start_hint": "OK  시작      ←  프로그램      ↓  메뉴",
+    "start_hint": "OK  시작      ↑  {0}      뒤로  메뉴",
     "start_label": "시작",
     "station": "요정 기차역",
     "step": "단계",

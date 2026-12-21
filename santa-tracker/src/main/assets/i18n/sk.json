@@ -1301,7 +1301,7 @@
     "spring": "Pružina",
     "star": "Hviezda",
     "start": "Štart",
-    "start_hint": "OK  Štart      ←  Program      ↓  Ponuka",
+    "start_hint": "OK  Štart      ↑  {0}      Späť  Ponuka",
     "start_label": "Štart",
     "station": "Stanica škriatkov",
     "step": "Krok",

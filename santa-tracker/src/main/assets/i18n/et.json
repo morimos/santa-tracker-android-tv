@@ -1301,7 +1301,7 @@
     "spring": "Vedru",
     "star": "Täht",
     "start": "Käivita",
-    "start_hint": "OK  Käivita      ←  Programm      ↓  Menüü",
+    "start_hint": "OK  Käivita      ↑  {0}      Tagasi  Menüü",
     "start_label": "Käivita",
     "station": "Päkapikujaam",
     "step": "Samm",

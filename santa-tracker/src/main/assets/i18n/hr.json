@@ -1301,7 +1301,7 @@
     "spring": "Opruga",
     "star": "Zvijezda",
     "start": "Pokreni",
-    "start_hint": "OK  Pokreni      ←  Program      ↓  Izbornik",
+    "start_hint": "OK  Pokreni      ↑  {0}      Natrag  Izbornik",
     "start_label": "Pokreni",
     "station": "Postaja vilenjaka",
     "step": "Korak",

@@ -1301,7 +1301,7 @@
     "spring": "Mola",
     "star": "Estrela",
     "start": "Iniciar",
-    "start_hint": "OK  Iniciar      ←  Programa      ↓  Menu",
+    "start_hint": "OK  Iniciar      ↑  {0}      Voltar  Menu",
     "start_label": "Iniciar",
     "station": "Estação dos duendes",
     "step": "Passo",

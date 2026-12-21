@@ -1301,7 +1301,7 @@
     "spring": "Lò xo",
     "star": "Ngôi sao",
     "start": "Bắt đầu",
-    "start_hint": "OK  Bắt đầu      ←  Chương trình      ↓  Trình đơn",
+    "start_hint": "OK  Bắt đầu      ↑  {0}      Quay lại  Trình đơn",
     "start_label": "Bắt đầu",
     "station": "Ga của yêu tinh",
     "step": "Bước",

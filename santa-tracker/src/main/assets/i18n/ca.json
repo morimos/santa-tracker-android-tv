@@ -1301,7 +1301,7 @@
     "spring": "Molla",
     "star": "Estrella",
     "start": "Inicia",
-    "start_hint": "OK  Inicia      ←  Programa      ↓  Menú",
+    "start_hint": "OK  Inicia      ↑  {0}      Enrere  Menú",
     "start_label": "Inicia",
     "station": "Estació dels follets",
     "step": "Pas",

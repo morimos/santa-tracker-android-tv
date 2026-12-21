@@ -190,6 +190,46 @@ class CodeLabTest {
         assertTrue(game.hint.isNotEmpty())
     }
 
+    @Test fun downAtLastToolReachesStartOnceAndUpRestoresTheTool() {
+        game.open(3)
+        keys("oddd")
+        assertTrue(game.downToStart)
+        keys("ddddd")
+        assertEquals(LabMode.START,game.mode)
+        keys("bbu")
+        assertEquals(LabMode.TOOLS,game.mode)
+        assertEquals(game.maze.tools.lastIndex,game.tool)
+        keys("do")
+        settle()
+        assertTrue(game.run.won)
+    }
+
+    @Test fun downTraversesNestedInsertionsAndUpReturnsToTheSameRow() {
+        game.open(6)
+        keys("dd")
+        assertEquals(1,game.rows[game.row].depth)
+        assertFalse(game.downToStart)
+        keys("d")
+        assertTrue(game.downToStart)
+        keys("dddu")
+        assertEquals(LabMode.PROGRAM,game.mode)
+        assertEquals(game.rows.lastIndex,game.row)
+        keys("uru")
+        assertEquals(LabMode.PROGRAM,game.mode)
+        assertEquals(1,game.rows[game.row].depth)
+    }
+
+    @Test fun holdingDownInLongProgramDoesNotTriggerMenuOrChangeBlocks() {
+        game.open(4)
+        keys("o".repeat(12)+"r"+"u".repeat(12))
+        assertEquals(0,game.row)
+        keys("d".repeat(22))
+        assertEquals(LabMode.START,game.mode)
+        keys("u")
+        assertEquals(game.rows.lastIndex,game.row)
+        assertEquals("N".repeat(12),game.savedProgram())
+    }
+
     @Test fun optionsToggleSoundRestartAndExitWithoutMenuKey() {
         game.open(4)
         keys("obddo")

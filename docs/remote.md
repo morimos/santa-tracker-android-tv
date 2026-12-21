@@ -711,7 +711,7 @@ You start with 60 seconds. Each yellow light turns green when you catch a candy.
 From *Spielen*, press Down four times, Left, then OK. Complete two picture puzzles, then guide the elf to the gift in twelve mazes. The yellow outline shows what OK will select.
 
 1. In the **first puzzle**, press OK to pick up the first piece, Down to choose the lower slot and OK to place it. The next piece is already selected. Press OK twice to put it in the remaining slot. Select *Nächste Aufgabe* to try the three-piece puzzle.
-2. In the **first maze**, one move is already in place. Press OK to add a second move, Right twice to reach *Start*, then OK to run the program. If you stop a run, your blocks stay in place.
+2. In the **first maze**, one move is already in place. Press OK to add a second move, Right to enter the program and Down from the final insertion point to reach *Start*. Press OK to run. If you stop a run, your blocks stay in place.
 
 | Where | Remote controls |
 | --- | --- |
@@ -721,7 +721,7 @@ From *Spielen*, press Down four times, Left, then OK. Complete two picture puzzl
 | Existing block | OK opens the available actions. Choose *Bearbeiten* to edit, *Verschieben* to move a block with its contents, *Davor einfügen* to insert before it or *Löschen* to remove it. Select the destination with Up or Down and confirm with OK. The first maze has a fixed starter block. |
 | Move, loop or jump settings | Left and Right set a direction, a repeat count of 2–6 or a jump over 1–3 squares. For jumps, use Up and Down to switch between distance and direction. The elf lands one square beyond the skipped squares. OK confirms and Back cancels. |
 | Inside a loop | Adding a loop places the insertion point inside it. Add commands, press Right to enter the program, move Down to the next outer row and press Left to continue outside the loop. |
-| Start | OK runs the program. A Play or Play/Pause key also works from the editor. OK or Back stops a run and keeps the blocks. |
+| Start | Press Down from the last tool or the final insertion point, or Right from any program row. Holding Down stays on *Start*. Up returns to the previous selection. OK runs the program. A Play or Play/Pause key also works from the editor. OK or Back stops a run and keeps the blocks. |
 | Result | OK continues or retries. Some successful solutions also offer a second try with fewer blocks. Back lets you try again. *Fertigstellen* returns to the village. |
 
 Back first cancels a pending action. From the puzzle tray or editor, Back opens the game menu. You can resume, restart the current task or toggle sound for this session. To leave, press Down three times and OK on *Zurück zum Labor*. Opening Code Lab again starts at the first puzzle.

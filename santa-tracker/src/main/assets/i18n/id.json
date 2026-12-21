@@ -1301,7 +1301,7 @@
     "spring": "Pegas",
     "star": "Bintang",
     "start": "Mulai",
-    "start_hint": "OK  Mulai      ←  Program      ↓  Menu",
+    "start_hint": "OK  Mulai      ↑  {0}      Balik  Menu",
     "start_label": "Mulai",
     "station": "Stasiun peri",
     "step": "Langkah",

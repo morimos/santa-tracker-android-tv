@@ -1301,7 +1301,7 @@
     "spring": "Spyruoklė",
     "star": "Žvaigždė",
     "start": "Pradėti",
-    "start_hint": "OK  Pradėti      ←  Programa      ↓  Meniu",
+    "start_hint": "OK  Pradėti      ↑  {0}      Atgal  Meniu",
     "start_label": "Pradėti",
     "station": "Elfų stotis",
     "step": "Žingsnis",

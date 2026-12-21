@@ -1301,7 +1301,7 @@
     "spring": "弹簧",
     "star": "星星",
     "start": "开始",
-    "start_hint": "OK  开始      ←  程序      ↓  菜单",
+    "start_hint": "OK  开始      ↑  {0}      返回  菜单",
     "start_label": "开始",
     "station": "精灵车站",
     "step": "步骤",

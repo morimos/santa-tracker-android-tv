@@ -400,7 +400,7 @@
   "spring": "Feder",
   "star": "Stern",
   "start": "Start",
-  "start_hint": "OK  Starten      ←  Programm      ↓  Spielmenü",
+  "start_hint": "OK  Starten      ↑  {0}      Zurück  Menü",
   "start_label": "Start",
   "station": "Wichtelbahnhof",
   "step": "Schritt",

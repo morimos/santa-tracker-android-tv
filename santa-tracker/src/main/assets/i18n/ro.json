@@ -1301,7 +1301,7 @@
     "spring": "Arc",
     "star": "Stea",
     "start": "Start",
-    "start_hint": "OK  Start      ←  Program      ↓  Meniu",
+    "start_hint": "OK  Start      ↑  {0}      Înapoi  Meniu",
     "start_label": "Start",
     "station": "Gara spiridușilor",
     "step": "Pas",

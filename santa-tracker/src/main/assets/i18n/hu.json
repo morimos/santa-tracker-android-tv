@@ -1301,7 +1301,7 @@
     "spring": "Rugó",
     "star": "Csillag",
     "start": "Indítás",
-    "start_hint": "OK  Indítás      ←  Program      ↓  Menü",
+    "start_hint": "OK  Indítás      ↑  {0}      Vissza  Menü",
     "start_label": "Indítás",
     "station": "Manóállomás",
     "step": "Lépés",

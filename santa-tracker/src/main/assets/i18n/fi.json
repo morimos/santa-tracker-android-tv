@@ -1301,7 +1301,7 @@
     "spring": "Jousi",
     "star": "Tähti",
     "start": "Aloita",
-    "start_hint": "OK  Aloita      ←  Ohjelma      ↓  Valikko",
+    "start_hint": "OK  Aloita      ↑  {0}      Edellinen  Valikko",
     "start_label": "Aloita",
     "station": "Tonttuasema",
     "step": "Askel",

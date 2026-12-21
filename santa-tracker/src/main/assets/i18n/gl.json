@@ -1301,7 +1301,7 @@
     "spring": "Resorte",
     "star": "Estrela",
     "start": "Iniciar",
-    "start_hint": "OK  Iniciar      ←  Programa      ↓  Menú",
+    "start_hint": "OK  Iniciar      ↑  {0}      Volver  Menú",
     "start_label": "Iniciar",
     "station": "Estación dos elfos",
     "step": "Paso",

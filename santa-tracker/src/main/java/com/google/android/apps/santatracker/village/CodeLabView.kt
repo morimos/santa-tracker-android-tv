@@ -88,7 +88,7 @@ internal class CodeLabView(ctx:VillageScreen,private val g:CodeLabGame):View(ctx
 
     private fun help():String {
         if(g.hint.isNotEmpty()) return ui[g.hint]
-        return when(g.mode) {
+        val hint=when(g.mode) {
             LabMode.PIECES -> if(g.pieces.none { it<0 }) ui["swap_hint"]
                 else ui["piece_hint"]
             LabMode.PLACE -> ui["place_hint"]
@@ -96,7 +96,7 @@ internal class CodeLabView(ctx:VillageScreen,private val g:CodeLabGame):View(ctx
             LabMode.PROGRAM -> if(g.rows[g.row].block==null)
                 ui["row_pick"]
                 else ui["row_edit"]
-            LabMode.START -> ui["start_hint"]
+            LabMode.START -> ui("start_hint",ui[if(g.startOrigin==LabMode.TOOLS) "blocks" else "program"])
             LabMode.MOVE -> ui["move_hint"]
             LabMode.VALUE -> ui["value"]
             LabMode.ACTION -> ui["edit_block"]
@@ -104,6 +104,7 @@ internal class CodeLabView(ctx:VillageScreen,private val g:CodeLabGame):View(ctx
             LabMode.RESULT -> if(g.run.won) word("great") else word("oops")
             LabMode.OPTIONS -> ui["play_menu"]
         }
+        return if(g.downToStart) hint+"      ↓  "+ui["start_label"] else hint
     }
 
     private fun puzzles(c:Canvas)=with(art) {
@@ -176,12 +177,14 @@ internal class CodeLabView(ctx:VillageScreen,private val g:CodeLabGame):View(ctx
         val first=(selection-6).coerceIn(0,maxOf(0,g.rows.size-8))
         val last=min(g.rows.size,first+8)
         if(first>0) text(c,"↑  $first",754f,158f,21f,116f)
+        if(last<g.rows.size) text(c,"↓  "+(g.rows.size-last),904f,158f,21f,105f)
         for(i in first until last) {
             val r=g.rows[i]
             val b=r.block
             val left=x+r.depth*43
             val y=208f+(i-first)*73
-            val w=when(b?.kind) { 'J' -> 380f; 'R' -> 338f; else -> 294f }
+            // A deeply nested jump on the last visible row must clear the Start label.
+            val w=min(834f-left,when(b?.kind) { 'J' -> 380f; 'R' -> 338f; else -> 294f })
             val selected=i==selection && (g.mode==LabMode.PROGRAM || g.mode==LabMode.RUN)
             for(j in 0 until r.depth) box(c,x+j*43,y-15,17f,77f,6f,0xff0099c0)
             if(b!=null) {
@@ -199,7 +202,6 @@ internal class CodeLabView(ctx:VillageScreen,private val g:CodeLabGame):View(ctx
                 text(c,"›",left-26,y-7,37f,25f,bold,color.toInt())
             }
         }
-        if(last<g.rows.size) text(c,"↓ "+(g.rows.size-last),904f,756f,21f,105f)
         if(g.rows.size<=5 && (g.mode==LabMode.TOOLS || g.mode==LabMode.PROGRAM)) {
             val tip=when {
                 g.level==3 -> objective
@@ -209,7 +211,8 @@ internal class CodeLabView(ctx:VillageScreen,private val g:CodeLabGame):View(ctx
                 else -> ui["goal"]
             }
             text(c,tip,x,664f,23f,663f,sans,0xffe6eaff.toInt(),Paint.Align.LEFT)
-            text(c,if(g.mode==LabMode.TOOLS) ui["run_two"]
+            text(c,if(g.downToStart) "↓   OK  "+ui["start_label"]
+                else if(g.mode==LabMode.TOOLS) ui["run_two"]
                 else ui["run_one"],x,701f,22f,634f,sans,0xffaeeaff.toInt(),Paint.Align.LEFT)
         }
         if(g.mode==LabMode.MOVE) {

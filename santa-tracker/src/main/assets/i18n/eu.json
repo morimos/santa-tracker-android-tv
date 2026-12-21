@@ -1301,7 +1301,7 @@
     "spring": "Malgukia",
     "star": "Izarra",
     "start": "Hasi",
-    "start_hint": "OK  Hasi      ←  Programa      ↓  Menua",
+    "start_hint": "OK  Hasi      ↑  {0}      Atzera  Menua",
     "start_label": "Hasi",
     "station": "Iratxoen geltokia",
     "step": "Urratsa",

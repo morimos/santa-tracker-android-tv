@@ -1301,7 +1301,7 @@
     "spring": "Veer",
     "star": "Ster",
     "start": "Begin",
-    "start_hint": "OK  Begin      ←  Program      ↓  Kieslys",
+    "start_hint": "OK  Begin      ↑  {0}      Terug  Kieslys",
     "start_label": "Begin",
     "station": "Elfstasie",
     "step": "Stap",

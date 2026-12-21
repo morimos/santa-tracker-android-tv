@@ -1301,7 +1301,7 @@
     "spring": "Spring",
     "star": "Star",
     "start": "Start",
-    "start_hint": "OK  Start      ←  Program      ↓  Menu",
+    "start_hint": "OK  Start      ↑  {0}      Back  Menu",
     "start_label": "Start",
     "station": "Elf station",
     "step": "Step",

@@ -1301,7 +1301,7 @@
     "spring": "Vzmet",
     "star": "Zvezda",
     "start": "Začni",
-    "start_hint": "OK  Začni      ←  Program      ↓  Meni",
+    "start_hint": "OK  Začni      ↑  {0}      Nazaj  Meni",
     "start_label": "Začni",
     "station": "Postaja škratov",
     "step": "Korak",

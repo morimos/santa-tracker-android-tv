@@ -58,3 +58,14 @@ Android views, Canvas, OpenGL ES and Lottie render the village without a WebView
 - To verify bundled assets, run `python3 tools/verify-sources.py` from the repository root. The [asset guide](assets.md#verify-the-packaged-inputs) explains what the offline checks cover.
 - Before changing a port, follow the [Web comparison steps](assets.md#compare-the-official-web-history), starting with `python3 tools/web_reference.py check`. This compares the [approved Web revision](../tools/web-revision.txt) with Google's current `main` and leaves the bundled content unchanged. Follow the [review workflow](../AGENTS.md) and obtain approval before adopting changes.
 - To improve a translation, edit the [TV dictionaries](../translations), regenerate the packs with `python3 tools/import_languages.py` and follow the [translation checks](translations.md#regenerate-and-verify-offline).
+
+## Whole-app checks before a release
+
+Use one build for the walkthrough. Record the version and device in [TV compatibility](compatibility.md). Distinguish opening an activity from finishing every level.
+
+1. From **Play**, follow the [village card table](remote.md#village) through all 33 activities. Verify the expected screen and the return to its card. Check the same launch from the menu, Family Guide and a leaderboard. In Elf Express and Snowball Storm, toggle sound twice while paused. The button should name the next action.
+2. Deliver a gift in Railroad Ride. Press **Home**, then reopen the same task. Compare score, clock, sound and target before resuming. On an emulator, repeat after Android reclaims the background process. Closing the task deliberately starts a new ride.
+3. On a disposable emulator, save a canvas, undo, redo and save again. Expect one copy and no discard prompt. Leave another ornament unsaved and check that its prompt still appears. Test all three [cinema shows](remote.md#weihnachtskino-christmas-cinema) with a damaged test picture between good ones. Check order, pause and retry on the next visit.
+4. Finish a scored game, reopen **My records** after restarting, and check the same entry. Verify that abandoning a round adds nothing. Use only your own test results and pictures when checking removal.
+5. Use the [journey preview](remote.md#debug-journey-preview). Cross takeoff inside the gallery and cinema. Expect one choice on returning. Recreate the fullscreen view across landing and New Year without restarting the preview process. Compare the timed finale with a recap opened from the clock. Run the entire accelerated route and verify all 600 stops, the return to the village and the normal TV clock afterwards.
+6. On a physical TV, check an in-place update with the same signing key. Sample memory and frame times during the trip, inspect app crashes and note the playback speed. Keep test captures local and exclude personal content.

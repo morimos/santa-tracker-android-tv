@@ -8,6 +8,7 @@ Each report covers one app version and the features listed. Other models from th
 
 | Device and OS | App | Result |
 | --- | --- | --- |
+| **2021/22 Philips UHD Android TV**<br>Android TV 11 (API 30) | 0.79.0 | **Worked with some late frames.** Updated from 0.74.0. We checked the sound buttons in Elf Express and Snowball Storm. Railroad Ride kept its score and time after a trip to the TV home screen. My pictures stayed open at takeoff and offered the tracker on return. The accelerated trip reached 600 stops and returned to the village. Android reported no late frames in a separate 30-second sample of normal flight. |
 | **2021/22 Philips UHD Android TV**<br>Android TV 11 (API 30) | 0.73.0 | **Worked.** After updating from 0.68.0, we checked the six menu options, focus in the credits, Arena mode selection, a Memory record and a saved postcard in the cinema. The postcard editor stayed open at takeoff. The accelerated journey ended with all 600 stops and returned to the village. |
 | **2021/22 Philips UHD Android TV**<br>Android TV 11 (API 30) | 0.53.0 | **Worked.** After updating from 0.52.0, we saved two postcards and a Snowbox GIF. We checked duplicate detection, full-screen browsing, animation, cancellation and both deletion modes. Existing entries were unchanged. |
 | **2021/22 Philips UHD Android TV**<br>Android TV 11 (API 30) | 0.51.0 | **Ran with some late frames.** The countdown, North Pole preview, full map, takeoff, flight and city stops ran at 1920 × 1080. Android reported late frames during the countdown, at the North Pole and at some stops. |
@@ -16,6 +17,7 @@ Each report covers one app version and the features listed. Other models from th
 
 | Virtual device and OS | App | Result |
 | --- | --- | --- |
+| **Android TV emulator**<br>Android TV 12 (API 31) | 0.79.0 | **Worked.** At 720p, we opened all 33 activities and the three cinema shows with the remote and returned to the village. Railroad Ride resumed after Android reclaimed the background process. Its final score survived a restart. The cinema stayed open at takeoff and offered the tracker on return. |
 | **Android TV emulator**<br>Android TV 12 (API 31) | 0.74.0 | **Worked.** At 720p, we opened My pictures and My records from the village and the menu. Back restored the selected card. After a restart, the leaderboard reopened on the same game with Play selected. |
 | **Android TV emulator**<br>Android TV 12 (API 31) | 0.73.0 | **Worked.** At 720p, we navigated all seven menu rows, reopened a leaderboard, paged through help and credits and checked the return from the trip. Holding OK on Options opened the test tools only in the debug build. |
 | **Android TV emulator**<br>Android TV 12 (API 31) | 0.53.0 | **Worked.** The gallery found 33 earlier exports after an update. We checked all six editors, both file and byte limits, the 500 MB reserve and retrying a postcard after freeing space. A file from another owner stayed outside the gallery. |

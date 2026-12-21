@@ -3,6 +3,7 @@ package com.google.android.apps.santatracker.village
 
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.Rect
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
@@ -29,8 +30,20 @@ internal val villageActionInk = ColorStateList(
     intArrayOf(0xff351179.toInt(), Color.WHITE)
 )
 
+/** Round the row once, then use whole rows for both measurement and focus scrolling. */
+internal class OptionRows(val rowHeight: Int) {
+    val pageHeight = 6 * rowHeight
+
+    fun scrollDelta(scrollY: Int, targetY: Int): Int {
+        val rowTop = maxOf(0, targetY / rowHeight) * rowHeight
+        val first = scrollY / rowHeight * rowHeight
+        val minimum = maxOf(0, rowTop + rowHeight - pageHeight)
+        return first.coerceIn(minimum, rowTop) - scrollY
+    }
+}
+
 /** Keep the village menu beneath this modal intact, including its current tile and scroll offset. */
-private class OptionsPanel(private val screen: VillageScreen) : DefaultLifecycleObserver {
+private class OptionsPanel(private val screen: VillageScreen, choices: Boolean = false) : DefaultLifecycleObserver {
     val dialog = ComponentDialog(screen, android.R.style.Theme_Material_Dialog_Alert)
     private val bounds = screen.windowManager.currentWindowMetrics.bounds
     private val scale = minOf(bounds.width() / 1600f, bounds.height() / 900f)
@@ -49,10 +62,15 @@ private class OptionsPanel(private val screen: VillageScreen) : DefaultLifecycle
         }
     }
     val body = LinearLayout(screen).apply { orientation = LinearLayout.VERTICAL }
+    val options = OptionRows(px(86))
     val scroll = object : ScrollView(screen) {
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-            super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(px(552), MeasureSpec.AT_MOST))
+            val limit = if (choices) options.pageHeight else px(552)
+            super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(limit, MeasureSpec.AT_MOST))
         }
+
+        override fun computeScrollDeltaToGetChildRectOnScreen(rect: Rect): Int =
+            if (choices) options.scrollDelta(scrollY, rect.top) else super.computeScrollDeltaToGetChildRectOnScreen(rect)
     }.apply {
         isScrollbarFadingEnabled = false
         isSmoothScrollingEnabled = false
@@ -140,13 +158,13 @@ internal fun VillageScreen.menuChoices(
     keepList: Boolean = false, action: (Int) -> Unit
 ) {
     if (items.isEmpty()) return
-    with(OptionsPanel(this)) {
+    with(OptionsPanel(this, choices = true)) {
         val rows = items.mapIndexed { index, text ->
             button(text) {
                 // Reading a notice leaves its list in place, including the scroll position.
                 if (!keepList) dialog.dismiss()
                 action(index)
-            }.also { body.addView(it, MATCH_PARENT, px(86)) }
+            }.also { body.addView(it, MATCH_PARENT, options.rowHeight) }
         }
         val jump = if (pageJump) "    ↔ 5" else ""
         val hint = label("↕$jump     OK  ${ui["select"]}     ↩  ${ui["back"]}", 28)

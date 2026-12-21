@@ -616,7 +616,8 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         c.rotate(-3f,800f,131f)
         c.translate(800f,153f)
         c.skew(-.07f,0f)
-        label(c,ui["santatracker"],0f,0f,72f,lobster,1360f)
+        // A simulated flight shows a badge next to the end of long, slanted titles.
+        label(c,ui["santatracker"],0f,0f,72f,lobster,if (JourneyTime.preview) 1010f else 1360f)
         c.restore()
         lines.forEachIndexed { i,line-> label(c,line,800f,205f+22f*i,22f,sans,408f) }
         c.save()

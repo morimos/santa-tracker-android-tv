@@ -9,6 +9,9 @@ import androidx.core.graphics.PathParser
 import com.google.android.apps.santatracker.R
 import kotlin.math.*
 
+// Keep the editor's controls above the lower TV margin. The portrait uses the full scene.
+private const val EDITOR_LIFT = 48f
+
 internal class MakerView(context: android.content.Context) : View(context) {
     private val ui = context.viewText()
     private val returnHint = ui[context.studioReturn("category_nav", "cinema_category_nav")]
@@ -192,19 +195,22 @@ internal class MakerView(context: android.content.Context) : View(context) {
         }
     }
     private fun Canvas.footer() {
+        save()
+        translate(0f,-EDITOR_LIFT)
         fill(0f,650f,1600f,250f,0f,white)
         categories()
         val end=when(m.category) {0,3->622f;1->1550f;2->693f;7->370f;else->755f}
         if(m.hasColors) swatches(366f,end)
         if(m.hasItems) items(end+34f)
-        fill(0f,855f,1600f,45f,0f,0xfff0f2f5.toInt())
+        restore()
+        fill(0f,855f-EDITOR_LIFT,1600f,45f+EDITOR_LIFT,0f,0xfff0f2f5.toInt())
         val hint=when(m.area) {
             MakerArea.CATEGORY -> returnHint
             MakerArea.COLOR -> ui("color_nav",if(m.hasItems) ui["next_button"] else ui["apply"])
             MakerArea.ITEM -> ui["item_nav"]
             else -> ui["action_nav"]
         }
-        word(hint,800f,884f,19f,0xff35476a.toInt(),limit=1480f)
+        word(hint,800f,841f,27f,ink,limit=1440f)
     }
     private fun Canvas.polaroid(bitmap:Bitmap,now:Long) {
         drawColor(0x630b2144)
@@ -238,15 +244,18 @@ internal class MakerView(context: android.content.Context) : View(context) {
         if(previous!=0L && playing) art.moves.advance(min((now-previous)/1000f,.1f))
         previous=now
         scale(width/1600f,height/900f)
+        val image=shot
+        val lift=if(image==null) EDITOR_LIFT else 0f
         save()
-        clipRect(0f,0f,1600f,650f)
-        art.background(this,1600f,650f)
+        clipRect(0f,0f,1600f,650f-lift)
+        art.background(this,1600f,650f-lift)
+        picture.bottom=626f-lift
         art.live(this,picture)
+        translate(0f,-lift)
         brush.shader=instructions
         drawRect(0f,634f,1600f,650f,brush)
         brush.shader=null
         restore()
-        val image=shot
         if(image!=null) polaroid(image,now)
         else {
             tools()

@@ -5,6 +5,7 @@ package com.google.android.apps.santatracker.village
 import android.content.res.AssetManager
 import android.graphics.*
 import android.util.LruCache
+import java.io.DataInputStream
 import kotlin.math.*
 import kotlin.random.Random
 
@@ -139,6 +140,28 @@ internal class CanvasBoard(val art: CanvasArt, val game: CanvasGame) {
             else -> 5f+120*fraction
         }
     }
+    fun checkpoint(draft: DrawingDraft) {
+        if (!game.dirty && !undo && scene == null && !snow && !restoredInk) return
+        draft.save(drawingLayers(listOf(ink)) {
+            game.saveControls(it)
+            it.writeUTF(sceneId)
+            it.writeBoolean(snow)
+        })
+    }
+
+    // Undo tiles belong to the live session. A restored layer is a new editing baseline.
+    private var restoredInk = false
+    fun restore(input: DataInputStream) {
+        game.restoreControls(input)
+        val id = input.readUTF()
+        require(id in art.catalog.groups.getValue(CanvasGroup.SCENES))
+        background(id)
+        snow = input.readBoolean()
+        require(input.readBoolean())
+        ink.readInk(input)
+        restoredInk = true
+    }
+
     private fun background(id: String) {
         if (id == sceneId) return
         sceneId = id

@@ -16,14 +16,22 @@ import com.google.android.apps.santatracker.R
 import kotlin.concurrent.thread
 
 /** Keep session drawings during configuration changes. Only an explicit save
- * creates a local file. No network, external apps or storage permissions. */
+ * creates a gallery file. No network, external apps or storage permissions. */
 internal class GivingSession : ViewModel() {
     lateinit var board: GivingBoard
     var saving = false
         private set
     var result: ((PictureResult) -> Unit)? = null
-    fun open(activity: GivingActivity): GivingBoard {
-        if (!::board.isInitialized) board = GivingBoard(activity.assets,activity.intent.getBooleanExtra("muted",true))
+    lateinit var draft: DrawingDraft
+    fun open(activity: GivingActivity, token: String?): GivingBoard {
+        if (!::board.isInitialized) {
+            draft = DrawingDraft(activity.cacheDir.resolve("giving-v1.draft"), PictureStore)
+            val assets = activity.assets
+            val muted = activity.intent.getBooleanExtra("muted",true)
+            board = draft.restore(token) { input ->
+                GivingBoard(assets,muted).apply { restore(input) }
+            } ?: GivingBoard(assets,muted)
+        }
         return board
     }
     fun save(context: Context) {
@@ -56,7 +64,7 @@ class GivingActivity : VillageScreen() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         session = ViewModelProvider(this)[GivingSession::class.java]
-        screen = GivingView(this,session.open(this))
+        screen = GivingView(this,session.open(this,savedInstanceState?.getString("drawing")))
         screen.saving = session.saving
         session.result = { result ->
             screen.saving = false
@@ -77,10 +85,25 @@ class GivingActivity : VillageScreen() {
         screen.active = on
         audio.enable(on && !game.muted)
     }
-    override fun onResume() { super.onResume(); resumed = true; sync() }
-    override fun onPause() { resumed = false; sync(); super.onPause() }
+    override fun onResume() {
+        super.onResume()
+        session.draft.clear()
+        resumed = true
+        sync()
+    }
+    override fun onPause() {
+        resumed = false
+        sync()
+        if (!isFinishing && !isChangingConfigurations) session.board.checkpoint(session.draft)
+        super.onPause()
+    }
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString("drawing", session.draft.token)
+        super.onSaveInstanceState(outState)
+    }
     override fun onWindowFocusChanged(hasFocus: Boolean) { super.onWindowFocusChanged(hasFocus); sync() }
     override fun onDestroy() {
+        if (isFinishing) session.draft.clear()
         session.result = null
         audio.close()
         super.onDestroy()

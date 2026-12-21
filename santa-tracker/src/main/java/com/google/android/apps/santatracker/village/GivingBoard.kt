@@ -5,6 +5,7 @@ package com.google.android.apps.santatracker.village
 import android.content.res.AssetManager
 import android.graphics.*
 import android.util.LruCache
+import java.io.DataInputStream
 import kotlin.math.min
 
 /** Only edited ornaments allocate a 768² drawing. The original black guides
@@ -30,6 +31,19 @@ internal class GivingBoard(assets: AssetManager, muted: Boolean) {
     private var lastY = 0f
     private var midpointX = 0f
     private var midpointY = 0f
+
+    fun checkpoint(draft: DrawingDraft) {
+        if (drawings.any { it != null }) draft.save(drawingLayers(drawings.asList(), game::saveControls))
+    }
+
+    fun restore(input: DataInputStream) {
+        game.restoreControls(input)
+        for (i in drawings.indices) {
+            if (input.readBoolean()) {
+                drawings[i] = Bitmap.createBitmap(768,768,Bitmap.Config.ARGB_8888).apply { readInk(input) }
+            }
+        }
+    }
 
     private fun image(id: String, thumbnail: Boolean): Bitmap {
         val key = if (thumbnail) "small-$id" else id

@@ -11,7 +11,7 @@ holiday traditions, creativity and story time. Press **Left** from **Play** to o
 
 ## Choose a language
 
-Version `0.81.0` includes [46 offline language variants](translations.md#supported-variants). On first launch the app follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
+Version `0.82.0` includes [46 offline language variants](translations.md#supported-variants). On first launch the app follows the TV's primary language, with English as the fallback. The German launcher label stays the same in every language.
 
 1. From **Play**, press **Up**, then **OK** to open the village menu.
 2. Press **Up** again to reach **Options**, then **OK** twice to open **Language**.
@@ -235,7 +235,9 @@ The village runs offline and has no network permissions. The cinema plays your s
 
 *Translations* includes all four expressions and the Elvish audio. Pronunciation in the other languages depends on installed Android offline voices. If the TV lacks a matching voice, the activity keeps the translation on screen and shows a notice. The app makes no web speech requests and downloads no voice data.
 
-Quick Draw compares strokes with local examples for 31 prompts. Its guesses can differ from Google's online recognition. Speech requires an installed offline voice. Santa’s Canvas adapts brush spacing and effects to the D-pad. Snowbox supports 48 objects and simplifies rolling, tipping and collisions. The drawing and scene editors keep the current work in memory. Use Save before leaving to keep a picture or animation in `Pictures/Weihnachtsdorf`. Nothing is uploaded.
+Quick Draw compares strokes with local examples for 31 prompts. Its guesses can differ from Google's online recognition. Speech requires an installed offline voice. Santa’s Canvas adapts brush spacing and effects to the D-pad. Snowbox supports 48 objects and simplifies rolling, tipping and collisions.
+
+If Android closes a background session, reopening that same session can recover a drawing in Santa’s Canvas or Season of Giving, or a paused Snowbox scene. A drawing may be lost if the TV runs low on space, clears the cache or interrupts the save. Undo history does not survive a process restart. Use **Save** or **GIF** before leaving to keep your work in **My pictures**. Nothing is uploaded.
 
 ### Maps and games
 

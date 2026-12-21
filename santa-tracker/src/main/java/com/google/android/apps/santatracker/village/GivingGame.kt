@@ -2,6 +2,8 @@
  * Apache-2.0. Native TV adaptation of Season of Giving. See assets/legal for attribution. */
 package com.google.android.apps.santatracker.village
 
+import java.io.DataInputStream
+import java.io.DataOutputStream
 import java.io.InputStream
 import kotlin.math.hypot
 import kotlin.random.Random
@@ -66,6 +68,38 @@ internal class GivingGame(val catalog: GivingCatalog, var muted: Boolean, privat
     private var dirty = 0
     val unsaved get() = dirty != 0
     fun saved(ornament: Int = index) { dirty = dirty and (1 shl ornament).inv() }
+
+    fun saveControls(out: DataOutputStream) = with(out) {
+        writeBoolean(muted)
+        writeInt(dirty)
+        writeUTF(mode.name)
+        writeInt(index)
+        writeInt(pen)
+        writeInt(selected)
+        writeInt(size)
+        writeInt(sizeChoice)
+        writeUTF(action.name)
+        writeInt(ink)
+        writeFloat(x)
+        writeFloat(y)
+    }
+
+    fun restoreControls(input: DataInputStream) = with(input) {
+        muted = readBoolean()
+        dirty = readInt().also { require(it in 0 until (1 shl catalog.motifs.size)) }
+        mode = GivingMode.valueOf(readUTF())
+        index = readInt().also { require(it in catalog.motifs.indices) }
+        pen = readInt().also { require(it in catalog.pens.indices) }
+        selected = readInt().also { require(it in catalog.pens.indices) }
+        size = readInt().also { require(it in 1..4) }
+        sizeChoice = readInt().also { require(it in 1..4) }
+        action = GivingAction.valueOf(readUTF())
+        ink = readInt()
+        x = readFloat().also { require(it in -281f..281f) }
+        y = readFloat().also { require(it in -281f..281f) }
+        confirm = false
+        stop()
+    }
 
     fun exportFinished(ornament: Int, result: PictureResult) {
         if (result.inGallery) saved(ornament)

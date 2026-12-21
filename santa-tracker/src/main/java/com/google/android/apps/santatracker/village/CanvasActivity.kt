@@ -18,10 +18,16 @@ internal class CanvasSession : ViewModel() {
     lateinit var board: CanvasBoard
     var saving = false
     var onSave: ((PictureResult) -> Unit)? = null
-    fun open(activity: CanvasActivity): CanvasBoard {
+    lateinit var draft: DrawingDraft
+    fun open(activity: CanvasActivity, token: String?): CanvasBoard {
         if (!::board.isInitialized) {
+            draft = DrawingDraft(activity.cacheDir.resolve("canvas-v1.draft"), PictureStore)
             val art = CanvasArt(activity.assets)
-            board = CanvasBoard(art,CanvasGame(art.catalog,activity.intent.getBooleanExtra("muted",true)))
+            val muted = activity.intent.getBooleanExtra("muted",true)
+            fun newBoard() = CanvasBoard(art,CanvasGame(art.catalog,muted))
+            board = draft.restore(token) { input ->
+                newBoard().apply { restore(input) }
+            } ?: newBoard()
         }
         return board
     }
@@ -56,7 +62,7 @@ class CanvasActivity : VillageScreen() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         session = ViewModelProvider(this)[CanvasSession::class.java]
-        screen = CanvasView(this,session.open(this))
+        screen = CanvasView(this,session.open(this,savedInstanceState?.getString("drawing")))
         screen.saving = session.saving
         session.onSave = { result ->
             screen.saving = false
@@ -81,10 +87,25 @@ class CanvasActivity : VillageScreen() {
         screen.playing = active
         audio.enable(active && !game.muted)
     }
-    override fun onResume() { super.onResume(); foreground = true; sync() }
-    override fun onPause() { foreground = false; sync(); super.onPause() }
+    override fun onResume() {
+        super.onResume()
+        session.draft.clear()
+        foreground = true
+        sync()
+    }
+    override fun onPause() {
+        foreground = false
+        sync()
+        if (!isFinishing && !isChangingConfigurations) session.board.checkpoint(session.draft)
+        super.onPause()
+    }
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString("drawing", session.draft.token)
+        super.onSaveInstanceState(outState)
+    }
     override fun onWindowFocusChanged(focus: Boolean) { super.onWindowFocusChanged(focus); sync() }
     override fun onDestroy() {
+        if (isFinishing) session.draft.clear()
         session.onSave = null
         audio.close()
         super.onDestroy()

@@ -2,6 +2,10 @@
  * Native TV adaptation under Apache-2.0. See assets/legal for attribution. */
 package com.google.android.apps.santatracker.village
 
+import java.io.ByteArrayOutputStream
+import java.io.DataInputStream
+import java.io.DataOutputStream
+import java.io.IOException
 import kotlin.math.*
 
 internal enum class SnowboxShape(
@@ -14,7 +18,7 @@ internal enum class SnowboxShape(
 }
 
 internal enum class SnowboxMode {
-    PALETTE, OBJECTS, ACTIONS, TOOLS, PLACE, MOVE, TURN, SIZE, COLOR, CAMERA, ZOOM, GIF, PAUSE, RESET
+    PALETTE, OBJECTS, ACTIONS, TOOLS, PLACE, MOVE, TURN, SIZE, COLOR, CAMERA, ZOOM, GIF, PAUSE, RESET, LEAVE
 }
 
 internal enum class SnowboxCue { HOVER, SELECT, CANCEL, IMPACT, COLORS, SIZE, IN, OUT, SAVE, SAVED }
@@ -81,8 +85,110 @@ internal class SnowboxGame(var muted: Boolean) {
     var message: String? = null
     var moving = false
         private set
-    val paused get() = mode == SnowboxMode.PAUSE || mode == SnowboxMode.RESET
+    var unsaved = false
+        private set
+    val paused get() = mode == SnowboxMode.PAUSE || mode == SnowboxMode.RESET || mode == SnowboxMode.LEAVE
     val highlighted get() = if (mode == SnowboxMode.OBJECTS || mode == SnowboxMode.ACTIONS) selected else -1
+
+    fun exportFinished(result: PictureResult) {
+        if (result.inGallery) unsaved = false
+    }
+
+    /** At most 48 objects and one preview. Never resume a GIF capture or a destructive choice. */
+    fun snapshot(): ByteArray {
+        val bytes = ByteArrayOutputStream()
+        DataOutputStream(bytes).use { out ->
+            out.writeInt(1)
+            out.writeBoolean(muted)
+            out.writeBoolean(unsaved)
+            out.writeBoolean(moving)
+            val edit = when {
+                paused -> previous
+                mode == SnowboxMode.GIF -> SnowboxMode.TOOLS
+                else -> mode
+            }
+            out.writeUTF(edit.name)
+            out.writeInt(shape)
+            out.writeInt(selected)
+            out.writeInt(action)
+            out.writeInt(tool)
+            defaults.forEach(out::writeInt)
+            fun view(c: SnowboxCamera) {
+                out.writeFloat(c.yaw)
+                out.writeFloat(c.pitch)
+                out.writeInt(c.zoom)
+            }
+            view(camera)
+            view(oldCamera)
+            fun piece(p: SnowboxPiece) {
+                out.writeUTF(p.shape.name)
+                out.writeFloat(p.x)
+                out.writeFloat(p.y)
+                out.writeFloat(p.z)
+                out.writeFloat(p.yaw)
+                out.writeFloat(p.pitch)
+                out.writeInt(p.size)
+                out.writeInt(p.tint)
+                out.writeFloat(p.speed)
+            }
+            out.writeInt(pieces.size)
+            pieces.forEach(::piece)
+            out.writeBoolean(draft != null)
+            draft?.let(::piece)
+        }
+        return bytes.toByteArray()
+    }
+
+    companion object {
+        fun restore(bytes: ByteArray): SnowboxGame? {
+            if (bytes.size > 4096) return null
+            return try {
+                DataInputStream(bytes.inputStream()).use { input ->
+                    require(input.readInt() == 1)
+                    SnowboxGame(input.readBoolean()).apply {
+                        unsaved = input.readBoolean()
+                        moving = input.readBoolean()
+                        mode = SnowboxMode.valueOf(input.readUTF())
+                        require(!paused && mode != SnowboxMode.GIF)
+                        shape = input.readInt().also { require(it in defaults.indices) }
+                        selected = input.readInt()
+                        action = input.readInt().also { require(it in actions.indices) }
+                        tool = input.readInt().also { require(it in tools.indices) }
+                        fun tint() = input.readInt().also { require(it in 0..0xffffff) }
+                        for (i in defaults.indices) defaults[i] = tint()
+                        fun angle() = input.readFloat().also { require(it in -90f..360f) }
+                        fun view() = SnowboxCamera(angle(),
+                            input.readFloat().also { require(it in 5f..72f) },
+                            input.readInt().also { require(it in 70..170) })
+                        camera = view()
+                        oldCamera = view()
+                        fun piece() = SnowboxPiece(SnowboxShape.valueOf(input.readUTF()),
+                            input.readFloat().also { require(it in -19f..19f) },
+                            input.readFloat().also { require(it in 0f..600f) },
+                            input.readFloat().also { require(it in -19f..19f) },
+                            angle(), angle(), input.readInt().also { require(it in 5..40) },
+                            tint(), input.readFloat().also { require(it in -200f..200f) })
+                        val count = input.readInt()
+                        require(count in 0..48 && selected in 0..max(0,count-1))
+                        repeat(count) { pieces.add(piece()) }
+                        if (input.readBoolean()) draft = piece()
+                        val editing = mode in listOf(SnowboxMode.MOVE, SnowboxMode.TURN,
+                            SnowboxMode.COLOR, SnowboxMode.SIZE)
+                        if (editing || mode == SnowboxMode.OBJECTS || mode == SnowboxMode.ACTIONS)
+                            require(pieces.isNotEmpty())
+                        if (mode == SnowboxMode.PLACE) require(count < 48)
+                        require((draft != null) == (editing || mode == SnowboxMode.PLACE))
+                        require(input.read() == -1)
+                        pause()
+                    }
+                }
+            } catch (_: IOException) {
+                null
+            } catch (_: IllegalArgumentException) {
+                null
+            }
+        }
+    }
 
     fun pause() {
         if (paused || mode == SnowboxMode.GIF) return
@@ -97,7 +203,7 @@ internal class SnowboxGame(var muted: Boolean) {
             SnowboxMode.OBJECTS, SnowboxMode.TOOLS, SnowboxMode.PLACE -> SnowboxMode.PALETTE
             SnowboxMode.ACTIONS -> SnowboxMode.OBJECTS
             SnowboxMode.CAMERA, SnowboxMode.ZOOM -> { camera = oldCamera; SnowboxMode.TOOLS }
-            SnowboxMode.RESET -> SnowboxMode.PAUSE
+            SnowboxMode.RESET, SnowboxMode.LEAVE -> SnowboxMode.PAUSE
             SnowboxMode.PAUSE -> previous
             SnowboxMode.GIF -> return
             else -> SnowboxMode.ACTIONS
@@ -114,6 +220,7 @@ internal class SnowboxGame(var muted: Boolean) {
         p.speed = 0f
         selected = if (fresh) pieces.size else selected
         pieces.add(selected,p)
+        unsaved = true
         defaults[p.shape.ordinal] = p.tint
         draft = null
         moving = true
@@ -198,6 +305,7 @@ internal class SnowboxGame(var muted: Boolean) {
                 !ok -> action = cycle(action,actions.size,dx + dy)
                 action == 4 -> {
                     pieces.removeAt(selected)
+                    unsaved = pieces.isNotEmpty()
                     selected = min(selected,max(0,pieces.lastIndex))
                     moving = true
                     mode = if (pieces.isEmpty()) SnowboxMode.PALETTE else SnowboxMode.OBJECTS
@@ -217,11 +325,13 @@ internal class SnowboxGame(var muted: Boolean) {
                 dy < 0 -> mode = SnowboxMode.PALETTE
                 else -> tool = cycle(tool,tools.size)
             }
-            SnowboxMode.CAMERA -> if (ok) mode = SnowboxMode.TOOLS else {
+            SnowboxMode.CAMERA, SnowboxMode.ZOOM -> if (ok) {
+                if (camera != oldCamera && pieces.isNotEmpty()) unsaved = true
+                mode = SnowboxMode.TOOLS
+            } else if (mode == SnowboxMode.CAMERA) {
                 camera.yaw = (camera.yaw + dx * 45f + 360f) % 360f
                 camera.pitch = (camera.pitch - dy * 22.5f).coerceIn(5f,72f)
-            }
-            SnowboxMode.ZOOM -> if (ok) mode = SnowboxMode.TOOLS else {
+            } else {
                 camera.zoom = (camera.zoom + 10 * (dx - dy)).coerceIn(70,170)
                 cue = if (dx - dy > 0) SnowboxCue.IN else SnowboxCue.OUT
             }
@@ -229,12 +339,20 @@ internal class SnowboxGame(var muted: Boolean) {
                 0 -> cancel()
                 1 -> { mode = SnowboxMode.RESET; confirm = false }
                 2 -> muted = !muted
-                else -> exit = true
+                else -> {
+                    val adjusting = previous == SnowboxMode.CAMERA || previous == SnowboxMode.ZOOM
+                    if (unsaved || draft != null || (adjusting && camera != oldCamera && pieces.isNotEmpty())) {
+                        mode = SnowboxMode.LEAVE
+                        confirm = false
+                    } else exit = true
+                }
             }
-            SnowboxMode.RESET -> when {
+            SnowboxMode.RESET, SnowboxMode.LEAVE -> when {
                 !ok -> confirm = !confirm
                 !confirm -> cancel()
+                mode == SnowboxMode.LEAVE -> exit = true
                 else -> {
+                    unsaved = false
                     pieces.clear()
                     draft = null
                     camera = SnowboxCamera()

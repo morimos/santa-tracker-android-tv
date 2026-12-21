@@ -462,6 +462,8 @@ Save writes a JPEG to `Pictures/Weihnachtsdorf` on the TV. This is a flattened p
 | Palette | Down | Choose Camera, Zoom or GIF. Use the arrows and OK to adjust the view. GIF saves a rotating view in `Pictures/Weihnachtsdorf`. |
 | Palette | Back | Pause, resume, start over, change sound or return to the same village card. |
 
+If you leave with unsaved changes, **Cancel** is selected first. Press **OK** to stay or choose **Confirm** to discard the scene. When Android restores an interrupted scene, choose **Resume** to continue. Start a new GIF export yourself if one was interrupted.
+
 ## Gewächshaus (Greenhouse)
 
 From *Spielen*, press Down eight times. The centre card opens Santa Search. Choose Left for Elf Jetpack or Right for Penguin Dash. From any card, Up or Back returns to Reindeer Daycare in the same column. Down moves to Gift Wrapping in the same column.

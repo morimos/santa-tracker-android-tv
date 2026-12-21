@@ -33,7 +33,8 @@ class SnowboxActivity : VillageScreen(), Choreographer.FrameCallback {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val state = ViewModelProvider(this)[SnowboxState::class.java]
-        game = state.game ?: SnowboxGame(intent.getBooleanExtra("muted",true)).also { state.game = it }
+        game = state.game ?: (savedInstanceState?.getByteArray("snowbox")?.let { SnowboxGame.restore(it) }
+            ?: SnowboxGame(intent.getBooleanExtra("muted",true))).also { state.game = it }
         if (game.mode == SnowboxMode.GIF) game.mode = SnowboxMode.TOOLS
         sound = SnowboxSound(this)
         game.sound = sound::play
@@ -105,6 +106,10 @@ class SnowboxActivity : VillageScreen(), Choreographer.FrameCallback {
         surface.onPause()
         super.onPause()
     }
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putByteArray("snowbox", game.snapshot())
+        super.onSaveInstanceState(outState)
+    }
     override fun onDestroy() {
         renderer.capture = null
         game.sound = null
@@ -158,6 +163,7 @@ class SnowboxActivity : VillageScreen(), Choreographer.FrameCallback {
 
     private fun saved(result: PictureResult) = runOnUiThread {
         if (!isDestroyed && !isFinishing && game.mode == SnowboxMode.GIF) {
+            game.exportFinished(result)
             game.mode = SnowboxMode.TOOLS
             game.message = if (result.stored) "box_saved" else null
             if (result.stored) sound.play(SnowboxCue.SAVED)

@@ -84,15 +84,20 @@ internal class SnowboxHud(context: VillageScreen, private val game: SnowboxGame)
 
     private fun Canvas.menu() {
         drawColor(0x88103555.toInt())
-        val reset = game.mode == SnowboxMode.RESET
+        val checking = game.mode != SnowboxMode.PAUSE
+        val title = when (game.mode) {
+            SnowboxMode.RESET -> "restart_game"
+            SnowboxMode.LEAVE -> "canvas_leave"
+            else -> "pause_label"
+        }
         val w = 580f
-        val h = if (reset) 302f else 464f
+        val h = if (checking) 302f else 464f
         val top = (720f-h)/2
         box(640f,368f,w,h,0x55000000,42f)
         box(640f,360f,w,h,Color.WHITE,42f)
-        label(ui[if (reset) "restart_game" else "pause_label"],640f,top+58f,46f,w-64f,ink,script)
-        val selected = if (reset) (if (game.confirm) 1 else 0) else game.pauseItem
-        val items = if (reset) listOf("cancel","confirm") else
+        label(ui[title],640f,top+58f,46f,w-64f,ink,script)
+        val selected = if (checking) (if (game.confirm) 1 else 0) else game.pauseItem
+        val items = if (checking) listOf("cancel","confirm") else
             listOf("resume","restart_game",soundActionKey(game.muted),exitKey)
         items.forEachIndexed { i,key ->
             val y = top + 146f + 80f*i

@@ -124,6 +124,68 @@ class SnowboxGameTest {
         assertTrue(g.exit)
     }
 
+    @Test fun unsavedExitDefaultsToCancelUntilTheGifIsInTheGallery() {
+        keys(OK,OK,BACK,UP,OK)
+        assertEquals(SnowboxMode.LEAVE,g.mode)
+        assertFalse(g.confirm)
+        keys(OK)
+        assertEquals(SnowboxMode.PAUSE,g.mode)
+        assertFalse(g.exit)
+        for (error in listOf(PictureResult.LIMIT, PictureResult.ERROR, PictureResult.LOW_SPACE,
+            PictureResult.UNAVAILABLE)) {
+            g.exportFinished(error)
+            keys(OK,RIGHT,BACK)
+            assertFalse(g.exit)
+            assertTrue(g.unsaved)
+        }
+        keys(OK,RIGHT,OK)
+        assertTrue(g.exit)
+        for (saved in listOf(PictureResult.SAVED, PictureResult.DUPLICATE, PictureResult.WARNING)) {
+            val other = SnowboxGame(false)
+            listOf(OK,OK).forEach(other::key)
+            other.exportFinished(saved)
+            assertFalse(other.unsaved)
+            listOf(BACK,UP,OK).forEach(other::key)
+            assertTrue(other.exit)
+        }
+    }
+
+    @Test fun resumeRestoresAnEditableSceneAndPreviewWithoutRearmingAnExit() {
+        keys(OK,OK,RIGHT,OK,RIGHT,RIGHT,OK)
+        settle()
+        keys(DOWN,OK,LEFT,UP,OK,RIGHT,OK,RIGHT,OK,UP,UP,OK,OK,RIGHT,MENU,UP,OK,RIGHT)
+        assertEquals(SnowboxMode.LEAVE,g.mode)
+        val restored = checkNotNull(SnowboxGame.restore(g.snapshot()))
+        assertEquals(SnowboxMode.PAUSE,restored.mode)
+        assertFalse(restored.confirm)
+        assertEquals(0,restored.pauseItem)
+        assertEquals(g.pieces,restored.pieces)
+        assertEquals(g.camera,restored.camera)
+        assertEquals(g.draft,checkNotNull(restored.draft))
+        restored.key(OK)
+        assertEquals(SnowboxMode.MOVE,restored.mode)
+        restored.key(BACK)
+        assertEquals(g.pieces,restored.pieces)
+        assertNull(restored.draft)
+    }
+
+    @Test fun checkpointIsBoundedAndAnInterruptedCaptureReopensInTools() {
+        repeat(48) { keys(OK,OK,RIGHT) }
+        keys(DOWN,LEFT,OK)
+        assertEquals(SnowboxMode.GIF,g.mode)
+        val data = g.snapshot()
+        assertTrue(data.size < 4096)
+        assertNull(SnowboxGame.restore(data.copyOf(data.size-1)))
+        assertNull(SnowboxGame.restore(data + 1.toByte()))
+        assertNull(SnowboxGame.restore(ByteArray(4097)))
+        val restored = checkNotNull(SnowboxGame.restore(data))
+        assertEquals(g.pieces,restored.pieces)
+        restored.key(OK)
+        assertEquals(SnowboxMode.TOOLS,restored.mode)
+        assertTrue(restored.unsaved)
+        assertTrue(restored.moving)
+    }
+
     @Test fun turntableDecodesWithIndependentGifReaderIncludingDictionaryResets() {
         val w = 151
         val h = 113

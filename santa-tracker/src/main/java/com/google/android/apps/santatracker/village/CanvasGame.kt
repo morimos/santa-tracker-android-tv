@@ -2,6 +2,8 @@
  * Native TV adaptation, Apache-2.0. See assets/legal for attribution. */
 package com.google.android.apps.santatracker.village
 
+import java.io.DataInputStream
+import java.io.DataOutputStream
 import java.io.InputStream
 
 internal data class CanvasFrame(val offset: Int, val length: Int, val width: Float, val height: Float)
@@ -90,6 +92,50 @@ internal class CanvasGame(val catalog: CanvasCatalog, var muted: Boolean) {
         y = (y + dy).coerceIn(0f,900f)
     }
     fun stop() { active = false }
+
+    fun saveControls(out: DataOutputStream) = with(out) {
+        writeBoolean(muted)
+        writeBoolean(dirty)
+        writeUTF(mode.name)
+        writeUTF(group.name)
+        writeUTF(action.name)
+        indices.forEach(::writeInt)
+        writeUTF(tool)
+        writeInt(color)
+        writeInt(size)
+        writeInt(angle)
+        writeInt(choice)
+        writeFloat(x)
+        writeFloat(y)
+    }
+
+    fun restoreControls(input: DataInputStream) = with(input) {
+        muted = readBoolean()
+        dirty = readBoolean()
+        mode = CanvasMode.valueOf(readUTF())
+        group = CanvasGroup.valueOf(readUTF())
+        action = CanvasCommand.valueOf(readUTF())
+        for (g in CanvasGroup.entries) {
+            indices[g.ordinal] = readInt().also { require(it in catalog.groups.getValue(g).indices) }
+        }
+        tool = readUTF().also {
+            val kind = CanvasGroup.of(it)
+            require(kind != CanvasGroup.SCENES && it in catalog.groups.getValue(kind))
+        }
+        color = readInt().also { require(it in catalog.colors.indices) }
+        size = readInt().also { require(it in 0..20) }
+        angle = readInt().also { require(it in 0..315 && it % 45 == 0) }
+        val choices = when (mode) {
+            CanvasMode.COLOR -> catalog.colors.indices
+            CanvasMode.TURN -> 0..7
+            else -> 0..20
+        }
+        choice = readInt().also { require(it in choices) }
+        if (mode == CanvasMode.CLEAR || mode == CanvasMode.LEAVE) choice = 0
+        x = readFloat().also { require(it in 0f..1600f) }
+        y = readFloat().also { require(it in 0f..900f) }
+        stop()
+    }
 
     fun exportFinished(result: PictureResult) {
         if (result.inGallery) dirty = false

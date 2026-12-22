@@ -39,51 +39,38 @@ internal class JourneyAtlas(private val assets: AssetManager) {
     class Country(val code: String, val center: GeoPoint, val span: Float)
     @Volatile var countries: List<Country> = emptyList()
         private set
-    private class Page(val image: Bitmap, val lng: Double, val lat: Double, val scale: Float)
     private val land by lazy { readLand() }
     private val bitmapPaint = Paint(Paint.FILTER_BITMAP_FLAG)
     private val rect = RectF()
     @Volatile private var overview: Bitmap? = null
-    @Volatile private var detail: Page? = null
-    @Volatile private var busy = true
+    @Volatile private var initializing = true
+    private val detail = AtlasDetail(ForkJoinPool.commonPool()) { area, useful ->
+        render(area.width, area.height, area.lng, area.lat, area.scale, useful)
+    }
 
     init {
         ForkJoinPool.commonPool().execute {
-            overview = render(2048, 1024, 0.0, 0.0, 2048f / 360)
+            overview = render(2048, 1024, 0.0, 0.0, AtlasArea.OVERVIEW_SCALE)
             countries = countryCenters()
-            busy = false
+            initializing = false
         }
     }
 
     /** A still map needs another frame if this one used a temporary atlas page. */
     fun draw(c: Canvas, view: JourneyProjection): Boolean {
-        val loading = busy
-        val page = detail
-        // A square centred on Santa covers every angle with the same pixel budget
-        // as a normal detail page. Leave slack for travel while the worker renders.
-        val pageScale = if (!view.transformed) view.scale else
-            view.scale * (ORBIT_SIDE / 2f) / (view.radius + 160f)
-        val detailed = pageScale > 2048f / 360
-        if (page != null && detailed) {
-            // Reproject the current page during continuous zoom. Refresh only near
-            // an edge or when magnification would blur the detail substantially.
-            val ratio = view.scale / page.scale
-            val x = view.x(page.lng)
-            val y = view.y(page.lat)
-            val dx = page.image.width * ratio / 2f
-            val dy = page.image.height * ratio / 2f
+        val loading = initializing
+        val page = if (loading) null else detail.frame(view)
+        if (page != null) {
+            val area = page.area
+            val ratio = view.scale / area.scale
+            val x = view.x(area.lng)
+            val y = view.y(area.lat)
+            val dx = area.width * ratio / 2f
+            val dy = area.height * ratio / 2f
             rect.set(x - dx, y - dy, x + dx, y + dy)
-            if (rect.contains(view.left, view.top, view.right, view.bottom)) {
-                c.drawBitmap(page.image, null, rect, bitmapPaint)
-                if (pageScale > 1.32f * page.scale ||
-                    !rect.contains(view.left - 64f, view.top - 64f, view.right + 64f, view.bottom + 64f)) {
-                    request(view, pageScale)
-                    return true
-                }
-                return loading
-            }
+            c.drawBitmap(page.image, null, rect, bitmapPaint)
+            return detail.loading
         }
-        if (detailed) request(view, pageScale)
         val world = overview ?: return true
         val width = 360f * view.scale
         val west = view.x(0.0) - width / 2f
@@ -91,25 +78,10 @@ internal class JourneyAtlas(private val assets: AssetManager) {
             rect.set(west + wrap * width, view.y(90.0), west + (wrap + 1) * width, view.y(-90.0))
             c.drawBitmap(world, null, rect, bitmapPaint)
         }
-        return loading || detailed
+        return loading || detail.loading
     }
 
-    private fun request(view: JourneyProjection, pageScale: Float) {
-        if (busy) return
-        busy = true
-        val lng = longitudeNear(view.lng + (view.pivotX - view.anchorX) / view.scale, 0.0)
-        val lat = view.lat - (view.pivotY - 440f) / view.scale
-        ForkJoinPool.commonPool().execute {
-            val image = if (!view.transformed) render(1984, 1280, lng, lat, pageScale)
-                else render(ORBIT_SIDE, ORBIT_SIDE, lng, lat, pageScale)
-            detail = Page(image, lng, lat, pageScale)
-            busy = false
-        }
-    }
-
-    private companion object {
-        const val ORBIT_SIDE = 1584
-    }
+    fun releaseDetail() = detail.release()
 
     // tools/import-traditions.cjs encodes Natural Earth polygons as outer rings and holes.
     private fun readLand() = DataInputStream(assets.open("traditions/land.bin").buffered()).use { input ->
@@ -168,7 +140,9 @@ internal class JourneyAtlas(private val assets: AssetManager) {
         }.sortedByDescending { it.span }
     }
 
-    private fun render(width: Int, height: Int, lng: Double, lat: Double, scale: Float): Bitmap {
+    private fun render(width: Int, height: Int, lng: Double, lat: Double, scale: Float,
+                       useful: () -> Boolean = { true }): Bitmap? {
+        if (!useful()) return null
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val c = Canvas(bitmap)
         val fill = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -191,10 +165,14 @@ internal class JourneyAtlas(private val assets: AssetManager) {
             val visible = land.filter { it.bounds.intersects(cx - dx, cy - dy, cx + dx, cy + dy) }
             stroke.color = 0xffb3ebe4.toInt()
             stroke.strokeWidth = 5f / scale
-            for (shape in visible) c.drawPath(shape.path, stroke)
+            for ((i, shape) in visible.withIndex()) {
+                if (i % 64 == 0 && !useful()) return null
+                c.drawPath(shape.path, stroke)
+            }
             stroke.color = 0xffcecdc9.toInt()
             stroke.strokeWidth = 1.45f / scale
-            for (shape in visible) {
+            for ((i, shape) in visible.withIndex()) {
+                if (i % 64 == 0 && !useful()) return null
                 // Use the original warm neutral fill. Keep the two ice sheets distinct.
                 fill.color = when (shape.code) {
                     0x6171, 0x676c -> 0xfff6fbfb.toInt()
@@ -205,6 +183,7 @@ internal class JourneyAtlas(private val assets: AssetManager) {
             }
             c.restore()
         }
+        if (!useful()) return null
         bitmap.prepareToDraw()
         return bitmap
     }

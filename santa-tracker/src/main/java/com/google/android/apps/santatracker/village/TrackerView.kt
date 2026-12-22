@@ -113,6 +113,7 @@ internal class TrackerView(
     override fun onDetachedFromWindow() {
         factPanel.close()
         mailbox.close()
+        map.releaseDetail()
         if (journal.open || recent.isNotEmpty()) journalPanel.close()
         art.pause()
         super.onDetachedFromWindow()

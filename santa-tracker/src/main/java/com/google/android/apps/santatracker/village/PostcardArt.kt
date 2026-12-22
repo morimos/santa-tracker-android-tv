@@ -11,7 +11,6 @@ import android.graphics.*
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
-import android.util.LruCache
 import com.google.android.apps.santatracker.tracker.JourneyMailbox
 import com.google.android.apps.santatracker.tracker.SantaRoute
 import java.time.Instant
@@ -21,28 +20,20 @@ import java.util.concurrent.Executors
 /** Only keep three decoded fronts. Rapid scrolling replaces the pending request. */
 internal class PostcardImages(private val assets: AssetManager) {
     private val worker = Executors.newSingleThreadExecutor()
-    private val cache = LruCache<String, Bitmap>(3)
-    @Volatile private var wanted: String? = null
+    private val cache = PostcardCache(worker) { key, sample -> image("$key.webp", sample) }
 
-    fun image(file: String) = assets.open("tracker/postcards/$file").use {
-        requireNotNull(BitmapFactory.decodeStream(it))
+    fun image(file: String, sample: Int = 1) = assets.open("tracker/postcards/$file").use {
+        val options = BitmapFactory.Options().apply { inSampleSize = sample }
+        requireNotNull(BitmapFactory.decodeStream(it, null, options))
     }
 
-    fun request(key: String?) {
-        if (key == wanted) return
-        wanted = key
-        if (key == null || cache.get(key) != null) return
-        worker.execute {
-            if (wanted == key) cache.put(key, image("$key.webp"))
-        }
-    }
-
+    fun request(key: String?, sample: Int) = cache.request(key, sample)
     fun get(key: String) = cache.get(key)
+    fun clear() = cache.clear()
 
     fun close() {
-        wanted = null
+        cache.close()
         worker.shutdownNow()
-        cache.evictAll()
     }
 }
 

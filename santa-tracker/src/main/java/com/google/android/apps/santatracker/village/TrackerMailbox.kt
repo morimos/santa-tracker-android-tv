@@ -21,6 +21,7 @@ internal class TrackerMailbox(
 ) {
     private val ui = activity.ui
     private val images = PostcardImages(activity.assets)
+    private val previewSample = postcardPreviewSample(activity.resources.displayMetrics.widthPixels)
     private val box = images.image("mailbox.png")
     private val script = activity.resources.getFont(R.font.lobster)
     private val art = PostcardArt(ui, route, places, departure, mail, images,
@@ -82,12 +83,17 @@ internal class TrackerMailbox(
         if (!flight.interactive || previewStop != flight.stop || countryPreview) previewStop = null
         val index = if (mail.open) mail.selected else flight.stop
         val key = mail.picture(index)
-        images.request(key)
+        if (mail.open || key != null) images.request(key, if (mail.open) 1 else previewSample)
+        else images.clear()
         if (!mail.open) {
             reading = -1
             if (key != null) art.prepare(index)
             return
         }
+        // While stepping quickly, hold the complete previous card (including
+        // text and number) instead of flashing a placeholder between fronts.
+        if (reading != index && mail.delivered(reading) && key != null &&
+            !mail.flipped && images.get(key) == null) return
         if (reading == index && back == mail.flipped && !changed) return
         art.prepare(index)
         if (reading != index) {
@@ -141,7 +147,7 @@ internal class TrackerMailbox(
     }
 
     private fun preview(c: Canvas, key: String) {
-        val scale = .334f * flight.scale
+        val scale = PREVIEW_SCALE * flight.scale
         c.save()
         c.translate(flight.x, flight.y)
         c.rotate(flight.rotation)

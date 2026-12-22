@@ -93,5 +93,8 @@ internal class VillageJourneyMap(
         c.drawText(text, x, y - (ink.ascent() + ink.descent()) / 2f, ink)
     }
 
-    fun close() = art.pause()
+    fun close() {
+        map.releaseDetail()
+        art.pause()
+    }
 }

@@ -75,6 +75,9 @@ class JourneyMap(
     private val groundValues = FloatArray(9)
     private val location by lazy { HomeMapLayer(house) }
 
+    /** Release the large detail page and invalidate any pending render. */
+    fun releaseDetail() = atlas.releaseDetail()
+
     /** Read-only logical coordinates of the focused marker until the next draw. */
     fun focusPoint(): PointF = focus
     fun calloutX(): Float = labels.calloutX

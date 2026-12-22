@@ -22,9 +22,8 @@ dependencies. The installed app works offline.
 4. Select the `santa-tracker` app and the target device, then choose *Run*.
    Android Studio builds, installs and opens the debug app.
 
-On the TV home screen, look for *Weihnachtsdorf TV* if the TV is set to
-German or *Christmas Village TV* in all other languages. The debug app adds
-*· Test* to the name. It keeps its settings and records separate from the
+To reopen the debug app, look for the *· Test* suffix on the TV home screen.
+It keeps its settings and records separate from the
 [release build](development/build.md#release).
 
 ## First launch
@@ -36,8 +35,7 @@ which starts muted.
 
 The app uses the TV's language when supported and falls back to English.
 To change it, open *Options* above the menu grid and select *Language*.
-Choose *Use TV language* to restore automatic selection. Changing the language
-in the village leaves the name and banner on the TV home screen unchanged.
+Choose *Use TV language* to restore automatic selection.
 
 The red clock opens the [Santa Tracker](tracker.md). All [activities](activities.md)
 remain available throughout the year.

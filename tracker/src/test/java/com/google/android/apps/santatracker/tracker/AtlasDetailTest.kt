@@ -1,6 +1,7 @@
 // Copyright 2026 Christmas Village TV contributors. SPDX-License-Identifier: Apache-2.0
 package com.google.android.apps.santatracker.tracker
 
+import java.io.File
 import java.util.concurrent.Executor
 import org.junit.Assert.*
 import org.junit.Test
@@ -82,5 +83,36 @@ class AtlasDetailTest {
         assertEquals(1584, area.width)
         assertEquals(area.width, area.height)
         assertEquals(160f, area.margin(orbit.copy(bearing = 189f)), .01f)
+    }
+
+    @Test fun everyArrivalSettlesWithoutRepeatedRendersInBothMaps() {
+        val route = SantaRoute.read(File("src/main/assets/tracker/route.tsv").inputStream())
+        val full = JourneyCamera(route)
+        val village = JourneyCamera(route)
+        for (i in 1 until route.stops.lastIndex) {
+            val time = route.stops[i].arrival
+            val stop = route.at(time)
+            val views = listOf(
+                full.frame(stop, null, 2, true, true, time, dynamic = true),
+                village.villageFrame(stop, null, 2, true, time)
+            )
+            for (view in views) {
+                val where = "stop $i at $view"
+                detail.release()
+                detail.frame(view)
+                if (AtlasArea.scaleFor(view) <= AtlasArea.OVERVIEW_SCALE) {
+                    assertTrue(where, queue.isEmpty())
+                    continue
+                }
+                assertEquals(where, 1, queue.size)
+                queue.removeFirst().run()
+                val page = requireNotNull(detail.frame(view)) { where }
+                assertTrue(where, page.area.usable(view))
+                repeat(5) { assertSame(where, page, detail.frame(view)) }
+                assertFalse(where, detail.loading)
+                assertTrue(where, queue.isEmpty())
+            }
+        }
+        assertTrue(renders > 0)
     }
 }

@@ -100,4 +100,21 @@ class VillageRoomsTest {
             }
         }
     }
+
+    @Test fun everyVillageCardCanResumeWithoutReloadingTheVisibleRoomOrDivider() {
+        val stops = villageSections.flatMap { it.cards } + Stop.TOP
+        for (stop in stops) {
+            travel(0f, stop)
+            finishAll()
+            val camera = model.camera()
+            rooms.trim(model.page) {}
+            assertTrue(stop.name, travel(camera, stop))
+            assertTrue(stop.name, pending.isEmpty())
+            for (room in VillageRoom.entries) {
+                val visible = camera + VH > room.top && camera < room.end
+                if (visible) assertTrue("$stop needs $room", rooms.ready(room))
+                if (!room.near(model.page)) assertFalse("$stop retained $room", rooms.ready(room))
+            }
+        }
+    }
 }

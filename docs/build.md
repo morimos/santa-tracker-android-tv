@@ -69,3 +69,14 @@ Use one build for the walkthrough. Record the version and device in [TV compatib
 4. Start a game with a previous score and press OK immediately. The brief record hint should leave the score, clock and controls readable. Check both the points and time rows in Penguin Dash. Finish a scored game, reopen **My records** after restarting, and check the same entry. Verify that abandoning a round adds nothing. Use only your own test results and pictures when checking removal.
 5. Use the [journey preview](remote.md#debug-journey-preview). Cross takeoff inside the gallery and cinema. Expect one choice on returning. Recreate the fullscreen view across landing and New Year without restarting the preview process. Compare the timed finale with a recap opened from the clock. Run the entire accelerated route and verify all 600 stops, the return to the village and the normal TV clock afterwards.
 6. On a physical TV, check an in-place update with the same signing key. Sample memory and frame times during the trip, inspect app crashes and note the playback speed. Keep test captures local and exclude personal content.
+
+## Compare village drawing and tracker memory
+
+Use the same device, screen size, graphics backend and build type for both runs. Restart the app process each time. Keep the app language, animation settings and journey preset unchanged.
+
+1. From **Play**, go down seven rows to the reindeer nursery. Visit the greenhouse, gift wrapping and the disco. Start **Wrap Battle** and return to the same card. Continue to the gym, then use the button at the bottom to return to the village entrance.
+2. At each resting scene, reset the app's Android frame statistics and sample for five seconds. Record the median of `SyncQueued - DrawStart` for the latest 120 valid frames and Android's 95th percentile of total frame duration. Compare each value with its own baseline. Repeat outliers in reverse build order. Check the dividers and selection ring as well.
+3. Start the [debug journey preview](remote.md#debug-journey-preview) on approach to Tokyo. Zoom after 8 and 20 seconds and return to the sleigh after 16 and 28 seconds. Record the app's total PSS every four seconds from 0 to 76 seconds. Compare the median and highest sample, then return to the village. This includes the village behind the map. A sample can miss a short peak.
+4. In a separate pass, open the delivered postcard, flip it, step through several cities and return. Check the picture, caption and number together. Interrupt a return to the entrance by pressing Down again and check that all visible layers reload.
+
+Record emulator and hardware results separately. An emulator cannot predict a TV's frame rate or graphics memory use.

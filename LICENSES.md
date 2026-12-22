@@ -2,7 +2,9 @@
 
 [Project overview](README.md)
 
-Christmas Village TV is an independent, unofficial, non-commercial open-source project. Google does not publish, sponsor or endorse it. The project goal does not change any license terms. The [original Android license](LICENSE) is preserved. The app includes [license texts and source manifests](santa-tracker/src/main/assets/legal) and a [German summary of modifications](santa-tracker/src/main/assets/legal/NOTICE.txt) under *Quellen und Lizenzen*.
+Christmas Village TV is an independent, unofficial, non-commercial open-source project. Google does not publish, sponsor or endorse it. The project goal does not change any license terms. The [original Android license](LICENSE) is preserved.
+
+In the app, open *Sources and licenses* to view the [license texts and source manifests](santa-tracker/src/main/assets/legal) and the [summary of modifications](santa-tracker/src/main/assets/legal/NOTICE.txt).
 
 ## Upstream projects
 
@@ -60,19 +62,19 @@ The [upstream web license](santa-tracker/src/main/assets/legal/Google-Santa-Trac
 
 © 2020 Google LLC. Adapted Web selection logic for an independent, offline December calendar. Rasterized featured SVG icons and the three weather clouds as lossless WebP. Adapted snow, wind and elf effects for the TV canvas. Copied the square, cinema and station loops, two skier variations and three surprise cues unchanged. Adapted the Web interlude timing and copied the loader animation and two transition cues unchanged. Adapted the button and menu footer styles and copied the Santa menu illustration unchanged. Code under Apache 2.0 and art and audio under CC BY 4.0.
 
-#### Science Lab (Forschungslabor)
+#### Science Lab
 
 © 2020 Google LLC. Rasterized the [Science Lab](https://github.com/google/santa-tracker-web/tree/569b9e8837739e4e230c7afdd753fae9d7f60674/static/scenes/modvil/img/modules/sciencelab) and divider SVGs. Reused the loop, scroll and card animations, preview images and sounds 14801 and 14802 unchanged. Adapted Web timing, sound triggers, focus and preview controls to Android TV.
 
 [Village](santa-tracker/src/main/assets/legal/village-sources.json)
 
-#### Toy Workshop (Spielzeugwerkstatt)
+#### Toy Workshop
 
 © 2020 Google LLC. Combined and scaled the [Toy Making](https://github.com/google/santa-tracker-web/tree/569b9e8837739e4e230c7afdd753fae9d7f60674/static/scenes/modvil/img/modules/toymaking) backgrounds, cropped transparent foreground pixels and rasterized the divider. Retained the scroll and card animations, three preview images and five audio clips (14805, 14823–14826) unchanged. Extracted German titles and added TV navigation, cue handling and preview descriptions.
 
 [Village](santa-tracker/src/main/assets/legal/village-sources.json)
 
-#### Christmas kitchen (Weihnachtsküche)
+#### Christmas kitchen
 
 © 2020 Google LLC. Scaled the [kitchen layers](https://github.com/google/santa-tracker-web/tree/569b9e8837739e4e230c7afdd753fae9d7f60674/static/scenes/modvil/img/modules/kitchen), cropped transparent rows and rasterized the divider. The room loop, three card animations, three preview illustrations and audio clips 14810 and 14815 are unchanged. Adapted the layout, sound timing, focus and preview controls for TV.
 
@@ -224,55 +226,55 @@ Copyright 2015 Google Inc. All rights reserved. © 2020 Google LLC. [Web source]
 
 [Present Delivery](santa-tracker/src/main/assets/legal/latlong-sources.json)
 
-#### Santa Selfie (Weihnachtsmann-Selfie)
+#### Santa Selfie
 
 © 2015 Google Inc., © 2026 Google Inc. and © 2020 Google LLC. Adapted tools, beard physics, colors and motion to Canvas and the D-pad.
 
 [Santa Selfie](santa-tracker/src/main/assets/legal/selfie-sources.json)
 
-#### Elf Maker (Wichtelkiste)
+#### Elf Maker
 
 © 2020 Google LLC. Rasterized variants, menus and body parts. Implemented native color selection, movement and portrait export.
 
 [Elf Maker](santa-tracker/src/main/assets/legal/elfmaker-sources.json)
 
-#### Ollie Under The Sea (Ollie im Meer)
+#### Ollie Under The Sea
 
 © 2020 Google LLC. Retained illustrations, sound and transitions. Assembled German text and adapted input and water motion.
 
 [Storybook](santa-tracker/src/main/assets/legal/storybook-sources.json)
 
-#### Code Lab (Code-Labor)
+#### Code Lab
 
 Copyright 2015 Google Inc. All rights reserved. © 2020 Google LLC. Adapted [Code Lab](https://github.com/google/santa-tracker-web/tree/569b9e8837739e4e230c7afdd753fae9d7f60674/static/scenes/codelab) to a native Kotlin editor, remote controls and Canvas animation. Extracted map data and German messages, rasterized SVG artwork and retained the two puzzle PNGs and eight sound clips unchanged.
 
 [Code Lab](santa-tracker/src/main/assets/legal/codelab-sources.json)
 
-#### Gumball Tilt (Lolli-Flipper)
+#### Gumball Tilt
 
 Copyright 2015 Google Inc. All rights reserved. © 2020 Google LLC. Adapted [Gumball](https://github.com/google/santa-tracker-web/tree/569b9e8837739e4e230c7afdd753fae9d7f60674/static/scenes/gumball) and shared scoreboard and level transitions for native TV controls. Extracted active boards, rasterized background and sprites, kept fourteen sound files unchanged and reused the shared Railroad music and overlays.
 
 [Gumball](santa-tracker/src/main/assets/legal/gumball-sources.json)
 
-#### Railroad Ride (Bimmelbahnfahrt)
+#### Railroad Ride
 
 © Google LLC. `present-system.js` © 2023 Google LLC and `scoreboard.js` © 2015 Google Inc. Converted the workshop and gift, sampled animation, adapted aiming and throwing, and rasterized the pause and game-over art from `static/img/overlay`.
 
 [Railroad](santa-tracker/src/main/assets/legal/railroad-sources.json)
 
-#### Present Bounce (Geschenkeautomat)
+#### Present Bounce
 
 Copyright 2015 Google Inc. All rights reserved. © 2020 Google LLC. Adapted [Present Bounce](https://github.com/google/santa-tracker-web/tree/569b9e8837739e4e230c7afdd753fae9d7f60674/static/scenes/presentbounce), the shared scoreboard and level transitions for native TV controls. Extracted ten boards, rasterized and animated SVG layers, applied the original Sass colors and retained thirteen sound effects unchanged. Music and other effects reuse the Railroad, Code Lab and Gumball assets.
 
 [Present Bounce](santa-tracker/src/main/assets/legal/presentbounce-sources.json)
 
-#### Elf Express (Wichtel-Express)
+#### Elf Express
 
 © 2020 Google LLC. Adapted [Elf Express](https://github.com/google/santa-tracker-web/tree/569b9e8837739e4e230c7afdd753fae9d7f60674/static/scenes/elfexpress) to native Kotlin and Android Canvas with D-pad controls. Extracted eight wave definitions, rasterized 81 SVG layers, retained six Ogg effects unchanged and reused shared music and level cues. The language packs include the original messages and separate TV instructions.
 
 [Elf Express](santa-tracker/src/main/assets/legal/elfexpress-sources.json)
 
-#### Snowball Storm (Schneeballsturm)
+#### Snowball Storm
 
 © 2020 Google LLC. Adapted [Snowball Storm](https://github.com/google/santa-tracker-web/tree/569b9e8837739e4e230c7afdd753fae9d7f60674/static/scenes/snowball) for Kotlin, OpenGL ES, Canvas and remote controls. Sampled the original animated elf mesh, extracted the two local modes, converted the cloud, parachuting elf and loss artwork to WebP and retained eight PNGs and ten Ogg effects unchanged. Reused the pause and trophy artwork, music and a pickup cue. Added TV text for mode selection and results. The reference includes `js/constants.js`, Copyright 2018 Google Inc. All rights reserved.
 

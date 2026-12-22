@@ -12,10 +12,10 @@ versions may behave differently.
 | --- | --- | --- | --- |
 | Philips 65PUS8837/12 | 11 | 0.90.0 RC1 | Checks passed |
 
-The Philips checks covered installation, German menus and credits, Memory
-Match, Wrap Battle, the empty gallery, leaderboard navigation, the North
-Pole preview and the return from the full map. The TV stayed on its
-normal clock. This run did not cover the Christmas flight.
+On the Philips, we checked installation, menus and credits, Memory Match,
+Wrap Battle, the empty gallery, leaderboard navigation, the North Pole
+preview and the return from the full map. The TV stayed on its normal
+clock. This run did not cover the Christmas flight.
 
 ## Emulator
 

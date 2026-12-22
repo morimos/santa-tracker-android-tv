@@ -27,12 +27,12 @@ The comparison used [Google Santa Tracker Web at 569b9e88][web] and
 
 ## Journey checks
 
-The German-language walkthrough covered takeoff, the return from a game,
+The walkthrough covered takeoff, the return from a game,
 free exploration, Berlin mail, the Potsdam arrival forecast, landing and
 the UTC year change. The 90-second accelerated run ended with 600 cities,
 298,223 km, eight billion gifts, 190 picture postcards and 410 notes.
-All four recap views opened. The walkthrough did not assess speaker output
-or other language layouts.
+All four recap views opened. The walkthrough covered one interface language
+and did not assess speaker output.
 
 The [playback test](../../../tracker/src/test/java/com/google/android/apps/santatracker/tracker/JourneyPlaybackTest.kt)
 sampled 90,001 positions, including both endpoints. Separate tests covered

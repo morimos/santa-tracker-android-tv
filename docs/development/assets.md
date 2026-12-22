@@ -53,8 +53,8 @@ python3 tools/verify-sources.py --web "$WEB"
    report alone cannot establish freshness. The verifier checks the recorded
    Web inputs and the original license against the detached tree.
 3. Review intermediate commits as well as the final diff. Inspect affected
-   scenes, shared behavior, artwork, audio, previews, all language variants,
-   German strings, fallbacks and changes to copyright or license notices.
+   scenes, shared behavior, artwork, audio, previews, text in every language
+   variant, fallback text and changes to copyright or license notices.
    Check added, removed and renamed files outside the current manifests.
    The report's classifications are only hints.
 
@@ -74,7 +74,7 @@ On a dirty checkout or mismatched origins, history, revisions, manifests or
 hashes, preserve local work and stop adoption. Never substitute a ZIP, pull,
 merge or reset the reference, or change Android remotes.
 
-Report relevant findings in German as specified in [AGENTS.md](../../AGENTS.md#review-before-adopting-changes).
+Report your findings as described in the [review process](../../AGENTS.md#review-before-adopting-changes).
 Obtain explicit approval for the scope and exact SHA before importing any
 change or adapting behavior. Do not run installers from the Web project.
 

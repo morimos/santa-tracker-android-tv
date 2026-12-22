@@ -5,7 +5,7 @@
 These notes summarize earlier builds. The results apply only to the
 versions and checks listed. For repeatable procedures, see [Testing](../testing.md).
 
-## Philips UHD Android TV (2021/22), Android TV 11
+## Philips 65PUS8837/12, Android TV 11
 
 | App | Observations |
 | --- | --- |

@@ -8,9 +8,9 @@ versions may behave differently.
 
 ## Physical devices
 
-| Device | Android TV | App | Result |
+| Android TV | OS | App | Result |
 | --- | --- | --- | --- |
-| Philips UHD Android TV (2021/22) | 11 | 0.90.0 RC1 | Checks passed |
+| Philips 65PUS8837/12 | 11 | 0.90.0 RC1 | Checks passed |
 
 The Philips checks covered installation, German menus and credits, Memory
 Match, Wrap Battle, the empty gallery, leaderboard navigation, the North

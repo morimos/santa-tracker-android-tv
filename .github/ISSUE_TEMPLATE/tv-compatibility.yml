@@ -12,7 +12,7 @@ body:
     attributes:
       label: Device or emulator
       description: Enter the manufacturer and model, or identify the emulator and its profile.
-      placeholder: "Philips UHD Android TV (2021/22)"
+      placeholder: "Philips 65PUS8837/12"
     validations:
       required: true
   - type: input

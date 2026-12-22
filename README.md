@@ -30,7 +30,7 @@ Select a screenshot to enlarge it. The images show an earlier build running in t
 
 ## Contributing
 
-We regularly test on a Philips UHD Android TV. You can [report another device](docs/compatibility.md#share-your-results), [improve a translation](docs/translations.md) or [contribute code and documentation](CONTRIBUTING.md).
+We regularly test on a Philips 65PUS8837/12. You can [report another device](docs/compatibility.md#share-your-results), [improve a translation](docs/translations.md) or [contribute code and documentation](CONTRIBUTING.md).
 
 ## Credits and licenses
 

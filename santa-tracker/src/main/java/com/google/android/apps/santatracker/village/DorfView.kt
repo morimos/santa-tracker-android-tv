@@ -30,8 +30,8 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
     private val bold = Typeface.create(sans,790,false)
     private val controls = mutableMapOf<Stop,View>()
     private val animations = HashMap<String,LottieDrawable>()
-    // The station, lab and workshop share one scroll texture. They never rest in the
-    // viewport together, and moving layers render directly during a transition.
+    // At rest only the visible room uses the shared scroll texture.
+    // Moving layers render directly during a transition.
     // The elevator's composition is only 252 × 360 of the 1440 × 1300 source.
     private class Texture(val area:Rect) {
         val bitmap=Bitmap.createBitmap(area.width(),area.height(),Bitmap.Config.ARGB_8888)
@@ -826,9 +826,22 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         }
         c.restore()
     }
+    private fun divider(c: Canvas, end: Int, asset: String) {
+        if (villageDividerVisible(camera, end)) {
+            art.image(c, asset, 0f, (end - DIVIDER_HEIGHT).toFloat(), VW.toFloat(), DIVIDER_HEIGHT.toFloat())
+        }
+    }
+
+    private inline fun section(c: Canvas, start: Int, end: Int, asset: String,
+                               loaded: Boolean = true, room: () -> Unit) {
+        // A canvas clip cannot prevent software rendering into a separate bitmap.
+        if (villageRoomVisible(camera, start, end)) room()
+        if (loaded) divider(c, end, asset)
+    }
+
     private fun sections(c:Canvas) {
-        if (camera < PLAYROOM) art.image(c,"divider.webp",0f,1050f,1600f,72f)
-        if (camera + VH > PLAYROOM && camera < MOVIES) {
+        divider(c, PLAYROOM, "divider.webp")
+        section(c, PLAYROOM, MOVIES, "playroom_divider.webp") {
             c.save()
             c.translate(0f, PLAYROOM.toFloat())
             // The desktop loops use a centred slice, slightly wider than the room.
@@ -840,10 +853,9 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             art.image(c,"playroom_2.webp",0f,0f,VW.toFloat(),MODULE_HEIGHT.toFloat())
             animation(c,"playroom_3",left,0f,width,MODULE_HEIGHT.toFloat(),progress)
             playroomCards.forEach { card(c, it, PLAYROOM) }
-            art.image(c,"playroom_divider.webp",0f,MODULE_HEIGHT.toFloat(),VW.toFloat(),DIVIDER_HEIGHT.toFloat())
             c.restore()
         }
-        if(camera+VH > MOVIES && camera < TRANSIT-DIVIDER_HEIGHT){
+        section(c, MOVIES, TRANSIT, "movies_divider.webp") {
             c.save()
             c.translate(0f,MOVIES.toFloat())
             art.image(c,"movies_0.png",0f,0f,1600f,889f)
@@ -851,8 +863,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             films.forEach {card(c,it,MOVIES)}
             c.restore()
         }
-        if(camera+VH>TRANSIT-DIVIDER_HEIGHT && camera<SCIENCE-DIVIDER_HEIGHT) {
-            art.image(c,"movies_divider.webp",0f,(TRANSIT-DIVIDER_HEIGHT).toFloat(),1600f,72f)
+        section(c, TRANSIT, SCIENCE, "hub_divider.webp") {
             c.save()
             c.translate(0f,TRANSIT.toFloat())
             art.image(c,"transithub_0.png",0f,0f,1600f,1440f)
@@ -861,20 +872,14 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             stationCards.forEach {card(c,it,TRANSIT)}
             c.restore()
         }
-        if(camera+VH>SCIENCE-DIVIDER_HEIGHT && camera<SCIENCE) {
-            art.image(c,"hub_divider.webp",0f,(SCIENCE-DIVIDER_HEIGHT).toFloat(),1600f,72f)
-        }
-        if(camera+VH>SCIENCE && camera<SCIENCE_END) scienceLab(c)
-        if(camera+VH>WORKSHOP && camera<WORKSHOP+MODULE_HEIGHT) workshop(c)
-        if(camera+VH>WORKSHOP+MODULE_HEIGHT && camera<WORKSHOP_END && workshopReady) {
-            art.image(c,"toy_divider.webp",0f,(WORKSHOP+MODULE_HEIGHT).toFloat(),1600f,72f)
-        }
-        if(camera+VH>KITCHEN && camera<KITCHEN_END) kitchen(c)
-        if(camera+VH>NURSERY && camera<NURSERY_END) nursery(c)
-        if(camera+VH>GREENHOUSE && camera<GREENHOUSE_END) greenhouse(c)
-        if(camera+VH>WRAPPING && camera<WRAPPING_END) wrapping(c)
-        if(camera+VH>DISCO && camera<DISCO_END) disco(c)
-        if(camera+VH>GYM && camera<GYM_END) gym(c)
+        section(c, SCIENCE, SCIENCE_END, "science_divider.webp") { scienceLab(c) }
+        section(c, WORKSHOP, WORKSHOP_END, "toy_divider.webp", workshopReady) { workshop(c) }
+        section(c, KITCHEN, KITCHEN_END, "kitchen_divider.webp", kitchenReady) { kitchen(c) }
+        section(c, NURSERY, NURSERY_END, "nursery_divider.webp", nurseryReady) { nursery(c) }
+        section(c, GREENHOUSE, GREENHOUSE_END, "greenhouse_divider.webp", greenhouseReady) { greenhouse(c) }
+        section(c, WRAPPING, WRAPPING_END, "wrapping_divider.webp", wrappingReady) { wrapping(c) }
+        section(c, DISCO, DISCO_END, "disco_divider.webp", discoReady) { disco(c) }
+        section(c, GYM, GYM_END, "gym_divider.webp", gymReady) { gym(c) }
         if(camera+VH>FINALE && camera<FINALE_END) finale(c)
         if(camera+VH>COLLECTION) collectionScene(c)
     }
@@ -888,8 +893,6 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         animation(c,"sciencelab_2",0f,0f,1600f,1440f,scienceProgress(camera))
         scienceCards.forEach { card(c,it,SCIENCE) }
         c.restore()
-        if (camera + VH <= SCIENCE + MODULE_HEIGHT) return
-        art.image(c,"science_divider.webp",0f,(SCIENCE+MODULE_HEIGHT).toFloat(),1600f,72f)
     }
 
     private fun workshop(c: Canvas) {
@@ -920,9 +923,6 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             art.image(c,"kitchen_4.webp",0f,680f,1600f,760f)
         } else label(c,ui["kitchen"],800f,camera-KITCHEN+450f,52f)
         c.restore()
-        if (kitchenReady && camera + VH > KITCHEN + MODULE_HEIGHT) {
-            art.image(c,"kitchen_divider.webp",0f,(KITCHEN+MODULE_HEIGHT).toFloat(),1600f,72f)
-        }
     }
 
     private fun nursery(c: Canvas) {
@@ -941,9 +941,6 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             animation(c,"nursery_3",0f,wall-2f,1600f,1444f,nurseryProgress(camera))
         } else label(c,ui["nursery"],800f,camera-NURSERY+450f,52f)
         c.restore()
-        if (nurseryReady && camera + VH > NURSERY_END - DIVIDER_HEIGHT) {
-            art.image(c,"nursery_divider.webp",0f,(NURSERY_END-DIVIDER_HEIGHT).toFloat(),1600f,72f)
-        }
     }
 
     private fun greenhouse(c: Canvas) {
@@ -956,9 +953,6 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             greenhouseCards.forEach { card(c, it, GREENHOUSE) }
         } else label(c, ui["greenhouse"], 800f, camera - GREENHOUSE + 450f, 52f)
         c.restore()
-        if (greenhouseReady && camera + VH > GREENHOUSE_END - DIVIDER_HEIGHT) {
-            art.image(c,"greenhouse_divider.webp",0f,(GREENHOUSE_END-DIVIDER_HEIGHT).toFloat(),1600f,72f)
-        }
     }
 
     private fun wrapping(c: Canvas) {
@@ -974,9 +968,6 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             wrappingCards.forEach { card(c, it, WRAPPING) }
         } else label(c, ui["wrapping"], 800f, camera - WRAPPING + 450f, 52f)
         c.restore()
-        if (wrappingReady && camera + VH > WRAPPING_END - DIVIDER_HEIGHT) {
-            art.image(c,"wrapping_divider.webp",0f,(WRAPPING_END-DIVIDER_HEIGHT).toFloat(),1600f,72f)
-        }
     }
 
     private fun disco(c: Canvas) {
@@ -991,9 +982,6 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             discoCards.forEach { card(c, it, DISCO) }
         } else label(c, ui["disco"], 800f, camera - DISCO + 450f, 52f)
         c.restore()
-        if (discoReady && camera + VH > DISCO_END - DIVIDER_HEIGHT) {
-            art.image(c,"disco_divider.webp",0f,(DISCO_END-DIVIDER_HEIGHT).toFloat(),1600f,72f)
-        }
     }
 
     private fun gym(c: Canvas) {
@@ -1008,9 +996,6 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             gymCards.forEach { card(c, it, GYM) }
         } else label(c, ui["gym"], 800f, camera - GYM + 450f, 52f)
         c.restore()
-        if (gymReady && camera + VH > GYM_END - DIVIDER_HEIGHT) {
-            art.image(c,"gym_divider.webp",0f,(GYM_END-DIVIDER_HEIGHT).toFloat(),1600f,72f)
-        }
     }
 
     private fun finale(c: Canvas) {

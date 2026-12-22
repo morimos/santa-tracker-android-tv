@@ -1,4 +1,4 @@
-Weihnachtsdorf TV · Bibliotheken / Dependencies
+Christmas Village TV · Dependencies
 
 Android Gradle Plugin release dependency inventory, including version
 constraints and metadata artifacts. Maven coordinates follow below.

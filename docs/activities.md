@@ -256,19 +256,26 @@ Save a picture or GIF before leaving. An export cannot be reopened for editing.
 
 ## My pictures
 
-The last village section contains *My pictures* and *My records*. Pictures
-from Santa Postcards, Santa Selfie, Elf Maker, Santa's Canvas, Season of Giving
-and Snowbox go to the shared `Pictures/Weihnachtsdorf` folder. Other apps with
-media access may see them. Reinstalling can leave older files outside the gallery.
+The last village section contains *My pictures* and *My records*. Santa Postcards,
+Santa Selfie, Elf Maker, Santa's Canvas, Season of Giving and Snowbox save new
+pictures and GIFs in the shared `Pictures/Christmas Village TV` folder. Other
+apps with media access may see them.
+
+After an update, earlier pictures stay in place and remain available in
+*My pictures* and the [Christmas cinema](#christmas-cinema). Both show only
+files that Android still identifies as this app's own exports. If you uninstall
+and reinstall the app, older pictures may remain on the TV but disappear
+from the gallery.
 
 - Press OK to view a picture or play a GIF. Browse with Left and Right.
 - To delete one file, press Down in full screen. To delete several, choose
   *Select pictures* above the grid, mark files with OK and return to the top
   to choose *Delete*. Confirm to delete permanently or press Back to cancel.
 
-The gallery warns at 40 files or 8 MB. It holds up to 50 files or 10 MB,
-whichever comes first. Each save must leave 500 MB free. Identical files count once.
-The app never deletes older pictures automatically.
+The gallery counts old and new pictures together. It warns at 40 files or
+8 MB and holds up to 50 files or 10 MB, whichever comes first. Each save must
+leave 500 MB free. The app skips identical copies and never deletes older
+pictures automatically.
 
 If you reach a limit, choose *Manage pictures* to free space. Back returns
 to the editor. If the storage total shows a question mark, new saves pause.

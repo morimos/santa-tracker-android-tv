@@ -3,7 +3,6 @@
 [Project overview](../../README.md) · [Development](README.md)
 
 For a wording change, see [supported variants and TV dictionaries](../translations.md).
-Keep legal notices in their original language.
 
 ## Inputs and resolution
 
@@ -16,6 +15,12 @@ The launcher uses Android resources outside the language packs. Both builds
 use `values` and `drawable-xhdpi` for the English name and banner, with German
 overrides in `values-de` and `drawable-de-xhdpi`. Check both on the TV home
 screen after changing the system language.
+
+The project's *Sources and changes* summary also sits outside the packs.
+The app shows [NOTICE.txt](../../santa-tracker/src/main/assets/legal/NOTICE.txt)
+for German and [NOTICE-en.txt](../../santa-tracker/src/main/assets/legal/NOTICE-en.txt)
+for every other app language. Keep both summaries in sync. Leave third-party
+notices and license texts in their original language.
 
 Each [generated pack](../../santa-tracker/src/main/assets/i18n) contains two objects.
 

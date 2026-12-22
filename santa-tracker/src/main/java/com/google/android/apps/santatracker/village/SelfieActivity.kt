@@ -96,7 +96,7 @@ class SelfieActivity:VillageScreen() {
     private fun save(photo:Bitmap) {
         screen.saving=true
         thread(name="Selfiefoto") {
-            val result = PictureStore.save(applicationContext, "Weihnachtsmann") {
+            val result = PictureStore.save(applicationContext, PicturePolicy.Export.SANTA_SELFIE) {
                 check(photo.compress(Bitmap.CompressFormat.PNG, 100, it))
             }
             runOnUiThread {

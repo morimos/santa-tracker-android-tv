@@ -68,7 +68,7 @@ class PostcardStudioActivity : VillageScreen() {
 
     private fun save(card: Bitmap) {
         thread(name = "Postcard PNG") {
-            val result = PictureStore.save(applicationContext, "Postkarte") {
+            val result = PictureStore.save(applicationContext, PicturePolicy.Export.SANTA_POSTCARD) {
                 check(card.compress(Bitmap.CompressFormat.PNG, 100, it))
             }
             card.recycle()

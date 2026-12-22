@@ -13,13 +13,14 @@ import android.provider.MediaStore
 import android.provider.MediaStore.Images.Media
 import java.io.OutputStream
 
-internal data class Picture(val id: Long, val uri: Uri, val name: String, val size: PictureSize)
+internal data class Picture(
+    val id: Long, val uri: Uri, val path: String, val name: String, val mime: String, val size: PictureSize
+)
 
 /** Call from workers only. A second editor must see the first editor's published image. */
 internal object PictureStore {
     private val collection = Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
-    private val scope = "${Media.OWNER_PACKAGE_NAME} = ? AND ${Media.RELATIVE_PATH} = ? " +
-        "AND ${Media.IS_TRASHED} = 0"
+    private val scope = "${Media.OWNER_PACKAGE_NAME} = ? AND ${Media.IS_TRASHED} = 0"
     private val projection = arrayOf(
         Media._ID, Media.DISPLAY_NAME, Media.SIZE, Media.MIME_TYPE,
         Media.OWNER_PACKAGE_NAME, Media.RELATIVE_PATH, Media.IS_PENDING
@@ -32,8 +33,9 @@ internal object PictureStore {
         // seen here is not a live export. Leave it for explicit removal in My pictures.
         val query = Bundle().apply {
             putInt(MediaStore.QUERY_ARG_MATCH_PENDING, MediaStore.MATCH_INCLUDE)
-            putString(ContentResolver.QUERY_ARG_SQL_SELECTION, scope)
-            putStringArray(ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS, arrayOf(owner, PicturePolicy.PATH))
+            putString(ContentResolver.QUERY_ARG_SQL_SELECTION, "$scope AND ${Media.RELATIVE_PATH} IN (?, ?)")
+            putStringArray(ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS,
+                arrayOf(owner, PicturePolicy.PATH, PicturePolicy.LEGACY_PATH))
             putString(ContentResolver.QUERY_ARG_SQL_SORT_ORDER, "${Media.DATE_ADDED} DESC, ${Media._ID} DESC")
         }
         val cursor = context.contentResolver.query(collection, projection, query, null)
@@ -41,15 +43,17 @@ internal object PictureStore {
             val items = mutableListOf<Picture>()
             while (it.moveToNext()) {
                 val name = it.getString(1) ?: continue
+                val mime = it.getString(3) ?: continue
+                val path = it.getString(5) ?: continue
                 if (it.isNull(6)) continue
                 val pending = it.getInt(6)
                 val owned = PicturePolicy.owns(
-                    owner, it.getString(4), it.getString(5), pending, name, it.getString(3), includePending = true
+                    owner, it.getString(4), path, pending, name, mime, includePending = true
                 )
                 if (!owned) continue
                 val size = PictureSize(if (it.isNull(2)) null else it.getLong(2), pending == 1)
                 val id = it.getLong(0)
-                items.add(Picture(id, ContentUris.withAppendedId(collection, id), name, size))
+                items.add(Picture(id, ContentUris.withAppendedId(collection, id), path, name, mime, size))
             }
             items
         }
@@ -61,12 +65,13 @@ internal object PictureStore {
         val current = try { list(context) } catch (_: Exception) { return 0 }
         return current.count { item ->
             item in selected && try {
-                // A formerly pending file may have been published since confirmation.
+                // A file could move between the two folders or finish publishing after the recheck.
                 val bytes = item.size.reported
                 val sizeClause = if (bytes == null) "${Media.SIZE} IS NULL" else "${Media.SIZE} = ?"
                 context.contentResolver.delete(
-                    item.uri, "$scope AND ${Media.DISPLAY_NAME} = ? AND ${Media.IS_PENDING} = ? AND $sizeClause",
-                    listOfNotNull(context.packageName, PicturePolicy.PATH, item.name,
+                    item.uri, "$scope AND ${Media.RELATIVE_PATH} = ? AND ${Media.DISPLAY_NAME} = ? " +
+                        "AND ${Media.MIME_TYPE} = ? AND ${Media.IS_PENDING} = ? AND $sizeClause",
+                    listOfNotNull(context.packageName, item.path, item.name, item.mime,
                         if (item.size.pending) "1" else "0", bytes?.toString()).toTypedArray()
                 ) == 1
             } catch (_: Exception) { false }
@@ -74,8 +79,7 @@ internal object PictureStore {
     }
 
     @Synchronized
-    fun save(context: Context, prefix: String, encode: (OutputStream) -> Unit): PictureResult {
-        val format = PicturePolicy.format(prefix) ?: return PictureResult.ERROR
+    fun save(context: Context, export: PicturePolicy.Export, encode: (OutputStream) -> Unit): PictureResult {
         return try {
             val data = EncodedPicture().apply(encode)
             if (data.tooLarge) return PictureResult.LIMIT
@@ -96,17 +100,17 @@ internal object PictureStore {
             val usable = StatFs(volume.absolutePath).availableBytes
             val result = PicturePolicy.check(current.size, used, size, usable)
             if (result == PictureResult.SAVED || result == PictureResult.WARNING) {
-                publish(context, prefix, format, data)
+                publish(context, export, data)
             }
             result
         } catch (_: Exception) { PictureResult.ERROR }
     }
 
-    private fun publish(context: Context, prefix: String, format: PicturePolicy.Format, data: EncodedPicture) {
+    private fun publish(context: Context, export: PicturePolicy.Export, data: EncodedPicture) {
         val resolver = context.contentResolver
         val values = ContentValues().apply {
-            put(Media.DISPLAY_NAME, "$prefix-${System.currentTimeMillis()}.${format.extension}")
-            put(Media.MIME_TYPE, format.mime)
+            put(Media.DISPLAY_NAME, export.filename(System.currentTimeMillis()))
+            put(Media.MIME_TYPE, export.format.mime)
             put(Media.RELATIVE_PATH, PicturePolicy.PATH)
             put(Media.IS_PENDING, 1)
         }
@@ -118,7 +122,8 @@ internal object PictureStore {
             check(resolver.update(uri, values, null, null) == 1)
         } catch (error: Exception) {
             resolver.delete(
-                uri, "${Media.IS_PENDING} = 1 AND ${Media.OWNER_PACKAGE_NAME} = ?", arrayOf(context.packageName)
+                uri, "$scope AND ${Media.IS_PENDING} = 1 AND ${Media.RELATIVE_PATH} = ? AND ${Media.MIME_TYPE} = ?",
+                arrayOf(context.packageName, PicturePolicy.PATH, export.format.mime)
             )
             throw error
         }

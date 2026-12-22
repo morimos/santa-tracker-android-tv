@@ -26,6 +26,33 @@ class LanguageTest {
         }
     }
 
+    @Test fun projectNoticesFollowTheVillageLanguageEvenWhenItOverridesTheTv() {
+        fun notice(system: String, choice: String? = null) =
+            projectNoticeFile(Locale.forLanguageTag(tv(system, choice)))
+        for (tag in tags) {
+            val file = notice("de", tag)
+            assertEquals(tag, if (tag == "de") "NOTICE.txt" else "NOTICE-en.txt", file)
+        }
+        assertEquals("NOTICE.txt", notice("de-AT"))
+        assertEquals("NOTICE.txt", notice("es", "de"))
+        assertEquals("NOTICE-en.txt", notice("de-CH", "es"))
+        assertEquals("NOTICE-en.txt", notice("und"))
+    }
+
+    @Test fun bothProjectSummariesIncludeTheSameSourcesAndOriginalKlangLicense() {
+        val legal = File("src/main/assets/legal")
+        val original = legal.resolve(projectNoticeFile(Locale.GERMAN)).readText()
+        val english = legal.resolve(projectNoticeFile(Locale.ENGLISH)).readText()
+        val references = Regex("""https?://\S+|[\w.-]+\.json\b""")
+        fun sources(text: String) = references.findAll(text).map { it.value }.sorted().toList()
+        assertTrue(english.startsWith("Christmas Village TV\n"))
+        assertEquals(sources(original), sources(english))
+        val start = original.indexOf("The MIT License (MIT)")
+        val end = original.indexOf("\nSOFTWARE.\n", start)
+        assertTrue(start >= 0 && end > start)
+        assertTrue(english.contains(original.substring(start, end + "\nSOFTWARE.".length)))
+    }
+
     @Test fun languageAndRegionAreResolvedBeforeEnglishFallback() {
         for ((system, expected) in mapOf(
             "de-CH" to "de", "fr-CA" to "fr-CA", "fr-BE" to "fr", "en-GB" to "en-GB",

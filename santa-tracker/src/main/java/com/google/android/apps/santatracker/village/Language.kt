@@ -6,6 +6,10 @@ import java.util.Locale
 /** A button names the next action. Status indicators describe the current audio state. */
 internal fun soundActionKey(muted: Boolean) = if (muted) "unmute_sound" else "mute_sound"
 
+/** Only the project's own summary follows the resolved village language. */
+internal fun projectNoticeFile(locale: Locale) =
+    if (locale.language == "de") "NOTICE.txt" else "NOTICE-en.txt"
+
 /** Resolve the TV's first locale without using the host's default region or a second TV locale. */
 internal fun languageTag(choice: String?, system: Locale, available: Set<String>): String {
     if (choice != null && choice in available) return choice

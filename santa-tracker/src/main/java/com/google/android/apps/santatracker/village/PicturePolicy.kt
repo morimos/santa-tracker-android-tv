@@ -23,17 +23,23 @@ internal object PicturePolicy {
     const val WARN_COUNT = 40
     const val WARN_BYTES = 8_000_000L
     const val RESERVE_BYTES = 500_000_000L
-    const val PATH = "Pictures/Weihnachtsdorf/"
+    const val PATH = "Pictures/Christmas Village TV/"
+    const val LEGACY_PATH = "Pictures/Weihnachtsdorf/"
 
     enum class Format(val extension: String, val mime: String) {
         PNG("png", "image/png"), JPEG("jpg", "image/jpeg"), GIF("gif", "image/gif")
     }
 
-    fun format(prefix: String) = when (prefix) {
-        "Wichtel", "Weihnachtsmann", "Postkarte", "Ornament" -> Format.PNG
-        "Santa" -> Format.JPEG
-        "Snowbox" -> Format.GIF
-        else -> null
+    // Only the current prefix is available for publication, regardless of the app language.
+    enum class Export(val prefix: String, val format: Format, val legacyPrefix: String = prefix) {
+        ELF_MAKER("ElfMaker", Format.PNG, "Wichtel"),
+        SANTA_SELFIE("SantaSelfie", Format.PNG, "Weihnachtsmann"),
+        SANTA_POSTCARD("SantaPostcard", Format.PNG, "Postkarte"),
+        SANTA_CANVAS("SantaCanvas", Format.JPEG, "Santa"),
+        ORNAMENT("Ornament", Format.PNG),
+        SNOWBOX("Snowbox", Format.GIF);
+
+        fun filename(timestamp: Long) = "$prefix-$timestamp.${format.extension}"
     }
 
     // The original exporters used epoch milliseconds. MediaStore can append a collision number.
@@ -44,14 +50,18 @@ internal object PicturePolicy {
 
     fun owns(packageName: String, owner: String?, path: String?, pending: Int, name: String,
              mime: String?, includePending: Boolean = false): Boolean {
-        if (owner != packageName || path != PATH) return false
+        if (owner != packageName) return false
         val original = when {
             pending == 0 -> name
             pending == 1 && includePending -> name.replaceFirst(pendingPrefix, "")
             else -> return false
         }
         val (prefix, extension) = filename.matchEntire(original)?.destructured ?: return false
-        val expected = format(prefix) ?: return false
+        val expected = when (path) {
+            PATH -> Export.entries.firstOrNull { it.prefix == prefix }
+            LEGACY_PATH -> Export.entries.firstOrNull { it.legacyPrefix == prefix }
+            else -> null
+        }?.format ?: return false
         return extension == expected.extension && mime == expected.mime
     }
 

@@ -92,14 +92,17 @@ Santa's Canvas and Season of Giving cache a temporary draft per editor. Only the
 suspended task has the token to reopen it. Snowbox saves scene data in the task.
 Restoring an editor does not export a picture.
 
-All six editors send explicit exports to [PictureStore][pictures]. It serializes
-access, checks for identical files and applies [storage limits][policy] before
-publishing PNG, JPEG or GIF files through MediaStore.
+All six editors publish new PNG, JPEG or GIF files through [PictureStore][pictures]
+in the shared `Pictures/Christmas Village TV` directory. Earlier exports remain
+in `Pictures/Weihnachtsdorf`. Updates leave their names and locations intact.
 
-These are shared device files in `Pictures/Weihnachtsdorf`. My pictures and the
-cinema filter by owner package, directory, filename and media type. Incomplete
-exports block further saves if usage cannot be calculated. The gallery rechecks
-each item before deleting it. The cinema only reads saved pictures.
+My pictures and the cinema use the same MediaStore query. The owner package
+must match the running app. The filename prefix must match the directory,
+and the extension and media type must match the editor. `PictureStore` serializes
+saves, checks for identical files and applies [storage limits][policy] across
+both directories. Incomplete exports block further saves if usage cannot be
+calculated. The gallery rechecks each item in its original directory before
+deleting it. The cinema only reads saved pictures.
 
 ## Languages
 

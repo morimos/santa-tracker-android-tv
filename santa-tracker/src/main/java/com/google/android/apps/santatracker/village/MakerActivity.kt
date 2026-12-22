@@ -96,7 +96,7 @@ class MakerActivity:VillageScreen() {
     private fun save(photo:Bitmap) {
         screen.saving=true
         thread(name="Wichtelfoto") {
-            val result = PictureStore.save(applicationContext, "Wichtel") {
+            val result = PictureStore.save(applicationContext, PicturePolicy.Export.ELF_MAKER) {
                 check(photo.compress(Bitmap.CompressFormat.PNG, 100, it))
             }
             runOnUiThread {

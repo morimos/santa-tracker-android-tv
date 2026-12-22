@@ -1,0 +1,563 @@
+Christmas Village TV
+An independent, non-commercial open-source project.
+This is an unofficial adaptation of Google Santa Tracker.
+Google does not publish this app.
+Android is a trademark of Google LLC.
+Google, Google Home, Google Sans and Android TV are trademarks of Google LLC.
+The trademarks identify the sources and platform.
+
+© 2026 Weihnachtsdorf TV contributors. The project's own code, documentation
+and development tools are licensed under Apache 2.0. The project's Christmas
+tree artwork and the image elements of the retitled TV banner are licensed
+under CC BY 4.0. The original source notices, license terms and disclaimers
+still apply. Keep all applicable notices when redistributing the material.
+
+Santa Tracker · Google Santa Tracker Android, Copyright 2019 Google LLC.
+https://github.com/google/santa-tracker-android/tree/ee84db8e0f58f5777bb10e4d576c73f9cbcba5c9
+Original itinerary by the Christmas Village TV contributors, 2026.
+Location data from GeoNames, https://www.geonames.org/ (CC BY 4.0).
+https://download.geonames.org/export/dump/cities500.zip (20 December 2026)
+The project selected 600 locations and edited their names. It retained IDs,
+country codes, time zones, coordinates and population figures and added the
+order of stops, stages, timing and gift allocation. The tables use CC BY 4.0.
+Map display, animation and controls were adapted for Android TV.
+“Did you know?” follows the fact cards in Google Santa Tracker Android.
+The text and images come from Holiday Traditions in Google Santa Tracker Web
+(© 2015 Google Inc., © 2020 Google LLC). See traditions-sources.json and
+languages-sources.json for sources and changes.
+The compact dashboard and screen timer are based on card_dashboard.xml,
+TrackerViewModel and TrackerActivity from Google Santa Tracker Android.
+The colors and arrival estimate follow modvil-tracker-stats from
+Google Santa Tracker Web, Copyright 2020 Google LLC.
+See languages-sources.json for the text.
+“Fly around the sleigh” and Santa's greeting adapt TrackerMapFragment.whirl,
+SantaMarker and TrackerSoundPlayer from Google Santa Tracker Android,
+© 2019 Google LLC. The TV camera makes two half turns to face north again.
+The dynamic camera uses the flight and landing views from MoveAroundSanta
+and AtLocation (Google Santa Tracker Android, © 2019 Google LLC).
+Panning, zoom and tilt were adapted to the offline map.
+“Explore map” and “Back to Santa” are based on FollowSantaButton and
+TrackerMapFragment from Google Santa Tracker Android and modvil-tracker.js
+from Google Santa Tracker Web (© 2020 Google LLC).
+The travel journal adapts the Android tracker's list of destinations in a
+side panel and links the TV itinerary to local postcard previews.
+The journey timeline follows card_update.xml and TrackerViewModel from
+Google Santa Tracker Android (© 2019 Google LLC). The app uses the Android
+Santa portrait and three messages from Google Santa Tracker Web
+(© 2020 Google LLC). See tracker-art.json and languages-sources.json.
+The TV project supplies the other updates and their schedule.
+Time, flight and location calculations also draw on Google Santa Tracker Web,
+© 2020 Google LLC. The location suggestion from maputils.js was adapted to
+use the TV time zone or a point selected with the remote to find the nearest
+stop on the local route.
+Camera movement, the destination marker and flying gifts follow the Android
+tracker. The TV app moves and fades out five gift images.
+Zoom and the return to the sleigh follow the Web tracker, with controls
+adapted for the remote.
+The North Pole and countdown follow Google Santa Tracker Web, © 2020 Google LLC.
+The red ribbon, changing time fields and finale run natively on Android TV.
+The preview above the village from 1 December is a TV project addition.
+Takeoff and sound cues follow Google Santa Tracker Android, © 2019 Google LLC.
+Code is licensed under Apache 2.0. Artwork and audio from tracker, common
+and wearable are licensed under CC BY 4.0. Original files are unchanged
+apart from the audio filenames.
+https://creativecommons.org/licenses/by/4.0/
+The base map uses Natural Earth (public domain). See tracker-route.json,
+tracker-art.json and tracker-map.json for sources and checksums.
+The app uses no external live tracking.
+
+My pictures and My records · Google Santa Tracker Android, © 2019 Google LLC.
+https://github.com/google/santa-tracker-android/tree/ee84db8e0f58f5777bb10e4d576c73f9cbcba5c9
+The camera elf, winning elf, mountain backdrop and finish banner use CC BY 4.0.
+https://creativecommons.org/licenses/by/4.0/
+All four WebP files are unchanged. The TV app scales and rearranges the
+artwork. See collection-sources.json for sources and checksums.
+
+World map · Google Santa Tracker Web, Copyright 2020 Google LLC.
+The village adapts the journey view from modvil for the remote.
+The offline map uses the D-pad to pan, zoom and switch to full screen
+as in modvil-tracker.js. The app draws the flight arrow and location pin
+from modvil-tracker-stats.js as native paths. The arrival estimate uses
+the city selected on the device. The light strip from divider-tracker.svg
+repeats as a PNG. See tracker-map.json and languages-sources.json.
+The homecoming adapts the camera movement from modvil-tracker.js and the
+fading flight trail from maputils.js. The journey recap combines existing
+artwork with the TV project's itinerary.
+https://github.com/google/santa-tracker-web/tree/569b9e8837739e4e230c7afdd753fae9d7f60674/static
+Images are licensed under CC BY 4.0 and code under Apache 2.0.
+https://creativecommons.org/licenses/by/4.0/
+The gift marker, North Pole, four village illustrations and two chimney
+animations are unchanged. The TV app scales them and crops some of them.
+The 24 sleigh layers and effects were converted from SVG to lossless WebP.
+Colors, flight trail, motion and dashboard were adapted for the offline TV map.
+
+Santa's Postcards · Google Santa Tracker Web, Copyright 2026 Google LLC.
+The full-screen and village maps use the delivery animation and mailbox
+movement from modvil-tracker-mailbox.js and .scss. The flight paths and
+direct access to the picture preview were adapted for Android TV.
+https://github.com/google/santa-tracker-web/tree/569b9e8837739e4e230c7afdd753fae9d7f60674/static/img/postcards
+The 190 city illustrations, mailbox and postmark are unchanged.
+The stamp frame and five stickers were converted from SVG to PNG.
+The app scales the images, places a reindeer on the stamp and adds the city
+and date to the postmark.
+Artwork is licensed under CC BY 4.0.
+https://creativecommons.org/licenses/by/4.0/
+Mailbox text and templates are licensed under Apache 2.0. Controls, layout
+and links to the project's GeoNames itinerary were adapted for Android TV.
+The greetings from Cairns, Charleston and Hilo reflect that itinerary.
+See tracker-postcards.json and languages-sources.json for sources and checksums.
+
+Gingerbread Playroom · Google Santa Tracker Web, © 2020 Google LLC.
+Gift Slingshot, Memory Match, Santa Postcards and Present Delivery
+Copyright 2015 Google Inc. All rights reserved.
+Images and audio are licensed under CC BY 4.0 and other files under Apache 2.0.
+The TV project cropped and scaled artwork, converted layers and adapted
+game logic and controls for the remote. For sources and checksums, see
+playroom-sources.json, boatload-sources.json, matching-sources.json,
+postcard-sources.json and latlong-sources.json.
+
+Christmas cinema · Film posters by Google LLC under CC BY 4.0
+prod/images/og/likealight.png, yulelog.png and penguinproof.png.
+The image files are unchanged. The app adds its own labels and controls
+at display time. Poster assignments follow static/scenes/modvil/index.html.
+Film playback rights remain unresolved. The project includes no movies
+and does not retrieve any. The three shows display the viewer's own images
+and GIFs from “My pictures”. The fireplace recording is an unchanged MP3
+from Google Santa Tracker Web, © Google LLC, CC BY 4.0.
+See cinema-sources.json. Music comes from Ollie Under The Sea, Snowbox
+and Santa's Village.
+
+Google Santa Tracker Web, © 2020 Google LLC. Images and audio under CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+https://github.com/google/santa-tracker-web/tree/569b9e8837739e4e230c7afdd753fae9d7f60674
+The project rasterized, grouped, cropped and scaled the Modvil vector
+artwork for TV. The TV banner uses these layers with new text.
+MP3 clips and preview illustrations come from static/audio and static/img.
+Motion paths follow the SCSS styles. Animation data, text, sequences and
+mappings were adapted for Android.
+The village arranges cards in three columns. The menu uses six columns
+and is based on santa-cardnav, santa-card and santa-card-player from
+Google Santa Tracker Web, © 2020 Google LLC, Apache 2.0. The TV version adds
+options, focus and D-pad controls. Cropping, card placement and focus order
+were adapted for the remote.
+Other files use Apache 2.0 as specified in Google-Santa-Tracker-Web.txt.
+See village-sources.json for original files and checksums.
+
+Language packs · Google Santa Tracker Web, © 2020 Google LLC, Apache 2.0.
+The packs include selected text from _messages/*.json for 46 language
+variants. The story is grouped into pages according to
+static/scenes/storybook/js/model.js. Additional TV text and instructions
+come from Christmas Village TV, © 2026, Apache 2.0. See languages-sources.json
+for sources and checksums. License texts appear in their original language.
+
+Science lab · Google Santa Tracker Web, © 2020 Google LLC.
+The SVGs from static/scenes/modvil/img/modules/sciencelab were rasterized.
+The two animation layers, three cards from static/img/card, preview images
+from static/img/scenes and sounds 14801 and 14802 are unchanged. Scrolling,
+sound controls and card selection were adapted for the TV remote.
+The village licenses and sources listed above apply.
+
+Toy workshop · Google Santa Tracker Web, © 2020 Google LLC.
+static/scenes/modvil/img/modules/toymaking, static/img/card, static/img/scenes,
+static/audio and _messages/de.json. The TV project combined two background
+layers, scaled the images for TV, removed an empty border and rasterized
+the divider. The scroll animation, three cards, three previews and five
+recordings (14805 and 14823 through 14826) are unchanged. The project added
+preview text, TV focus and sound triggers. See village-sources.json for
+sources and checksums. The village licenses listed above apply.
+
+Christmas kitchen · Google Santa Tracker Web, © 2020 Google LLC.
+static/scenes/modvil/img/modules/kitchen, static/img/card, static/img/scenes,
+static/src/strings/scenes.js, _messages and static/audio. The TV project
+scaled three image layers, cropped transparent borders and rasterized the
+divider. The kitchen animation, three card animations, three preview images
+and sounds 14810 and 14815 are unchanged. Card selection, sound triggers,
+line breaks and previews were adapted for the TV remote. See
+village-sources.json and languages-sources.json for sources and checksums.
+The village licenses listed above apply.
+
+Village finale · Google Santa Tracker Web, © 2020 Google LLC.
+static/scenes/modvil/img/modules/footer, static/img/card, static/img/scenes,
+static/src and _messages. The project rasterized the background, arranged
+two animated cards for the remote and reused the Present Drop preview.
+See footer-sources.json.
+
+Snow Dodgeball · Google Santa Tracker Web, Copyright 2025 Google LLC.
+static/scenes/snowdodgeball, static/audio and _messages. The TV project
+kept the elf animations and gift images, rasterized the snowball and reused
+existing sounds and animations from Build & Bolt. Gameplay, targeting and
+instructions were adapted for the TV remote. See snowdodgeball-sources.json.
+
+Present Drop · Google Santa Tracker Web.
+Copyright 2015 Google Inc. All rights reserved. © 2020 Google LLC.
+static/scenes/presentdrop, static/audio, Klang and _messages. The TV project
+kept seven PNGs and two recordings and shares nine recordings with other
+games. Movement and gift drops were adapted for the remote.
+See presentdrop-sources.json.
+
+Reindeer Gym · Google Santa Tracker Web, © 2020 Google LLC.
+static/scenes/modvil/img/modules/gym, static/img/card, static/img/scenes,
+prod/images/og/glider.png, static/src, _messages and static/audio.
+The TV project scaled the background, rasterized the divider and included
+both animation loops, three game cards and five recordings for TV.
+See gym-sources.json.
+
+Map Quiz, Elf Glider and Reindeer Runner · Google Santa Tracker Web
+Copyright 2015 Google Inc. All rights reserved. © 2020 Google LLC.
+static/scenes/mercator, glider, runner, _shared, static/third_party/lib/klang,
+_messages and static/audio. Rules and controls were adapted for Android TV.
+Map Quiz uses ten levels with country outlines, three graphics and four
+recordings. The offline base map comes from Natural Earth (public domain).
+For Elf Glider, the project adapted 48 graphics and the buildings for TV
+and kept two recordings. For Reindeer Runner, it rasterized 63 vector images,
+cropped or scaled effects and kept four PNGs and three recordings.
+See mercator-sources.json, glider-sources.json and runner-sources.json
+for checksums.
+
+For these four entries, CC BY 4.0 applies to images and audio and
+Apache 2.0 to the other Google files.
+
+Christmas Disco · Google Santa Tracker Web, © 2020 Google LLC.
+static/scenes/modvil/img/modules/disco, static/img/card, static/img/scenes,
+static/src, _messages and static/audio. The TV project scaled the background,
+rasterized the divider and kept two room animations, three animated cards
+with previews and recordings 14890 and 14898. Camera movement, selection
+and sound were adapted for TV. See disco-sources.json for checksums.
+
+Code Boogie · Google Santa Tracker Web
+Copyright 2015 Google Inc. All rights reserved. © 2020 Google LLC.
+static/scenes/codeboogie, _messages, static/third_party/lib/klang and
+static/audio. The TV project adapted nine dances, freestyle and feedback for
+the remote. The game uses 101 images in a WebP atlas and 22 original
+recordings. The dance block editor runs natively.
+See codeboogie-sources.json for checksums.
+
+Elf Jamband · Google Santa Tracker Web
+Copyright 2015, 2016 Google Inc. All rights reserved. © 2020 Google LLC.
+static/scenes/jamband, _messages, static/third_party/lib/klang and static/audio.
+The project adapted 77 graphics for TV, derived animations from the
+stylesheets and kept 31 recordings. Controls, audio mixing and local storage
+were adapted for Android TV. See jamband-sources.json for checksums.
+
+Wrap Battle · Google Santa Tracker Web
+Copyright 2016 Google Inc. All rights reserved. © 2020 Google LLC.
+static/scenes/wrapbattle, _messages, static/third_party/lib/klang and
+static/audio. The game uses four songs with 341 notes and 41 recordings.
+The project adapted the characters and stage for landscape displays.
+For double arrows, OK replaces pressing two directions at once.
+See wrapbattle-sources.json for checksums.
+
+For these four entries, CC BY 4.0 applies to images and audio and
+Apache 2.0 to the other Google files.
+
+Gift Wrapping · Google Santa Tracker Web, © 2020 Google LLC.
+static/scenes/modvil/img/modules/wrapping, static/img/card, static/img/scenes,
+static/src, _messages and static/audio. The TV project rasterized two SVG
+layers and the divider and kept two room animations, three animated cards
+with previews and recordings 14817 through 14821. Camera movement, selection
+and sound were adapted for TV. See wrapping-sources.json for checksums.
+
+Elf Ski · Google Santa Tracker Web
+Copyright 2017, 2018 Google Inc. All rights reserved. © 2020 Google LLC.
+static/scenes/elfski, static/src and static/audio. The TV project converted
+the model and gifts for OpenGL ES, rasterized three SVGs and kept the
+textures and ski sound. The slope and controls were adapted for the remote.
+The permutation in static/third_party/lib/noise/noise.js (2012-03-09) is
+based on public-domain work by Stefan Gustavson, optimized by Peter Eastman
+and converted to JavaScript by Joseph Gentle.
+See elfski-sources.json for checksums.
+
+Season of Giving · Google Santa Tracker Web
+Copyright 2015 Google Inc. All rights reserved. © 2020 Google LLC.
+static/scenes/seasonofgiving, _messages and static/audio. The TV project
+converted 36 graphics into a WebP atlas and kept three recordings.
+The gallery, drawing and saving were adapted for TV.
+The names Khan Academy, Libraries Without Borders, Code.org®, DonorsChoose
+and Pratham Books belong to their respective owners. The project has no
+affiliation with these organizations. See seasonofgiving-sources.json
+for checksums.
+
+Reindeer Racer · Google Santa Tracker Web
+Copyright 2015 Google Inc. All rights reserved. © 2020 Google LLC.
+static/scenes/racer, static/scenes/_shared and static/audio. The TV project
+kept five PNGs and eleven recordings and rasterized the loading image.
+The course, sleigh physics and controls were adapted for TV.
+See racer-sources.json for checksums.
+
+For these four entries, CC BY 4.0 applies to images and audio and
+Apache 2.0 to the other Google files.
+
+Greenhouse · Google Santa Tracker Web, © 2020 Google LLC.
+static/scenes/modvil/img/modules/greenhouse, static/img/card, static/img/scenes,
+static/src, _messages and static/audio. Two scaled PNG layers and two
+original animations are shared with the animation demo. The TV project
+rasterized the divider and kept three card images with their animations
+and recordings 14828 and 14829 unchanged. Camera movement, card selection
+and the sound of the swing were adapted for TV.
+See greenhouse-sources.json and village-sources.json for checksums.
+
+Elf Jetpack · Google Santa Tracker Web
+Copyright 2015 Google Inc. All rights reserved. © 2020 Google LLC.
+static/scenes/jetpack, static/scenes/_shared, _messages and static/audio.
+Eight PNG files and nine recordings are unchanged. The TV project rasterized
+four SVGs and implemented the ten stages, flight controls, collisions, timing
+and scoring for Android TV. See jetpack-sources.json for sources and checksums.
+
+Santa Search · Google Santa Tracker Web
+Copyright 2015 Google Inc. All rights reserved. © 2020 Google LLC.
+static/scenes/santasearch, _messages and static/audio. The TV project
+rasterized and tiled four hidden-object scenes from SVG and adapted 140
+character positions and the controls for TV. It adjusted three groups of
+characters on the beach and in the mountains for visibility and hit testing.
+Eight recordings are unchanged. See santasearch-sources.json for sources
+and checksums.
+
+Penguin Dash · Google Santa Tracker Web
+Copyright 2015 Google Inc. All rights reserved. © 2020 Google LLC.
+static/scenes/penguindash, _messages and static/audio. The TV project
+adapted ten courses for Android TV, kept 41 PNG files unchanged and
+rearranged seven animation strips without loss of quality. The project's
+water background uses Google's wave graphics. Ten recordings are unchanged.
+See penguindash-sources.json for sources and checksums.
+
+For these four entries, the Web license above covers the original images
+and recordings under CC BY 4.0 and the other source files under Apache 2.0.
+See languages-sources.json for text sources and checksums.
+
+Reindeer Daycare · Google Santa Tracker Web, © 2020 Google LLC.
+static/scenes/modvil/img/modules/nursery, static/img/card, static/img/scenes,
+static/src, _messages and static/audio. The TV project rasterized and scaled
+the background and divider for Android and extended the wall for the TV cards.
+Two animations, three card images with their animations and recordings 14812
+and 14813 are unchanged. Focus, timing and sound cues were adapted for the
+remote. See nursery-sources.json for sources and checksums.
+
+Quick Draw · Google Santa Tracker Web
+Copyright 2015 Google Inc. All rights reserved. © 2020 Google LLC.
+static/scenes/speedsketch, _messages and static/audio. The TV project
+rasterized 31 reference pictures and twelve other SVGs. Pen sound 12793 is
+unchanged. The four rounds, hints and evaluation were adapted for Android TV.
+Local shape recognition uses the project's own reference drawings.
+The app sends no drawings to Google. See speedsketch-sources.json for
+sources and checksums.
+
+Santa's Canvas · Google Santa Tracker Web
+Copyright 2015 Google Inc. All rights reserved.
+Copyright 2017 Google Inc. All rights reserved. © 2020 Google LLC.
+static/scenes/santascanvas, _messages and static/audio. The TV project
+scaled the tools, illustrations and backgrounds and combined them in an
+image catalog. The 32 recordings are unchanged. Tool selection, painting,
+snow, edit history and local JPEG export were implemented for the remote.
+See santascanvas-sources.json for sources and checksums.
+
+Snowbox · Google Santa Tracker Web, © 2020 Google LLC.
+static/scenes/snowbox, _messages and static/audio. The TV project triangulated,
+centered and converted 13 OBJ models for OpenGL ES. Eight PNGs, nine JPEGs
+and eleven recordings are unchanged. The project reimplemented the camera,
+editing, basic collision physics and GIF export for Android TV.
+See snowbox-sources.json for sources and checksums.
+
+For these four entries, the Web license above covers the original images
+and sounds under CC BY 4.0 and the other source files under Apache 2.0.
+See languages-sources.json for shared text sources.
+
+Holiday Traditions · Google Santa Tracker Web
+Copyright 2015 Google Inc. All rights reserved. © 2020 Google LLC.
+static/scenes/traditions, static/scenes/_shared, static/src/deps/mapstyles.json,
+static/audio, Klang and _messages. The 20 country illustrations, two map
+marker strips and sounds 13622 and 842 are unchanged. The TV project
+rasterized four SVG icons and adapted the text, order, colors and map views
+for the native TV display and remote. Images and audio use CC BY 4.0.
+Code and text use Apache 2.0. See traditions-sources.json and
+languages-sources.json for sources and checksums.
+
+World map · Made with Natural Earth. Admin 0 Countries, 1:50m, Version 5.1.2.
+The country outlines come from public-domain data. They were projected
+and stored in a compact format for offline display.
+https://www.naturalearthdata.com/about/terms-of-use/
+
+Translations · Google Santa Tracker Web
+Copyright 2015 Google Inc. All rights reserved. © 2020 Google LLC.
+static/scenes/translations, static/scenes/_shared, _messages, Klang and
+static/audio. The four expressions, 25 language options and labels come
+from the original. The TV project cropped the room, rasterized the SVGs
+and separated the eyes, lights and sound waves to animate them on Android TV.
+The Google Home speaker shown is part of the illustration.
+The original Elvish recordings 6043, 6041, 6040 and 6039 and music track
+13622 are unchanged. The device supplies the other voices.
+Images and audio use CC BY 4.0. Code and text use Apache 2.0.
+See translations-sources.json and languages-sources.json for sources
+and checksums.
+
+Build & Bolt · Google Santa Tracker Web, © 2020 Google LLC.
+static/scenes/buildandbolt, static/audio, Klang and _messages.
+The TV project extracted ten level layouts and rasterized 97 SVGs.
+Nine Lottie files, five platform PNGs and 29 Ogg recordings are unchanged.
+The project adapted the rules and movement for Kotlin and Android TV and
+added remote and gamepad controls, device selection, a pause menu and TV
+instructions. Images and audio use CC BY 4.0. Code, text and animation data
+use Apache 2.0. See buildandbolt-sources.json and languages-sources.json
+for sources and checksums.
+
+Snowball Storm · Google Santa Tracker Web, © 2020 Google LLC.
+js/constants.js · Copyright 2018 Google Inc. All rights reserved.
+static/scenes/snowball, static/img/overlay, static/audio, Klang,
+_messages and en_src_messages.json. The TV project adapted two local game
+modes, the island and the rules for Kotlin, OpenGL ES, Canvas and the remote.
+It sampled nine animations of the glTF elf, rasterized three SVGs as WebP
+and kept eight PNGs and ten OGG sounds unchanged. Music, pause and trophy
+artwork and one sound come from other Google scenes already in the app.
+The project added TV text and translations. The Web licenses above apply.
+See snowball-sources.json and languages-sources.json.
+
+Elf Express · Google Santa Tracker Web, © 2020 Google LLC.
+static/scenes/elfexpress, _messages, static/audio and Klang configuration.
+The TV project extracted eight sleigh rounds, rasterized 81 SVG layers as
+lossless WebP files and kept six OGG effects unchanged. Music and level
+sounds are shared with the village, Railroad Ride and Gumball Tilt.
+The project adapted gameplay and animations for Kotlin and Canvas and
+added its own remote controls and TV instructions. The Web licenses above
+apply. See elfexpress-sources.json and languages-sources.json.
+
+Present Bounce · Google Santa Tracker Web, © 2020 Google LLC.
+Copyright 2015 Google Inc. All rights reserved.
+static/scenes/presentbounce, _shared, static/audio and Klang configuration.
+The TV project extracted ten levels, rasterized the background and SVG
+layers and used four color pairs from the stylesheet. Thirteen OGG sounds
+are unchanged. Music and other sounds are shared with Railroad Ride, Code Lab
+and Gumball Tilt. The project adapted game logic, physics and animations for
+Kotlin and JBox2D and added new controls and hints for the TV remote.
+The Web licenses above apply. See presentbounce-sources.json and
+jbox2d-LICENSE.txt under “Sources and licenses”.
+
+Code Lab · Google Santa Tracker Web, © 2020 Google LLC.
+Copyright 2015 Google Inc. All rights reserved.
+static/scenes/codelab, _messages/de.json, static/audio and Klang configuration.
+Two puzzle images and eight MP3 files are unchanged. The project rasterized
+SVGs, extracted maps and German text and ported rules and animations to
+Kotlin. The block editor, focus and hints were adapted for the TV remote.
+The Web licenses above apply. See codelab-sources.json for sources and
+checksums.
+
+Gumball Tilt · Google Santa Tracker Web, © 2020 Google LLC.
+Copyright 2015 Google Inc. All rights reserved.
+static/scenes/gumball, _shared, static/audio and Klang configuration.
+The TV project used 17 levels from ten board templates, rasterized the
+scene background and SVGs and kept 14 audio files unchanged. Music and
+pause artwork are shared with Railroad Ride. The project ported the rules
+and motion to Kotlin for Android TV and adapted the controls and display
+for TV. The Web licenses above apply. See gumball-sources.json.
+The physics model follows Google's Android gumball module, © 2019 Google LLC.
+JBox2D 2.2.1.1, Copyright (c) 2013, Daniel Murphy. All rights reserved.
+BSD 2-Clause. See jbox2d-LICENSE.txt under “Sources and licenses” for
+the full terms and disclaimer.
+
+Railroad Ride · Google Santa Tracker Web, © Google LLC.
+static/scenes/railroad, static/scenes/_shared/js/scoreboard.js, static/audio
+and static/img/overlay. present-system.js © 2023 Google LLC.
+scoreboard.js © 2015 Google Inc. All rights reserved.
+The TV project ported gameplay and throwing physics to Kotlin, converted
+the workshop, train and gift for OpenGL ES and sampled their movements.
+The elves and sounds are unchanged. The game-over and pause artwork was
+rasterized. Targeting, focus, control hints and the 16:9 layout were
+adapted for TV. See railroad-sources.json for files and checksums.
+
+Ollie Under The Sea · Google Santa Tracker Web, © 2020 Google LLC.
+static/scenes/storybook, _messages/de.json, static/audio and the
+Klang configuration.
+The 22 original images, transition animation and three OGG files are unchanged.
+The TV project assembled the German text according to model.js and rasterized
+the arrows and slider from the embedded SVGs. Text layout, water movement,
+music changes and remote controls were adapted for Android.
+See storybook-sources.json for files and checksums.
+
+Santa Selfie · Google Santa Tracker Web, © 2015 Google Inc., © 2020 Google LLC.
+colorpicker.js © 2026 Google Inc. All rights reserved.
+static/scenes/santaselfie, static/audio and Klang configuration. The TV project
+rasterized SVGs for Android and kept the spray masks, animation strips and
+OGG audio. It adapted beard physics, tools, facial expressions and color
+selection from JavaScript and SCSS for Kotlin and Canvas. The app uses
+D-pad controls and a local photo preview.
+See selfie-sources.json for files and checksums.
+
+Elf Maker · Google Santa Tracker Web, © 2020 Google LLC.
+static/scenes/elfmaker and static/audio. The TV project rasterized the SVG
+parts, menu icons and variants from the original templates as separate
+layers for Android. Backgrounds and sound files are unchanged. The project
+adapted motion sequences, color selection and photo preview for Canvas and
+the remote. See elfmaker-sources.json for files and checksums.
+
+Google Sans and Lobster use the SIL Open Font License 1.1.
+Unmodified original files from https://github.com/google/fonts/tree/main/ofl
+See googlesans-OFL.txt and lobster-OFL.txt.
+Lottie Android © Airbnb and contributors. Apache 2.0.
+https://github.com/airbnb/lottie-android
+See libraries.txt for versions and sources. Kotlin includes mathematical
+functions based on work by Eric Ford and Hubert Holin, © 2001, Boost Software
+License 1.0. See boost-LICENSE.txt for the full text.
+
+Google Santa Tracker Android · Copyright 2019 Google LLC · Apache 2.0
+https://github.com/google/santa-tracker-android/tree/ee84db8e0f58f5777bb10e4d576c73f9cbcba5c9
+The build, manifest and TV entry point were adapted for a standalone village
+app. See Google-Santa-Tracker.txt for the license text. The local calendar
+uses the departure time and duration from
+static/scenes/modvil/elements/maputils.js, © 2020 Google LLC.
+
+AndroidX © Android Open Source Project. Kotlin, kotlinx.coroutines and
+Java annotations © JetBrains and contributors. Guava components © Google
+and contributors. Okio 1.17.6 © Square, Inc. and contributors.
+Apache 2.0 · https://www.apache.org/licenses/LICENSE-2.0
+https://github.com/google/guava · https://github.com/square/okio
+Google Sans © 2025 The Google Sans Project Authors.
+See googlesans-TRADEMARKS.md.
+Lobster © 2010 The Lobster Project Authors. Reserved Font Name "Lobster".
+
+Klang · static/third_party/lib/klang/config.js
+The project adapted the audio file mappings for Android.
+The app does not include the Klang engine.
+https://github.com/google/santa-tracker-web/tree/569b9e8837739e4e230c7afdd753fae9d7f60674/static/third_party/lib/klang
+
+The MIT License (MIT)
+
+Copyright (c) 2013 Plan8 Production
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Village details · Google Santa Tracker Web, Copyright 2020 Google LLC.
+The TV project created its own December calendar with adapted game selection
+(Apache 2.0). Featured icons and three clouds were rasterized as WebP
+(CC BY 4.0). The village square, cinema, station and sound effect variants
+use original recordings (CC BY 4.0). The curtain uses a shorter sequence
+with unchanged animation data from loader.json (Apache 2.0).
+The two original sounds use CC BY 4.0.
+See village-details-sources.json for sources and checksums.
+
+Family Guide · Google Santa Tracker Web, © 2020 Google LLC.
+Topics and layout were adapted for Android TV (Apache 2.0). The background
+and two preview images are unchanged (CC BY 4.0).
+See family-guide-sources.json and, for the text, languages-sources.json.
+
+Card focus sounds · Google Santa Tracker Web, © 2020 Google LLC.
+The 26 MP3 files are unchanged (CC BY 4.0). Selection and volume were
+adapted for the remote (Apache 2.0). See village-focus-sources.json.
+
+Village buttons and menu footer · Google Santa Tracker Web, © 2020 Google LLC.
+Controls and layout were adapted for Android TV (Apache 2.0).
+The menu illustration is unchanged (CC BY 4.0).
+See village-details-sources.json.

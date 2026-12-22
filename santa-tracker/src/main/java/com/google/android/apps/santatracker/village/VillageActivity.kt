@@ -634,7 +634,8 @@ class VillageActivity : VillageScreen() {
     }
 
     private fun credits() {
-        val sources=listOf("NOTICE.txt","Google-Santa-Tracker-Web.txt","Google-Santa-Tracker.txt",
+        val notice = projectNoticeFile(ui.locale)
+        val sources=listOf(notice,"Google-Santa-Tracker-Web.txt","Google-Santa-Tracker.txt",
             "lobster-OFL.txt","googlesans-OFL.txt","googlesans-TRADEMARKS.md",
             "libraries.txt","boost-LICENSE.txt","village-sources.json","railroad-sources.json","elfmaker-sources.json","selfie-sources.json","storybook-sources.json","codelab-sources.json",
             "gumball-sources.json","presentbounce-sources.json","elfexpress-sources.json","snowball-sources.json","jbox2d-LICENSE.txt","languages-sources.json",
@@ -662,8 +663,14 @@ class VillageActivity : VillageScreen() {
             ui["journey_label"],ui["santatracker"],ui["santatracker"] + " · Web",ui["village"] + " · Web",ui["scene_family"],ui["village"] + " · MP3",ui["cinema"],
             ui["gallery_title"] + " · " + ui["records_title"],ui["postcard_mailbox_label"]),
             pageJump = true, keepList = true) { i ->
-            val content=assets.open("legal/"+sources[i]).bufferedReader().use {it.readText()}
-            menuMessage(sources[i],content,ui["back"])
+            val file = sources[i]
+            val title = when (file) {
+                notice -> ui["notices"]
+                "libraries.txt" -> ui["libraries"]
+                else -> file
+            }
+            val content = assets.open("legal/$file").bufferedReader().use { it.readText() }
+            menuMessage(title, content, ui["back"])
         }
     }
 }

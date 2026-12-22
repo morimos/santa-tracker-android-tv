@@ -39,6 +39,7 @@ same key when a previous release is available.
 | Navigation | Open all [33 activities](../activities.md) and three cinema shows. Return to the original card each time. Sample launches from the menu, Family Guide and leaderboards. Check My pictures and My records from both the village and the menu. |
 | Remote and sound | Test taps, holds, repeats, Back and focus after dialogs. Holding OK on Options opens regular settings. Toggle sound twice while paused in Elf Express and Snowball Storm. Each label should describe the next action. Check for duplicate audio after resuming. |
 | Display | Check text, focus and score overlays at 720p and 1080p. Change languages, restart and verify the selection. Check both time and points in Penguin Dash. |
+| Sources and licenses | Open *Sources and changes* with the app set to German, English and a third language. Expect the German summary only for German and the English summary otherwise. Check that the library inventory and original licenses stay the same. |
 | Records | Finish a scored game. Verify its entry in My records after restarting. Start it again and press OK during the record hint. Abandon the round and check that no new score appears. |
 | Task recovery | In Railroad Ride, deliver a gift, press Home and reopen the same task. Compare score, clock, sound and target. Repeat with an active Snowball Storm match. |
 
@@ -50,12 +51,21 @@ Keep the task in Recents and avoid force-stop.
 
 ### Pictures and cinema
 
-On a disposable emulator, save one picture from each editor. Restart the app,
-open My pictures and check each export in full screen.
+On a disposable emulator, save one picture from each editor. Check the filename
+prefixes and formats, then restart the app. In My pictures, open each export
+in full screen.
 
-- PNG from Santa Selfie, Elf Maker, Santa Postcards and Season of Giving
-- JPEG from Santa's Canvas
-- Animated GIF from Snowbox
+- PNG from Santa Selfie (`SantaSelfie`), Elf Maker (`ElfMaker`), Santa Postcards
+  (`SantaPostcard`) and Season of Giving (`Ornament`)
+- JPEG from Santa's Canvas (`SantaCanvas`)
+- Animated GIF from Snowbox (`Snowbox`)
+
+To test an update, save a picture with the previous build first. Install the
+new build over it with the same package name and signing key. Verify that the
+earlier picture stays in place and new exports use the
+[current directory](architecture.md#drawings-and-exports). Check both in
+My pictures and the cinema. Confirm that the gallery totals include both
+and exclude files from other apps.
 
 Undo and redo a canvas edit, then save the identical result again. Expect one
 copy and no discard prompt. Leave a different ornament unsaved and check that

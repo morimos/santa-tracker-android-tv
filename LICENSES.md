@@ -4,7 +4,7 @@
 
 Christmas Village TV is an independent, unofficial, non-commercial open-source project. Google does not publish, sponsor or endorse it. The project goal does not change any license terms. The [original Android license](LICENSE) is preserved.
 
-In the app, open *Sources and licenses* to view the [license texts and source manifests](santa-tracker/src/main/assets/legal) and the [summary of modifications](santa-tracker/src/main/assets/legal/NOTICE.txt).
+In the app, open *Sources and licenses* to view the [license texts and source manifests](santa-tracker/src/main/assets/legal). Under *Sources and changes*, you can read the project's [summary of modifications](santa-tracker/src/main/assets/legal/NOTICE-en.txt). The app selects the [original summary](santa-tracker/src/main/assets/legal/NOTICE.txt) when it matches your language.
 
 ## Upstream projects
 
@@ -427,7 +427,7 @@ Gumball and Present Bounce share the physics library used by the original [Andro
 
 Kotlin's `MathJVM.kt` includes functions derived from work by Eric Ford and Hubert Holin, © 2001, under the [Boost Software License 1.0](santa-tracker/src/main/assets/legal/boost-LICENSE.txt). See the [Kotlin third-party inventory](https://github.com/JetBrains/kotlin/blob/v1.9.24/license/README.md).
 
-Sound mapping refers to `static/third_party/lib/klang/config.js`. The project includes the full [Plan8 Production MIT notice](https://github.com/google/santa-tracker-web/blob/569b9e8837739e4e230c7afdd753fae9d7f60674/static/third_party/lib/klang/LICENSE) in the [bundled credits](santa-tracker/src/main/assets/legal/NOTICE.txt). The Klang engine is excluded.
+Sound mapping refers to `static/third_party/lib/klang/config.js`. Both versions of the in-app summary include the full [Plan8 Production MIT notice](https://github.com/google/santa-tracker-web/blob/569b9e8837739e4e230c7afdd753fae9d7f60674/static/third_party/lib/klang/LICENSE). The Klang engine is excluded.
 
 The Gradle 8.7 wrapper downloads a distribution with a pinned checksum. The [Gradle license](gradle/wrapper/LICENSE) and [notice](gradle/wrapper/NOTICE) cover that distribution. Gradle and the test tools stay outside the app. The optional [importers](tools) use separately installed tools. Their dependencies and the entire web checkout are external to this tree.
 

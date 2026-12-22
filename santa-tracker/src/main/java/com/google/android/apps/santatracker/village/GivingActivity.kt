@@ -41,7 +41,7 @@ internal class GivingSession : ViewModel() {
         val app = context.applicationContext
         saving = true
         thread(name="GivingExport") {
-            val outcome = PictureStore.save(app, "Ornament") {
+            val outcome = PictureStore.save(app, PicturePolicy.Export.ORNAMENT) {
                 check(image.compress(Bitmap.CompressFormat.PNG, 100, it))
             }
             image.recycle()

@@ -155,7 +155,7 @@ class SnowboxActivity : VillageScreen(), Choreographer.FrameCallback {
                 saved(PictureResult.ERROR)
             } else if (gif.append(buffer)) {
                 thread(name = "Snowbox GIF") {
-                    saved(PictureStore.save(applicationContext, "Snowbox", gif::write))
+                    saved(PictureStore.save(applicationContext, PicturePolicy.Export.SNOWBOX, gif::write))
                 }
             } else surface.requestRender()
         }

@@ -1,6 +1,7 @@
 // Copyright 2026 Christmas Village TV contributors. SPDX-License-Identifier: Apache-2.0
 package com.google.android.apps.santatracker.village
 
+import com.google.android.apps.santatracker.village.PicturePolicy.Export
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -41,6 +42,26 @@ class PicturePolicyTest {
         owner: String? = "app", path: String? = "Pictures/Weihnachtsdorf/", pending: Int = 0
     ) = PicturePolicy.owns("app", owner, path, pending, name, mime)
 
+    @Test fun allEditorsPublishInternationalNamesWithTheirOriginalEncodings() {
+        assertEquals("Pictures/Christmas Village TV/", PicturePolicy.PATH)
+        assertEquals("Pictures/Weihnachtsdorf/", PicturePolicy.LEGACY_PATH)
+        fun checkExport(export: Export, name: String, mime: String) {
+            assertEquals(name, export.filename(1797600000000L))
+            assertEquals(mime, export.format.mime)
+            assertTrue(owns(name, mime, path = PicturePolicy.PATH))
+            assertTrue(owns(name.replace(".", " (1)."), mime, path = PicturePolicy.PATH))
+            assertFalse(owns(name, mime, owner = "app.debug", path = PicturePolicy.PATH))
+            assertFalse(owns(name, mime, path = "${PicturePolicy.PATH}other/"))
+            assertFalse(owns(name, mime, path = PicturePolicy.PATH.trimEnd('/')))
+        }
+        checkExport(Export.ELF_MAKER, "ElfMaker-1797600000000.png", "image/png")
+        checkExport(Export.SANTA_SELFIE, "SantaSelfie-1797600000000.png", "image/png")
+        checkExport(Export.SANTA_POSTCARD, "SantaPostcard-1797600000000.png", "image/png")
+        checkExport(Export.SANTA_CANVAS, "SantaCanvas-1797600000000.jpg", "image/jpeg")
+        checkExport(Export.ORNAMENT, "Ornament-1797600000000.png", "image/png")
+        checkExport(Export.SNOWBOX, "Snowbox-1797600000000.gif", "image/gif")
+    }
+
     @Test fun allSixOriginalFilenameFormatsIncludeAndroidCollisionSuffixes() {
         for (prefix in listOf("Postkarte", "Wichtel", "Weihnachtsmann", "Ornament")) {
             assertTrue(owns("$prefix-1797600000000.png"))
@@ -48,6 +69,19 @@ class PicturePolicyTest {
         }
         assertTrue(owns("Santa-1797600000000.jpg", "image/jpeg"))
         assertTrue(owns("Snowbox-1797600000000 (10).gif", "image/gif"))
+    }
+
+    @Test fun renamedExportsRequireTheMatchingFolderAndEncoding() {
+        for (export in Export.entries) {
+            if (export.prefix == export.legacyPrefix) continue
+            val name = export.filename(1797600000000L)
+            val legacyName = name.replaceBefore("-", export.legacyPrefix)
+            assertTrue(owns(legacyName, export.format.mime, path = PicturePolicy.LEGACY_PATH))
+            assertFalse(owns(name, export.format.mime, path = PicturePolicy.LEGACY_PATH))
+            assertFalse(owns(legacyName, export.format.mime, path = PicturePolicy.PATH))
+            assertFalse(owns(name, "image/gif", path = PicturePolicy.PATH))
+            assertFalse(owns(name.replaceAfterLast(".", "gif"), "image/gif", path = PicturePolicy.PATH))
+        }
     }
 
     @Test fun onlyPublishedPicturesOfThisInstallationAndFolderQualify() {
@@ -70,10 +104,15 @@ class PicturePolicyTest {
                     path: String = PicturePolicy.PATH, mime: String = "image/png") =
             PicturePolicy.owns("app", owner, path, pending, name, mime, includePending = true)
 
-        val name = "Postkarte-1797600000000 (1).png"
+        val name = "SantaPostcard-1797600000000 (1).png"
         val temporary = ".pending-1798204800-$name"
+        val legacy = ".pending-1798204800-Postkarte-1797600000000 (1).png"
         assertTrue(managed(name))
         assertTrue(managed(temporary))
+        assertTrue(managed(legacy, path = PicturePolicy.LEGACY_PATH))
+        assertFalse(managed(legacy))
+        assertFalse(managed(temporary, path = PicturePolicy.LEGACY_PATH))
+        assertFalse(owns(name, path = PicturePolicy.PATH, pending = 1))
         assertFalse(managed(temporary, pending = 0))
         assertFalse(managed(name, pending = 2))
         assertFalse(managed(temporary, owner = "app.debug"))

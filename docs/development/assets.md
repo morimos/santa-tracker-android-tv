@@ -224,7 +224,9 @@ dictionaries' outputs separately for local wording edits.
    a newly introduced visual error. Repeat the packaged checks and Web
    comparison above. Use `git status --short` and `git diff --stat`.
 2. Preserve copyright, trademark, license and modification notices. Review
-   [credits](../../LICENSES.md), [NOTICE](../../NOTICE), [in-app notices](../../santa-tracker/src/main/assets/legal/NOTICE.txt)
+   [credits](../../LICENSES.md), [NOTICE](../../NOTICE), the
+   [German](../../santa-tracker/src/main/assets/legal/NOTICE.txt) and
+   [English](../../santa-tracker/src/main/assets/legal/NOTICE-en.txt) in-app summaries
    and the [library inventory](../../santa-tracker/src/main/assets/legal/libraries.txt).
    For dependency changes compare the inventory to
    `santa-tracker/build/outputs/sdk-dependencies/release/sdkDependencies.txt`

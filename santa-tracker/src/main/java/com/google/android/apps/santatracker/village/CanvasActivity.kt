@@ -38,7 +38,7 @@ internal class CanvasSession : ViewModel() {
         val app = activity.applicationContext
         saving = true
         thread(name="CanvasExport") {
-            val outcome = PictureStore.save(app, "Santa") {
+            val outcome = PictureStore.save(app, PicturePolicy.Export.SANTA_CANVAS) {
                 check(image.compress(Bitmap.CompressFormat.JPEG, 93, it))
             }
             image.recycle()

@@ -362,21 +362,24 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
         if (button.contentDescription != description) button.contentDescription = description
         if (!menuOpen) invalidate()
     }
-    private fun position() {
+    private fun position(scrollOnly: Boolean = false) {
         val scale = width.toFloat()/VW
         for((stop,view) in controls) {
+            // A camera tick cannot change focus, clickability or the set of visible controls.
+            if (scrollOnly && view.visibility != VISIBLE) continue
             val h = when {
                 stop == Stop.FAMILY || stop == Stop.PICK -> villageFooterTravel(camera)
                 stop.row > 0 -> camera
                 else -> 0f
             }
+            view.translationY = -h * scale
+            if (scrollOnly) continue
             val onPage = stop.row == model.page ||
                 (stop.row >= Stop.PICTURES.row && model.page >= Stop.PICTURES.row)
             val show= !lab && (stop != Stop.PICK || featured != null) && (stop.row < 0 || onPage)
             view.importantForAccessibility=if (show) IMPORTANT_FOR_ACCESSIBILITY_YES else IMPORTANT_FOR_ACCESSIBILITY_NO
             view.isClickable=show
             if (show) view.isFocusable=true
-            view.translationY= -h*scale
             view.visibility=if(show) VISIBLE else INVISIBLE
         }
     }
@@ -436,7 +439,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
                     else -> 325L
                 }
                 interpolator=AccelerateDecelerateInterpolator()
-                addUpdateListener { camera=it.animatedValue as Float; position(); invalidate() }
+                addUpdateListener { camera=it.animatedValue as Float; position(scrollOnly = true); invalidate() }
                 start()
             }
         } else camera=goal
@@ -795,35 +798,33 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
     private fun animation(c:Canvas,key:String,x:Float,y:Float,w:Float,h:Float,progress:Float?) {
         val a=animations[key] ?: return
         // Only the standalone greenhouse demo uses the unrestricted village clock.
-        a.progress = progress ?: run {
+        val pose = progress ?: run {
             val duration = a.composition?.duration?.toLong()?.coerceAtLeast(1L) ?: return
             (time % duration).toFloat() / duration
         }
         c.save()
         c.translate(x,y)
-        a.setBounds(0,0,w.roundToInt(),h.roundToInt())
-        val buffer=when(key) {
-            "transithub_2" -> buffers.getOrPut(key){Texture(Rect(402,844,687,1250))}
-            "transithub_3","sciencelab_2","toymaking_2","greenhouse_2","wrapping_2","disco_2" -> if(lab || animator?.isRunning==true) null
-                else buffers.getOrPut("scroll"){Texture(Rect(0,0,VW,MODULE_HEIGHT))}
-            "boatload","elfmaker","santaselfie","codelab","gumball","railroad","presentbounce","elfexpress","snowball",
-            "traditions","translations","buildandbolt","jetpack","santasearch","penguindash","elfski","seasonofgiving","racer",
-            "codeboogie","jamband","wrapbattle","mercator","glider","runner","snowdodgeball","presentdrop" ->
-                buffers.getOrPut(key){Texture(Rect(0,0,w.roundToInt(),h.roundToInt()))}
-            else -> null
+        val buffer = when (val id = villageTextureKey(key, lab || animator?.isRunning == true)) {
+            null -> null
+            "transithub_2" -> buffers.getOrPut(id) { Texture(Rect(402,844,687,1250)) }
+            SCROLL_TEXTURE -> buffers.getOrPut(id) { Texture(Rect(0,0,VW,SCROLL_TEXTURE_HEIGHT)) }
+            else -> buffers.getOrPut(id) { Texture(Rect(0,0,w.roundToInt(),h.roundToInt())) }
         }
-        if(buffer==null) a.draw(c) else {
-            // Eased poses can reach their last whole frame before the artwork
-            // stops moving. Keep the exact position for focus and scroll layers.
-            val position = if (progress == null || key == "transithub_2") a.frame.toFloat() else progress
-            if(buffer.position!=position || buffer.source!=key) {
+        // Only the elevator uses whole frames. Eased poses need their exact position.
+        val elevator = key == "transithub_2"
+        if (elevator) a.progress = pose
+        val position = if (elevator) a.frame.toFloat() else pose
+        if (buffer == null || buffer.position != position || buffer.source != key) {
+            if (!elevator) a.progress = pose
+            a.setBounds(0,0,w.roundToInt(),h.roundToInt())
+            if (buffer == null) a.draw(c) else {
                 buffer.bitmap.eraseColor(Color.TRANSPARENT)
                 a.draw(buffer.buffer)
                 buffer.position=position
                 buffer.source=key
             }
-            c.drawBitmap(buffer.bitmap,null,buffer.area,texturePaint)
         }
+        if (buffer != null) c.drawBitmap(buffer.bitmap,null,buffer.area,texturePaint)
         c.restore()
     }
     private fun divider(c: Canvas, end: Int, asset: String) {

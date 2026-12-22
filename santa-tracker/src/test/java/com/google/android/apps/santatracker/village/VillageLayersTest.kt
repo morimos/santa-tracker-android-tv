@@ -29,6 +29,28 @@ class VillageLayersTest {
         assertFalse(villageDividerVisible(camera, DISCO_END))
     }
 
+    @Test fun scrollPosesShareOneTextureOnlyAtRest() {
+        for (layer in listOf("transithub_3", "sciencelab_2", "toymaking_2", "nursery_3",
+            "greenhouse_2", "wrapping_2", "disco_2")) {
+            assertEquals(layer, SCROLL_TEXTURE, villageTextureKey(layer, moving = false))
+            assertNull(layer, villageTextureKey(layer, moving = true))
+        }
+        assertEquals(MODULE_HEIGHT + 2, -2 + SCROLL_TEXTURE_HEIGHT)
+        for (layer in listOf("nursery_1", "wrapping_1", "disco_1", "greenhouse_1", "gym_1", "gym_2")) {
+            assertNull(layer, villageTextureKey(layer, moving = false))
+        }
+    }
+
+    @Test fun animatedCardsKeepSeparateTexturesEvenDuringCameraMotion() {
+        for (card in animatedCards) {
+            assertEquals(card.asset, villageTextureKey(card.asset, moving = false))
+            assertEquals(card.asset, villageTextureKey(card.asset, moving = true))
+        }
+        assertEquals("transithub_2", villageTextureKey("transithub_2", moving = true))
+        assertEquals(listOf("speedsketch", "santascanvas", "snowbox"),
+            nurseryCards.map { villageTextureKey(it.asset, moving = false) })
+    }
+
     @Test fun eachLayerIsDrawnUntilItsLastFractionOfAPixelLeavesTheViewport() {
         for ((start, end) in rooms) {
             val top = (end - DIVIDER_HEIGHT).toFloat()

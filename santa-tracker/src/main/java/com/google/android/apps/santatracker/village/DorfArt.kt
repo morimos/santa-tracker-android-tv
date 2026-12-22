@@ -25,9 +25,9 @@ internal class DorfArt(private val ctx: Context) {
             floatArrayOf(0f,.1771f,.4167f), Shader.TileMode.CLAMP)
     }
     private fun text(path:String) = ctx.assets.open("dorf/"+path).bufferedReader().use { it.readText() }
-    private fun load(file:String) = cache.getOrPut(file) {
+    private fun load(file:String) = cache.getOrPut(file) { decode(file) }
+    private fun decode(file:String) =
         ctx.assets.open("dorf/"+file).use { requireNotNull(BitmapFactory.decodeStream(it)) { file } }
-    }
 
     private class Actor(o:JSONObject) {
         val name = o.getString("name")
@@ -59,48 +59,22 @@ internal class DorfArt(private val ctx: Context) {
         (films + pictureCards).forEach { load(it.asset+".png") }
     }
 
-    fun prepareWorkshop() {
-        for (file in listOf("toymaking_0.webp", "toymaking_4.webp", "toy_divider.webp")) load(file)
+    // Decode privately on the worker. Only a current ticket may publish the batch.
+    fun decodeRoom(room: VillageRoom) = room.files.associateWith(::decode)
+
+    fun install(images: Map<String, Bitmap>) {
+        cache.putAll(images)
     }
 
-    fun prepareFinale() {
-        load("footer_0.webp")
-        load("bg_finalscore.webp")
-        load("penguin_swim_banner.webp")
-        collectionCards.forEach { load(it.asset + ".webp") }
+    fun release(room: VillageRoom) {
+        // A hardware display list may still hold the previous frame.
+        room.files.forEach { cache.remove(it) }
     }
 
     fun collectionIcon(stop: Stop): Bitmap? = cache[stop.asset + ".webp"]
-    fun prepareGym() {
-        load("gym_0.webp")
-        load("gym_divider.webp")
-    }
-
-    fun prepareDisco() {
-        load("disco_0.webp")
-        load("disco_divider.webp")
-    }
-
-    fun prepareWrapping() {
-        for (layer in listOf("0", "3", "divider")) load("wrapping_$layer.webp")
-    }
-
-    fun prepareGreenhouse() {
-        for (layer in listOf("0", "3")) load("greenhouse_$layer.png")
-        load("greenhouse_divider.webp")
-    }
-
-    fun prepareNursery() {
-        load("nursery_0.webp")
-        load("nursery_divider.webp")
-    }
-
-    fun prepareKitchen() {
-        for (layer in listOf("0", "2", "4", "divider")) load("kitchen_$layer.webp")
-    }
 
     fun image(c:Canvas,key:String,x:Float,y:Float,w:Float,h:Float,cover:Boolean=false) {
-        val bmp = load(key)
+        val bmp = cache[key] ?: return
         target.set(x,y,x+w,y+h)
         if(cover) {
             val scale = maxOf(w/bmp.width,h/bmp.height)
@@ -141,7 +115,7 @@ internal class DorfArt(private val ctx: Context) {
         val w = actor.w.toFloat()
         val h = actor.h.toFloat()
         if (phase < 0f || c.quickReject(0f, 0f, w, h)) return
-        val elf = load(actor.file)
+        val elf = cache.getValue(actor.file)
         target.set(0f, 0f, w, h)
         for (band in elfBands) {
             band.sample(phase)
@@ -192,7 +166,7 @@ internal class DorfArt(private val ctx: Context) {
             target.set(cloud.x - rx, cloud.y - ry, cloud.x + rx, cloud.y + ry)
             if (c.quickReject(target)) continue
             overlay.alpha = cloud.alpha
-            c.drawBitmap(load(cloudFiles[cloud.image]), null, target, overlay)
+            c.drawBitmap(cache.getValue(cloudFiles[cloud.image]), null, target, overlay)
         }
         c.restore()
     }

@@ -16,7 +16,16 @@ import com.airbnb.lottie.LottieCompositionFactory
 import com.airbnb.lottie.LottieDrawable
 import com.google.android.apps.santatracker.R
 import java.time.ZoneId
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.ThreadPoolExecutor
+import java.util.concurrent.TimeUnit
 import kotlin.math.roundToInt
+
+// Holding Down can visit eight rooms in one burst. Limit simultaneous decodes
+// and let both workers exit when no more artwork is requested.
+private val roomDecoder = ThreadPoolExecutor(2, 2, 5, TimeUnit.SECONDS, LinkedBlockingQueue()) { task: Runnable ->
+    Thread(task, "village-art")
+}.apply { allowCoreThreadTimeOut(true) }
 
 @android.annotation.SuppressLint("ViewConstructor") // Created by VillageActivity only, never inflated.
 internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:DorfAudio, val activate:(Stop)->Unit)
@@ -44,31 +53,26 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
     private val bounds = java.util.EnumMap<Stop,Rect>(Stop::class.java)
     private var ready = false
     private var sectionsReady = false
-    private var workshopRequested = false
-    private var workshopReady = false
+    private val rooms = VillageRooms()
+    private val animatedRooms = mutableSetOf<VillageRoom>()
+    private var waitingForArt = false
+    private val workshopReady get() = rooms.ready(VillageRoom.Workshop)
     private val workshopCues = WorkshopCues()
-    private var kitchenRequested = false
-    private var kitchenReady = false
+    private val kitchenReady get() = rooms.ready(VillageRoom.Kitchen)
     private var kitchenTime = 0L
-    private var nurseryRequested = false
-    private var nurseryReady = false
+    private val nurseryReady get() = rooms.ready(VillageRoom.Nursery)
     private var nurseryTime = 0L
-    private var greenhouseRequested = false
-    private var greenhouseReady = false
+    private val greenhouseReady get() = rooms.ready(VillageRoom.Greenhouse)
     private var greenhouseTime = 0L
     private val greenhouseSwing = GreenhouseSwing()
-    private var wrappingRequested = false
-    private var wrappingReady = false
+    private val wrappingReady get() = rooms.ready(VillageRoom.Wrapping)
     private var wrappingTime = 0L
     private val wrappingCues = WrappingCues()
-    private var discoRequested = false
-    private var discoReady = false
+    private val discoReady get() = rooms.ready(VillageRoom.Disco)
     private var discoTime = 0L
-    private var gymRequested = false
-    private var gymReady = false
+    private val gymReady get() = rooms.ready(VillageRoom.Gym)
     private var gymTime = 0L
-    private var finaleRequested = false
-    private var finaleReady = false
+    private val finaleReady get() = rooms.ready(VillageRoom.Finale)
     private val longTitles by lazy {
         (playroomCards + films + kitchenCards + nurseryCards + greenhouseCards + wrappingCards + discoCards + gymCards + footerCards + collectionCards).associateWith { cardTitle(ui[it.labelKey], villageSections[it.row - 1].cardWidth) }
     }
@@ -164,101 +168,41 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
                 sectionsReady=true
                 listOf("playroom_1","playroom_3","movies_2","transithub_2","transithub_3","sciencelab_1","sciencelab_2").forEach(::loadAnimation)
                 animatedCards.filter { it.row < Stop.PRESENT.row }.forEach { loadAnimation(it.asset) }
+                if (waitingForArt) moveCamera(true)
                 invalidate()
             }
         }
         loader.shutdown()
     }
-    private fun requestWorkshop() {
-        if (workshopRequested) return
-        workshopRequested = true
-        loadAnimation("toymaking_2")
-        workshopCards.forEach { loadAnimation(it.asset) }
-        kotlin.concurrent.thread(name = "workshop-art") {
-            art.prepareWorkshop()
-            post { workshopReady = true; invalidate() }
+
+    private fun loadRoom(ticket: VillageRooms.Ticket) {
+        val room = ticket.room
+        if (animatedRooms.add(room)) {
+            room.layers.forEach(::loadAnimation)
+            room.cards.forEach { loadAnimation(it.asset) }
+        }
+        roomDecoder.execute {
+            if (ticket.cancelled) return@execute
+            val images = art.decodeRoom(room)
+            post {
+                if (rooms.finish(ticket)) {
+                    art.install(images)
+                    if (waitingForArt) moveCamera(true)
+                    invalidate()
+                }
+            }
         }
     }
 
-    private fun requestKitchen() {
-        if (kitchenRequested) return
-        kitchenRequested = true
-        loadAnimation("kitchen_1")
-        kitchenCards.forEach { loadAnimation(it.asset) }
-        kotlin.concurrent.thread(name = "kitchen-art") {
-            art.prepareKitchen()
-            post { kitchenReady = true; invalidate() }
-        }
+    private fun trimRooms() {
+        rooms.trim(model.page, art::release)
+        buffers.clear()
     }
 
-    private fun requestNursery() {
-        if (nurseryRequested) return
-        nurseryRequested = true
-        loadAnimation("nursery_1")
-        loadAnimation("nursery_3")
-        nurseryCards.forEach { loadAnimation(it.asset) }
-        kotlin.concurrent.thread(name = "nursery-art") {
-            art.prepareNursery()
-            post { nurseryReady = true; invalidate() }
-        }
-    }
-
-    private fun requestGreenhouse() {
-        if (greenhouseRequested) return
-        greenhouseRequested = true
-        loadAnimation("greenhouse_1")
-        loadAnimation("greenhouse_2")
-        greenhouseCards.forEach { loadAnimation(it.asset) }
-        kotlin.concurrent.thread(name = "greenhouse-art") {
-            art.prepareGreenhouse()
-            post { greenhouseReady = true; invalidate() }
-        }
-    }
-
-    private fun requestWrapping() {
-        if (wrappingRequested) return
-        wrappingRequested = true
-        loadAnimation("wrapping_1")
-        loadAnimation("wrapping_2")
-        wrappingCards.forEach { loadAnimation(it.asset) }
-        kotlin.concurrent.thread(name = "wrapping-art") {
-            art.prepareWrapping()
-            post { wrappingReady = true; invalidate() }
-        }
-    }
-
-    private fun requestDisco() {
-        if (discoRequested) return
-        discoRequested = true
-        loadAnimation("disco_1")
-        loadAnimation("disco_2")
-        discoCards.forEach { loadAnimation(it.asset) }
-        kotlin.concurrent.thread(name = "disco-art") {
-            art.prepareDisco()
-            post { discoReady = true; invalidate() }
-        }
-    }
-
-    private fun requestGym() {
-        if (gymRequested) return
-        gymRequested = true
-        loadAnimation("gym_1")
-        loadAnimation("gym_2")
-        gymCards.forEach { loadAnimation(it.asset) }
-        kotlin.concurrent.thread(name = "gym-art") {
-            art.prepareGym()
-            post { gymReady = true; invalidate() }
-        }
-    }
-
-    private fun requestFinale() {
-        if (finaleRequested) return
-        finaleRequested = true
-        footerCards.forEach { loadAnimation(it.asset) }
-        kotlin.concurrent.thread(name = "finale-art") {
-            art.prepareFinale()
-            post { finaleReady = true; invalidate() }
-        }
+    fun trimForTracker() {
+        // Keep the focus and its neighbours even if the tracker opened mid-scroll.
+        finishCamera()
+        trimRooms()
     }
 
     private fun loadAnimation(name:String) {
@@ -416,21 +360,30 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             focusTime=time
         }
         model.select(k)
-        if (model.page >= Stop.CODE.row) requestWorkshop()
-        if (model.page >= Stop.PRESENT.row) requestKitchen()
-        if (model.page >= Stop.TRADITIONS.row) requestNursery()
-        if (model.page >= Stop.SKETCH.row) requestGreenhouse()
-        if (model.page >= Stop.JETPACK.row) requestWrapping()
-        if (model.page >= Stop.SKI.row) requestDisco()
-        if (model.page >= Stop.BOOGIE.row) requestGym()
-        if (model.page >= Stop.MERCATOR.row) requestFinale()
         animator?.cancel()
+        animator = null
         // Focus the new control before hiding the current row. This avoids Android
         // selecting an arbitrary visible button when the old view disappears.
         controls.getValue(k).apply { visibility=VISIBLE; requestFocus() }
-        val goal=model.camera()
+        moveCamera(animate)
+        position()
+        invalidate()
+    }
+
+    private fun moveCamera(animate: Boolean) {
+        val goal = model.camera()
+        val clear = rooms.prepare(model.page, if (animate) camera else goal, goal, ::loadRoom)
+        // Keep the last complete frame on rapid jumps. Input still changes the
+        // destination immediately, and each completion checks the latest route.
+        waitingForArt = animate && camera != goal && (!sectionsReady || !clear)
+        if (waitingForArt) return
         if(animate && camera!=goal) {
             animator=ValueAnimator.ofFloat(camera,goal).apply {
+                if (goal == 0f) addListener(object : android.animation.AnimatorListenerAdapter() {
+                    override fun onAnimationEnd(animation: android.animation.Animator) {
+                        if (camera == 0f && model.page == 0) trimRooms()
+                    }
+                })
                 val distance = kotlin.math.abs(camera-goal)
                 duration=when {
                     distance > 2500f -> 900L
@@ -442,15 +395,27 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
                 addUpdateListener { camera=it.animatedValue as Float; position(scrollOnly = true); invalidate() }
                 start()
             }
-        } else camera=goal
-        position()
-        invalidate()
+        } else {
+            camera = goal
+            if (goal == 0f) trimRooms()
+        }
     }
-    fun enterLab() {
+
+    private fun finishCamera() {
         animator?.end()
+        if (waitingForArt) {
+            waitingForArt = false
+            camera = model.camera()
+            position()
+            invalidate()
+        }
+    }
+
+    fun enterLab() {
+        finishCamera()
         lab=true
         labScroll=0f
-        requestGreenhouse()
+        rooms.request(VillageRoom.Greenhouse, ::loadRoom)
         position()
         invalidate()
     }
@@ -547,7 +512,7 @@ internal class DorfView(ctx:VillageScreen, val model:VillageModel, val audio:Dor
             last=SystemClock.uptimeMillis()
             postOnAnimation(frames)
         } else {
-            animator?.end()
+            finishCamera()
             audio.pauseScenes()
         }
     }

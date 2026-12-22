@@ -145,6 +145,7 @@ class VillageActivity : VillageScreen() {
         val center = journey.center
         // Release the small map before TrackerActivity builds the full-screen map.
         releasePreview()
+        village.trimForTracker()
         if (center != null && clock.flying && clock.departure.epochSecond == journey.departure) {
             val position = VillageMapPosition(center, journey.zoom)
             tracker.putExtra(VillageMapPosition.KEY, position.bundle(journey.departure))

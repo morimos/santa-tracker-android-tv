@@ -1,57 +1,55 @@
 name: TV compatibility report
-description: Share what worked or where you got stuck on a TV, streaming device or emulator.
+description: Report a test on an Android TV or Google TV device or emulator.
 title: "[Compatibility] "
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for trying Christmas Village TV! Please report one device and app version at a time in English.
-        This report is public. Leave out serial numbers, network addresses, account details and raw logs.
+        Use one report per device and app version. A single activity or a failed installation is enough.
+        Reports are public. Omit serial numbers, network addresses, account details, personal pictures and raw logs.
   - type: input
     id: device
     attributes:
       label: Device or emulator
-      description: Enter the brand and model. For a virtual device, start with “Emulator” and give the profile.
-      placeholder: "2021/22 Philips UHD Android TV"
+      description: Enter the manufacturer and model, or identify the emulator and its profile.
+      placeholder: "Philips UHD Android TV (2021/22)"
     validations:
       required: true
   - type: input
     id: os
     attributes:
-      label: Operating system and version
-      placeholder: "Android TV 11 (API 30)"
+      label: Android TV OS version
+      placeholder: "Android TV 11"
     validations:
       required: true
   - type: input
     id: app-version
     attributes:
       label: Christmas Village TV version
-      placeholder: "0.52.0"
+      description: Include the build variant or commit if known.
     validations:
       required: true
   - type: dropdown
     id: result
     attributes:
-      label: How did it go?
+      label: Result
       options:
-        - Everything I tried worked
-        - I noticed some issues
-        - A feature did not work
-        - The app would not start
-        - I could not install the app
+        - All checks I tried passed
+        - Some checks failed
+        - The app did not start
+        - Installation failed
     validations:
       required: true
   - type: input
     id: features
     attributes:
-      label: What did you try?
-      description: List the games, screens or actions you tried. Installation or launch alone is fine.
+      label: What did you test?
+      description: List the activities, screens or actions you tried.
       placeholder: "Village menu, Memory Match, pause and return with Back"
     validations:
       required: true
   - type: textarea
     id: notes
     attributes:
-      label: Notes
-      description: If something went wrong, which steps led to it and what happened?
-      placeholder: "The village opened, but pressing OK on Play did nothing."
+      label: Observations
+      description: If a check failed, describe how to reproduce it and what you expected.

@@ -199,9 +199,11 @@
     "assets/dorf/de.json": "de41b949b96a8ca6bddf273fc42e9c347ef22a540583fa929f765ec6cabedd61",
     "res/font/sans.ttf": "d0a87d835a944b8b40d0e82a5651bb59ab97b936a2aeed5946eb57e7b2a3a90a",
     "res/font/lobster.ttf": "d6568e697fd50cedc0be04d8aae4127fe95add607e7bff954ca88604be80c205",
-    "res/drawable-xhdpi/tv_banner.png": "9f20eb9553cb2ef3c9f748e02f64d77ea98b55ba43cfe3344d3274b950075d6e"
+    "res/drawable-xhdpi/tv_banner.png": "0eb4b646ab280d98211865417480c95e2d18c134bbc4a69fd6f0fd0476ca565b",
+    "res/drawable-de-xhdpi/tv_banner.png": "9f20eb9553cb2ef3c9f748e02f64d77ea98b55ba43cfe3344d3274b950075d6e"
   },
   "debugSHA256": {
-    "res/drawable-xhdpi/tv_banner.png": "4f15db67315ce3b04fcb0bdfa3cd1ebd7deb8242a71941b0cb2a7795982b579e"
+    "res/drawable-xhdpi/tv_banner.png": "4cf76917d3a4f60da356dc92e7bdab886a5f24907ffe67c4ed3fb64e6f11e2e4",
+    "res/drawable-de-xhdpi/tv_banner.png": "4f15db67315ce3b04fcb0bdfa3cd1ebd7deb8242a71941b0cb2a7795982b579e"
   }
 }

@@ -40,7 +40,7 @@ adb install -r santa-tracker/build/outputs/apk/debug/santa-tracker-debug.apk
 adb shell am start -n io.github.morimos.santatrackertv.debug/com.google.android.apps.santatracker.village.VillageActivity
 ```
 
-The launcher entry is **Weihnachtsdorf TV · Test**. Only this variant includes
+Look for the *· Test* suffix in the launcher. Only this variant includes
 the [journey simulator and graphics tests](testing.md#debug-journey-preview).
 
 ## Release
@@ -60,7 +60,7 @@ APK="$HOME/christmas-village-tv.apk"
 adb install -r "$APK"
 ```
 
-Open **Weihnachtsdorf TV** in the launcher. Keep the same signing key for
+Open the launcher entry without *· Test*. Keep the same signing key for
 updates. The release ID is `io.github.morimos.santatrackertv`. Debug adds
 `.debug`, so both variants can coexist. Each has its own settings, records
 and access to exported pictures. Keep keys, passwords and APKs out of Git.

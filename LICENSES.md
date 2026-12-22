@@ -34,7 +34,7 @@ The [upstream web license](santa-tracker/src/main/assets/legal/Google-Santa-Trac
 
 #### Village and cinema
 
-© 2020 Google LLC. Rasterized, grouped and cropped layers for Canvas. Adapted motion, sound and cards to the remote. Combined village layers with a new title for the TV banner.
+© 2020 Google LLC. Rasterized, grouped and cropped layers for Canvas. Adapted motion, sound and cards to the remote. Combined village layers with English and German titles for the TV banners.
 
 [Village](santa-tracker/src/main/assets/legal/village-sources.json)
 
@@ -433,7 +433,9 @@ The Gradle 8.7 wrapper downloads a distribution with a pinned checksum. The [Gra
 
 The [README banner](docs/images/banner.webp) is a new AI-generated winter illustration for this project. The six [app screenshots](docs/images) show the English interface of version 0.52.0 running on the Android TV emulator. The tracker uses the built-in journey simulation. The artwork, map data and fonts visible in the screenshots retain the credits and terms listed above.
 
-© 2026 Christmas Village TV contributors. Original Kotlin, tooling, tests, TV translations and documentation are under [Apache 2.0](LICENSE). The project-authored [tree icon](santa-tracker/src/main/res/drawable/app_icon.xml) and image elements of the [TV banner](santa-tracker/src/main/res/drawable-xhdpi/tv_banner.png) use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Both the standard banner and the [test banner](santa-tracker/src/debug/res/drawable-xhdpi/tv_banner.png) combine adapted Google artwork with a new title. Rights in the originals remain with their owners.
+© 2026 Christmas Village TV contributors. Original Kotlin, tooling, tests, TV translations and documentation are under [Apache 2.0](LICENSE). The project-authored [tree icon](santa-tracker/src/main/res/drawable/app_icon.xml) and image elements of the TV banners use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+The release banners in [English](santa-tracker/src/main/res/drawable-xhdpi/tv_banner.png) and [German](santa-tracker/src/main/res/drawable-de-xhdpi/tv_banner.png) combine adapted Google artwork with new titles. The [English](santa-tracker/src/debug/res/drawable-xhdpi/tv_banner.png) and [German](santa-tracker/src/debug/res/drawable-de-xhdpi/tv_banner.png) debug banners also identify the test build. Rights in the originals remain with their owners.
 
 Android is a trademark of Google LLC. Google, Google Home, Google Sans and Android TV are trademarks of Google LLC. The speaker in Translations is part of the original scene artwork and has no connection to a smart speaker service. The upstream project names, German village heading and historical Java namespace identify the source material and platform. No endorsement or general trademark license is implied.
 

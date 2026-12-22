@@ -15,7 +15,7 @@ python3 tools/import_languages.py --check
 
 These checks work offline. The [verifier](../../tools/verify-sources.py)
 checks SHA-256 digests, including audio, fonts, tracker data, posters and
-both launcher banners. It checks permission declarations in the source
+all four launcher banners. It checks permission declarations in the source
 manifest. Inspect the merged APK separately during [testing](testing.md).
 The [language check](translations.md) reconstructs the packs in memory.
 
@@ -189,10 +189,15 @@ dictionaries' outputs separately for local wording edits.
 ### Reproducibility checks
 
 - **Village.** The importer renders SVG and SCSS, copies selected animation
-  and audio files and composes both TV banners with local fonts. Keep
+  and audio files and composes English and German banners for the release
+  and debug builds using local fonts. Keep
   `likealight.png`, `yulelog.png` and `penguinproof.png` from `prod/images/og`
   without embedded player controls. Android draws the controls. The cinema
   importer checks the fireplace recording. The other shows reuse bundled music.
+- **Launcher.** Run `node tools/import-village.cjs "$WEB" --banners-only` to
+  rebuild just the four banners and their manifest hashes from the bundled
+  village layers and Lobster font. Check the names and banners on the
+  [TV home screen](translations.md#inputs-and-resolution).
 - **Shared resources.** Village details include featured icons, clouds,
   entrance cues, transition art and the menu footer. Check focus sounds and
   the Family Guide separately. The greenhouse uses village layers. Compare

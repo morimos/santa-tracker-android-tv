@@ -106,7 +106,8 @@ each item before deleting it. The cinema only reads saved pictures.
 [VillageScreen][text] configures each activity with a bundled language pack.
 A valid saved choice takes priority over the TV's first locale. Unsupported
 locales fall back to English. `TvText` looks up TV-specific text before Google
-messages in that pack. The German launcher label is independent of this setting.
+messages in that pack. Android selects the launcher name and banner separately
+using the TV's language.
 
 Translations and Quick Draw use installed voices that support offline playback.
 Text remains available without a suitable voice. Elvish uses bundled recordings.

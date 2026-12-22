@@ -3,7 +3,7 @@
 [Project overview](../../README.md) · [Development](README.md)
 
 For a wording change, see [supported variants and TV dictionaries](../translations.md).
-The German launcher names and the original language of legal notices stay fixed.
+Keep legal notices in their original language.
 
 ## Inputs and resolution
 
@@ -11,6 +11,11 @@ The German launcher names and the original language of legal notices stay fixed.
 uses a valid saved choice first. Otherwise it resolves the TV's first locale
 by language, region and script. Mexican Spanish selects `es-419`, Austrian
 German selects `de`, and unsupported languages fall back to `en`.
+
+The launcher uses Android resources outside the language packs. Both builds
+use `values` and `drawable-xhdpi` for the English name and banner, with German
+overrides in `values-de` and `drawable-de-xhdpi`. Check both on the TV home
+screen after changing the system language.
 
 Each [generated pack](../../santa-tracker/src/main/assets/i18n) contains two objects.
 

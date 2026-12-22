@@ -25,7 +25,7 @@ python3 tools/verify-sources.py --web santa-tracker-web-reference
 ## Keep the app independent
 
 - Keep Gradle, native Android TV operation and tests independent of GitHub, the Web checkout, Node and the importers. Build from the bundled assets. Retain offline operation and D-pad controls.
-- Write project documentation and commit messages in English. Preserve the German launcher name and interface, all 46 offline variants, automatic TV language selection and the English fallback. Follow the [translation guide](docs/development/translations.md) for all user-facing changes. Verify the generated packs and test remote navigation.
+- Write project documentation and commit messages in English. Use the German launcher name and banner when the TV language is German and the English versions otherwise, regardless of the in-app language. Preserve the German interface, all 46 offline variants, automatic TV language selection and the English fallback. Follow the [translation guide](docs/development/translations.md) for all user-facing changes. Verify the generated packs and test remote navigation.
 - Keep reports, private settings, signing files and packages out of Git. Work on `develop` unless directed otherwise. Only push with separate, explicit approval.
 
 ## Documentation and editorial guidelines

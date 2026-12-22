@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
-// Optional offline asset compiler for the German TV village. Node + Playwright, Sass and Sharp.
+// Optional offline asset compiler for the TV village. Node + Playwright, Sass and Sharp.
 // Input is a clean Google Santa Tracker Web checkout. No browser is shipped in the APK.
 // SCSS and artwork © Google LLC. See assets/legal for licenses and change notices.
 const fs = require('node:fs'), path = require('node:path');
 const crypto = require('node:crypto'), assert = require('node:assert/strict');
-const sass = require('sass'), sharp = require('sharp'), {chromium} = require('playwright');
+const sharp = require('sharp'), {chromium} = require('playwright');
+const bannersOnly = process.argv[3] === '--banners-only';
+assert(process.argv.length <= 3 || (bannersOnly && process.argv.length === 4),
+  'Usage: node tools/import-village.cjs WEB [--banners-only]');
 const {path: web, revision: rev} = require('./web-source.cjs')(process.argv[2]);
 const main = path.resolve(__dirname, '../santa-tracker/src/main');
 const scene = 'static/scenes/modvil/', files = {}, output = {};
@@ -35,6 +38,17 @@ const mod = k => read(scene+'img/modules/'+k);
 async function run(browser) {
   const page = await browser.newPage({viewport:{width:1600,height:1050},deviceScaleFactor:1.2});
   await page.route('**/*',r=>r.abort());
+  if (bannersOnly) {
+    // Keep every other input and output exactly as recorded by the full import.
+    for (const asset of ['res/font/lobster.ttf','assets/dorf/sky.webp','assets/dorf/layer3.webp','assets/dorf/layer4.webp']) {
+      assert.equal(hash(fs.readFileSync(path.join(main,asset))),pinned.androidSHA256[asset],
+        'Unexpected banner input: '+asset);
+    }
+    Object.assign(files,pinned.sourceSHA256);
+    Object.assign(output,pinned.androidSHA256);
+    return writeBanners(page);
+  }
+  const sass = require('sass');
   const css = ['layer2','layer3','layer4'].map(id=>read(scene+'sass/'+id+'.scss').toString()).join('\n')
     .replace(/(?:url|_rel)\(["']?(?:\.\.\/)?img\/village\/([\w-]+)\.svg["']?\)/g,(_,name)=>'url('+village(name)+')');
   const markup = read(scene+'elements/modvil-village.js').toString().match(/<div class="village">[\s\S]*?(?=<header>)/)[0];
@@ -165,24 +179,31 @@ async function run(browser) {
   const ids=['santatracker','village_explore','play','featured','scene_family',...toyCards.map(k=>'scene_'+k),...kitchenLabels];
   write('assets/dorf/de.json',JSON.stringify(Object.fromEntries(ids.map(k=>[k,de[k].message]))));
   for (const name of ['sans','lobster'])output['res/font/'+name+'.ttf']=hash(fs.readFileSync(path.join(main,'res/font/'+name+'.ttf')));
-  const banner = 'res/drawable-xhdpi/tv_banner.png';
-  write(banner,await renderBanner(page,'TV'));
-  const debug = await renderBanner(page,'TV · TEST');
-  const debugFile = path.resolve(main,'../debug',banner);
-  fs.mkdirSync(path.dirname(debugFile),{recursive:true});
-  fs.writeFileSync(debugFile,debug);
+  await writeBanners(page);
+}
+async function writeBanners(page) {
+  const debugSHA256 = {};
+  for (const [locale,title] of [['','Christmas Village'],['-de','Weihnachtsdorf']]) {
+    const banner = 'res/drawable'+locale+'-xhdpi/tv_banner.png';
+    write(banner,await renderBanner(page,title,'TV'));
+    const debug = await renderBanner(page,title,'TV · TEST');
+    const debugFile = path.resolve(main,'../debug',banner);
+    fs.mkdirSync(path.dirname(debugFile),{recursive:true});
+    fs.writeFileSync(debugFile,debug);
+    debugSHA256[banner] = hash(debug);
+  }
   write('assets/legal/village-sources.json',JSON.stringify({
-    rev,sourceSHA256:files,androidSHA256:output,debugSHA256:{[banner]:hash(debug)}
+    rev,sourceSHA256:files,androidSHA256:output,debugSHA256
   },null,2)+'\n');
 }
-async function renderBanner(page,label) {
+async function renderBanner(page,title,label) {
   const font='data:font/ttf;base64,'+fs.readFileSync(path.join(main,'res/font/lobster.ttf')).toString('base64');
   await page.setViewportSize({width:320,height:180});
   const layers=['layer4','layer3','sky'].map(name=>'url(data:image/webp;base64,'+
     fs.readFileSync(path.join(main,'assets/dorf/'+name+'.webp')).toString('base64')+') center top/320px 210px no-repeat').join(',');
   await page.setContent('<style>@font-face{font-family:Lobster;src:url('+font+')}body{margin:0;text-align:center;color:white;background:'+layers+',linear-gradient(#00bde7,#fff6c2)}'+
     'h1{font:35px Lobster;text-shadow:0 2px 3px #085482;transform:rotate(-3deg);margin:17px 0 7px}b{background:#ff0160;padding:4px 11px;font:700 13px sans-serif;border-radius:22px}</style>'+
-    '<h1>Weihnachtsdorf</h1><b>'+label+'</b>');
+    '<h1>'+title+'</h1><b>'+label+'</b>');
   await page.evaluate(()=>document.fonts.ready);
   return page.screenshot({scale:'css'});
 }

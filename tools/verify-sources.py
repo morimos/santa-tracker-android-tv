@@ -133,6 +133,26 @@ def verify_tracker(sources):
     return len(expected)
 
 
+def verify_launcher(data):
+    """Keep the two launcher locales in sync across release and debug builds."""
+    banners = set()
+    digests = set()
+    for locale, title in (("", "Christmas Village TV"), ("-de", "Weihnachtsdorf TV")):
+        banner = f"res/drawable{locale}-xhdpi/tv_banner.png"
+        banners.add(banner)
+        for variant, hashes, suffix in (("main", "androidSHA256", ""), ("debug", "debugSHA256", " · Test")):
+            root = MAIN.parent / variant
+            strings = ET.parse(root / f"res/values{locale}/strings.xml")
+            require(strings.findtext("string[@name='app_name']") == title + suffix,
+                    f"Unexpected launcher name in {variant}/res/values{locale}")
+            digest = data.get(hashes, {}).get(banner)
+            require(digest and digest not in digests, f"Missing or duplicate banner: {variant}/{banner}")
+            digests.add(digest)
+            if variant == "debug":
+                verify_file(root, banner, digest)
+    require(set(data["debugSHA256"]) == banners, "Unexpected debug banner entries")
+
+
 def verify(web):
     android = "{http://schemas.android.com/apk/res/android}"
     manifest = ET.parse(MAIN / "AndroidManifest.xml")
@@ -150,11 +170,7 @@ def verify(web):
         merge(sources, data.get("sha256") or data["sourceSHA256"])
         merge(outputs, data.get("generated") or data["androidSHA256"])
         if file.name == "village-sources.json":
-            banner = "res/drawable-xhdpi/tv_banner.png"
-            debug = data.get("debugSHA256", {})
-            require(set(debug) == {banner} and debug[banner] != outputs.get(banner),
-                    "Expected a distinct launcher banner for the test app")
-            verify_file(MAIN.parent / "debug", banner, debug[banner])
+            verify_launcher(data)
 
     languages = {Path(p).name for p in sources if p.startswith("_messages/")}
     postcards = {Path(p).name for p in sources if p.startswith("_messages_postcards/")}
@@ -465,7 +481,7 @@ def verify(web):
         require(original in sources and outputs.get(output) == sources[original],
                 f"Expected an unchanged source for {output}")
 
-    for folder in ("assets", "res/raw", "res/font", "res/drawable-xhdpi"):
+    for folder in ("assets", "res/raw", "res/font", "res/drawable-xhdpi", "res/drawable-de-xhdpi"):
         for file in (MAIN / folder).rglob("*"):
             if file.is_file() and LEGAL not in file.parents and not file.name.startswith("."):
                 relative = file.relative_to(MAIN).as_posix()

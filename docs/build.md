@@ -2,9 +2,9 @@
 
 [Overview](../README.md) · [Player guide](guide.md) · [Remote controls](remote.md) · [Development](#development)
 
-Christmas Village TV is distributed as source code. The steps below build a debug APK for an Android TV device or emulator running **Android 11 (API 30) or later**. Railroad Ride requires OpenGL ES 3.0.
+Christmas Village TV is distributed as source code. You can build a [release candidate](#build-the-release-candidate) or a [debug APK](#run-tests-and-build-the-debug-apk) for an Android TV device or emulator running **Android 11 (API 30) or later**. Railroad Ride requires OpenGL ES 3.0.
 
-The repository includes the Gradle 8.7 wrapper, the offline route, all runtime assets and all 46 language packs. You can build and run the app without API keys, private signing credentials, a Web checkout, Node or the import tools.
+The repository includes the Gradle 8.7 wrapper, the offline route, all runtime assets and all 46 language packs. Both builds work without API keys, a Web checkout, Node or the import tools. Android signs the debug build automatically. To install the release, sign it locally with your own key.
 
 ## Set up the Android SDK
 
@@ -34,9 +34,29 @@ Run the release unit tests and Android lint checks for both modules.
 ./gradlew :tracker:testReleaseUnitTest :tracker:lintRelease :santa-tracker:testReleaseUnitTest :santa-tracker:lintRelease
 ```
 
+## Build the release candidate
+
+Version **0.90.0 (RC1)** uses the TV clock. On December 24 the [journey](guide.md#follow-the-christmas-journey) starts automatically. Holding **OK** on **Options** opens the same settings as a short press. The technical menu, 3D test and simulated clock are available only in the debug build.
+
+```sh
+./gradlew :santa-tracker:assembleRelease
+```
+
+Gradle writes `santa-tracker/build/outputs/apk/release/santa-tracker-release-unsigned.apk`. To try it locally, use your own signing key and Android SDK Build Tools 34.0.0. Set `KEYSTORE` to a keystore outside the checkout. The signing tool prompts for the password.
+
+```sh
+BT="$ANDROID_HOME/build-tools/34.0.0"
+"$BT/apksigner" sign --ks "$KEYSTORE" --out "$HOME/christmas-village-tv.apk" \
+  santa-tracker/build/outputs/apk/release/santa-tracker-release-unsigned.apk
+"$BT/apksigner" verify "$HOME/christmas-village-tv.apk"
+adb install -r "$HOME/christmas-village-tv.apk"
+```
+
+Open **Weihnachtsdorf TV** from the TV launcher. Keep the same signing key for future updates. The release and **Weihnachtsdorf TV · Test** are separate installations. Preferences, records and access to saved pictures do not transfer between them. You can try the release alongside the test app without removing it.
+
 ## Install and launch
 
-Add the SDK's `platform-tools` directory to your path so the shell can find `adb`. With one authorized TV or emulator connected, install and launch your local build.
+Add the SDK's `platform-tools` directory to your path so the shell can find `adb`. With one authorized TV or emulator connected, install and launch your debug build.
 
 ```sh
 adb install -r santa-tracker/build/outputs/apk/debug/santa-tracker-debug.apk
@@ -61,7 +81,7 @@ Android views, Canvas, OpenGL ES and Lottie render the village without a WebView
 
 ## Whole-app checks before a release
 
-Use one build for the walkthrough. Record the version and device in [TV compatibility](compatibility.md). Distinguish opening an activity from finishing every level.
+Use the signed release APK for the walkthrough. Run the accelerated journey separately on a debug build of the same revision. On a disposable emulator, also test the release across takeoff and landing using the emulator clock. Record the version and device in [TV compatibility](compatibility.md). Distinguish opening an activity from finishing every level.
 
 1. From **Play**, follow the [village card table](remote.md#village) through all 33 activities. Verify the expected screen and the return to its card. Check the same launch from the menu, Family Guide and a leaderboard. In Elf Express and Snowball Storm, toggle sound twice while paused. The button should name the next action.
 2. Deliver a gift in Railroad Ride. Press **Home**, then reopen the same task. Compare score, clock, sound and target before resuming. On an emulator, repeat after Android reclaims the background process. Closing the task deliberately starts a new ride.

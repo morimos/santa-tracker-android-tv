@@ -149,6 +149,12 @@ def verify(web):
         # The village importer predates the shorter field names used by the activity importers.
         merge(sources, data.get("sha256") or data["sourceSHA256"])
         merge(outputs, data.get("generated") or data["androidSHA256"])
+        if file.name == "village-sources.json":
+            banner = "res/drawable-xhdpi/tv_banner.png"
+            debug = data.get("debugSHA256", {})
+            require(set(debug) == {banner} and debug[banner] != outputs.get(banner),
+                    "Expected a distinct launcher banner for the test app")
+            verify_file(MAIN.parent / "debug", banner, debug[banner])
 
     languages = {Path(p).name for p in sources if p.startswith("_messages/")}
     postcards = {Path(p).name for p in sources if p.startswith("_messages_postcards/")}

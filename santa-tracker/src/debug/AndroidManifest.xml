@@ -1,0 +1,7 @@
+<!-- Copyright 2019 Google LLC. Apache-2.0. Modified for Android TV. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity android:name=".village.GraphicsActivity" android:exported="false"
+            android:screenOrientation="landscape"/>
+    </application>
+</manifest>

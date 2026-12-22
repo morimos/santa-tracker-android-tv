@@ -49,8 +49,6 @@
             android:screenOrientation="landscape"/>
         <activity android:name=".village.RailroadActivity" android:exported="false"
             android:screenOrientation="landscape"/>
-        <activity android:name=".village.GraphicsActivity" android:exported="false"
-            android:screenOrientation="landscape"/>
         <activity android:name=".village.VillageActivity" android:exported="true"
             android:screenOrientation="landscape">
             <intent-filter>

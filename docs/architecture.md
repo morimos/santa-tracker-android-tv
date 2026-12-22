@@ -6,6 +6,8 @@
 
 The [application](../santa-tracker/build.gradle) depends on the [offline tracker library](../tracker/build.gradle). The source namespace, `com.google.android.apps.santatracker`, follows the original Android project. It determines the package for generated resources and the fully qualified activity names. Android uses the application ID to identify an installation and its data. The installable ID is `io.github.morimos.santatrackertv`, with a `.debug` suffix for local debug builds. The [manifest](../santa-tracker/src/main/AndroidManifest.xml) targets Leanback devices, makes touch optional and exposes `VillageActivity` as the launcher. Android owns Home. Other activities are internal.
 
+The [debug source set](../santa-tracker/src/debug) adds the test launcher label and banner, the graphics activity and the technical menu. Its journey clock supports previews. The [release source set](../santa-tracker/src/release) reads the system clock and provides no test tools. Both builds use the same offline assets and gameplay.
+
 All game logic, rendering and input handling run in the Android process. Artwork and audio ship in both modules. Optional Node scripts run on a developer machine during asset preparation. A standard build uses a JDK, the Gradle wrapper and the Android SDK.
 
 ```mermaid

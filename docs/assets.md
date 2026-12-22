@@ -13,7 +13,7 @@ python3 tools/verify-sources.py
 python3 tools/import_languages.py --check
 ```
 
-The verifier compares SHA-256 digests for generated assets, raw audio, fonts and the TV banner. The language check independently rebuilds each pack in memory using the [TV dictionaries](../translations) and the Google text recorded in the packs. See [Contributing translations](translations.md) for the offline edit cycle. It checks the source manifest's permission declarations and verifies that the three posters match the credited images. The tree icon is project-authored vector art. Its attribution is in [the XML](../santa-tracker/src/main/res/drawable/app_icon.xml) and [NOTICE](../NOTICE).
+The verifier compares SHA-256 digests for generated assets, raw audio, fonts and both launcher banners. The [village manifest](../santa-tracker/src/main/assets/legal/village-sources.json) records the standard banner in `androidSHA256` and the test banner in `debugSHA256`. The language check independently rebuilds each pack in memory using the [TV dictionaries](../translations) and the Google text recorded in the packs. See [Contributing translations](translations.md) for the offline edit cycle. It checks the source manifest's permission declarations and verifies that the three posters match the credited images. The tree icon is project-authored vector art. Its attribution is in [the XML](../santa-tracker/src/main/res/drawable/app_icon.xml) and [NOTICE](../NOTICE).
 
 ## Village collection artwork
 
@@ -149,7 +149,7 @@ Only regeneration of the shared Natural Earth outlines needs the geographic down
 | Importer | Inputs and outputs |
 | --- | --- |
 | [Languages](../tools/import_languages.py) | Extracts messages and the order of the 22 story pages, then combines them with the TV dictionaries. The German files produced by the village, Code Lab and storybook importers remain regression references. |
-| [Village](../tools/import-village.cjs) | Rasterizes SVG and SCSS layers, extracts motion tracks, copies audio and social preview PNGs, and composes the TV banner. The two font files are local inputs. |
+| [Village](../tools/import-village.cjs) | Rasterizes SVG and SCSS layers, extracts motion tracks, copies audio and social preview PNGs, and composes the standard and test TV banners. The two font files are local inputs. |
 | [Gingerbread Playroom](../tools/import-playroom.cjs) | Composes the two PNG layers, two loops, divider, two recordings and four game cards for a single TV row. |
 | [Gift Slingshot](../tools/import-boatload.cjs) | Rasterizes the riverbank, boats, icebergs, launcher and elf. Adapts the original release timing to the D-pad. |
 | [Memory Match](../tools/import-matching.cjs) | Extracts ten door layouts and their patterns, rasterizes the house and door sprites, and packs the sounds. |

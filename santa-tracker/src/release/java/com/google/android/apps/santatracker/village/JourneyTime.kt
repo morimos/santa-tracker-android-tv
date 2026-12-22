@@ -10,5 +10,4 @@ internal object JourneyTime {
     val preview = false
     val rate = 1
     fun now(): Instant = Instant.now()
-    fun configure(@Suppress("UNUSED_PARAMETER") activity: VillageScreen) = Unit
 }

@@ -573,15 +573,7 @@ class VillageActivity : VillageScreen() {
     }
 
     private fun tools() {
-        if (!JourneyTime.hasControls) return
-        val tools = listOf(ui["greenhouse_name"], ui["graphics"], ui["journey_simulate"])
-        menuChoices(ui["technical"], tools) {
-            when (it) {
-                0 -> { closeMenu(); village.enterLab() }
-                1 -> startActivity(Intent(this,GraphicsActivity::class.java))
-                2 -> { closeMenu(); JourneyTime.configure(this) }
-            }
-        }
+        showTechnicalTools(::closeMenu, village::enterLab)
     }
 
     private fun showRecords(page: Int) {
@@ -655,7 +647,7 @@ class VillageActivity : VillageScreen() {
             "footer-sources.json","snowdodgeball-sources.json","presentdrop-sources.json",
             "playroom-sources.json","boatload-sources.json","matching-sources.json","postcard-sources.json","latlong-sources.json",
             "tracker-route.json","tracker-art.json","tracker-map.json","village-details-sources.json","family-guide-sources.json","village-focus-sources.json","cinema-sources.json",
-            "collection-sources.json")
+            "collection-sources.json","tracker-postcards.json")
         menuChoices(ui["credits"],listOf(ui["notices"],"Google Santa Tracker Web",
             "Google Santa Tracker Android","Lobster","Google Sans",ui["trademarks"],
             ui["libraries"],ui["boost"],ui["files"],ui["scene_railroad"],ui["scene_elfmaker"],ui["scene_santaselfie"],ui["scene_ollieundersea"],ui["scene_codelab"],
@@ -668,7 +660,7 @@ class VillageActivity : VillageScreen() {
             ui["footer"],ui["scene_snowdodgeball"],ui["scene_presentdrop"],
             ui["playroom"],ui["scene_boatload"],ui["scene_matching"],ui["scene_postcard"],ui["scene_latlong"],
             ui["journey_label"],ui["santatracker"],ui["santatracker"] + " · Web",ui["village"] + " · Web",ui["scene_family"],ui["village"] + " · MP3",ui["cinema"],
-            ui["gallery_title"] + " · " + ui["records_title"]),
+            ui["gallery_title"] + " · " + ui["records_title"],ui["postcard_mailbox_label"]),
             pageJump = true, keepList = true) { i ->
             val content=assets.open("legal/"+sources[i]).bufferedReader().use {it.readText()}
             menuMessage(sources[i],content,ui["back"])

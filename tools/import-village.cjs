@@ -165,16 +165,26 @@ async function run(browser) {
   const ids=['santatracker','village_explore','play','featured','scene_family',...toyCards.map(k=>'scene_'+k),...kitchenLabels];
   write('assets/dorf/de.json',JSON.stringify(Object.fromEntries(ids.map(k=>[k,de[k].message]))));
   for (const name of ['sans','lobster'])output['res/font/'+name+'.ttf']=hash(fs.readFileSync(path.join(main,'res/font/'+name+'.ttf')));
+  const banner = 'res/drawable-xhdpi/tv_banner.png';
+  write(banner,await renderBanner(page,'TV'));
+  const debug = await renderBanner(page,'TV · TEST');
+  const debugFile = path.resolve(main,'../debug',banner);
+  fs.mkdirSync(path.dirname(debugFile),{recursive:true});
+  fs.writeFileSync(debugFile,debug);
+  write('assets/legal/village-sources.json',JSON.stringify({
+    rev,sourceSHA256:files,androidSHA256:output,debugSHA256:{[banner]:hash(debug)}
+  },null,2)+'\n');
+}
+async function renderBanner(page,label) {
   const font='data:font/ttf;base64,'+fs.readFileSync(path.join(main,'res/font/lobster.ttf')).toString('base64');
   await page.setViewportSize({width:320,height:180});
   const layers=['layer4','layer3','sky'].map(name=>'url(data:image/webp;base64,'+
     fs.readFileSync(path.join(main,'assets/dorf/'+name+'.webp')).toString('base64')+') center top/320px 210px no-repeat').join(',');
   await page.setContent('<style>@font-face{font-family:Lobster;src:url('+font+')}body{margin:0;text-align:center;color:white;background:'+layers+',linear-gradient(#00bde7,#fff6c2)}'+
     'h1{font:35px Lobster;text-shadow:0 2px 3px #085482;transform:rotate(-3deg);margin:17px 0 7px}b{background:#ff0160;padding:4px 11px;font:700 13px sans-serif;border-radius:22px}</style>'+
-    '<h1>Weihnachtsdorf</h1><b>TV · TEST</b>');
+    '<h1>Weihnachtsdorf</h1><b>'+label+'</b>');
   await page.evaluate(()=>document.fonts.ready);
-  write('res/drawable-xhdpi/tv_banner.png',await page.screenshot({scale:'css'}));
-  write('assets/legal/village-sources.json',JSON.stringify({rev,sourceSHA256:files,androidSHA256:output},null,2)+'\n');
+  return page.screenshot({scale:'css'});
 }
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM || undefined});

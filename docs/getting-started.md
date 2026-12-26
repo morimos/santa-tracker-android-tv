@@ -13,8 +13,9 @@ dependencies. The installed app works offline.
 
 ## Building with Android Studio
 
-1. In Android Studio, clone the [repository](https://github.com/morimos/santa-tracker-android-tv)
-   and open the project root on the `develop` branch.
+1. Use your copy of the source code or clone the [repository](https://github.com/morimos/santa-tracker-android-tv)
+   from the `develop` branch for the latest changes. In Android Studio,
+   open the folder containing `settings.gradle`.
 2. Use JDK 17 for Gradle. In the SDK Manager, install Android SDK Platform 34,
    Build Tools 34.0.0 and Platform Tools. Let Gradle finish syncing.
 3. Connect a TV with Android debugging enabled and authorize your computer,

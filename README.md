@@ -12,7 +12,7 @@ The application runs natively on Android 11 or later and works entirely offline.
 
 ## Availability
 
-This repository provides source code only. There is no prebuilt APK or store download. You can [build and install the app](docs/getting-started.md#building-with-android-studio) with Android Studio.
+This repository provides source code only. You can [build and install version 1.0.0](docs/getting-started.md#building-with-android-studio) with Android Studio. There is no prebuilt APK or store download.
 
 ## The village
 

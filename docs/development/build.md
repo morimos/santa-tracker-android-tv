@@ -8,12 +8,21 @@ examples use a POSIX shell. On Windows, use `gradlew.bat` for Gradle tasks.
 ## Requirements
 
 Use JDK 17 and the Android SDK. Set `ANDROID_HOME` to the SDK directory.
-Put the SDK command-line tools and `platform-tools` on your `PATH`. If you
-already have a checkout, run the SDK and Gradle commands from its root.
+Put the SDK command-line tools and `platform-tools` on your `PATH`.
+
+To get the latest development code, clone the `develop` branch. If you
+already have the source code for the version you want, skip this step.
 
 ```sh
 git clone --single-branch --branch develop https://github.com/morimos/santa-tracker-android-tv.git
 cd santa-tracker-android-tv
+```
+
+Check `versionName` in the [app build file](../../santa-tracker/build.gradle)
+to confirm the version. Run the SDK and Gradle commands from the folder
+containing `settings.gradle`.
+
+```sh
 sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools"
 ```
 

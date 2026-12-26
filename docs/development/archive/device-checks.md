@@ -9,6 +9,7 @@ versions and checks listed. For repeatable procedures, see [Testing](../testing.
 
 | App | Observations |
 | --- | --- |
+| 0.90.0 RC1 | Checked installation, menus, credits, Memory Match, Wrap Battle, the empty gallery, leaderboards, the North Pole preview and the return from the full map. The TV stayed on its normal clock, so this run did not cover the flight. |
 | 0.89.5 | Updated from 0.89.0. Checked rapid navigation, return from Wrap Battle, zoom and postcards. The disco improved after returning from the game, with some late frames in the disco and gift wrapping area. |
 | 0.79.0 | Updated from 0.74.0. Checked game sound controls, Railroad Ride after Home and takeoff while viewing pictures. The accelerated trip reached 600 stops. A separate 30-second flight sample reported no late frames. |
 | 0.73.0 | Updated from 0.68.0. Checked the former options menu, credits focus, Arena, a Memory Match score, postcard playback and takeoff during editing. The accelerated trip returned to the village. |
@@ -19,6 +20,7 @@ versions and checks listed. For repeatable procedures, see [Testing](../testing.
 
 | App | Observations |
 | --- | --- |
+| 0.90.0 RC1 | At 720p, opened and exited all 33 activities and three shows. All six editors exported pictures. Pictures and an Elf Ski record survived a restart. Checked takeoff, Berlin, landing and the next season by changing the emulator clock. |
 | 0.89.5 | At 720p, reversed a return to the entrance, resumed on the Wrap Battle card and browsed mail from Tokyo to Yakutsk. |
 | 0.89.0 | At 720p, opened and exited all 33 activities and three shows. Saved pictures from all six editors and checked the gallery and a score after restart. |
 | 0.84.0 | At 720p, checked all activity and show launches and returns, recovered both drawing editors after process loss and tested takeoff during a story and after a canceled launch. |

@@ -10,11 +10,17 @@ versions may behave differently.
 
 | Android TV | OS | App | Result |
 | --- | --- | --- | --- |
-| Philips 65PUS8837/12 | 11 | 0.90.1 | Checks passed |
+| Philips 65PUS8837/12 | 11 | 1.0.0 | Checks passed |
 
-The update preserved a postcard and an animated GIF. We viewed old and new
-pictures in the gallery and all three cinema shows. We also checked duplicate
-detection, picture deletion and the credits in three languages.
+After updating from 0.90.1, we used the remote to open all 33 activities
+and all three cinema cards at 1080p. Each time we returned to the village,
+the original card was still selected. We also checked the leaderboards and
+journey recap, resumed two games after pressing Home and verified the credits
+with three different app language settings.
+
+The gallery was empty, so each cinema card offered a choice of picture
+editors. This run did not cover picture exports, cinema playback or the
+Christmas flight.
 
 ## Emulator
 

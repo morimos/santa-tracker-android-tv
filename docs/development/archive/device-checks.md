@@ -9,6 +9,7 @@ versions and checks listed. For repeatable procedures, see [Testing](../testing.
 
 | App | Observations |
 | --- | --- |
+| 0.90.1 | The update preserved a postcard and an animated GIF. We viewed old and new pictures in the gallery and all three cinema shows. We also checked duplicate detection, picture deletion and the credits in three languages. |
 | 0.90.0 RC1 | Checked installation, menus, credits, Memory Match, Wrap Battle, the empty gallery, leaderboards, the North Pole preview and the return from the full map. The TV stayed on its normal clock, so this run did not cover the flight. |
 | 0.89.5 | Updated from 0.89.0. Checked rapid navigation, return from Wrap Battle, zoom and postcards. The disco improved after returning from the game, with some late frames in the disco and gift wrapping area. |
 | 0.79.0 | Updated from 0.74.0. Checked game sound controls, Railroad Ride after Home and takeoff while viewing pictures. The accelerated trip reached 600 stops. A separate 30-second flight sample reported no late frames. |
